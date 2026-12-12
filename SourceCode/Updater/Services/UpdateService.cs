@@ -253,6 +253,7 @@ namespace AgOpenGPS.Updater.Services
                 progress?.Report(new InstallProgress { Phase = "Creating backup...", Percent = 0, OverallPercent = 0 });
                 await Task.Run(() =>
                 {
+                    RemoveInUseLeftovers(installPath);
                     backupPath = CreateBackup(installPath, currentVersion);
                 });
 
@@ -448,7 +449,10 @@ namespace AgOpenGPS.Updater.Services
                             Directory.CreateDirectory(destDir);
                         }
 
-                        // Try to copy the file with retry for locked files
+                        // Try to copy the file with retry for locked files. A file in use (a DLL a running program
+                        // has loaded, such as the updater's own language file hu\AgOpenGPS.Updater.resources.dll)
+                        // cannot be deleted - Windows answers UnauthorizedAccessException, not IOException - but
+                        // it can be renamed: it is moved aside and the new one copied in its place.
                         for (int retry = 0; retry < 3; retry++)
                         {
                             try
@@ -464,8 +468,13 @@ namespace AgOpenGPS.Updater.Services
                                 copiedFiles++;
                                 break;
                             }
-                            catch (IOException)
+                            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                             {
+                                if (TryReplaceInUse(file, destFile))
+                                {
+                                    copiedFiles++;
+                                    break;
+                                }
                                 // File is locked, wait and retry
                                 if (retry < 2)
                                 {
@@ -477,11 +486,6 @@ namespace AgOpenGPS.Updater.Services
                                     lockedFiles++;
                                     skippedLockedFiles.Add(relativePath);
                                 }
-                            }
-                            catch (Exception)
-                            {
-                                // Other exception, don't retry
-                                throw;
                             }
                         }
 
@@ -511,6 +515,53 @@ namespace AgOpenGPS.Updater.Services
                     return (false, $"Installation failed: {ex.Message}");
                 }
             });
+        }
+
+        // Suffix of the files moved aside because they were in use; removed at the next update
+        internal const string InUseSuffix = ".in-use-old";
+
+        /// <summary>
+        /// Replaces a file that is in use: renames it (Windows allows renaming a loaded DLL / EXE, not deleting it)
+        /// and copies the new one to its name. False when it could not be done.
+        /// </summary>
+        internal static bool TryReplaceInUse(string newFile, string destFile)
+        {
+            if (!File.Exists(destFile)) return false;
+            string aside = destFile + "." + DateTime.Now.ToString("yyyyMMddHHmmss") + InUseSuffix;
+            try
+            {
+                File.Move(destFile, aside);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+            try
+            {
+                File.Copy(newFile, destFile, false);
+                return true;
+            }
+            catch (Exception)
+            {
+                // put the old one back, so nothing is missing
+                try { File.Move(aside, destFile); } catch (Exception) { }
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Removes the files an earlier update moved aside (best effort: one still in use stays until next time).
+        /// </summary>
+        internal static void RemoveInUseLeftovers(string installPath)
+        {
+            try
+            {
+                foreach (var f in Directory.GetFiles(installPath, "*" + InUseSuffix, SearchOption.AllDirectories))
+                {
+                    try { File.Delete(f); } catch (Exception) { }
+                }
+            }
+            catch (Exception) { }
         }
 
         /// <summary>
