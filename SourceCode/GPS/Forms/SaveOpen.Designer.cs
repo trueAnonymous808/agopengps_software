@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
@@ -151,6 +151,9 @@ namespace AgOpenGPS
 
             // --- Headlands ---
             TryRun("Headland.txt", LoadCriticality.Optional, () => HeadlandFiles.AttachLoad(dir, boundaries));
+
+            // --- U-turn strip: how deep the turns start, so a resumed job keeps the same strip ---
+            FileLoadTurnHeadland(dir);
 
             // --- Tram ---
             if (TryLoad("Tram.txt", LoadCriticality.Optional, () => TramFiles.Load(dir), out var tramData))
@@ -319,6 +322,43 @@ namespace AgOpenGPS
         public void FileSaveHeadland()
         {
             HeadlandFiles.Save(GetFieldDir(true), bnd.bndList);
+        }
+
+        // Save the U-turn strip's depth (how deep the turns start from the field end).
+        public void FileSaveTurnHeadland()
+        {
+            if (!isJobStarted) return;
+            try
+            {
+                File.WriteAllText(Path.Combine(GetFieldDir(true), "TurnHeadland.txt"),
+                    bnd.turnHeadNeed.ToString("0.000", CultureInfo.InvariantCulture) + Environment.NewLine
+                    + (double.IsNaN(bnd.turnStripHeading) ? "" : bnd.turnStripHeading.ToString("0.000000", CultureInfo.InvariantCulture)));
+            }
+            catch (Exception ex)
+            {
+                Log.EventWriter("TurnHeadland.txt not saved: " + ex.Message);
+            }
+        }
+
+        // Load the U-turn strip's depth (none yet: the first turn sets it).
+        private void FileLoadTurnHeadland(string dir)
+        {
+            bnd.turnHeadNeed = 0;
+            bnd.turnStripHeading = double.NaN;
+            try
+            {
+                string path = Path.Combine(dir, "TurnHeadland.txt");
+                if (!File.Exists(path)) return;
+                string[] lines = File.ReadAllLines(path);
+                if (lines.Length > 0 && double.TryParse(lines[0].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double need))
+                    bnd.turnHeadNeed = CTurnHeadland.Learn(0, need);
+                if (lines.Length > 1 && double.TryParse(lines[1].Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double heading))
+                    bnd.turnStripHeading = heading;
+            }
+            catch (Exception ex)
+            {
+                Log.EventWriter("TurnHeadland.txt not read: " + ex.Message);
+            }
         }
 
         // Create RecPath header + zero count.

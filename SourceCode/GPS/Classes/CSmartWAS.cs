@@ -285,4 +285,62 @@ namespace AgOpenGPS
                    $"Confidence: {confidenceLevel:F0}%";
         }
     }
+
+    /// <summary>
+    /// Whether the tractor has just driven straight: its heading changed less than MaxTurnDeg over the last LengthM.
+    /// Smart WAS takes the median wanted angle for the sensor's zero error - on a curve (an AB curve, a pivot circle)
+    /// that median is the curve's own angle, not an error.
+    /// </summary>
+    public sealed class CStraightPath
+    {
+        public const double LengthM = 20;
+        public const double MaxTurnDeg = 0.6;      // a 3 m wheelbase over 20 m: under 0.1° of steering for the curve
+        private const double StepM = 0.5;
+
+        private readonly List<double[]> points = new List<double[]>();   // run (m), heading (rad, unwrapped)
+        private double lastE = double.NaN, lastN, run, lastHeading;
+
+        public bool Straight { get; private set; }
+
+        public void Reset()
+        {
+            points.Clear();
+            lastE = double.NaN;
+            run = 0;
+            Straight = false;
+        }
+
+        /// <summary>One fix; heading in radians. usable false (reversing, in a U-turn, autosteer off...) starts again.</summary>
+        public void Add(double east, double north, double headingRad, bool usable)
+        {
+            if (!usable || double.IsNaN(east) || double.IsNaN(headingRad)) { Reset(); return; }
+            if (double.IsNaN(lastE))
+            {
+                lastE = east;
+                lastN = north;
+                lastHeading = headingRad;
+                points.Add(new[] { run, headingRad });
+                return;
+            }
+            double step = Math.Sqrt((east - lastE) * (east - lastE) + (north - lastN) * (north - lastN));
+            if (step < StepM) return;
+            run += step;
+            lastE = east;
+            lastN = north;
+            // unwrapped: across north the heading goes on, it does not jump by a full turn
+            lastHeading += Math.IEEERemainder(headingRad - lastHeading, 2 * Math.PI);
+            points.Add(new[] { run, lastHeading });
+            while (points.Count > 2 && run - points[1][0] >= LengthM) points.RemoveAt(0);
+
+            Straight = false;
+            if (run - points[0][0] < LengthM) return;
+            double lo = double.MaxValue, hi = double.MinValue;
+            foreach (double[] p in points)
+            {
+                lo = Math.Min(lo, p[1]);
+                hi = Math.Max(hi, p[1]);
+            }
+            Straight = (hi - lo) * 180 / Math.PI < MaxTurnDeg;
+        }
+    }
 }

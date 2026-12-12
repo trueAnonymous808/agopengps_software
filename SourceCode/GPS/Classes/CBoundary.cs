@@ -19,6 +19,10 @@ namespace AgOpenGPS
             turnSelected = 0;
             isHeadlandOn = false;
             isSectionControlledByHeadland = Properties.ToolSettings.Default.setHeadland_isSectionControlled;
+            isTurnHeadland = Properties.ToolSettings.Default.setYouTurn_isTurnHeadland;
+            isTurnStripSlower = Properties.ToolSettings.Default.setYouTurn_isStripSlower;
+            isTurnStripDistance = Properties.ToolSettings.Default.setYouTurn_isStripDistance;
+            isTurnStripLine = Properties.ToolSettings.Default.setYouTurn_isStripLine;
         }
     }
 }

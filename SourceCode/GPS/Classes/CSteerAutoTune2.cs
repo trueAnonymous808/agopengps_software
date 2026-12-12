@@ -36,7 +36,8 @@ namespace AgOpenGPS
         {
             lock (sync)
             {
-                if (!onLine) { lastE = double.NaN; return; }
+                // no IMU (88888) or a reading no slope gives: not a roll to learn from
+                if (!onLine || !CSideHillTune.RollValid(rollDeg)) { lastE = double.NaN; return; }
                 if (double.IsNaN(lastE)) { lastE = east; lastN = north; run = 0; return; }
                 run += Math.Sqrt((east - lastE) * (east - lastE) + (north - lastN) * (north - lastN));
                 lastE = east;
@@ -285,13 +286,14 @@ namespace AgOpenGPS
     public class CUTurnTune
     {
         public const double SampleEveryM = 0.5, WatchM = 20, CrossM = 0.03, OvershootM = 0.08, WideM = 0.15, Step = 0.1;
+        public const double TakenOverM = 10;   // driven this far after the turn without autosteer on the line: taken over by hand
         public const int MinTurns = 4, KeepTurns = 10;
 
         public enum Outcome { Fine, Over, Wide }
 
         private bool turning, watching, crossed;
         private int startSide;
-        private double firstOff, peak, run, lastE = double.NaN, lastN;
+        private double firstOff, peak, run, offRun, lastE = double.NaN, lastN;
         private readonly List<Outcome> outcomes = new List<Outcome>();
         private readonly object sync = new object();
 
@@ -304,7 +306,17 @@ namespace AgOpenGPS
         {
             lock (sync)
             {
-                if (inTurn) { turning = true; watching = false; lastE = double.NaN; return; }
+                if (inTurn) { turning = true; watching = false; lastE = double.NaN; offRun = 0; return; }
+                if (turning && !onLine)
+                {
+                    // the turn is over but autosteer does not hold the next line (yet): a fix or two is the line being
+                    // picked up; longer, the driver took over and wherever autosteer comes back says nothing of the turn
+                    if (!double.IsNaN(lastE)) offRun += Math.Sqrt((east - lastE) * (east - lastE) + (north - lastN) * (north - lastN));
+                    lastE = east;
+                    lastN = north;
+                    if (offRun > TakenOverM) turning = false;
+                    return;
+                }
                 if (turning && onLine)
                 {
                     // the turn has just ended: watch the next 20 m

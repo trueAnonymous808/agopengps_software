@@ -7661,4 +7661,553 @@ POUŽÍVATE NA VLASTNÉ RIZIKO.</value>
   <data name="UiS_2051" xml:space="preserve">
     <value>Metóda riadenia sa mení po každej jazde: pure pursuit, adaptívny, MPC, LQR, hybridné. Plne automatické ladenie medzitým čaká.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>zákruta</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>svah</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Skĺzanie na svahu</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>náklon teraz</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>Náradie na línii, nie traktor: v zákrutách ide traktor o toľko viac zvonka, koľko náradie reže dovnútra, vypočítané z dĺžok závesu; na svahu vyššie o skĺzanie namerané nižšie.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Plánovač poľa</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>neskoršia verzia</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Jazdy na úvratiach</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Okraj</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>náradie</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>traktor</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>Ako línie + automatické otáčanie</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>Ako celá trasa</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Odstrániť plán</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>Plán odstránený</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>Je potrebná hranica poľa</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>otočenia</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>spracované</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>Plán použitý</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Orba (otočný pluh)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Orba (klasický pluh)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Spracovanie pôdy</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Sejba</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>Postrek</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Kosenie</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>Pole je príliš úzke pre svoje úvrate</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Prekážky sa budú plánovať v neskoršej verzii</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Zber</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>Práca</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Nastavenia</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Vynechanie</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Šírka záhonu</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Koľajový riadok každý</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>žiadny</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>proti smeru hodinových ručičiek</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>v smere hodinových ručičiek</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Otváracie kolá</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Časti</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>Čas pri 10 km/h</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Použiť ako celú trasu (automaticky)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Kombajn</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Kĺbový traktor</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>ťahaný</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>vpredu</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>vzadu</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>polomer otáčania</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>Na koľajových riadkoch plánu sejby</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>Žiadne koľajové riadky: jazdy na šírku postrekovača</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>celá trasa</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>kolá</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>prekážky</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Trasa pripravená: dojdite na jej začiatok a stlačte Štart na mape</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>Čaká</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Hotovo</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Ďalšia otočka</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>Otáča sa</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Celá trasa</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Prídite bližšie k trase, v jej smere</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>Pozastavené</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>Celá trasa zastavená</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>Trasa je hotová</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>príliš rýchlo na riadenie</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>Otočky potrebujú viac jázd na súvrati</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Prekážka je príliš blízko okraja alebo inej prekážky</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Rovno</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>Pozdĺž okraja</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Tvar jázd</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Vynechané (nie je tam miesto na otočenie)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Prehrať trasu</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Celé pole</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Dĺžka trasy</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>jazdy a otočky; súvrať je na vás</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>všetko: jazdy, otočky a súvrať</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Prejazdy</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Koľajové riadky</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Zapnite riadenie na jazdu</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Zdvihnúť</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>Spustiť</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Poloautomatický</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Línie cez celú šírku na koncoch (tam sa otáčaš sám)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Otoč sa sám na ďalšiu líniu a potom zapni riadenie</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Okraj</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>Tento plán nemá na koncoch žiadne línie</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Okraj: koncové línie ako AB línie - tlačidlo riadenia ich riadi</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Použiť plán</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>AB línia, línia úvrate na koncoch, vlastná otočka programu</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>Plán sa používa: nabehnite na líniu, potom zapnite otočku a riadenie</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Línia úvrate</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Plynulé otáčky</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>Náradie zostáva vnútri hranice</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>Riadenie plynulo vchádza do každého oblúka otáčky a vychádza z neho, tak rýchlo, ako dokáže sledovať.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Každá otáčka sa začína skôr, aby vonkajšie rohy náradia dodržali nastavenú vzdialenosť od hranice.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>Otáčky začínajú skôr kvôli náradiu:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>Nepoužíva sa pri K-otáčkach</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>V tomto otočení môže náradie prejsť cez hranicu:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Náhľad otáčky s náradím</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>Dráha náradia sa vykreslí pred každou otáčkou: zelená sa zmestí, žltá sa zmestí po úprave, červená sa nezmestí.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Odpočet a varovanie pred rýchlosťou</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>Vzdialenosť k otáčke mení farbu; keď idete na plánovanú otáčku príliš rýchlo, ste varovaní a otáčka sa naplánuje znova.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Iná otáčka, keď sa jedna nezmestí</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Ak sa otáčka nezmestí, skúsi sa druhý tvar, potom ešte jeden vynechaný riadok.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Iba U-otáčky (bez omega)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>Žiadna U-otáčka sa nezmestí, použitá omega</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>Otáčka sa nezmestila, vynechané ďalšie riadky:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>Pás pre U-otáčky na koncoch poľa</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Pred každou U-otáčkou sa sekcie na priamej čiare vypnú a po nej na rovnakej čiare opäť zapnú. Pás je celočíselným násobkom pracovného záberu, takže neskoršie obchádzanie poľa ho vyplní bez medzier a presahov.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Aký široký</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>Prvá U-otáčka určí šírku: z miesta, kde opúšťa stopu, zaokrúhlené nahor na celé pracovné zábery. Potom už zostane: ďalšie otáčky sa plánujú tak pomaly, aby začínali vnútri pásu, a ak idete rýchlejšie, program vás upozorní, aby ste spomalili. Zostanú len konce poľa; prejazdy pozdĺž strán sa spracujú ako zvyčajne.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Je potrebná hranica poľa</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>Pole má vlastnú úvrať: tá prepína sekcie</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>Šírka sa určí pri prvej U-otáčke</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Šírka pásu:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Nastaviť znova</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Sekcie na hranici poľa</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>Sekcia, ktorá čiastočne presahuje hranicu, ostane zapnutá, kým je aspoň polovica vnútri, takže pozdĺž hranice nezostane nespracovaný pruh. Vypnuté: vypne sa, len čo je jeden koniec vonku.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Prejazd pásom</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Línie na spracovanie pásu</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>Jedna línia pozdĺž každého konca poľa. Prvý prejazd má okraj náradia na hranici a celé prejazdy vyplnia pás presne až po čiaru vypnutia.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Vytvoriť línie</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Vytvorených línií:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Zatiaľ žiadny pás</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>Časti pásu</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Pomalšie ďalšie otáčky</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Vzdialenosť k čiare vypnutia</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Čiara vypnutia na mape</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>K-otáčka s cúvaním (nesený)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>K-otáčka: po oblúku cúvaj</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Omega len smerom do poľa</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Smer</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Iný smer</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>Pás pre U-otáčky</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Otáčka</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Omega</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Plán poľa</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>Nie počas U-otáčky</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>Plán sa používa: nastúpte na líniu, potom zapnite U-otáčku a riadenie</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>Prvý prejazd má okraj náradia na hranici, na vašej strane. Potom vlastné U-otáčky programu na ďalšiu líniu (vynechať 0) a pás pre U-otáčky na koncoch poľa, ktorý sa na konci obrába dokola po poli.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Bočný prejazd</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Bočné prejazdy</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Bočné prejazdy na neskôr</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>Bočné prejazdy a pás pre U-otáčky zostávajú na koniec a obrábajú sa dokola po poli. Medzitým vlastné U-otáčky programu na ďalšiu líniu (vynechať 0), počnúc vašou stranou.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>Nenašla sa rovná hranica poľa</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Dokola</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Bloky (len obrátky)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Vybrané strany</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Len konce</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Konce poľa bez úvrate: obrátky sa tam nezmestia</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Prejazd úvraťou</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Úzky posledný prejazd</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Ďalší prejazd (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>Bez RTK fixu: plán je hotový, ale choďte s RTK</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Žiadny plán sa na toto pole s týmito nastaveniami nezmestí</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Najprv otvorte pole</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>Prejazdy končia na stranách bez pásu na obrátku: použite úvrať dokola</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>Prejazdy končia na stranách bez úvrate: nie je tam miesto na obrátku</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Plánovanie...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Nastavte polomer obrátky (Nastavenia obrátky)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Nastavte šírku náradia (Nastavenia, Náradie)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Niektoré prejazdy sú rozdelené na dve (vnútorný roh alebo prekážka)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Niektoré obrátky sa nezmestia: tie choďte ručne, alebo zvoľte iný smer</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Niektoré obrátky vedú von z poľa (vnútorný roh): tie choďte ručne</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Začiatočná strana</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Ťuknite na stranu poľa: úvrať na nej alebo nie</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Ťuknite na stranu poľa: prejazdy pozdĺž nej</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>Bloky nedosiahnu posledné prejazdy: tie choďte ručne</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>Bloky potrebujú väčší preskok, ako program zvládne: použite ďalší prejazd</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>Pole je pre tento plán príliš malé</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>Úvrať je užšia, ako obrátky potrebujú: začínajú pred jej čiarou</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>Úvrať je pre toto pole príliš široká</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>Uložený plán bol pre inú šírku náradia: naplánované znova pre túto</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Tento plán sa nedá použiť</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>Obrátka</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Len obrátky: ďalší prejazd je na obrátku príliš blízko - použite bloky</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>Veľmi krátke konce prejazdov v hrotoch sa vynechajú: spracujte ich úvraťou</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Poradie práce</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>pozdĺž strany</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>nezmestia sa</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>protiľahlá strana</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>zmestia sa</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>jednostranná omega</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>bočné prejazdy</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>preskok</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>začiatočná strana</value>
+  </data>
 </root>

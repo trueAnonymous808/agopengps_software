@@ -7658,4 +7658,553 @@ Učitavanje iz oblaka: pri otvaranju uvek preuzima najnoviju verziju sa AgShare<
   <data name="UiS_2051" xml:space="preserve">
     <value>Način upravljanja se menja posle svakog prolaza: pure pursuit, prilagodljivi, MPC, LQR, hibridno. Potpuno automatsko podešavanje u međuvremenu čeka.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>krivina</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>nagib</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Klizanje na nagibu</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>nagib sada</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>Priključak na liniji, a ne traktor: u krivinama traktor ide šire koliko priključak seče ka unutra, izračunato iz dužina vuče; na nagibu više za klizanje izmereno ispod.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Planer parcele</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>kasnija verzija</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Prolazi uvratine</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Razmak</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>priključak</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>traktor</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>Kao linije + automatsko okretanje</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>Kao cela ruta</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Ukloni plan</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>Plan uklonjen</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>Potrebna je granica parcele</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>okretanja</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>obrađeno</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>Plan primenjen</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Oranje (obrtni plug)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Oranje (obični plug)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Obrada zemljišta</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Setva</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>Prskanje</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Košenje</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>Parcela je preuska za svoju uvratinu</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Prepreke će se planirati u kasnijoj verziji</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Žetva</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>Posao</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Podešavanja</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Preskakanje</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Širina sloga</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Tehnološka staza svaki</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>nijedan</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>suprotno od kazaljke sata</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>u smeru kazaljke sata</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Krugovi otvaranja</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Delovi</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>Vreme pri 10 km/h</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Koristi kao celu rutu (automatski)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Kombajn</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Zglobni traktor</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>vučeni</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>napred</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>pozadi</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>poluprečnik okretanja</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>Na tehnološkim stazama plana setve</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>Nema planiranih staza: prolazi na širini prskalice</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>cela ruta</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>krugova</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>prepreka</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Ruta spremna: dođite na njen početak i pritisnite Start na karti</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>Čeka</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Gotovo</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Sledeće okretanje</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>Okreće</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Cela ruta</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Priđite bliže ruti, u njenom smeru</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>Pauzirano</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>Cela ruta zaustavljena</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>Ruta je gotova</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>prebrzo za upravljanje</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>Okretanja traže više prolaza po uvratini</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Prepreka je preblizu ivici ili drugoj prepreci</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Pravo</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>Duž ivice</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Oblik prolaza</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Izostavljeno (tamo nema mesta za okretanje)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Reprodukuj rutu</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Cela parcela</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Dužina rute</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>prolazi i okretanja; uvratina je vaša</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>sve: prolazi, okretanja i uvratina</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Prelazi</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Tehnološke staze</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Uključite upravljanje za vožnju</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Podigni</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>Spusti</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Poluautomatski</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Linije pune širine na krajevima (tamo se okrećeš sam)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Sam se okreni na sledeću liniju, zatim uključi upravljanje</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Ivica</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>Ovaj plan nema linija na krajevima</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Ivica: krajnje linije kao AB linije - taster upravljanja ih vodi</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Koristi plan</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>AB linija, linija uvratine na krajevima, sopstveno U-okretanje programa</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>Plan u upotrebi: stanite na liniju, zatim uključite U-okretanje i upravljanje</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Linija uvratine</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Glatka okretanja</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>Priključak ostaje unutar granice</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>Upravljanje se postupno uvlači u svaki luk okretanja i izvlači iz njega, najbrže što može da prati.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Svako okretanje počinje ranije tako da spoljni uglovi priključka zadržavaju zadato rastojanje od granice.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>Okretanja počinju ranije zbog priključka:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>Ne koristi se sa K-okretima</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>U ovom okretu priključak može preći granicu:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Pregled okretanja sa priključkom</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>Putanja priključka se crta pre svakog okretanja: zeleno staje, žuto staje nakon promene, crveno ne staje.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Odbrojavanje i upozorenje o brzini</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>Rastojanje do okretanja menja boju; kada ste prebrzi za planirano okretanje, dobijate upozorenje i okretanje se planira ponovo.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Drugo okretanje kada jedno ne staje</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Ako okretanje ne staje, proba se drugi oblik, zatim još jedan preskočeni red.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Samo U-okretanja (bez omege)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>Nijedno U-okretanje ne staje, korišćena omega</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>Okretanje nije stalo, dodatni redovi preskočeni:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>Pojas za U-okretanja na krajevima njive</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Pre svakog U-okretanja sekcije se isključuju na pravoj liniji, a posle njega uključuju na istoj liniji. Pojas je dubok ceo broj radnih širina, pa ga kasnije obrađivanje oko njive popuni bez praznine i preklapanja.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Koliko dubok</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>Prvo U-okretanje određuje dubinu: od mesta gde napušta liniju, zaokruženo naviše na cele radne širine. Posle toga ostaje: sledeća okretanja se planiraju dovoljno sporo da počnu unutar pojasa, a ako voziš brže, dobijaš upozorenje da usporiš. Ostaju samo krajevi njive; prolazi uz strane obrađuju se kao i obično.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Potrebna je granica njive</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>Njiva ima sopstvenu uvratinu: ona uključuje sekcije</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>Dubina se određuje pri prvom U-okretanju</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Dubina pojasa:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Postavi ponovo</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Sekcije na granici njive</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>Sekcija koja delimično izlazi van granice ostaje uključena dok je bar polovina unutra, tako da uz granicu ne ostane neobrađen pojas. Isključeno: isključuje se čim jedan kraj izađe napolje.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Prolaz pojasa</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Linije za obradu pojasa</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>Jedna linija uz svaki kraj njive. Prvi prolaz ima ivicu oruđa na granici, a celi prolazi popunjavaju pojas tačno do linije isključivanja.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Napravi linije</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Napravljeno linija:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Još nema pojasa</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>Delovi pojasa</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Sporija kasnija okretanja</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Udaljenost do linije isključivanja</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Linija isključivanja na karti</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>K-okret sa vožnjom unazad (nošeni)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>K-okret: posle luka vozi unazad</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Omega samo prema parceli</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Smer</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Drugi smer</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>Pojas za U-okretanja</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Okretanje</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Omega</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Plan njive</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>Ne dok se vozi U-okretanje</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>Plan je u upotrebi: uđite na liniju, zatim uključite U-okretanje i upravljanje</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>Prvi prolaz ima ivicu oruđa na granici, na vašoj strani. Zatim programova sopstvena U-okretanja na sledeću liniju (preskoči 0) i pojas za U-okretanja na krajevima njive, koji se na kraju obrađuje oko njive.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Bočni prolaz</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Bočni prolazi</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Bočni prolazi za kasnije</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>Bočni prolazi i pojas za U-okretanja ostavljaju se za kraj i obrađuju oko njive. U međuvremenu programova sopstvena U-okretanja na sledeću liniju (preskoči 0), počevši sa vaše strane.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>Nema ravne granice parcele</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Svuda unaokolo</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Blokovi (samo okreti)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Izabrane strane</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Samo krajevi</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Krajevi polja bez uvratine: okreti tamo neće stati</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Prolaz uvratinom</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Uzak poslednji prolaz</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Sledeći prolaz (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>Nema RTK fiksa: plan je gotov, ali vozite sa RTK</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Nijedan plan ne staje na ovo polje sa ovim podešavanjima</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Prvo otvorite polje</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>Prolazi se završavaju na stranama bez trake za okret: koristite uvratinu unaokolo</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>Prolazi se završavaju na stranama bez uvratine: tamo nema mesta za okret</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Planiranje...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Podesite poluprečnik okreta (Podešavanja okreta)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Podesite širinu priključka (Podešavanja, Alat)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Neki prolazi su prerezani na dva dela (unutrašnji ugao ili prepreka)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Neki okreti ne staju: vozite ih ručno ili izaberite drugi pravac</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Neki okreti vode van polja (unutrašnji ugao): vozite ih ručno</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Početna strana</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Dodirnite stranu polja: uvratina na njoj ili ne</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Dodirnite stranu polja: prolazi duž nje</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>Blokovi ne dosežu poslednje prolaze: vozite ih ručno</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>Blokovima treba veći preskok nego što program ima: koristite sledeći prolaz</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>Polje je premalo za ovaj plan</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>Uvratina je uža nego što okreti traže: počinju pre njene linije</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>Uvratina je preširoka za ovo polje</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>Sačuvani plan je bio za drugu širinu priključka: ponovo planirano za ovu</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Ovaj plan se ne može koristiti</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>Okret</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Samo okreti: sledeći prolaz je preblizu za okret - koristite blokove</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>Veoma kratki krajevi prolaza na vrhovima se izostavljaju: obradite ih uvratinom</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Redosled rada</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>duž strane</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>ne staju</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>suprotna strana</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>staju</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>jednostrana omega</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>bočni prolazi</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>preskok</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>početna strana</value>
+  </data>
 </root>

@@ -7664,4 +7664,553 @@ Sicherung: {1}</value>
   <data name="UiS_2051" xml:space="preserve">
     <value>Die Lenkmethode wechselt nach jeder Spur: Pure Pursuit, adaptiv, MPC, LQR, Hybrid. Die vollautomatische Abstimmung wartet so lange.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>Kurve</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>Hang</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Abrutschen am Hang</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>Neigung jetzt</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>Das Gerät auf der Linie, nicht der Traktor: in Kurven fährt der Traktor so viel weiter außen, wie das Gerät nach innen schneidet, aus den Deichsellängen berechnet; am Hang so viel höher, wie unten als Abrutschen gemessen.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Feldplaner</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>spätere Version</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Vorgewendespuren</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Abstand</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>das Gerät</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>der Traktor</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>Als Linien + automatische Wende</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>Als vollständige Route</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Plan entfernen</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>Plan entfernt</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>Eine Feldgrenze ist nötig</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>Wenden</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>bearbeitet</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>Plan übernommen</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Pflügen (Drehpflug)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Pflügen (Beetpflug)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Bodenbearbeitung</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Säen</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>Spritzen</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Mähen</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>Das Feld ist zu schmal für sein Vorgewende</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Hindernisse werden in einer späteren Version geplant</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Ernte</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>Arbeit</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Überspringen</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Beetbreite</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Fahrgasse alle</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>keine</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>gegen den Uhrzeigersinn</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>im Uhrzeigersinn</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Anschnittrunden</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Teile</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>Zeit bei 10 km/h</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Als komplette Route (automatisch)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Mähdrescher</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Knicklenker-Traktor</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>gezogen</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>vorne</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>hinten</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>Wenderadius</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>Auf den Fahrgassen des Saatplans</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>Keine Fahrgassen geplant: Spuren in Spritzenbreite</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>komplette Route</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>Runden</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>Hindernisse</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Route bereit: zum Anfang fahren und auf der Karte Start drücken</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>Wartet</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Fertig</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Nächste Wende</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>Wendet</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Komplette Route</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Näher an die Route fahren, in ihrer Richtung</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>Pausiert</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>Komplette Route gestoppt</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>Die Route ist fertig</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>zu schnell zum Lenken</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>Die Wenden brauchen mehr Vorgewendespuren</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Ein Hindernis ist zu nah am Rand oder an einem anderen Hindernis</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Gerade</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>Entlang dem Rand</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Spurform</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Ausgelassen (dort kein Platz zum Wenden)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Route abspielen</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Ganzes Feld</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Routenlänge</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>Spuren und Wenden; das Vorgewende machen Sie</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>alles: Spuren, Wenden und Vorgewende</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Überfahrten</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Fahrgassen</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Lenkung einschalten zum Losfahren</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Ausheben</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>Absenken</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Halbautomatisch</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Durchgehende Spuren an den Enden (dort wendest du selbst)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Wende selbst auf die nächste Spur, dann die Lenkung einschalten</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Rand</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>Dieser Plan hat keine Linien an den Enden</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Rand: die Endlinien als AB-Linien - die Lenktaste lenkt sie</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Plan verwenden</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>AB-Linie, Vorgewendelinie an den Enden, die eigene U-Wende des Programms</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>Plan in Verwendung: auf eine Linie fahren, dann U-Wende und Lenkung einschalten</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Vorgewendelinie</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Sanfte Wendungen</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>Gerät bleibt innerhalb der Grenze</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>Die Lenkung läuft in jeden Wendebogen sanft ein und wieder aus, so schnell sie folgen kann.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Jede Wende beginnt früher, damit die äußeren Ecken des Geräts den eingestellten Abstand zur Grenze einhalten.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>Wenden beginnen früher wegen des Geräts:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>Wird bei K-Wenden nicht verwendet</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>Das Arbeitsgerät kann in diesem Wendemanöver die Grenze überfahren:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Wendevorschau mit dem Gerät</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>Der Weg des Geräts wird vor jeder Wende eingezeichnet: grün passt, gelb passt nach einer Änderung, rot passt nicht.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Countdown und Geschwindigkeitswarnung</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>Der Abstand zur Wende ändert die Farbe; sind Sie für die geplante Wende zu schnell, werden Sie gewarnt und die Wende wird neu geplant.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Andere Wende, wenn eine nicht passt</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Passt eine Wende nicht, wird die andere Form versucht, dann eine weitere übersprungene Spur.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Nur U-Wenden (kein Omega)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>Keine U-Wende passt, Omega verwendet</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>Wende passte nicht, zusätzliche Spuren übersprungen:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>U-Wenden-Streifen an den Feldenden</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Vor jeder U-Wende schalten die Teilbreiten an einer geraden Linie ab und danach an derselben Linie wieder ein. Der Streifen ist ein ganzzahliges Vielfaches der Arbeitsbreite tief, so füllt das spätere Umfahren des Feldes ihn ohne Lücke und Überlappung.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Wie tief</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>Die erste U-Wende legt die Tiefe fest: dort, wo sie die Spur verlässt, aufgerundet auf ganze Arbeitsbreiten. Danach bleibt sie: die nächsten Wenden werden so langsam geplant, dass sie innerhalb des Streifens beginnen, und fährst du schneller, wirst du zum Langsamfahren aufgefordert. Nur die Feldenden bleiben stehen; die Bahnen an den Seiten werden wie gewohnt bearbeitet.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Feldgrenze erforderlich</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>Das Feld hat ein eigenes Vorgewende: dieses schaltet die Teilbreiten</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>Die Tiefe wird bei der ersten U-Wende festgelegt</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Streifentiefe:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Neu festlegen</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Teilbreiten an der Feldgrenze</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>Eine Teilbreite, die teilweise außerhalb der Grenze liegt, bleibt eingeschaltet, solange mindestens die Hälfte innen liegt, damit an der Grenze kein unbearbeiteter Streifen bleibt. Aus: Sie schaltet ab, sobald ein Ende außerhalb liegt.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Streifenbahn</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Linien zum Bearbeiten des Streifens</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>Eine Linie entlang jedes Feldendes. Die erste Bahn liegt mit der Geräte-Außenkante auf der Feldgrenze, und ganze Bahnen füllen den Streifen genau bis zur Abschaltlinie.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Linien bilden</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Erstellte Linien:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Noch kein Streifen</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>Streifenteile</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Langsamere spätere Wenden</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Abstand zur Abschaltlinie</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Abschaltlinie auf der Karte</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>K-Wende mit Rückwärtsfahrt (angebaut)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>K-Wende: nach dem Bogen rückwärts fahren</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Omega nur zur Feldseite</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Richtung</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Andere Richtung</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>U-Wenden-Streifen</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Wende</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Omega</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Feldplan</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>Nicht während einer U-Wende</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>Plan in Benutzung: auf die Linie fahren, dann U-Wende und Lenkung einschalten</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>Die erste Bahn liegt mit der Geräte-Außenkante auf der Feldgrenze, auf Ihrer Seite. Danach die eigenen U-Wenden des Programms in die nächste Linie (0 überspringen) und der U-Wenden-Streifen an den Feldenden, der am Ende rund um das Feld bearbeitet wird.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Seitenbahn</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Seitenbahnen</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Seitenbahnen für später</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>Die Seitenbahnen und der U-Wenden-Streifen bleiben für den Schluss und werden rund um das Feld bearbeitet. Dazwischen die eigenen U-Wenden des Programms in die nächste Linie (0 überspringen), beginnend auf Ihrer Seite.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>Keine gerade Feldgrenze gefunden</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Rundherum</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Blöcke (nur Wendungen)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Gewählte Seiten</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Nur Enden</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Feldenden ohne Vorgewende: die Wendungen passen dort nicht</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Vorgewende-Bahn</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Schmale letzte Bahn</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Nächste Bahn (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>Kein RTK-Fix: der Plan steht, aber mit RTK fahren</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Kein Plan passt mit diesen Einstellungen auf dieses Feld</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Zuerst ein Feld öffnen</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>Bahnen enden an Feldseiten ohne Wendestreifen: Vorgewende rundherum nutzen</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>Bahnen enden an Seiten ohne Vorgewende: dort ist kein Platz zum Wenden</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Planung...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Wenderadius einstellen (Wendeeinstellungen)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Arbeitsbreite einstellen (Einstellungen, Gerät)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Einige Bahnen sind zweigeteilt (Innenecke oder Hindernis)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Einige Wendungen passen nicht: von Hand fahren oder andere Richtung wählen</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Einige Wendungen führen aus dem Feld (Innenecke): von Hand fahren</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Startseite</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Feldseite antippen: Vorgewende darauf oder nicht</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Feldseite antippen: Bahnen entlang davon</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>Die Blöcke erreichen die letzten Bahnen nicht: von Hand fahren</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>Die Blöcke brauchen einen größeren Sprung als das Programm kann: nächste Bahn nutzen</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>Das Feld ist für diesen Plan zu klein</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>Das Vorgewende ist schmaler als die Wendungen brauchen: sie beginnen vor seiner Linie</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>Das Vorgewende ist für dieses Feld zu breit</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>Der gespeicherte Plan war für eine andere Arbeitsbreite: neu dafür geplant</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Dieser Plan ist nicht nutzbar</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>Wendung</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Nur Wendungen: die nächste Bahn ist zu nah für eine Wendung - Blöcke nutzen</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>Sehr kurze Bahnenden an den Spitzen entfallen: mit dem Vorgewende bearbeiten</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Arbeitsreihenfolge</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>entlang einer Seite</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>passen nicht</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>gegenüberliegende Seite</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>passen</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>einseitiges Omega</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>Seitenbahnen</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>Überspringen</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>Startseite</value>
+  </data>
 </root>

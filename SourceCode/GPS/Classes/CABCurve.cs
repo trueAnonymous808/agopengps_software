@@ -1028,7 +1028,11 @@ namespace AgOpenGPS
                         if (mf.ModelSteers)
                         {
                             double mpcDeg = mf.ModelSteerDeg();
-                            if (!double.IsNaN(mpcDeg)) steerAngleCu = mpcDeg;
+                            if (!double.IsNaN(mpcDeg))
+                            {
+                                steerAngleCu = mpcDeg;
+                                mf.steerByModelThisFix = true;
+                            }
                         }
                         else steerAngleCu += mf.CurvePreviewDeg(goalPointDistance);
                     }

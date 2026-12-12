@@ -96,13 +96,13 @@ namespace AgOpenGPS
             Log.EventWriter("A/B comparison ended" + (best != null ? ", " + best + " kept" : ""));
         }
 
-        /// <summary>The method that ran closest to the line, once each has at least two passes; null before.</summary>
         /// <summary>A pass driven from the state estimator's position: its method's name ends so.</summary>
         public const string KalmanSuffix = " + Kalman";
 
         /// <summary>The method without the Kalman ending.</summary>
         public static string BaseMethod(string method) => method.EndsWith(KalmanSuffix) ? method.Substring(0, method.Length - KalmanSuffix.Length) : method;
 
+        /// <summary>The method that ran closest to the line, once each has at least two passes; null before.</summary>
         public string AbBest()
         {
             var sum = CPassTracker.Summary(AbPasses.Select(p => new PassResult { Method = BaseMethod(p.Method), RmsCm = p.RmsCm, MaxCm = p.MaxCm, LengthM = p.LengthM, When = p.When }));

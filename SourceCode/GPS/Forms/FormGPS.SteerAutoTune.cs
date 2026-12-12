@@ -29,6 +29,10 @@ namespace AgOpenGPS
 
         private bool autoTuneFailed;
 
+        // Smart WAS learns the sensor's zero only while the tractor really drives straight
+        private readonly CStraightPath smartWasPath = new CStraightPath();
+        private bool SmartWasMayLearn => !autoTuneFailed && smartWasPath.Straight;
+
         // the angle last sent to the module (degrees); NaN until the first one
         private double steerAimDeg = double.NaN;
 
@@ -70,12 +74,15 @@ namespace AgOpenGPS
             // a steer module that answers (or the simulator): without one the wheel angle is frozen, not the steering's
             bool moduleAnswers = timerSim.Enabled || steerModuleConnectedCounter <= 30;
             bool steering = (isBtnAutoSteerOn || routeSteerActive) && !vehicle.isInFreeDriveMode && !isReverse && moduleAnswers;
+            smartWasPath.Add(pivotAxlePos.easting, pivotAxlePos.northing, fixHeading,
+                steering && !yt.isYouTurnTriggered && !ct.isContourBtnOn && avgSpeed > 2);
             // the module aims at the angle sent to it (the sensor's linearity, the dead-time lead and pit mode taken
             // in): that is what its reading follows. The one sent on the last fix: the tuners run before this fix's
             // angle is made, and the wheels answer what was sent already.
             double sentDeg = SteerAimDeg();
             // with a separate fast Kp, the plain Kp is tuned only on the slow side
-            bool slowSide = Properties.VehicleSettings.Default.setAS_KpFast <= 0 || avgSpeed <= 10;
+            // (only where the slow Kp alone is sent: between the two speeds it is a blend of both)
+            bool slowSide = Properties.VehicleSettings.Default.setAS_KpFast <= 0 || avgSpeed <= CSpeedGain.SlowKmh;
             motorTune.AddSample(secondsSinceStart, sentDeg, mc.actualSteerAngleDegrees, avgSpeed, steering && slowSide);
             deadZoneTune.AddSample(secondsSinceStart, sentDeg, mc.actualSteerAngleDegrees, vehicle.isInDeadZone, avgSpeed, steering);
 

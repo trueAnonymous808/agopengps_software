@@ -483,7 +483,7 @@ namespace AgOpenGPS
         {
             lblTramWidthUnits.Text = mf.unitsInCm;
 
-            nudTramWidth.Value = (int)(Math.Abs(Properties.Settings.Default.setTram_tramWidth) * mf.m2InchOrCm);
+            nudTramWidth.Value = (int)Math.Round(Math.Abs(Properties.Settings.Default.setTram_tramWidth) * mf.m2InchOrCm);
             chkBoxOverrideTramControlPos.Checked = Properties.ToolSettings.Default.setTool_isTramOuterInverted;
             cboxDisplayTramControl.Checked = Properties.ToolSettings.Default.setTool_isDisplayTramControl;
         }

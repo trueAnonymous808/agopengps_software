@@ -1,5 +1,6 @@
-using AgLibrary.Logging;
+﻿using AgLibrary.Logging;
 using System;
+using System.Collections.Generic;
 using System.IO;
 
 namespace AgOpenGPS
@@ -30,21 +31,32 @@ namespace AgOpenGPS
 
         public static string RecordingsFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "AgOpenGPS", "Recordings");
 
-        // every fix, before the guidance: the raw sensors and the angles asked (while moving)
+        /// <summary>
+        /// The simulator's runs, apart from the tractor's (nothing learns from them, the support file leaves them out):
+        /// to look at a simulated job afterwards - the route followed, the turns, when the sections switched.
+        /// </summary>
+        public static string SimRecordingsFolder => Path.Combine(RecordingsFolder, "Simulator");
+
+        // every fix, before the guidance: the raw sensors and the angles asked (while moving); the simulator's runs
+        // always while a field is open (into their own folder), the tractor's when the recorder is switched on
         private void RecordFix()
         {
-            // (the simulator is not recorded: a recording is for learning from the real tractor)
-            if (!RecorderOn || avgSpeed < 0.5 || secondsSinceStart < recorderRetryS || timerSim.Enabled)
+            bool sim = timerSim.Enabled;
+            // a simulated job's file ends with the job (the next job, its own file)
+            if (sim && !isJobStarted && recorder.Recording && recorder.Folder == SimRecordingsFolder) recorder.Stop();
+            if (!(sim ? isJobStarted : RecorderOn) || avgSpeed < 0.5 || secondsSinceStart < recorderRetryS)
                 return;
             try
             {
+                string folder = sim ? SimRecordingsFolder : RecordingsFolder;
+                if (recorder.Recording && recorder.Folder != folder) recorder.Stop();   // the simulator switched on or off
                 if (!recorder.Recording)
                 {
-                    recorder.Start(RecordingsFolder);
+                    recorder.Start(folder, sim ? "sim_" : "");
                     RecorderError = "";
                 }
                 bool dual = headingFromSource == "Dual";
-                recorder.Write(new DriveRecord
+                DriveRecord rec = new DriveRecord
                 {
                     T = secondsSinceStart,
                     East = pivotAxlePos.easting,
@@ -66,7 +78,9 @@ namespace AgOpenGPS
                     Method = PassMethodName,
                     WheelbaseM = ModelWheelbaseM,
                     ImuYawRateDegS = imuSummary.Fresh(secondsSinceStart) ? imuSummary.YawRateDegS : double.NaN
-                });
+                };
+                RecordTool(rec);
+                recorder.Write(rec);
             }
             catch (Exception ex)
             {
@@ -82,10 +96,39 @@ namespace AgOpenGPS
         // ---- learning on the field, the implement kept on the line ----
 
         public readonly CFieldLearning fieldLearning = new CFieldLearning();
-        public readonly CImplementKeeper implementKeeper = new CImplementKeeper();
         private string learningField = "";
         private double learningSavedS = -1e9, guidanceShiftM, rawPivotE, rawPivotN, rawHeading, shiftE, shiftN;
-        private int offLineSign = 1;
+
+        // the trailed implement on the line: the shift now (eased in), its curve and slope parts, for the window
+        private double implementShiftM, implementShiftT = double.NaN;
+        public double ImplementCurveShiftM { get; private set; }
+        public double ImplementSlopeShiftM { get; private set; }
+
+        /// <summary>The trailed implement's slide downhill as measured (cm per degree of roll), per implement.</summary>
+        public double SlopeSlideCmPerDeg => Math.Max(0, Math.Min(30, Properties.ToolSettings.Default.setTool_SlopeSlideCmPerDeg));
+
+        public void SetSlopeSlide(double cmPerDeg)
+        {
+            Properties.ToolSettings.Default.setTool_SlopeSlideCmPerDeg = Math.Round(Math.Max(0, Math.Min(30, cmPerDeg)), 1);
+            if (!isEasyDriveMode) Properties.ToolSettings.Default.Save();
+            Log.EventWriter("Trailed implement's slide on slopes: " + SlopeSlideCmPerDeg.ToString("0.0") + " cm per degree");
+        }
+
+        /// <summary>How far the tractor runs beside the line now for the implement to be on it (m, + left).</summary>
+        public double ImplementShiftM => implementShiftM;
+
+        /// <summary>
+        /// The distance off the line to show (mm, as guidanceLineDistanceOff): the guidance measured a position moved
+        /// sideways (learning on the field, the implement) - without that shift it is the tractor's real distance;
+        /// while the implement is kept on the line, the implement's: the tractor's plus where the implement runs
+        /// beside it (what the tractor should be beside the line for the implement to be on it, now).
+        /// </summary>
+        public double DisplayDistanceOffMm()
+        {
+            if (guidanceLineDistanceOff == 32000 || guidanceLineDistanceOff == 32020) return guidanceLineDistanceOff;
+            double implementBeside = ImplementCurveShiftM + ImplementSlopeShiftM;   // 0 unless kept on the line now
+            return guidanceLineDistanceOff - (guidanceShiftM - implementBeside) * 1000;
+        }
 
         public bool FieldLearningOn => Properties.Settings.Default.setFieldLearn_On;
         public bool ImplementKeeperOn => Properties.Settings.Default.setImplementKeep_On;
@@ -101,7 +144,7 @@ namespace AgOpenGPS
         {
             Properties.Settings.Default.setImplementKeep_On = on;
             Properties.Settings.Default.Save();
-            if (!on) implementKeeper.Reset();
+            // switched off: the shift eases out as it eased in (UpdateImplementShift), the line never jumps sideways
             Log.EventWriter("Trailed implement kept on the line " + (on ? "on" : "off"));
         }
 
@@ -137,7 +180,7 @@ namespace AgOpenGPS
                 try { fieldLearning.Save(learningField); } catch (Exception) { }
             }
             learningField = field;
-            implementKeeper.Reset();
+            implementShiftM = 0;
             try { fieldLearning.Load(field); }
             catch (Exception ex) { fieldLearning.Clear(); Log.EventWriter("Learning on the field not read: " + ex.Message); }
         }
@@ -158,7 +201,10 @@ namespace AgOpenGPS
             {
                 FollowLearningField();
                 if (secondsSinceStart - learningSavedS > 120) { learningSavedS = secondsSinceStart; SaveFieldLearning(); }
-                if (!HoldingLine || (!FieldLearningOn && !ImplementKeeperOn)) return;
+                UpdateImplementShift();
+                // (a shift still easing out after the implement switch went off is applied too)
+                bool implementShifting = tool.isToolTrailing && (ImplementKeeperOn || implementShiftM != 0);
+                if (!HoldingLine || (!FieldLearningOn && !implementShifting)) return;
 
                 double shift = 0;
                 if (FieldLearningOn)
@@ -167,8 +213,8 @@ namespace AgOpenGPS
                     double ahead = Math.Max(1, avgSpeed / 3.6 * (SteerDeadTimeS + 0.5));
                     shift += fieldLearning.ShiftAt(rawPivotE + Math.Sin(rawHeading) * ahead, rawPivotN + Math.Cos(rawHeading) * ahead, rawHeading);
                 }
-                if (ImplementKeeperOn && tool.isToolTrailing) shift += implementKeeper.Shift(LineSameWay);
-                shift = Math.Max(-1.2, Math.Min(1.2, shift));
+                if (implementShifting) shift += implementShiftM;
+                shift = Math.Max(-2.5, Math.Min(2.5, shift));
                 if (Math.Abs(shift) < 1e-4) return;
 
                 // moved right: the guidance steers it back left, so the tractor really runs that much left
@@ -198,65 +244,72 @@ namespace AgOpenGPS
             steerAxlePos.northing -= shiftN;
         }
 
-        // every fix, after the guidance: what learning and the implement take from it
+        // every fix, after the guidance: what learning on the field takes from it
         private void LearnFromFix(double offLineM, bool rtkOnLine)
         {
-            if (!HoldingLine)
-            {
-                implementKeeper.Pause();
-                return;
-            }
+            if (!HoldingLine) return;
             // the guidance measured the moved position: the real distance off the line is without the shift
             double realOff = offLineM - guidanceShiftM;
             if (FieldLearningOn && rtkOnLine) fieldLearning.Learn(rawPivotE, rawPivotN, rawHeading, realOff);
-
-            if (ImplementKeeperOn && tool.isToolTrailing && rtkOnLine)
-            {
-                // the guidance's sign for "right of the line", checked on the pivot (to measure the implement the same way)
-                double pivotOff = SignedOffTrack(rawPivotE, rawPivotN);
-                if (!double.IsNaN(pivotOff) && Math.Abs(realOff) > 0.03 && Math.Abs(pivotOff) > 0.03)
-                    offLineSign = Math.Sign(pivotOff) == Math.Sign(realOff) ? 1 : -1;
-                double toolOff = SignedOffTrack(toolPos.easting, toolPos.northing) * offLineSign;
-                implementKeeper.Update(secondsSinceStart, LineSameWay, toolOff);
-            }
         }
 
-        // a point's distance off the current line (m), the AB line's or the curve's nearest stretch
-        private double SignedOffTrack(double east, double north)
+        // ---- the trailed implement on the line (no GPS on it) ----
+
+        // every fix: how far the tractor runs beside the line for the implement to be on it - in curves wider by what
+        // the implement cuts inside (worked out from the hitch lengths), on slopes uphill by the slide measured. Eased in
+        // (no jerk at the start of a curve), back to nothing off the line.
+        private void UpdateImplementShift()
         {
-            if (trk.idx < 0) return double.NaN;
-            vec3 a, b;
-            if (trk.gArr[trk.idx].mode == TrackMode.AB)
+            double t = secondsSinceStart;
+            double dt = double.IsNaN(implementShiftT) ? 0.1 : Math.Max(0, Math.Min(0.5, t - implementShiftT));
+            implementShiftT = t;
+            double target = 0;
+            ImplementCurveShiftM = ImplementSlopeShiftM = 0;
+            if (ImplementKeeperOn && tool.isToolTrailing && HoldingLine)
             {
-                a = ABLine.currentLinePtA;
-                b = ABLine.currentLinePtB;
+                double h = Math.Abs(tool.GetHitchLengthFromVehiclePivot());
+                double tank = tool.isToolTBT ? Math.Abs(tool.tankTrailingHitchLength) : 0;
+                double toolL = Math.Abs(tool.trailingHitchLength), d = Math.Abs(tool.trailingToolToPivotLength);
+                double k2 = CTrailedImplement.RadiusTerm(h, tank, toolL, d);
+                // the line's curvature where the implement is: from it (the trailing behind) to a little ahead
+                double curvature = LineCurvatureNear(h + tank + toolL + d, 2 + avgSpeed / 3.6 * 0.5);
+                ImplementCurveShiftM = double.IsNaN(curvature) ? 0 : CTrailedImplement.CurveShiftM(curvature, k2);
+                ImplementSlopeShiftM = ahrs.imuRoll != 88888 ? CTrailedImplement.SlopeShiftM(ahrs.imuRoll, SlopeSlideCmPerDeg) : 0;
+                target = ImplementCurveShiftM + ImplementSlopeShiftM;
             }
-            else
+            double step = CTrailedImplement.ShiftRateMs * dt;
+            implementShiftM += Math.Max(-step, Math.Min(step, target - implementShiftM));
+        }
+
+        // the mean curvature of the line being driven (1/m, + turning right), from behindM behind the tractor to aheadM
+        // ahead of it; 0 on an AB line, NaN when not known
+        private double LineCurvatureNear(double behindM, double aheadM)
+        {
+            if (trk.idx < 0 || trk.gArr[trk.idx].mode == TrackMode.AB) return 0;
+            var list = curve.curList;
+            if (list == null || list.Count < 3) return double.NaN;
+            int at = Math.Max(0, Math.Min(list.Count - 1, curve.currentLocationIndex));
+            // the points around the tractor, in the driving order
+            int from = Math.Max(0, at - 400), to = Math.Min(list.Count - 1, at + 400);
+            var pts = new List<vec2>(to - from + 1);
+            for (int i = from; i <= to; i++) pts.Add(new vec2(list[i].easting, list[i].northing));
+            int idx = at - from;
+            if (!curve.isHeadingSameWay)
             {
-                var list = curve.curList;
-                if (list == null || list.Count < 2) return double.NaN;
-                int best = -1;
-                double bestD = double.MaxValue;
-                int from = Math.Max(0, curve.currentLocationIndex - 200), to = Math.Min(list.Count - 2, curve.currentLocationIndex + 200);
-                for (int i = from; i <= to; i++)
-                {
-                    double dx = list[i + 1].easting - list[i].easting, dn = list[i + 1].northing - list[i].northing;
-                    double len2 = dx * dx + dn * dn;
-                    if (len2 < 1e-9) continue;
-                    double u = Math.Max(0, Math.Min(1, ((east - list[i].easting) * dx + (north - list[i].northing) * dn) / len2));
-                    double pe = list[i].easting + u * dx - east, pn = list[i].northing + u * dn - north;
-                    double d = pe * pe + pn * pn;
-                    if (d < bestD) { bestD = d; best = i; }
-                }
-                if (best < 0) return double.NaN;
-                a = list[best];
-                b = list[best + 1];
+                pts.Reverse();
+                idx = pts.Count - 1 - idx;
             }
-            double ddx = b.easting - a.easting, ddy = b.northing - a.northing;
-            double l = Math.Sqrt(ddx * ddx + ddy * ddy);
-            if (l < 1e-6) return double.NaN;
-            double off = (ddy * east - ddx * north + b.easting * a.northing - b.northing * a.easting) / l;
-            return LineSameWay ? off : -off;
+            return CTrailedImplement.MeanCurvature(pts, idx, behindM, aheadM);
+        }
+
+        // the implement's part of a drive record: which sections are on and where the implement is
+        private void RecordTool(DriveRecord rec)
+        {
+            var on = new System.Text.StringBuilder(tool.numOfSections);
+            for (int j = 0; j < tool.numOfSections; j++) on.Append(section[j].isSectionOn ? '1' : '0');
+            rec.Sections = on.ToString();
+            rec.ToolEast = toolPos.easting;
+            rec.ToolNorth = toolPos.northing;
         }
     }
 }

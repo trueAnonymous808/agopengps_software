@@ -7661,4 +7661,553 @@ Backup: {1}</value>
   <data name="UiS_2051" xml:space="preserve">
     <value>O método de direção muda após cada passagem: pure pursuit, adaptativo, MPC, LQR, híbrido. A afinação totalmente automática espera entretanto.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>curva</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>declive</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Deslize em declive</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>inclinação agora</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>A alfaia na linha, não o trator: nas curvas o trator vai mais por fora o que a alfaia corta para dentro, calculado pelos comprimentos de engate; em declive mais acima o deslize medido abaixo.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Planeador de parcela</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>versão posterior</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Passagens de cabeceira</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Margem</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>a alfaia</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>o trator</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>Como linhas + viragem automática</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>Como rota completa</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Remover o plano</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>Plano removido</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>É necessário um limite da parcela</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>viragens</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>trabalhado</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>Plano aplicado</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Lavoura (charrua reversível)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Lavoura (charrua convencional)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Mobilização do solo</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Sementeira</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>Pulverização</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Ceifa</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>A parcela é demasiado estreita para a sua cabeceira</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Os obstáculos serão planeados numa versão posterior</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Colheita</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>Trabalho</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Definições</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Salto</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Largura da faixa</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Linha de tráfego a cada</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>nenhuma</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>anti-horário</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>horário</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Voltas de abertura</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Partes</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>Tempo a 10 km/h</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Usar como rota completa (automática)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Colheitadeira</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Trator articulado</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>rebocado</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>à frente</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>atrás</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>raio de viragem</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>Nas linhas de tráfego do plano de sementeira</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>Sem linhas de tráfego planeadas: passagens à largura do pulverizador</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>rota completa</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>voltas</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>obstáculos</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Rota pronta: vá ao início e prima Iniciar no mapa</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>A aguardar</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Concluído</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Próxima volta</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>A virar</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Rota completa</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Aproxime-se da rota, no seu sentido</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>Em pausa</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>Rota completa parada</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>A rota está concluída</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>demasiado rápido para dirigir</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>As voltas precisam de mais passagens de cabeceira</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Um obstáculo está demasiado perto da borda ou de outro obstáculo</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Reta</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>Ao longo da borda</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Forma das passagens</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Deixado de fora (sem espaço para virar ali)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Reproduzir a rota</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Campo inteiro</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Comprimento da rota</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>passagens e voltas; a cabeceira é sua</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>tudo: passagens, voltas e cabeceira</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Deslocações</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Linhas de tráfego</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Ligue a direção para a seguir</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Levantar</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>Baixar</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Semiautomático</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Linhas de largura total nas extremidades (aí manobras tu)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Manobra tu para a linha seguinte e depois liga a direção</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Borda</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>Este plano não tem linhas nas extremidades</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Borda: as linhas das extremidades como linhas AB - o botão de direção segue-as</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Usar o plano</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>Linha AB, linha de cabeceira nas extremidades, a manobra em U do programa</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>Plano em uso: entre numa linha e depois ligue a manobra em U e a direção</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Linha de cabeceira</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Curvas suaves</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>O implemento permanece dentro do limite</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>A direção entra e sai suavemente de cada arco da curva, o mais rápido que conseguir acompanhar.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Cada curva começa mais cedo para que os cantos externos do implemento mantenham a distância definida em relação ao limite.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>Curvas antecipadas por causa do implemento:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>Não utilizado com manobras em K</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>O apero pode ultrapassar o limite nesta curva:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Pré-visualização da manobra com a alfaia</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>O percurso da alfaia é desenhado antes de cada manobra: verde cabe, amarelo cabe após uma alteração, vermelho não cabe.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Contagem decrescente e aviso de velocidade</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>A distância à manobra muda de cor; se for demasiado rápido para a manobra planeada, é avisado e a manobra é planeada de novo.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Outra manobra quando uma não cabe</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Se uma manobra não couber, tenta-se a outra forma e depois mais uma linha saltada.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Apenas manobras em U (sem ómega)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>Nenhuma manobra em U cabe, usado ómega</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>A manobra não coube, linhas adicionais saltadas:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>Faixa de retornos em U nas pontas do campo</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Antes de cada retorno em U, as secções desligam-se numa linha reta e voltam a ligar-se na mesma linha depois. A faixa tem um número inteiro de larguras de trabalho de profundidade, por isso, ao contornar depois o campo, fica preenchida sem falhas nem sobreposições.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Que profundidade</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>O primeiro retorno em U fixa a profundidade: de onde sai da linha, arredondada para cima a larguras de trabalho inteiras. Depois fica assim: os retornos seguintes são planeados tão devagar que começam dentro da faixa, e se andar mais depressa, é avisado para abrandar. Ficam só as pontas do campo; as passagens ao longo dos lados fazem-se como habitualmente.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Requer um limite do campo</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>O campo tem a sua própria cabeceira: é ela que comuta as secções</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>A profundidade fixa-se no primeiro retorno em U</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Profundidade da faixa:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Definir de novo</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Secções no limite do campo</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>Uma secção parcialmente fora do limite fica ligada enquanto pelo menos metade estiver dentro, para não ficar uma faixa por trabalhar junto ao limite. Desligado: desliga-se assim que uma ponta fica fora.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Passagem da faixa</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Linhas para trabalhar a faixa</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>Uma linha ao longo de cada ponta do campo. A primeira passagem tem a margem da alfaia no limite, e as passagens inteiras preenchem a faixa exatamente até à linha de corte.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Criar linhas</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Linhas criadas:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Ainda sem faixa</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>Partes da faixa</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Retornos seguintes mais lentos</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Distância à linha de corte</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Linha de corte no mapa</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>Manobra em K com marcha-atrás (montado)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>Manobra em K: marcha-atrás após o arco</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Omega só para o lado do campo</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Direção</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Outra direção</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>Faixa de retornos em U</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Manobra</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Ómega</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Plano do campo</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>Não durante um retorno em U</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>Plano em uso: coloque-se na linha, depois ligue o retorno em U e a direção</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>A primeira passagem tem a margem da alfaia no limite, do seu lado. Depois os retornos em U do próprio programa para a linha seguinte (saltar 0) e a faixa de retornos em U nas pontas do campo, trabalhada à volta do campo no fim.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Passagem lateral</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Passagens laterais</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Passagens laterais para depois</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>As passagens laterais e a faixa de retornos em U ficam para o fim e são trabalhadas à volta do campo. Entretanto, os retornos em U do próprio programa para a linha seguinte (saltar 0), começando do seu lado.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>Nenhum limite reto do campo encontrado</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Em volta</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Blocos (só retornos)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Lados escolhidos</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Só as pontas</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Pontas do campo sem cabeceira: os retornos não cabem lá</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Passagem de cabeceira</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Última passagem estreita</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Próxima passagem (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>Sem fix RTK: o plano está feito, mas conduza com RTK</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Nenhum plano cabe neste campo com estas definições</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Abra primeiro um campo</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>As passagens terminam em lados sem faixa de retorno: use a cabeceira em volta</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>As passagens terminam em lados sem cabeceira: não há espaço para virar</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>A planear...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Defina o raio de retorno (Definições de retorno)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Defina a largura do alfaia (Definições, Alfaia)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Algumas passagens estão cortadas em duas (canto interior ou obstáculo)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Alguns retornos não cabem: faça-os à mão ou escolha outra direção</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Alguns retornos saem do campo (canto interior): faça-os à mão</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Lado de início</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Toque num lado do campo: cabeceira nele ou não</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Toque num lado do campo: passagens ao longo dele</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>Os blocos não chegam às últimas passagens: faça-as à mão</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>Os blocos precisam de um salto maior do que o programa tem: use a próxima passagem</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>O campo é demasiado pequeno para este plano</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>A cabeceira é mais estreita do que os retornos precisam: começam antes da sua linha</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>A cabeceira é demasiado larga para este campo</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>O plano guardado era para outra largura da alfaia: replaneado para esta</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Este plano não pode ser usado</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>Retorno</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Só retornos: a próxima passagem está demasiado perto para um retorno - use os blocos</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>As pontas de passagem muito curtas nos cantos são omitidas: trabalhe-as com a cabeceira</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Ordem de trabalho</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>ao longo de um lado</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>não cabem</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>lado oposto</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>cabem</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>ómega de um lado</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>passagens laterais</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>salto</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>lado de início</value>
+  </data>
 </root>

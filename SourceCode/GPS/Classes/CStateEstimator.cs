@@ -52,6 +52,17 @@ namespace AgOpenGPS
             updates = 0;
         }
 
+        /// <summary>
+        /// The steer angle sensor changed (its zero, scale or linearity): the offset learnt belongs to the old one. It is
+        /// learnt again as at the start - not Ready meanwhile, so MPC and LQR take their own quick learning instead.
+        /// </summary>
+        public void ForgetSteerOffset()
+        {
+            if (!Started) return;
+            for (int i = 0; i < Count; i++) P[i, SteerOff] = P[SteerOff, i] = 0;
+            P[SteerOff, SteerOff] = Rad(3) * Rad(3);
+        }
+
         public struct Inputs
         {
             public double T;                // time (s)

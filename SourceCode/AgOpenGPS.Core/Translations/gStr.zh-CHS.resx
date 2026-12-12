@@ -7659,4 +7659,553 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2051" xml:space="preserve">
     <value>转向方法在每个作业行后切换: pure pursuit、自适应、MPC、LQR、混合。在此期间全自动调节等待。</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>弯道</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>坡地</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>坡地侧滑</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>当前侧倾</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>让农具而不是拖拉机保持在线上: 在弯道中, 拖拉机按农具向内切的量向外侧行驶 (由牵引长度计算); 在坡地上按下方测得的侧滑量向上坡方向行驶。</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>田块规划器</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>后续版本</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>地头趟数</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>余量</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>农具</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>拖拉机</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>作为路线 + 自动掉头使用</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>作为完整路径使用</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>删除规划</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>规划已删除</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>需要田块边界</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>掉头</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>已作业</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>规划已应用</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>耕地 (翻转犁)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>耕地 (普通犁)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>整地</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>播种</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>喷药</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>割草</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>田块太窄, 放不下地头</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>障碍物将在后续版本中规划</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>收获</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>作业</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>跳行</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>畦宽</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>每隔几行设作业道</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>逆时针</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>顺时针</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>开边圈数</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>区块</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>10 km/h 所需时间</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>用作完整路线（自动）</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>联合收割机</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>铰接式拖拉机</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>牵引式</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>前置</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>后置</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>转弯半径</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>沿播种计划的作业道</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>未规划作业道：按喷雾机宽度作业</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>完整路线</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>圈</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>障碍物</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>路线已就绪：开到起点并在地图上按开始</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>等待中</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>下一个掉头</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>正在掉头</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>完整路线</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>沿路线方向靠近路线</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>已暂停</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>完整路线已停止</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>路线已完成</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>速度太快，无法转向</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>掉头需要更多地头行</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>障碍物离边缘或其他障碍物太近</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>直线</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>沿边缘</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>作业行形状</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>已略过（那里没有掉头空间）</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>播放路线</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>整块田</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>路线长度</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>作业行和掉头；地头由您负责</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>全部：作业行、掉头和地头</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>转移</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>作业道</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>打开转向开始行驶</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>提升</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>下降</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>半自动</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>两端全宽作业线（在那里由你掉头）</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>请自行掉头到下一条线，然后开启转向</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>边缘</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>此规划两端没有作业线</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>边缘：两端作业线作为AB线 - 转向按钮沿其转向</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>使用规划</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>AB线、两端的地头线、程序自带的U形掉头</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>规划已启用：先驶上一条线，然后打开U形掉头和自动转向</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>地头线</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>平滑掉头</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>农具保持在边界以内</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>转向在每个掉头弧的进出处平缓过渡,速度以转向能跟上的最快程度为限。</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>每次掉头提前开始，使农具的外侧边角与边界保持设定的距离。</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>为农具提前开始的掉头:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>K形掉头时不使用</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>本次掉头中农具可能越过边界:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>带农具的掉头预览</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>每次掉头前会绘制农具的路径：绿色表示可容纳，黄色表示修改后可容纳，红色表示无法容纳。</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>倒计时与速度警告</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>到掉头点的距离会变色；当您相对于计划的掉头速度过快时会收到警告，并重新规划掉头。</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>一种掉头不适用时改用另一种</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>如果某种掉头无法容纳，会尝试另一种形状，然后再多跳过一行。</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>仅 U 形掉头（不使用 omega）</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>没有适合的 U 形掉头，已使用 omega</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>掉头无法容纳，已额外跳过行：</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>田块两端的 U 形掉头带</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>每次 U 形掉头前，分段在一条直线处关闭，掉头后在同一条线处重新开启。该带的深度是作业幅宽的整数倍，因此之后绕田块作业时可以无缝隙、无重叠地填满。</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>多深</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>第一次 U 形掉头决定深度：从其离开行线的位置起，向上取整为整数个作业幅宽。此后保持不变：之后的掉头会规划得足够慢，以便在该带内开始，如果开得更快，会提示您减速。只保留田块两端；沿两侧的作业行照常作业。</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>需要田块边界</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>该田块有自己的地头，由它来切换分段</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>深度在第一次 U 形掉头时确定</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>带深度：</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>重新设定</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>田块边界处的分段</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>部分超出边界的分段，只要至少有一半在边界内就保持开启，这样边界处不会留下未作业的条带。关闭：只要有一端超出边界就关闭。</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>带作业行</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>作业该带的线路</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>田块每一端各一条线。第一次作业行时农具边缘位于边界上，整数个作业行恰好填满该带，直至关闭线。</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>生成线路</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>已生成线路：</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>尚无带</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>带的各部分</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>之后的掉头放慢</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>到关闭线的距离</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>地图上的关闭线</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>带倒车的 K 形掉头（悬挂式）</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>K 形掉头：走完弧线后请倒车</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>欧米伽仅朝田块一侧</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>方向</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>另一方向</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>U 形掉头带</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>掉头</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>欧米伽</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>田块计划</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>U 形掉头时不可用</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>计划使用中：驶上该线，然后开启 U 形掉头和转向</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>第一次作业行时农具边缘位于边界上，在你这一侧。然后是程序自带的 U 形掉头进入下一条线（跳过 0），以及田块两端的 U 形掉头带，最后绕田块一周作业。</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>侧边作业行</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>侧边作业行</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>留待之后的侧边作业行</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>侧边作业行和 U 形掉头带留到最后，绕田块一周作业。期间由程序自带的 U 形掉头进入下一条线（跳过 0），从你这一侧开始。</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>未找到笔直的田块边界</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>全周</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>分块（仅掉头）</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>所选边</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>仅两端</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>没有地头的地块端：那里放不下掉头</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>地头作业</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>狭窄的最后一趟</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>下一趟 (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>无 RTK 固定解：计划已生成，但请使用 RTK 作业</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>按这些设置，没有计划能适配这块地</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>请先打开地块</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>作业趟在没有掉头带的边结束：请使用环绕地头</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>作业趟在没有地头的边结束：那里没有掉头空间</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>正在规划...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>设置掉头半径（掉头设置）</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>设置农具幅宽（设置，农具）</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>部分作业趟被一分为二（内角或障碍物）</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>部分掉头放不下：请手动驾驶，或选择其他方向</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>部分掉头通向地块外（内角）：请手动驾驶</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>起始边</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>点击地块的一条边：该边是否设地头</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>点击地块的一条边：沿该边的作业趟</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>分块够不到最后几趟：请手动驾驶</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>分块需要的跳过数超出程序能力：请使用下一趟</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>地块对该计划来说太小</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>地头比掉头所需的窄：掉头在其线之前开始</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>地头对这块地来说太宽</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>已保存的计划针对另一种农具幅宽：已为当前幅宽重新规划</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>此计划无法使用</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>掉头</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>仅掉头：下一趟离掉头太近 - 请使用分块</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>尖角处极短的作业趟末端会被省略：请用地头作业</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>作业顺序</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>沿一条边</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>放不下</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>对侧边</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>放得下</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>单侧欧米伽</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>侧边作业趟</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>跳过</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>起始边</value>
+  </data>
 </root>

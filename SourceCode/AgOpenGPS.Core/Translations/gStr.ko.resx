@@ -7657,4 +7657,553 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_2051" xml:space="preserve">
     <value>조향 방식은 주행마다 바뀝니다: pure pursuit, 적응형, MPC, LQR, 하이브리드. 그동안 완전 자동 조정은 기다립니다.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>커브</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>경사</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>경사지 미끄러짐</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>현재 기울기</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>트랙터가 아니라 작업기를 라인 위에: 커브에서는 작업기가 안쪽으로 파고드는 만큼 트랙터가 바깥쪽으로 갑니다 (견인 길이로 계산). 경사지에서는 아래에서 측정한 미끄러짐만큼 위쪽으로 갑니다.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>필드 계획기</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>이후 버전</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>머리땅 패스 수</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>여유</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>작업기</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>트랙터</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>라인 + 자동 회전으로 사용</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>전체 경로로 사용</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>계획 삭제</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>계획이 삭제됨</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>필드 경계가 필요합니다</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>회전</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>작업됨</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>계획이 적용됨</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>쟁기질 (리버서블 쟁기)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>쟁기질 (일반 쟁기)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>경운</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>파종</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>방제</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>예초</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>필드가 머리땅에 비해 너무 좁습니다</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>장애물은 이후 버전에서 계획됩니다</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>수확</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>작업</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>설정</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>건너뛰기</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>구획 폭</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>트램라인 간격</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>반시계 방향</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>시계 방향</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>시작 바퀴</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>구역</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>10 km/h 기준 시간</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>전체 경로로 사용 (자동)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>콤바인</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>굴절식 트랙터</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>견인식</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>앞</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>뒤</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>회전 반경</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>파종 계획의 트램라인 위</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>트램라인 계획 없음: 살포기 폭으로 주행</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>전체 경로</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>바퀴</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>장애물</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>경로 준비 완료: 시작 지점으로 이동하여 지도에서 시작을 누르세요</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>대기 중</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>완료</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>다음 회전</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>회전 중</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>전체 경로</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>경로 방향으로 경로에 더 가까이 이동하세요</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>일시 정지</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>전체 경로 중지됨</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>경로가 완료되었습니다</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>조향하기에 너무 빠름</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>회전에 더 많은 두렁 주행이 필요합니다</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>장애물이 가장자리나 다른 장애물에 너무 가깝습니다</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>직선</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>가장자리를 따라</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>주행 모양</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>제외됨 (그곳에는 회전할 공간이 없음)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>경로 재생</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>전체 필드</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>경로 길이</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>주행과 회전; 두렁은 직접</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>전부: 주행, 회전, 두렁</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>이동</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>트램라인</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>조향을 켜서 주행하세요</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>올리기</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>내리기</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>반자동</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>양 끝에 전체 폭 라인 (거기서는 직접 회전)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>다음 라인으로 직접 회전한 후 조향을 켜세요</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>가장자리</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>이 계획에는 양 끝 라인이 없습니다</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>가장자리: 끝 라인을 AB 라인으로 - 조향 버튼이 따라갑니다</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>계획 사용</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>AB 라인, 양 끝의 머리땅 라인, 프로그램 자체 U턴</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>계획 사용 중: 라인에 올라선 다음 U턴과 조향을 켜세요</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>머리땅 라인</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>부드러운 회전</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>작업기가 경계 안에 머뭅니다</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>조향이 따라갈 수 있는 한 최대한 빠르게 모든 선회 호에 부드럽게 진입하고 빠져나옵니다.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>작업기의 바깥쪽 모서리가 경계로부터 설정한 거리를 유지하도록 각 선회를 더 일찍 시작합니다.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>작업기를 위해 선회를 앞당김:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>K턴에서는 사용되지 않음</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>이번 회전에서 작업기가 경계를 넘을 수 있습니다:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>작업기를 고려한 선회 미리보기</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>각 선회 전에 작업기의 경로가 표시됩니다: 녹색은 들어맞음, 노란색은 변경 후 들어맞음, 빨간색은 들어맞지 않음.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>카운트다운 및 속도 경고</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>선회까지의 거리에 따라 색이 바뀝니다. 계획된 선회에 비해 너무 빠르면 경고가 표시되고 선회가 다시 계획됩니다.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>하나가 맞지 않을 때 다른 선회</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>선회가 맞지 않으면 다른 형태를 시도하고, 그다음 한 줄을 더 건너뜁니다.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>U턴만 사용(오메가 없음)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>맞는 U턴이 없어 오메가 사용</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>선회가 맞지 않아 추가 줄을 건너뜀:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>밭 끝의 U턴 구간</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>각 U턴 전에 구간(섹션)이 직선상에서 꺼지고, U턴 후 같은 선에서 다시 켜집니다. 이 구간은 작업 폭의 정수 배이므로, 나중에 밭 둘레를 작업하면 틈이나 겹침 없이 채워집니다.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>폭이 얼마나</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>첫 번째 U턴이 폭을 정합니다. U턴이 주행선을 벗어나는 지점을 작업 폭의 정수 배로 올림합니다. 그 뒤로는 그대로 유지됩니다. 이후 U턴은 구간 안에서 시작하도록 충분히 느리게 계획되며, 더 빨리 달리면 속도를 줄이라고 알려 줍니다. 밭 끝만 남기고, 양옆의 작업 줄은 평소처럼 작업합니다.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>밭 경계가 필요합니다</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>이 밭에는 자체 두렁이 있어 그것이 섹션을 전환합니다</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>폭은 첫 U턴에서 정해집니다</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>구간 폭:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>다시 설정</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>밭 경계의 섹션</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>경계 밖으로 일부 나간 섹션은 절반 이상이 안쪽에 있는 동안 켜진 채로 유지되므로, 경계를 따라 작업하지 않은 띠가 남지 않습니다. 끔: 한쪽 끝이 밖으로 나가는 즉시 꺼집니다.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>구간 작업 줄</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>구간을 작업할 선</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>밭 끝마다 선 하나. 첫 번째 작업 줄은 작업기 가장자리가 경계에 놓이며, 전체 작업 줄이 구간을 끄는 선까지 정확히 채웁니다.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>선 만들기</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>만든 선:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>아직 구간 없음</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>구간 구성 요소</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>이후 턴 감속</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>끄는 선까지의 거리</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>지도의 끄는 선</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>K턴 후진 포함(장착식)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>K턴: 호 주행 후 후진하세요</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>오메가는 들판 쪽으로만</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>방향</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>다른 방향</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>U턴 구간</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>선회</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>오메가</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>밭 계획</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>U턴 주행 중에는 불가</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>계획 사용 중: 라인에 올라선 다음 U턴과 조향을 켜세요</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>첫 번째 작업 줄은 작업기 가장자리가 경계에 놓이며, 사용자 쪽입니다. 그다음 프로그램 자체의 U턴으로 다음 라인으로 이동(건너뛰기 0), 밭 끝의 U턴 구간은 마지막에 밭 둘레를 따라 작업합니다.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>측면 작업 줄</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>측면 작업 줄</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>나중에 할 측면 작업 줄</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>측면 작업 줄과 U턴 구간은 마지막으로 남겨 두었다가 밭 둘레를 따라 작업합니다. 그 사이에는 프로그램 자체의 U턴으로 다음 라인으로 이동(건너뛰기 0)하며, 사용자 쪽에서 시작합니다.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>직선 구역지정 없음</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>전체 둘레</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>블록 (유턴만)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>선택한 변</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>끝만</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>두렁 없는 필지 끝: 그곳에서는 회전이 들어가지 않습니다</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>두렁 주행</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>좁은 마지막 주행</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>다음 주행 (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>RTK Fix 없음: 계획은 만들어졌지만 RTK로 주행하세요</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>이 설정으로는 이 필지에 맞는 계획이 없습니다</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>먼저 필지를 여세요</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>주행이 회전 구역 없는 변에서 끝납니다: 전체 둘레 두렁을 사용하세요</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>주행이 두렁 없는 변에서 끝납니다: 그곳에는 회전할 공간이 없습니다</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>계획 중...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>유턴 반경 설정 (유턴 설정)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>작업기 폭 설정 (설정, 작업기)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>일부 주행이 둘로 끊겼습니다 (안쪽 모서리 또는 장애물)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>일부 회전이 들어가지 않습니다: 수동으로 주행하거나 다른 방향을 선택하세요</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>일부 회전이 필지 밖으로 나갑니다 (안쪽 모서리): 수동으로 주행하세요</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>시작 변</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>필지의 한 변을 누르세요: 그 변에 두렁을 둘지 여부</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>필지의 한 변을 누르세요: 그 변을 따른 주행</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>블록이 마지막 주행에 닿지 않습니다: 수동으로 주행하세요</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>블록에 프로그램이 가진 것보다 큰 건너뜀이 필요합니다: 다음 주행을 사용하세요</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>이 계획에는 필지가 너무 작습니다</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>두렁이 회전에 필요한 폭보다 좁습니다: 회전이 두렁 선보다 앞에서 시작됩니다</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>두렁이 이 필지에 너무 넓습니다</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>저장된 계획은 다른 작업기 폭용이었습니다: 이 폭으로 다시 계획했습니다</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>이 계획은 사용할 수 없습니다</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>유턴</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>유턴만: 다음 주행이 유턴하기에는 너무 가깝습니다 - 블록을 사용하세요</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>끝부분의 매우 짧은 주행 끝은 제외됩니다: 두렁으로 작업하세요</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>작업 순서</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>한 변을 따라</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>들어가지 않음</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>반대편 변</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>들어감</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>한쪽 오메가</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>측면 주행</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>건너뜀</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>시작 변</value>
+  </data>
 </root>

@@ -36,6 +36,9 @@ namespace AgOpenGPS
 
         public bool isMultiColoredSections, isSectionOffWhenOut;
 
+        // smart: a section on the boundary stays on while at least half of it is inside (its middle is inside)
+        public bool isSectionHalfIn;
+
         public double hitchLength;
 
         //how many individual sections
@@ -87,6 +90,7 @@ namespace AgOpenGPS
             turnOffDelay = Properties.ToolSettings.Default.setVehicle_toolOffDelay;
 
             isSectionOffWhenOut = Properties.ToolSettings.Default.setTool_isSectionOffWhenOut;
+            isSectionHalfIn = Properties.ToolSettings.Default.setTool_isSectionHalfIn;
 
             isSectionsNotZones = Properties.ToolSettings.Default.setTool_isSectionsNotZones;
 

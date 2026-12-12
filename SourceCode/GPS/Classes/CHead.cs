@@ -66,7 +66,7 @@ namespace AgOpenGPS
 
         public void WhereAreToolLookOnPoints()
         {
-            if (bndList.Count > 0 && bndList[0].hdLine.Count > 0)
+            if (bndList.Count > 0 && (bndList[0].hdLine.Count > 0 || IsTurnHeadlandActive))
             {
                 bool isLookRightIn = false;
 
@@ -98,6 +98,9 @@ namespace AgOpenGPS
 
         public bool IsPointInsideHeadArea(vec2 pt)
         {
+            // the U-turn strip in place of a headland: the worked part is the field without the strip
+            if (!isHeadlandOn && IsTurnHeadlandActive) return IsPointInsideFenceArea(pt) && !IsInTurnStrip(pt);
+
             //if inside outer boundary, then potentially add
             if (bndList[0].hdLine.IsPointInPolygon(pt))
             {
@@ -114,6 +117,14 @@ namespace AgOpenGPS
         }
         public void CheckHeadlandProximity()
         {
+            // the U-turn strip: the distance to its cut line along the line, no sound (the U-turn takes it from there)
+            if (!isHeadlandOn && IsTurnHeadlandActive)
+            {
+                HeadlandNearestPoint = null;
+                HeadlandDistance = TurnStripDistance();
+                return;
+            }
+
             if (!isHeadlandOn || bndList.Count == 0 || bndList[0].hdLine.Count < 2)
             {
                 HeadlandNearestPoint = null;

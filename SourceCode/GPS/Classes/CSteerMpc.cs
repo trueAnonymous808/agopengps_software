@@ -287,7 +287,8 @@ namespace AgOpenGPS
 
         public void Reset() => last = double.NaN;
 
-        public double Apply(double t, double deg, double maxRateDegS)
+        /// <param name="smoothNoise">The small wobbles smoothed too (the "smooth" switch); the speed limit holds always.</param>
+        public double Apply(double t, double deg, double maxRateDegS, bool smoothNoise = true)
         {
             if (double.IsNaN(last) || double.IsNaN(deg))
             {
@@ -298,7 +299,7 @@ namespace AgOpenGPS
             double dt = Math.Max(0, Math.Min(0.5, t - lastT));
             lastT = t;
             double change = deg - last;
-            if (Math.Abs(change) < NoiseDeg) change *= 0.5;
+            if (smoothNoise && Math.Abs(change) < NoiseDeg) change *= 0.5;
             if (!double.IsNaN(maxRateDegS) && maxRateDegS > 0 && dt > 0)
             {
                 double limit = Math.Max(0.05, maxRateDegS * 1.2 * dt);

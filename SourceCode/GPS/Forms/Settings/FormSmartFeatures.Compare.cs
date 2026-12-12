@@ -30,40 +30,38 @@ namespace AgOpenGPS
             Panel ab = Card(page, 0, 0, colW, 200, SmartIcons.Speed(), Tr("A/B comparison"));
             Label abText = Lbl(10, 34, colW - 20, 36, 8.5f, false);
             abText.Text = Tr("The steering method changes after every pass: pure pursuit, adaptive, MPC, LQR, hybrid. Fully automatic tuning waits meanwhile.");
-            abButton = Tile("", 10, 74, 190, 36, 10f);
+            abButton = Tile("", 10, 74, 210, SwitchH, 10.5f);
             abButton.Click += (s, e) =>
             {
                 if (mf.AbActive) mf.StopAb(false);
                 else mf.StartAb();
                 ShowState();
             };
-            abBestButton = Tile(Tr("Keep the best"), 210, 74, 190, 36, 10f);
+            abBestButton = Tile(Tr("Keep the best"), 230, 74, 210, SwitchH, 10.5f);
             abBestButton.Click += (s, e) => { mf.StopAb(true); ShowState(); };
-            abState = Lbl(10, 114, colW - 20, 20, 9f, true);
-            abMethods = Lbl(10, 136, colW - 20, 60, 9f, false);
+            abState = Lbl(10, 122, colW - 20, 20, 9f, true);
+            abMethods = Lbl(10, 144, colW - 20, 52, 9f, false);
             ab.Controls.AddRange(new Control[] { abText, abButton, abBestButton, abState, abMethods });
 
             // the Kalman state estimator: in shadow mode, what it has found
-            Panel kalman = Card(page, 0, 206, colW, 140, SmartIcons.Gps(), Tr("State estimator (Kalman)"));
-            kalmanFigures = Lbl(10, 32, colW - 136, 70, 8.5f, false);
-            kalmanState = Lbl(10, 106, colW - 136, 30, 8.5f, true);
-            Label kalmanText = Lbl(colW - 118, 28, 108, 16, 8f, false);
+            Panel kalman = Card(page, 0, 206, colW, 160, SmartIcons.Gps(), Tr("State estimator (Kalman)"));
+            kalmanFigures = Lbl(10, 32, colW - SwitchW - 28, 70, 8.5f, false);
+            kalmanState = Lbl(10, 110, colW - SwitchW - 28, 44, 8.5f, true);
+            Label kalmanText = Lbl(colW - SwitchW - 10, 30, SwitchW, 16, 8f, false);
             kalmanText.Text = Tr("Model steering");
             kalmanText.TextAlign = ContentAlignment.MiddleCenter;
-            kalmanSwitch = HelperSwitch(colW - 118, 45, mf.KalmanForMpc, on => { mf.SetKalmanForMpc(on); ShowState(); });
-            kalmanSwitch.Height = 28;
-            Label kalmanPosText = Lbl(colW - 118, 78, 108, 16, 8f, false);
+            kalmanSwitch = HelperSwitch(colW - SwitchW - 10, 47, mf.KalmanForMpc, on => { mf.SetKalmanForMpc(on); ShowState(); });
+            Label kalmanPosText = Lbl(colW - SwitchW - 10, 95, SwitchW, 16, 8f, false);
             kalmanPosText.Text = Tr("Steering uses it");
             kalmanPosText.TextAlign = ContentAlignment.MiddleCenter;
-            kalmanPosSwitch = HelperSwitch(colW - 118, 95, mf.KalmanPositionOn, on => { mf.SetKalmanPosition(on); ShowState(); });
-            kalmanPosSwitch.Height = 28;
+            kalmanPosSwitch = HelperSwitch(colW - SwitchW - 10, 112, mf.KalmanPositionOn, on => { mf.SetKalmanPosition(on); ShowState(); });
             kalman.Controls.AddRange(new Control[] { kalmanFigures, kalmanState, kalmanText, kalmanSwitch, kalmanPosText, kalmanPosSwitch });
 
-            Panel last = Card(page, 0, 352, colW, PageH - 354, SmartIcons.Integral(), Tr("Last passes"));
+            Panel last = Card(page, 0, 372, colW, PageH - 374, SmartIcons.Integral(), Tr("Last passes"));
             passList = new ListBox
             {
                 Location = new Point(10, 36),
-                Size = new Size(colW - 20, PageH - 354 - 46),
+                Size = new Size(colW - 20, PageH - 374 - 46),
                 Font = new Font("Segoe UI", 9f),
                 BorderStyle = BorderStyle.None,
                 IntegralHeight = false

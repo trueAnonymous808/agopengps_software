@@ -275,6 +275,41 @@ namespace AgOpenGPS
             return bmp;
         }
 
+        /// <summary>Sections at the boundary: a slanted orange boundary, the passes worked right up to it.</summary>
+        public static Bitmap Boundary(int size = 32)
+        {
+            Bitmap bmp = Canvas(size, out Graphics g);
+            using (g)
+            using (var pass = new SolidBrush(Green))
+            using (var edge = P(Orange, 2.6f))
+            {
+                for (int i = 0; i < 4; i++)
+                {
+                    float x = 5.5f + i * 5.6f;
+                    float top = 4 + (x + 2.1f) * 0.45f;
+                    g.FillRectangle(pass, x, top, 4.2f, 28 - top);
+                }
+                g.DrawLine(edge, 3, 4.5f, 29, 16.2f);
+            }
+            return bmp;
+        }
+
+        /// <summary>The U-turn strip: worked passes ending at a straight orange cut line, the field end left free.</summary>
+        public static Bitmap Headland(int size = 32)
+        {
+            Bitmap bmp = Canvas(size, out Graphics g);
+            using (g)
+            using (var field = P(Soft, 1.6f))
+            using (var pass = new SolidBrush(Green))
+            using (var cut = P(Orange, 2.6f))
+            {
+                g.DrawRectangle(field, 3, 3, 26, 26);
+                for (int i = 0; i < 4; i++) g.FillRectangle(pass, 5.5f + i * 5.6f, 12, 4.2f, 15);
+                g.DrawLine(cut, 4.5f, 11, 27.5f, 11);
+            }
+            return bmp;
+        }
+
         /// <summary>GPS guard: a satellite with signal waves and a check shield.</summary>
         public static Bitmap Gps(int size = 32)
         {

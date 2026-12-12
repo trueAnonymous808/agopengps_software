@@ -262,11 +262,11 @@ namespace AgOpenGPS
         {
             UpdateGpsGuard();
 
-            if (FusionTunable) fusionTune.AddSample(gpsHeading, fixHeading, straightOnLine && avgSpeed > 5);
+            if (FusionTunable) fusionTune.AddSample(gpsHeading, rawFixHeading, straightOnLine && avgSpeed > 5);
             else fusionTune.AddSample(0, 0, false);
 
             motorTuneFast.AddSample(secondsSinceStart, SteerAimDeg(), mc.actualSteerAngleDegrees,
-                avgSpeed, steering && avgSpeed >= 11);
+                avgSpeed, steering && avgSpeed >= 11);   // as the window says (from 11 km/h the fast Kp is most of what is sent)
             SendSpeedKp();
         }
 

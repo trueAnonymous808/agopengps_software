@@ -205,10 +205,10 @@ namespace AgOpenGPS
                 label112.Text = mf.unitsInCm;
             }
 
-            nudDrawbarLength.Value = (int)(Math.Abs(Properties.ToolSettings.Default.setVehicle_hitchLength) * mf.m2InchOrCm);
+            nudDrawbarLength.Value = (int)Math.Round(Math.Abs(Properties.ToolSettings.Default.setVehicle_hitchLength) * mf.m2InchOrCm);
 
-            nudTrailingHitchLength.Value = (int)(Math.Abs(Properties.ToolSettings.Default.setVehicle_toolTrailingHitchLength) * mf.m2InchOrCm);
-            nudTankHitch.Value = (int)(Math.Abs(Properties.ToolSettings.Default.setVehicle_tankTrailingHitchLength) * mf.m2InchOrCm);
+            nudTrailingHitchLength.Value = (int)Math.Round(Math.Abs(Properties.ToolSettings.Default.setVehicle_toolTrailingHitchLength) * mf.m2InchOrCm);
+            nudTankHitch.Value = (int)Math.Round(Math.Abs(Properties.ToolSettings.Default.setVehicle_tankTrailingHitchLength) * mf.m2InchOrCm);
         }
 
         private void tabTHitch_Leave(object sender, EventArgs e)
@@ -622,7 +622,7 @@ namespace AgOpenGPS
 
                 cboxNumSections.Text = numberOfSections.ToString();
                 defaultSectionWidth = Properties.ToolSettings.Default.setTool_defaultSectionWidth;
-                nudDefaultSectionWidth.Value = (int)(defaultSectionWidth * mf.m2InchOrCm);
+                nudDefaultSectionWidth.Value = (int)Math.Round(defaultSectionWidth * mf.m2InchOrCm);
 
                 panelSymmetricSections.Visible = false;
 

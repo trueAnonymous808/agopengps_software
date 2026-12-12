@@ -7664,4 +7664,553 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_2051" xml:space="preserve">
     <value>La méthode de direction change après chaque passage : pure pursuit, adaptatif, MPC, LQR, hybride. Le réglage entièrement automatique attend pendant ce temps.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>virage</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>pente</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Glissement en pente</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>dévers actuel</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>L'outil sur la ligne, pas le tracteur : dans les virages le tracteur passe plus à l'extérieur d'autant que l'outil coupe à l'intérieur, calculé à partir des longueurs d'attelage ; en pente plus haut du glissement mesuré ci-dessous.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Planificateur de parcelle</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>version ultérieure</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Passages de fourrière</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Marge</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>l'outil</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>le tracteur</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>En lignes + demi-tour automatique</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>En itinéraire complet</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Supprimer le plan</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>Plan supprimé</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>Une limite de parcelle est nécessaire</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>demi-tours</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>travaillé</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>Plan appliqué</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Labour (charrue réversible)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Labour (charrue simple)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Travail du sol</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Semis</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>Pulvérisation</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Fauche</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>La parcelle est trop étroite pour sa fourrière</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Les obstacles seront planifiés dans une version ultérieure</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Récolte</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>Travail</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Réglages</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Saut</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Largeur de planche</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Jalonnage tous les</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>aucun</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>sens antihoraire</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>sens horaire</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Tours d'ouverture</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Parties</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>Durée à 10 km/h</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Utiliser comme itinéraire complet (automatique)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Moissonneuse-batteuse</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Tracteur articulé</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>traîné</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>avant</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>arrière</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>rayon de braquage</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>Sur les jalonnages du plan de semis</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>Aucun jalonnage prévu : passages à la largeur du pulvérisateur</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>itinéraire complet</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>tours</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>obstacles</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Itinéraire prêt : allez à son début et appuyez sur Démarrer sur la carte</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>En attente</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Terminé</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Prochain demi-tour</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>Demi-tour</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Itinéraire complet</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Rapprochez-vous de l'itinéraire, dans son sens</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>En pause</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>Itinéraire complet arrêté</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>L'itinéraire est terminé</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>trop rapide pour diriger</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>Les demi-tours demandent plus de passages en fourrière</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Un obstacle est trop près du bord ou d'un autre obstacle</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Droit</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>Le long du bord</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Forme des passages</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Laissé de côté (pas de place pour tourner)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Lire l'itinéraire</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Champ entier</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Longueur de l'itinéraire</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>passages et demi-tours ; la fourrière est à vous</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>tout : passages, demi-tours et fourrière</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Déplacements</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Jalonnages</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Activez la direction pour la suivre</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Relever</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>Abaisser</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Semi-automatique</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Lignes sur toute la largeur aux extrémités (vous y faites demi-tour)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Faites vous-même demi-tour sur la ligne suivante, puis activez le guidage</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Bord</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>Ce plan n'a pas de lignes aux extrémités</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Bord : les lignes d'extrémité comme lignes AB - le bouton de guidage les suit</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Utiliser le plan</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>Ligne AB, ligne de fourrière aux extrémités, le demi-tour du programme</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>Plan en service : placez-vous sur une ligne, puis activez le demi-tour et le guidage</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Ligne de fourrière</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Demi-tours fluides</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>L'outil reste à l'intérieur de la bordure</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>La direction entre dans chaque arc de demi-tour et en sort progressivement, aussi vite qu'elle peut suivre.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Chaque demi-tour démarre plus tôt pour que les coins extérieurs de l'outil gardent la distance réglée par rapport à la bordure.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>Demi-tours anticipés pour l'outil :</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>Non utilisé avec les demi-tours en K</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>L'outil peut franchir la limite dans ce demi-tour :</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Aperçu du demi-tour avec l'outil</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>La trajectoire de l'outil est tracée avant chaque demi-tour : vert = passe, jaune = passe après modification, rouge = ne passe pas.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Compte à rebours et avertissement de vitesse</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>La distance avant le demi-tour change de couleur ; si vous roulez trop vite pour le demi-tour prévu, vous êtes averti et le demi-tour est replanifié.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Autre demi-tour quand un ne passe pas</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Si un demi-tour ne passe pas, l'autre forme est essayée, puis une rangée supplémentaire est sautée.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Demi-tours en U uniquement (sans oméga)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>Aucun demi-tour en U ne passe, oméga utilisé</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>Le demi-tour ne passait pas, rangées supplémentaires sautées :</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>Bande de demi-tours en U aux bouts du champ</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Avant chaque demi-tour en U, les tronçons s'éteignent sur une ligne droite et se rallument sur la même ligne après. La bande fait un nombre entier de largeurs de travail de profondeur, si bien que le tour du champ fait plus tard la remplit sans trou ni chevauchement.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Quelle profondeur</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>Le premier demi-tour en U fixe la profondeur : là où il quitte la ligne, arrondie au-dessus à des largeurs de travail entières. Ensuite elle reste : les demi-tours suivants sont planifiés assez lentement pour commencer dans la bande, et si vous roulez plus vite, on vous demande de ralentir. Seuls les bouts du champ sont laissés ; les passes le long des côtés sont travaillées comme d'habitude.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Limite de champ requise</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>Le champ a sa propre fourrière : c'est elle qui commute les tronçons</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>La profondeur est fixée au premier demi-tour en U</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Profondeur de la bande :</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Fixer à nouveau</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Tronçons en limite de champ</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>Un tronçon en partie hors de la limite reste allumé tant que la moitié au moins est à l'intérieur, de sorte qu'aucune bande non travaillée ne reste le long de la limite. Désactivé : il s'éteint dès qu'un bout est à l'extérieur.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Passe de bande</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Lignes pour travailler la bande</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>Une ligne le long de chaque bout du champ. La première passe a le bord de l'outil sur la limite, et des passes entières remplissent la bande exactement jusqu'à la ligne de coupure.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Créer lignes</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Lignes créées :</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Pas encore de bande</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>Parties de la bande</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Demi-tours suivants plus lents</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Distance à la ligne de coupure</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Ligne de coupure sur la carte</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>Demi-tour en K avec marche arrière (porté)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>Demi-tour en K : reculer après l'arc</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Oméga côté parcelle seulement</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Direction</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Autre direction</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>Bande de demi-tours en U</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Demi-tour</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Oméga</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Plan du champ</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>Pas pendant un demi-tour en U</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>Plan en cours d'utilisation : placez-vous sur la ligne, puis activez le demi-tour en U et la direction</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>La première passe a le bord de l'outil sur la limite, de votre côté. Ensuite les demi-tours en U propres au programme vers la ligne suivante (sauter 0) et la bande de demi-tours en U aux bouts du champ, travaillée autour du champ à la fin.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Passe latérale</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Passes latérales</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Passes latérales pour plus tard</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>Les passes latérales et la bande de demi-tours en U sont laissées pour la fin et travaillées autour du champ. Entre-temps, les demi-tours en U propres au programme vers la ligne suivante (sauter 0), en commençant de votre côté.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>Aucune bordure droite de parcelle</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Tout autour</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Blocs (demi-tours seulement)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Côtés choisis</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Seulement les bouts</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Bouts de champ sans fourrière : les demi-tours n'y tiennent pas</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Passage de fourrière</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Dernier passage étroit</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Passage suivant (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>Pas de fix RTK : le plan est fait, mais roulez avec le RTK</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Aucun plan ne tient dans ce champ avec ces réglages</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Ouvrez d'abord un champ</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>Les passages finissent sur des côtés sans bande de demi-tour : utilisez la fourrière tout autour</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>Les passages finissent sur des côtés sans fourrière : pas de place pour tourner</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Calcul...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Réglez le rayon de demi-tour (Réglages demi-tour)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Réglez la largeur de l'outil (Réglages, Outil)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Certains passages sont coupés en deux (angle intérieur ou obstacle)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Certains demi-tours ne tiennent pas : faites-les à la main ou changez de direction</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Certains demi-tours sortent du champ (angle intérieur) : faites-les à la main</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Côté de départ</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Touchez un côté du champ : fourrière dessus ou non</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Touchez un côté du champ : passages le long</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>Les blocs n'atteignent pas les derniers passages : faites-les à la main</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>Les blocs demandent un saut plus grand que le programme : utilisez le passage suivant</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>Le champ est trop petit pour ce plan</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>La fourrière est plus étroite que les demi-tours ne le demandent : ils commencent avant sa ligne</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>La fourrière est trop large pour ce champ</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>Le plan enregistré était pour une autre largeur d'outil : replanifié pour celle-ci</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Ce plan est inutilisable</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>Demi-tour</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Demi-tours seulement : le passage suivant est trop proche pour un demi-tour - utilisez les blocs</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>Les bouts de passage très courts aux pointes sont omis : travaillez-les avec la fourrière</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Ordre de travail</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>le long d'un côté</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>ne tiennent pas</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>côté opposé</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>tiennent</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>oméga d'un côté</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>passages latéraux</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>saut</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>côté de départ</value>
+  </data>
 </root>

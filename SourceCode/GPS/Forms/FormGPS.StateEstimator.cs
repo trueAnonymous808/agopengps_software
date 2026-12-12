@@ -11,6 +11,7 @@ namespace AgOpenGPS
         public readonly CStateEstimator estimator = new CStateEstimator();
         public readonly CImuSummary imuSummary = new CImuSummary();   // PGN 0xB2 from the modified module firmwares
         private double estimatorLoggedS = -1e9, estimatorWheelbase = double.NaN;
+        private string estimatorSensor;   // the steer angle sensor's zero, scale and linearity the offset was learnt with
 
         /// <summary>MPC takes the estimator's steer offset and slip once it is ready.</summary>
         public bool KalmanForMpc => Properties.Settings.Default.setKalman_Mpc;
@@ -35,6 +36,13 @@ namespace AgOpenGPS
             Log.EventWriter("Steering from the state estimator's position " + (on ? "on" : "off"));
         }
 
+        /// <summary>
+        /// The heading before the estimator may replace it. What measures the steering against the heading (the geometry
+        /// calibration, the IMU fusion tuner, the models' offset learning) takes this one: the estimator's heading is
+        /// made partly from the steer angle itself, and measuring the steer angle with it would go round in a circle.
+        /// </summary>
+        private double rawFixHeading;
+
         /// <summary>The guidance takes the estimator's position on this fix.</summary>
         public bool KalmanPositionInUse { get; private set; }
 
@@ -45,6 +53,7 @@ namespace AgOpenGPS
         private void ApplyStateEstimator()
         {
             KalmanPositionInUse = false;
+            rawFixHeading = fixHeading;
             try
             {
                 StepEstimator();
@@ -111,6 +120,11 @@ namespace AgOpenGPS
             }
 
             var vs = Properties.VehicleSettings.Default;
+            // the sensor set otherwise (fully automatic, by hand, the wizard): the offset learnt is the old sensor's
+            string sensor = vs.setAS_wasOffset + "|" + vs.setAS_countsPerDegree + "|" + vs.setAS_ackerman + "|" +
+                vs.setAS_WasLinMiddle.ToString("R") + "|" + vs.setAS_WasLinBig.ToString("R");
+            if (estimatorSensor != null && sensor != estimatorSensor) estimator.ForgetSteerOffset();
+            estimatorSensor = sensor;
             bool module = timerSim.Enabled || steerModuleConnectedCounter <= 30;
             double reading = mc.actualSteerAngleDegrees;
             double steerDeg = reading * CWasLinearity.Factor(reading, vs.setAS_WasLinMiddle, vs.setAS_WasLinBig);

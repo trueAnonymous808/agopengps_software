@@ -101,31 +101,31 @@ namespace AgOpenGPS
             lblMaxSteerAngle.Text = hsbarMaxSteerAngle.Value.ToString();
 
             mf.vehicle.stanleyDistanceErrorGain = Properties.ToolSettings.Default.stanleyDistanceErrorGain;
-            hsbarStanleyGain.Value = FitBar(hsbarStanleyGain, (int)((Int16)(mf.vehicle.stanleyDistanceErrorGain * 10)));
+            hsbarStanleyGain.Value = FitBar(hsbarStanleyGain, SteerBar.ToBar(mf.vehicle.stanleyDistanceErrorGain, 10));
             lblStanleyGain.Text = mf.vehicle.stanleyDistanceErrorGain.ToString();
 
             mf.vehicle.stanleyHeadingErrorGain = Properties.ToolSettings.Default.stanleyHeadingErrorGain;
-            hsbarHeadingErrorGain.Value = FitBar(hsbarHeadingErrorGain, (int)((Int16)(mf.vehicle.stanleyHeadingErrorGain * 10)));
+            hsbarHeadingErrorGain.Value = FitBar(hsbarHeadingErrorGain, SteerBar.ToBar(mf.vehicle.stanleyHeadingErrorGain, 10));
             lblHeadingErrorGain.Text = mf.vehicle.stanleyHeadingErrorGain.ToString();
 
-            hsbarIntegral.Value = FitBar(hsbarIntegral, (int)(Properties.ToolSettings.Default.stanleyIntegralGainAB * 100));
+            hsbarIntegral.Value = FitBar(hsbarIntegral, SteerBar.ToBar(Properties.ToolSettings.Default.stanleyIntegralGainAB, 100));
             lblIntegralPercent.Text = ((int)(mf.vehicle.stanleyIntegralGainAB * 100)).ToString();
 
-            hsbarIntegralPurePursuit.Value = FitBar(hsbarIntegralPurePursuit, (int)(Properties.ToolSettings.Default.purePursuitIntegralGainAB * 100));
+            hsbarIntegralPurePursuit.Value = FitBar(hsbarIntegralPurePursuit, SteerBar.ToBar(Properties.ToolSettings.Default.purePursuitIntegralGainAB, 100));
             lblPureIntegral.Text = ((int)(mf.vehicle.purePursuitIntegralGain * 100)).ToString();
 
-            hsbarSideHillComp.Value = FitBar(hsbarSideHillComp, (int)(Properties.VehicleSettings.Default.setAS_sideHillComp * 100));
+            hsbarSideHillComp.Value = FitBar(hsbarSideHillComp, SteerBar.ToBar(Properties.VehicleSettings.Default.setAS_sideHillComp, 100));
             mf.gyd.sideHillCompFactor = Properties.VehicleSettings.Default.setAS_sideHillComp;
 
             mf.vehicle.goalPointLookAheadMult = Properties.ToolSettings.Default.setVehicle_goalPointLookAheadMult;
-            hsbarLookAheadMult.Value = FitBar(hsbarLookAheadMult, (int)((Int16)(mf.vehicle.goalPointLookAheadMult * 10)));
+            hsbarLookAheadMult.Value = FitBar(hsbarLookAheadMult, SteerBar.ToBar(mf.vehicle.goalPointLookAheadMult, 10));
             lblLookAheadMult.Text = mf.vehicle.goalPointLookAheadMult.ToString();
 
-            nudAntennaPivot.Value = (int)((Properties.VehicleSettings.Default.setVehicle_antennaPivot) * mf.m2InchOrCm);
-            nudAntennaHeight.Value = (int)(Properties.VehicleSettings.Default.setVehicle_antennaHeight * mf.m2InchOrCm);
-            nudAntennaOffset.Value = (int)(Properties.VehicleSettings.Default.setVehicle_antennaOffset * mf.m2InchOrCm);
-            nudWheelbase.Value = (int)(Math.Abs(Properties.VehicleSettings.Default.setVehicle_wheelbase) * mf.m2InchOrCm);
-            nudVehicleTrack.Value = (int)(Math.Abs(Properties.VehicleSettings.Default.setVehicle_trackWidth) * mf.m2InchOrCm);
+            nudAntennaPivot.Value = (int)Math.Round((Properties.VehicleSettings.Default.setVehicle_antennaPivot) * mf.m2InchOrCm);
+            nudAntennaHeight.Value = (int)Math.Round(Properties.VehicleSettings.Default.setVehicle_antennaHeight * mf.m2InchOrCm);
+            nudAntennaOffset.Value = (int)Math.Round(Properties.VehicleSettings.Default.setVehicle_antennaOffset * mf.m2InchOrCm);
+            nudWheelbase.Value = (int)Math.Round(Math.Abs(Properties.VehicleSettings.Default.setVehicle_wheelbase) * mf.m2InchOrCm);
+            nudVehicleTrack.Value = (int)Math.Round(Math.Abs(Properties.VehicleSettings.Default.setVehicle_trackWidth) * mf.m2InchOrCm);
 
             cboxDataInvertRoll.Checked = Properties.VehicleSettings.Default.setIMU_invertRoll;
             mf.ahrs.isRollInvert = Properties.VehicleSettings.Default.setIMU_invertRoll;
@@ -276,7 +276,7 @@ namespace AgOpenGPS
             Properties.VehicleSettings.Default.setAS_Kp = mf.p_252.pgn[mf.p_252.gainProportional] = unchecked((byte)hsbarProportionalGain.Value);
             Properties.VehicleSettings.Default.setAS_minSteerPWM = mf.p_252.pgn[mf.p_252.minPWM] = unchecked((byte)hsbarMinPWM.Value);
 
-            hsbarSideHillComp.Value = FitBar(hsbarSideHillComp, (int)(Properties.VehicleSettings.Default.setAS_sideHillComp * 100));
+            hsbarSideHillComp.Value = FitBar(hsbarSideHillComp, SteerBar.ToBar(Properties.VehicleSettings.Default.setAS_sideHillComp, 100));
 
             Properties.VehicleSettings.Default.setIMU_invertRoll = mf.ahrs.isRollInvert;
 
@@ -1081,19 +1081,19 @@ namespace AgOpenGPS
 
         private void hsbarStanleyGain_ValueChanged(object sender, EventArgs e)
         {
-            mf.vehicle.stanleyDistanceErrorGain = hsbarStanleyGain.Value * 0.1;
+            mf.vehicle.stanleyDistanceErrorGain = SteerBar.FromBar(hsbarStanleyGain.Value, 10);
             lblStanleyGain.Text = mf.vehicle.stanleyDistanceErrorGain.ToString();
         }
 
         private void hsbarHeadingErrorGain_ValueChanged(object sender, EventArgs e)
         {
-            mf.vehicle.stanleyHeadingErrorGain = hsbarHeadingErrorGain.Value * 0.1;
+            mf.vehicle.stanleyHeadingErrorGain = SteerBar.FromBar(hsbarHeadingErrorGain.Value, 10);
             lblHeadingErrorGain.Text = mf.vehicle.stanleyHeadingErrorGain.ToString();
         }
 
         private void hsbarIntegral_ValueChanged(object sender, EventArgs e)
         {
-            mf.vehicle.stanleyIntegralGainAB = hsbarIntegral.Value * 0.01;
+            mf.vehicle.stanleyIntegralGainAB = SteerBar.FromBar(hsbarIntegral.Value, 100);
             lblIntegralPercent.Text = hsbarIntegral.Value.ToString();
         }
 
@@ -1103,14 +1103,13 @@ namespace AgOpenGPS
 
         private void hsbarIntegralPurePursuit_ValueChanged(object sender, EventArgs e)
         {
-            mf.vehicle.purePursuitIntegralGain = hsbarIntegralPurePursuit.Value * 0.01;
+            mf.vehicle.purePursuitIntegralGain = SteerBar.FromBar(hsbarIntegralPurePursuit.Value, 100);
             lblPureIntegral.Text = hsbarIntegralPurePursuit.Value.ToString();
         }
 
         private void hsbarSideHillComp_ValueChanged(object sender, EventArgs e)
         {
-            double deg = hsbarSideHillComp.Value;
-            deg *= 0.01;
+            double deg = SteerBar.FromBar(hsbarSideHillComp.Value, 100);
             lblSideHillComp.Text = (deg.ToString("N2") + "\u00B0");
             Properties.VehicleSettings.Default.setAS_sideHillComp = deg;
             mf.gyd.sideHillCompFactor = deg;
@@ -1136,7 +1135,7 @@ namespace AgOpenGPS
 
         private void hsbarLookAheadMult_ValueChanged(object sender, EventArgs e)
         {
-            mf.vehicle.goalPointLookAheadMult = hsbarLookAheadMult.Value * 0.1;
+            mf.vehicle.goalPointLookAheadMult = SteerBar.FromBar(hsbarLookAheadMult.Value, 10);
             lblLookAheadMult.Text = mf.vehicle.goalPointLookAheadMult.ToString();
         }
 

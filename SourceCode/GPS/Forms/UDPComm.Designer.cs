@@ -269,7 +269,8 @@ namespace AgOpenGPS
                     case 221: // DD
                         {
                             //{ 0x80, 0x81, 0x7f, 221, number bytes, seconds to display, mystery byte, 98,99,100,101, CRC };
-                            if (data.Length < 9) break;
+                            // (the text is data[4] - 2 bytes: a shorter payload would throw and pop up an error)
+                            if (data.Length < 9 || data[4] < 2) break;
 
                             if (isHardwareMessages)
                             {
@@ -293,7 +294,8 @@ namespace AgOpenGPS
                     case 222: // 0xDE
                         {
                             //{ 0x80, 0x81, 0x7f, 222, number bytes, mask, command CRC };
-                            if (data.Length < 6) break;
+                            // (mask and command: data[5] and data[6])
+                            if (data.Length < 7) break;
                             if (((data[5] & 1) == 1)) //mask bit #0 set and command bit #0 nudge line to the 0 = left 1 = right
                             {
                                 double dist = Properties.ToolSettings.Default.setAS_snapDistance * 0.01;

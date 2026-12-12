@@ -7657,4 +7657,553 @@ Buluttan Yükle: açarken her zaman AgShare'deki en son sürümü indirir</value
   <data name="UiS_2051" xml:space="preserve">
     <value>Dümen yöntemi her geçişten sonra değişir: pure pursuit, uyarlanır, MPC, LQR, hibrit. Tam otomatik ayar bu sırada bekler.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>viraj</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>eğim</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Eğimde kayma</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>şu anki yatış</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>Ekipman hatta, traktör değil: virajlarda traktör, çeki uzunluklarından hesaplanan, ekipmanın içeri kestiği kadar dıştan gider; eğimde aşağıda ölçülen kayma kadar yukarıdan.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Tarla planlayıcı</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>sonraki sürüm</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Baş tarla geçişleri</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Pay</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>ekipman</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>traktör</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>Hatlar + otomatik dönüş olarak</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>Tam rota olarak</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Planı kaldır</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>Plan kaldırıldı</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>Bir tarla sınırı gerekli</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>dönüş</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>işlenen</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>Plan uygulandı</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Sürüm (döner pulluk)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Sürüm (klasik pulluk)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Toprak işleme</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Ekim</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>İlaçlama</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Biçme</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>Tarla baş tarlası için çok dar</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Engeller sonraki bir sürümde planlanacak</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Hasat</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>İş</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Ayarlar</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Atlama</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Parsel genişliği</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Teker izi her</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>yok</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>saat yönünün tersine</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>saat yönünde</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Açılış turları</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Parçalar</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>10 km/s'de süre</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Tam rota olarak kullan (otomatik)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Biçerdöver</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Belden kırma traktör</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>çekilir</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>önde</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>arkada</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>dönüş yarıçapı</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>Ekim planının teker izlerinde</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>Teker izi planlanmadı: geçişler pülverizatör genişliğinde</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>tam rota</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>tur</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>engel</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Rota hazır: başlangıcına gidin ve haritada Başlat'a basın</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>Bekliyor</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Bitti</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Sonraki dönüş</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>Dönüyor</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Tam rota</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Rotaya, yönünde, daha yakın sürün</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>Duraklatıldı</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>Tam rota durduruldu</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>Rota tamamlandı</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>dümenleme için çok hızlı</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>Dönüşler için daha fazla baş tarla geçişi gerekiyor</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Bir engel kenara veya başka bir engele çok yakın</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Düz</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>Kenar boyunca</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Geçiş şekli</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Atlandı (orada dönmek için yer yok)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Rotayı oynat</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Tüm tarla</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Rota uzunluğu</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>geçişler ve dönüşler; baş tarla sizde</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>hepsi: geçişler, dönüşler ve baş tarla</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Geçişler arası</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Teker izleri</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Sürmek için direksiyonu açın</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Kaldır</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>İndir</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Yarı otomatik</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Uçlarda tam genişlikte çizgiler (orada sen dönersin)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Bir sonraki çizgiye kendin dön, ardından direksiyonu aç</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Kenar</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>Bu planın uçlarda çizgisi yok</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Kenar: uç çizgileri AB çizgisi olarak - direksiyon düğmesi onları izler</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Planı kullan</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>AB çizgisi, uçlarda baş arazi çizgisi, programın kendi U dönüşü</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>Plan kullanımda: bir çizgiye girin, sonra U dönüşünü ve dümenlemeyi açın</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Baş arazi çizgisi</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Yumuşak dönüşler</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>Alet sınırın içinde kalır</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>Direksiyon, takip edebildiği en hızlı şekilde her dönüş yayına yumuşakça girer ve çıkar.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Her dönüş, aletin dış köşeleri sınıra ayarlanan mesafeyi koruyacak şekilde daha erken başlar.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>Alet için öne alınan dönüşler:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>K-dönüşlerde kullanılmaz</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>Bu dönüşte alet sınırı geçebilir:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Aletle dönüş önizlemesi</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>Aletin yolu her dönüşten önce çizilir: yeşil sığar, sarı değişiklikten sonra sığar, kırmızı sığmaz.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Geri sayım ve hız uyarısı</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>Dönüşe olan mesafe renk değiştirir; planlanan dönüş için çok hızlıysanız uyarılırsınız ve dönüş yeniden planlanır.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Biri sığmazsa başka dönüş</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Bir dönüş sığmazsa diğer şekil denenir, ardından bir sıra daha atlanır.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Yalnızca U dönüşleri (omega yok)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>Hiçbir U dönüşü sığmıyor, omega kullanıldı</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>Dönüş sığmadı, ek sıralar atlandı:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>Tarla uçlarında U dönüşü şeridi</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Her U dönüşünden önce bölümler düz bir çizgide kapanır, dönüşten sonra aynı çizgide yeniden açılır. Şeridin derinliği çalışma genişliğinin tam katıdır; böylece tarla çevresi sonradan işlenirken boşluk ve bindirme olmadan dolar.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Ne kadar derin</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>İlk U dönüşü derinliği belirler: izden ayrıldığı yerden, tam çalışma genişliklerine yukarı yuvarlanarak. Sonra sabit kalır: sonraki dönüşler şeridin içinde başlayacak kadar yavaş planlanır, daha hızlı giderseniz yavaşlamanız söylenir. Yalnızca tarla uçları bırakılır; kenarlar boyunca geçişler her zamanki gibi işlenir.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Tarla sınırı gerekli</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>Tarlanın kendi çevre şeridi var: bölümleri o açıp kapatır</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>Derinlik ilk U dönüşünde belirlenir</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Şerit derinliği:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Yeniden ayarla</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Tarla sınırında bölümler</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>Sınırın kısmen dışında kalan bölüm, en az yarısı içeride olduğu sürece açık kalır; böylece sınır boyunca işlenmemiş şerit kalmaz. Kapalı: bir ucu dışarı çıkar çıkmaz kapanır.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Şerit geçişi</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Şeridi işleme çizgileri</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>Tarlanın her ucu boyunca bir çizgi. İlk geçişte aletin kenarı sınırdadır, tam geçişler şeridi kapanma çizgisine kadar tam olarak doldurur.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Çizgi oluştur</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Oluşturulan çizgi:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Henüz şerit yok</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>Şerit parçaları</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Daha yavaş sonraki dönüşler</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Kapanma çizgisine uzaklık</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Haritada kapanma çizgisi</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>Geri vitesli K-dönüşü (monteli)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>K-dönüşü: yaydan sonra geri vitese geç</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Omega yalnızca bölge tarafına</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Yön</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Diğer yön</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>U dönüşü şeridi</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Dönüş</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Omega</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Tarla planı</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>U dönüşü yapılırken değil</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>Plan kullanımda: çizgiye girin, ardından U dönüşünü ve direksiyonu açın</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>İlk geçişte aletin kenarı sınırdadır, sizin tarafınızda. Ardından programın kendi U dönüşleri bir sonraki çizgiye (atla 0) ve tarla uçlarındaki U dönüşü şeridi, sonunda tarlanın çevresinde işlenir.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Yan geçiş</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Yan geçişler</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Sonrası için yan geçişler</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>Yan geçişler ve U dönüşü şeridi sona bırakılır ve tarlanın çevresinde işlenir. Bu arada programın kendi U dönüşleri bir sonraki çizgiye (atla 0), sizin tarafınızdan başlayarak.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>Düz bölge sınırı bulunamadı</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Çepeçevre</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Bloklar (yalnız U dönüşleri)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Seçilen kenarlar</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Yalnız uçlar</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Tarla uçları çevre şeridi olmadan: dönüşler orada sığmaz</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Çevre şeridi geçişi</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Dar son geçiş</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Sonraki geçiş (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>RTK sabit yok: plan hazır, ama RTK ile sürün</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Bu ayarlarla hiçbir plan bu tarlaya sığmıyor</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Önce bir tarla açın</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>Geçişler dönüş şeridi olmayan kenarlarda bitiyor: çevre şeridini her yerde kullanın</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>Geçişler çevre şeridi olmayan kenarlarda bitiyor: orada dönecek yer yok</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Planlanıyor...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Dönüş yarıçapını ayarlayın (Dönüş ayarları)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Alet genişliğini ayarlayın (Ayarlar, Alet)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Bazı geçişler ikiye bölünmüş (iç köşe veya engel)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Bazı dönüşler sığmıyor: elle sürün veya başka bir yön seçin</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Bazı dönüşler tarla dışına çıkıyor (iç köşe): elle sürün</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Başlangıç kenarı</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Tarlanın bir kenarına dokunun: üzerinde çevre şeridi olsun mu olmasın mı</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Tarlanın bir kenarına dokunun: boyunca geçişler</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>Bloklar son geçişlere ulaşmıyor: elle sürün</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>Bloklar programın sahip olduğundan büyük bir atlama gerektiriyor: sonraki geçişi kullanın</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>Tarla bu plan için çok küçük</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>Çevre şeridi dönüşlerin gerektirdiğinden dar: dönüşler çizgisinden önce başlıyor</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>Çevre şeridi bu tarla için çok geniş</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>Kayıtlı plan başka bir alet genişliği içindi: buna göre yeniden planlandı</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Bu plan kullanılamaz</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>U dönüşü</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Yalnız U dönüşleri: sonraki geçiş U dönüşü için çok yakın - blokları kullanın</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>Uçlardaki çok kısa geçiş sonları atlanır: onları çevre şeridiyle işleyin</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Çalışma sırası</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>bir kenar boyunca</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>sığmıyor</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>karşı kenar</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>sığıyor</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>tek taraflı omega</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>yan geçişler</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>atlama</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>başlangıç kenarı</value>
+  </data>
 </root>

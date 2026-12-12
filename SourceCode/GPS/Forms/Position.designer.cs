@@ -906,7 +906,8 @@ namespace AgOpenGPS
                 //mc.machineControlData[mc.cnSpeed] = mc.autoSteerData[mc.sdSpeed];
 
                 //save distance for display
-                lightbarDistance = guidanceLineDistanceOff;
+                // (the implement's distance off the line while it is kept on the line, else the tractor's real one)
+                lightbarDistance = DisplayDistanceOffMm();
                 isobus.SetGuidanceLineDeviation(guidanceLineDistanceOff * 100);
                 int currentSpeed = (int)(avgSpeed * 1000 / 3.6);  // convert from km/h to mm/s
                 if (isReverse)
@@ -1011,8 +1012,12 @@ namespace AgOpenGPS
                 // the angle for the module: the steer angle sensor's linearity taken into account (1:1 when linear)
                 // and a little ahead while it changes, by the steering's dead time (when switched on)
                 bool steeringForward = p_254.pgn[p_254.status] == 1 && !isReverse;
-                // (MPC already steers for the dead time: no lead on top of it)
-                double askedDeg = ModelSteers ? guidanceLineSteerAngle * 0.01 : SteerLead(guidanceLineSteerAngle * 0.01, steeringForward);
+                // (MPC, LQR and the hybrid already steer for the dead time: no lead on top of theirs)
+                bool byModel = steerByModelThisFix;
+                steerByModelThisFix = false;
+                double askedDeg = byModel ? guidanceLineSteerAngle * 0.01 : SteerLead(guidanceLineSteerAngle * 0.01, steeringForward);
+                // another steering taking over (a U-turn's pure pursuit and the model): from the angle asked, no jump
+                askedDeg = SteerHandover(askedDeg, byModel, steeringForward);
                 // and held back for a moment after a rock the roll compensation did not take out (pit mode)
                 askedDeg = PitSmooth(askedDeg, steeringForward);
                 // calm: small wobbles smoothed, never faster than the wheels turn
@@ -1046,7 +1051,8 @@ namespace AgOpenGPS
                     p_254.pgn[p_254.steerAngleLo] = unchecked((byte)(sentSteerAngle));
 
                     // Smart WAS sample collection - guidance steer angle in degrees
-                    if (!timerSim.Enabled) smartWAS.AddSample(guidanceLineSteerAngle * 0.01);   // nothing learnt in the simulator
+                    // nothing learnt in the simulator, nor on a curve (its angle is no zero error)
+                    if (!timerSim.Enabled && SmartWasMayLearn) smartWAS.AddSample(guidanceLineSteerAngle * 0.01);
                 }
             }
 
@@ -1109,7 +1115,8 @@ namespace AgOpenGPS
                         {
                             if (crossTrackError > 1000)
                             {
-                                yt.ResetCreatedYouTurn();
+                                // a speed rebuild puts the slower turn back instead of losing it
+                                if (!yt.KeepSlowerTurn()) yt.ResetCreatedYouTurn();
                             }
                             else
                             {
@@ -1122,8 +1129,21 @@ namespace AgOpenGPS
 
                             if (yt.uTurnStyle == 0 && yt.youTurnPhase == 10)
                             {
-                                yt.SmoothYouTurn(6);
+                                // a K-turn candidate keeps its arc as built (as the K-turn style does)
+                                if (!yt.IsKTurnNow) yt.SmoothYouTurn(6);
+                                // drive the implement along the finished turn; hold it back more if it still reaches out
+                                yt.CheckImplementInside();
+                                // the implement's path and its colour, for the turn that is kept
+                                if (yt.youTurnPhase == 10) yt.UpdatePreview();
                             }
+
+                            // the turn just became ready: where it leaves the line may make the U-turn strip deeper
+                            if (yt.youTurnPhase == 10 && !yt.isGoingStraightThrough) bnd.NoteTurn(yt.ytList);
+
+                            // the turn just became ready: its own distance from this frame on, so the countdown
+                            // never shows the previous turn's (only drawn with the countdown switch)
+                            if (yt.isCountdown && yt.youTurnPhase == 10 && yt.ytList.Count > 5)
+                                distancePivotToTurnLine = glm.Distance(yt.ytList[2], pivotAxlePos);
 
                             if (yt.isTurnCreationTooClose && !yt.turnTooCloseTrigger)
                             {
@@ -1139,6 +1159,9 @@ namespace AgOpenGPS
                         {
                             //distance from current pivot to first point of youturn pattern
                             distancePivotToTurnLine = glm.Distance(yt.ytList[2], pivotAxlePos);
+
+                            // too fast for the planned turn: build it again for the real speed, or warn to slow down
+                            if (yt.isCountdown && !yt.IsKTurnNow) yt.CheckSpeed(avgSpeed, distancePivotToTurnLine);
 
                             if ((distancePivotToTurnLine <= 20.0) && (distancePivotToTurnLine >= 18.0) && !yt.isYouTurnTriggered)
 

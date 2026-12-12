@@ -7661,4 +7661,553 @@ Copie de siguranță: {1}</value>
   <data name="UiS_2051" xml:space="preserve">
     <value>Metoda de direcție se schimbă după fiecare trecere: pure pursuit, adaptiv, MPC, LQR, hibrid. Reglajul complet automat așteaptă între timp.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>curbă</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>pantă</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Alunecare pe pantă</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>înclinare acum</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>Utilajul pe linie, nu tractorul: în curbe tractorul merge mai larg cât taie utilajul spre interior, calculat din lungimile de cuplare; pe pantă mai sus cu alunecarea măsurată mai jos.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Planificator de parcelă</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>versiune ulterioară</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Treceri de întoarcere</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Margine</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>utilajul</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>tractorul</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>Ca linii + întoarcere automată</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>Ca traseu complet</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Elimină planul</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>Plan eliminat</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>Este necesară o limită a parcelei</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>întoarceri</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>lucrat</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>Plan aplicat</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Arătură (plug reversibil)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Arătură (plug obișnuit)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Lucrarea solului</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Semănat</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>Stropit</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Cosit</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>Parcela este prea îngustă pentru zona de întoarcere</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Obstacolele vor fi planificate într-o versiune ulterioară</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Recoltare</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>Lucrare</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Setări</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Salt</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Lățimea tarlalei</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Cărare la fiecare</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>niciuna</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>în sens antiorar</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>în sens orar</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Ture de deschidere</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Părți</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>Timp la 10 km/h</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Folosește ca traseu complet (automat)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Combină</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Tractor articulat</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>tractat</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>în față</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>în spate</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>rază de viraj</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>Pe cărările planului de semănat</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>Nu sunt cărări planificate: treceri la lățimea erbicidatorului</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>traseu complet</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>ture</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>obstacole</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Traseu gata: mergeți la început și apăsați Start pe hartă</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>Așteaptă</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Gata</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Următorul viraj</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>Virează</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Traseu complet</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Apropiați-vă de traseu, în direcția lui</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>În pauză</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>Traseul complet oprit</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>Traseul este gata</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>prea repede pentru direcție</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>Virajele au nevoie de mai multe treceri de capăt</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Un obstacol este prea aproape de margine sau de alt obstacol</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Drept</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>De-a lungul marginii</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Forma trecerilor</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Omis (nu e loc de întoarcere acolo)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Redă traseul</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Toată parcela</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Lungimea traseului</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>treceri și viraje; capătul e al dvs.</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>tot: treceri, viraje și capăt</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Deplasări</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Cărări</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Porniți direcția pentru a o urma</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Ridicare</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>Coborâre</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Semiautomat</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Linii pe toată lățimea la capete (acolo întorci tu)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Întoarce-te singur pe linia următoare, apoi pornește direcția</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Margine</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>Acest plan nu are linii la capete</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Margine: liniile de la capete ca linii AB - butonul de direcție le urmează</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Folosește planul</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>Linie AB, linie de întoarcere la capete, întoarcerea în U a programului</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>Plan în uz: intrați pe o linie, apoi porniți întoarcerea în U și direcția</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Linie de întoarcere</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Întoarceri line</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>Utilajul rămâne în interiorul limitei</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>Direcția intră și iese lin din fiecare arc de întoarcere, cât de repede poate urmări.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Fiecare întoarcere începe mai devreme astfel încât colțurile exterioare ale utilajului să păstreze distanța setată față de limită.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>Întoarceri începute mai devreme pentru utilaj:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>Nu se folosește cu întoarcerile în K</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>În această întoarcere utilajul poate depăși limita:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Previzualizarea întoarcerii cu echipamentul</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>Traseul echipamentului este desenat înaintea fiecărei întoarceri: verde încape, galben încape după o modificare, roșu nu încape.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Numărătoare inversă și avertizare de viteză</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>Distanța până la întoarcere își schimbă culoarea; când mergeți prea repede pentru întoarcerea planificată, sunteți avertizat și întoarcerea este replanificată.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Altă întoarcere când una nu încape</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Dacă o întoarcere nu încape, se încearcă cealaltă formă, apoi încă un rând sărit.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Doar întoarceri în U (fără omega)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>Nicio întoarcere în U nu încape, s-a folosit omega</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>Întoarcerea nu a încăput, rânduri suplimentare sărite:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>Fâșia întoarcerilor în U la capetele câmpului</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Înainte de fiecare întoarcere în U, secțiunile se opresc pe o linie dreaptă și pornesc din nou pe aceeași linie după aceea. Fâșia are adâncimea unui număr întreg de lățimi de lucru, așa că lucrarea ulterioară în jurul câmpului o umple fără goluri și suprapuneri.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Cât de adâncă</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>Prima întoarcere în U stabilește adâncimea: de unde părăsește linia, rotunjită în sus la lățimi de lucru întregi. După aceea rămâne așa: următoarele întoarceri sunt planificate suficient de încet încât să înceapă în fâșie, iar dacă mergi mai repede, ești anunțat să încetinești. Rămân doar capetele câmpului; trecerile de-a lungul laturilor se lucrează ca de obicei.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Este necesară o limită de câmp</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>Câmpul are propria tarla de întoarcere: aceea comută secțiunile</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>Adâncimea se stabilește la prima întoarcere în U</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Adâncimea fâșiei:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Setează din nou</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Secțiuni la limita câmpului</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>O secțiune aflată parțial în afara limitei rămâne pornită cât timp cel puțin jumătate este înăuntru, astfel încât să nu rămână o fâșie nelucrată de-a lungul limitei. Oprit: se oprește de îndată ce un capăt iese în afară.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Trecere fâșie</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Linii pentru lucrarea fâșiei</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>O linie de-a lungul fiecărui capăt al câmpului. Prima trecere are marginea utilajului pe limită, iar trecerile întregi umplu fâșia exact până la linia de oprire.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Creează linii</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Linii create:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Încă nicio fâșie</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>Părțile fâșiei</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Întoarceri ulterioare mai lente</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Distanța până la linia de oprire</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Linia de oprire pe hartă</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>Întoarcere în K cu mers înapoi (purtat)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>Întoarcere în K: mergi înapoi după arc</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Omega doar spre câmp</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Direcție</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Altă direcție</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>Fâșia întoarcerilor în U</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Întoarcere</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Omega</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Planul câmpului</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>Nu în timpul unei întoarceri în U</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>Plan în uz: intrați pe linie, apoi porniți întoarcerea în U și direcția</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>Prima trecere are marginea utilajului pe limită, pe partea dumneavoastră. Apoi întoarcerile în U proprii ale programului spre linia următoare (sări 0) și fâșia întoarcerilor în U la capetele câmpului, lucrată în jurul câmpului la final.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Trecere laterală</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Treceri laterale</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Treceri laterale pentru mai târziu</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>Trecerile laterale și fâșia întoarcerilor în U rămân pentru final și sunt lucrate în jurul câmpului. Între timp, întoarcerile în U proprii ale programului spre linia următoare (sări 0), începând de pe partea dumneavoastră.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>Nu s-a găsit o limită dreaptă a câmpului</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Peste tot</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Blocuri (doar întoarceri)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Laturi alese</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Doar capetele</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Capete de câmp fără fâșie de întoarcere: întoarcerile nu încap acolo</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Pasaj pe fâșia de întoarcere</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Ultima trecere îngustă</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Următoarea trecere (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>Fără RTK fix: planul e făcut, dar condu cu RTK</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Niciun plan nu încape pe acest câmp cu aceste setări</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Deschide mai întâi un câmp</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>Trecerile se termină pe laturi fără fâșie de întoarcere: folosește fâșia peste tot</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>Trecerile se termină pe laturi fără fâșie: nu e loc de întoarcere</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Se planifică...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Setează raza de întoarcere (Setări întoarcere)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Setează lățimea utilajului (Setări, Utilaj)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Unele treceri sunt tăiate în două (colț interior sau obstacol)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Unele întoarceri nu încap: condu-le manual sau alege altă direcție</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Unele întoarceri ies din câmp (colț interior): condu-le manual</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Latura de start</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Atinge o latură a câmpului: fâșie pe ea sau nu</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Atinge o latură a câmpului: treceri de-a lungul ei</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>Blocurile nu ajung la ultimele treceri: condu-le manual</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>Blocurile cer o săritură mai mare decât are programul: folosește următoarea trecere</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>Câmpul este prea mic pentru acest plan</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>Fâșia este mai îngustă decât cer întoarcerile: ele încep înaintea liniei ei</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>Fâșia este prea lată pentru acest câmp</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>Planul salvat era pentru altă lățime a utilajului: replanificat pentru aceasta</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Acest plan nu poate fi folosit</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>Întoarcere</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Doar întoarceri: următoarea trecere e prea aproape pentru întoarcere - folosește blocurile</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>Capetele foarte scurte ale trecerilor din vârfuri sunt omise: lucrează-le cu fâșia</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Ordinea lucrului</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>de-a lungul unei laturi</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>nu încap</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>latura opusă</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>încap</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>omega pe o parte</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>treceri laterale</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>săritură</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>latura de start</value>
+  </data>
 </root>

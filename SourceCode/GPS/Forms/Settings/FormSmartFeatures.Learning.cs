@@ -9,21 +9,21 @@ namespace AgOpenGPS
     public partial class FormSmartFeatures
     {
         private CheckBox recorderSwitch, fieldLearnSwitch, implementSwitch;
-        private Label recorderState, gearModel, imuState, fieldLearnState, implementState;
+        private Label recorderState, gearModel, imuState, fieldLearnState, implementState, slopeSlide;
 
         private void BuildLearningPage(Panel page, int colW)
         {
             page.AutoScroll = false;
-            const int BtnW = 108, G = 6;
-            int textW = colW - BtnW - 28;
+            const int BtnW = SwitchW, G = 6;
+            // a switch and its button side by side on the right (both big enough to touch)
+            int textW = colW - 2 * BtnW - 36;
             const int Top = 40;   // the text below the card's icon and title (they reach to 34)
             const int RecH = 108, GearH = 98, LearnH = 112;
 
             Panel rec = Card(page, 0, 0, colW, RecH, SmartIcons.Gps(), Tr("Drive recorder"));
             recorderState = Lbl(10, Top, textW, RecH - Top - 4, 8.5f, false);
             recorderSwitch = HelperSwitch(colW - BtnW - 10, Top, mf.RecorderOn, on => { mf.SetRecorder(on); ShowState(); });
-            recorderSwitch.Height = 28;
-            Button open = Tile(Tr("Folder"), colW - BtnW - 10, Top + 32, BtnW, 30, 9f);
+            Button open = Tile(Tr("Folder"), colW - 2 * BtnW - 18, Top, BtnW, SwitchH, 10f);
             open.Click += (s, e) =>
             {
                 try
@@ -45,8 +45,7 @@ namespace AgOpenGPS
             Panel learn = Card(page, 0, y, colW, LearnH, SmartIcons.Integral(), Tr("Learning on the field"));
             fieldLearnState = Lbl(10, Top, textW, LearnH - Top - 4, 8.5f, false);
             fieldLearnSwitch = HelperSwitch(colW - BtnW - 10, Top, mf.FieldLearningOn, on => { mf.SetFieldLearning(on); ShowState(); });
-            fieldLearnSwitch.Height = 28;
-            Button forget = Tile(Tr("Forget"), colW - BtnW - 10, Top + 32, BtnW, 30, 9f);
+            Button forget = Tile(Tr("Forget"), colW - 2 * BtnW - 18, Top, BtnW, SwitchH, 10f);
             forget.Click += (s, e) =>
             {
                 if (AgOpenGPS.Forms.FormDialog.ShowQuestion(Tr("Learning on the field"), Tr("Forget what was learnt on this field?"),
@@ -57,11 +56,16 @@ namespace AgOpenGPS
             learn.Controls.AddRange(new Control[] { fieldLearnState, fieldLearnSwitch, forget });
 
             y += LearnH + G;
-            Panel impl = Card(page, 0, y, colW, PageH - y - 2, SmartIcons.SideHill(), Tr("Trailed implement on the line"));
-            implementState = Lbl(10, Top, textW, PageH - y - Top - 8, 8.5f, false);
+            int implH = PageH - y - 2;
+            Panel impl = Card(page, 0, y, colW, implH, SmartIcons.SideHill(), Tr("Trailed implement on the line"));
+            implementState = Lbl(10, Top, colW - BtnW - 28, implH - Top - 52, 8.5f, false);
             implementSwitch = HelperSwitch(colW - BtnW - 10, Top, mf.ImplementKeeperOn, on => { mf.SetImplementKeeper(on); ShowState(); });
-            implementSwitch.Height = 28;
-            impl.Controls.AddRange(new Control[] { implementState, implementSwitch });
+            // the slide on slopes, measured once per implement: - / + by half a centimetre per degree
+            slopeSlide = Lbl(10, implH - 44, colW - 130, 36, 8.5f, true);
+            Button less = Tile("-", colW - 114, implH - 50, 48, SwitchH, 14f), more = Tile("+", colW - 58, implH - 50, 48, SwitchH, 14f);
+            less.Click += (s, e) => { mf.SetSlopeSlide(mf.SlopeSlideCmPerDeg - 0.5); ShowState(); };
+            more.Click += (s, e) => { mf.SetSlopeSlide(mf.SlopeSlideCmPerDeg + 0.5); ShowState(); };
+            impl.Controls.AddRange(new Control[] { implementState, implementSwitch, slopeSlide, less, more });
         }
 
         private void ShowLearning()
@@ -92,10 +96,13 @@ namespace AgOpenGPS
                 (mf.FieldLearningOn && Math.Abs(mf.GuidanceShiftM) > 0.001 ? "   " + Tr("now") + ": " + (mf.GuidanceShiftM * 100).ToString("+0.0;-0.0") + " cm" : "");
 
             implementSwitch.Text = mf.ImplementKeeperOn ? Tr("On") : Tr("Off");
-            implementState.Text = Tr("Keeps a trailed implement on the line in curves, where it cuts inside: the tractor runs wider as much as needed. An implement sliding down a slope it cannot see - that needs a GPS on the implement.") + "\n" +
+            implementState.Text = Tr("The implement on the line, not the tractor: in curves the tractor runs wider by what the implement cuts inside, worked out from the hitch lengths; on slopes uphill by the slide measured below.") + "\n" +
                 (!mf.tool.isToolTrailing ? Tr("The implement set up is not trailed: nothing to do")
-                : Tr("Tractor beside the line") + ": " + (mf.implementKeeper.Shift(true) * -100).ToString("+0.0;-0.0;0.0") + " / " +
-                  (mf.implementKeeper.Shift(false) * -100).ToString("+0.0;-0.0;0.0") + " cm (" + Tr("each way") + ")");
+                : Tr("Tractor beside the line") + ": " + (Math.Abs(mf.ImplementShiftM) * 100).ToString("0") + " cm (" + Tr("curve") + " " +
+                  (Math.Abs(mf.ImplementCurveShiftM) * 100).ToString("0") + ", " + Tr("slope") + " " + (Math.Abs(mf.ImplementSlopeShiftM) * 100).ToString("0") + ")");
+            double roll = mf.ahrs.imuRoll != 88888 ? mf.ahrs.imuRoll : double.NaN;
+            slopeSlide.Text = Tr("Slide on slopes") + ": " + mf.SlopeSlideCmPerDeg.ToString("0.0") + " cm/°   (" + Tr("roll now") + " " +
+                (double.IsNaN(roll) ? "-" : roll.ToString("0.0") + "°") + ")";
         }
     }
 }

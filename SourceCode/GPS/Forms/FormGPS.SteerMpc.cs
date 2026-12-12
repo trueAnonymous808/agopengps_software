@@ -145,11 +145,7 @@ namespace AgOpenGPS
                 adaptiveLook.Reset();
                 return baseM;
             }
-            // the driver's choice from the steer settings' adaptive tab
-            var ts = Properties.ToolSettings.Default;
-            adaptiveLook.CurveGain = Math.Max(0, Math.Min(10, ts.setApp_Curve)) * 0.4;
-            adaptiveLook.FloorGain = Math.Max(10, Math.Min(40, ts.setApp_Floor)) * 0.1;
-            adaptiveLook.MaxWeaveFactor = 1 + Math.Max(0, Math.Min(60, ts.setApp_Weave)) * 0.01;
+            TuneLookAhead(adaptiveLook);
             double v = avgSpeed / 3.6;
             double curvature = !double.IsNaN(curvatureKnown) ? curvatureKnown
                 : CAdaptiveLookAhead.TightestCurvature(pathAhead, baseM + v * SteerDeadTimeS);
@@ -157,6 +153,15 @@ namespace AgOpenGPS
             double m = adaptiveLook.Adapt(secondsSinceStart, baseM, v, SteerDeadTimeS, curvature, vehicle.modeActualXTE, onLine);
             vehicle.goalDistance = m;   // the look-ahead drawn on the screen
             return m;
+        }
+
+        /// <summary>The driver's choice from the steer settings' adaptive tab.</summary>
+        private static void TuneLookAhead(CAdaptiveLookAhead look)
+        {
+            var ts = Properties.ToolSettings.Default;
+            look.CurveGain = Math.Max(0, Math.Min(10, ts.setApp_Curve)) * 0.4;
+            look.FloorGain = Math.Max(10, Math.Min(40, ts.setApp_Floor)) * 0.1;
+            look.MaxWeaveFactor = 1 + Math.Max(0, Math.Min(60, ts.setApp_Weave)) * 0.01;
         }
 
         // ---- model predictive steering ----
@@ -296,7 +301,7 @@ namespace AgOpenGPS
             if (!double.IsNaN(mpcLastHeading) && dt > 0.04 && dt < 0.5 && v > 1 && Math.Abs(wheels) < 4
                 && steerModuleConnectedCounter <= 30)
             {
-                double turn = CPathAhead.Wrap(fixHeading - mpcLastHeading) / dt;
+                double turn = CPathAhead.Wrap(rawFixHeading - mpcLastHeading) / dt;
                 if (Math.Abs(turn) < 0.03)
                 {
                     double needed = Math.Atan(turn * wheelbase / v) * 180 / Math.PI;
@@ -306,7 +311,7 @@ namespace AgOpenGPS
                     mpcBiasDeg = Math.Max(-4, Math.Min(4, mpcBiasDeg));
                 }
             }
-            mpcLastHeading = fixHeading;
+            mpcLastHeading = rawFixHeading;
         }
 
         // ---- on the angle sent ----
@@ -318,12 +323,37 @@ namespace AgOpenGPS
         // calm steering: small wobbles smoothed, never faster than the wheels turn
         private double SteerSmooth(double deg, bool steering)
         {
-            if (!SteerSmoothOn || !steering)
+            if (!steering)
             {
                 steerSmoother.Reset();
                 return deg;
             }
-            return steerSmoother.Apply(secondsSinceStart, deg, steerDynamics.MaxRateDegS);
+            // never faster than the wheels turn (measured; 25 degrees a second until it is), whatever steers
+            return steerSmoother.Apply(secondsSinceStart, deg, SteerTurnRateDegS, SteerSmoothOn);
+        }
+
+        // ---- the handover between the steerings ----
+
+        private readonly CSteerHandover steerHandover = new CSteerHandover();
+
+        /// <summary>Set by the guidance when MPC, LQR or the hybrid gave this fix's angle (pure pursuit's otherwise).</summary>
+        public bool steerByModelThisFix;
+
+        /// <summary>
+        /// The angle asked, handed over without a jump when another steering takes over (pure pursuit after a U-turn
+        /// to the model, and back); the model then goes on from the angle really asked.
+        /// </summary>
+        private double SteerHandover(double deg, bool byModel, bool steering)
+        {
+            if (!steering)
+            {
+                steerHandover.Reset();
+                return deg;
+            }
+            double asked = steerHandover.Apply(secondsSinceStart, deg, byModel ? SteerSource.Model : SteerSource.PurePursuit);
+            if (!double.IsNaN(asked))
+                mpcLastDeg = asked - (ahrs.imuRoll != 88888 ? ahrs.imuRoll * -gyd.sideHillCompFactor : 0);
+            return asked;
         }
 
         // play compensation: half the measured play ahead in the direction the angle moves

@@ -911,7 +911,7 @@ A választott sorrend alapján fognak megjelenni alulról felfelé.</value>
     <value>Kígyózás csökkentése</value>
   </data>
   <data name="gsPasses" xml:space="preserve">
-    <value>Fogások</value>
+    <value>Menetek</value>
   </data>
   <data name="gsPastEndOfCurve" xml:space="preserve">
     <value>Elértük a vonal végét</value>
@@ -6474,7 +6474,7 @@ Biztonsági mentés: {1}</value>
     <value>Autosteer automata U-fordulókkal</value>
   </data>
   <data name="UiS_1594" xml:space="preserve">
-    <value>Az oda-vissza fogások eltérnek: a nullpont elcsúszott</value>
+    <value>Az oda-vissza menetek eltérnek: a nullpont elcsúszott</value>
   </data>
   <data name="UiS_1595" xml:space="preserve">
     <value>Túllő a vonalon: nagyobb ráfordulási tényező</value>
@@ -7308,7 +7308,7 @@ Biztonsági mentés: {1}</value>
     <value>A/B összehasonlítás</value>
   </data>
   <data name="UiS_1933" xml:space="preserve">
-    <value>A kormányzási mód minden fogás után vált: Pure pursuit, Adaptív, MPC. Az automatikus hangolás közben szünetel.</value>
+    <value>A kormányzási mód minden menet után vált: Pure pursuit, Adaptív, MPC. Az automatikus hangolás közben szünetel.</value>
   </data>
   <data name="UiS_1934" xml:space="preserve">
     <value>A legjobb marad</value>
@@ -7323,19 +7323,19 @@ Biztonsági mentés: {1}</value>
     <value>Eddig a legjobb</value>
   </data>
   <data name="UiS_1938" xml:space="preserve">
-    <value>előbb mindegyikből két fogás</value>
+    <value>előbb mindegyikből két menet</value>
   </data>
   <data name="UiS_1939" xml:space="preserve">
-    <value>Az eddigi összes fogás</value>
+    <value>Az eddigi összes menet</value>
   </data>
   <data name="UiS_1940" xml:space="preserve">
-    <value>Még nincs fogás (legalább 30 m automata kormányzással egy vonalon)</value>
+    <value>Még nincs menet (legalább 30 m automata kormányzással egy vonalon)</value>
   </data>
   <data name="UiS_1941" xml:space="preserve">
-    <value>fogás</value>
+    <value>menet</value>
   </data>
   <data name="UiS_1942" xml:space="preserve">
-    <value>Utolsó fogások</value>
+    <value>Utolsó menetek</value>
   </data>
   <data name="UiS_1943" xml:space="preserve">
     <value>MPC kormányzás jellege</value>
@@ -7587,13 +7587,13 @@ Biztonsági mentés: {1}</value>
     <value>Munkaszélesség</value>
   </data>
   <data name="UiS_2026" xml:space="preserve">
-    <value>Fogástól fogásig</value>
+    <value>Menettől menetig</value>
   </data>
   <data name="UiS_2027" xml:space="preserve">
-    <value>Mennyire futott valójában minden fogás a szomszédjától, a munkaszélességhez képest: átfedés vagy hézag két fogás között.</value>
+    <value>Mennyire futott valójában minden menet a szomszédjától, a munkaszélességhez képest: átfedés vagy hézag két menet között.</value>
   </data>
   <data name="UiS_2028" xml:space="preserve">
-    <value>Még nincsenek szomszédos fogások - menj legalább két fogást egymás mellett automata kormányzással és RTK fixszel.</value>
+    <value>Még nincsenek szomszédos menetek - menj legalább két menetet egymás mellett automata kormányzással és RTK fixszel.</value>
   </data>
   <data name="UiS_2029" xml:space="preserve">
     <value>95 %-ban ezen belül</value>
@@ -7611,10 +7611,10 @@ Biztonsági mentés: {1}</value>
     <value>A vonaltól mért távolság, amíg az automata kormányzás tartotta (RTK fix, munkában).</value>
   </data>
   <data name="UiS_2034" xml:space="preserve">
-    <value>Szomszédos fogások</value>
+    <value>Szomszédos menetek</value>
   </data>
   <data name="UiS_2035" xml:space="preserve">
-    <value>Fogás</value>
+    <value>Menet</value>
   </data>
   <data name="UiS_2036" xml:space="preserve">
     <value>Kormánymodul</value>
@@ -7662,6 +7662,555 @@ Biztonsági mentés: {1}</value>
     <value>zajosabb</value>
   </data>
   <data name="UiS_2051" xml:space="preserve">
-    <value>A kormányzási mód minden fogás után vált: Pure pursuit, Adaptív, MPC, LQR, Hibrid. Az automatikus hangolás közben szünetel.</value>
+    <value>A kormányzási mód minden menet után vált: Pure pursuit, Adaptív, MPC, LQR, Hibrid. Az automatikus hangolás közben szünetel.</value>
+  </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>kanyar</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>lejtő</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Csúszás lejtőn</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>dőlés most</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>A munkagép legyen a vonalon, ne a traktor: kanyarban a traktor annyival kijjebb megy, amennyit a munkagép befelé vág, a vonóhosszakból számolva; lejtőn annyival feljebb, amennyi a lent megmért csúszás.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Táblatervező</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>későbbi verzió</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Fordulósáv menetei</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Ráhagyás</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>a munkagép</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>a traktor</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>Vonalak + automata forduló</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>Teljes útvonal</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Terv törlése</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>Terv törölve</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>Táblahatár szükséges</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>forduló</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>megművelve</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>Terv alkalmazva</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Szántás (váltva forgató)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Szántás (hagyományos)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Talajművelés</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Vetés</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>Permetezés</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Kaszálás</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>A tábla túl keskeny a fordulósávhoz</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Az akadályok tervezése egy későbbi verzióban jön</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Aratás</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>Munka</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Beállítások</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Kihagyás</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Ágy szélessége</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Művelőút minden</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>nincs</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>óramutatóval ellentétes</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>óramutató szerinti</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Nyitókörök</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Részek</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>Idő 10 km/h-val</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Teljes útvonal (automata)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Kombájn</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Csuklós traktor</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>vontatott</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>elöl</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>hátul</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>fordulósugár</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>A vetési terv művelőútjain</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>Nincs művelőút tervezve: menetek a permetező szélességével</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>teljes útvonal</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>kör</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>akadály</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Az útvonal kész: állj a kezdetére, és nyomd meg a Start gombot a térképen</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>Várakozik</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Kész</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Következő forduló</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>Fordul</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Teljes útvonal</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Menj közelebb az útvonalhoz, az irányában</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>Szünetel</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>A teljes útvonal leállt</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>Az útvonal kész</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>túl gyors a kormányzáshoz</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>A fordulókhoz több forgókör kell</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Egy akadály túl közel van a szélhez vagy egy másik akadályhoz</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Egyenes</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>A szél mentén</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Menetek alakja</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Kimaradt (ott nincs hely fordulni)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Lejátszás</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Egész tábla</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Útvonal hossza</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>menetek és fordulók; a forgó a tiéd</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>minden: menetek, fordulók és forgó</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Átállások</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Művelőutak</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Kapcsold be a kormányzást az induláshoz</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Emelés</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>Leengedés</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Félautomata</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Teljes szélességű vonalak a végeken (ott te fordulsz)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Fordulj rá magad a következő vonalra, majd kapcsold be a kormányzást</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Szél</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>Ennek a tervnek nincsenek vonalai a végeken</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Szél: a végi vonalak AB vonalként - a kormány gomb ezeket kormányozza</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Terv használata</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>AB-vonal, forgóvonal a végeken, a program saját U-fordulója</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>A terv használatban: állj rá egy vonalra, majd kapcsold be az U-fordulót és a kormányzást</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Forgóvonal</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Sima fordulók</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>A munkagép a határon belül marad</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>A kormány minden fordulóívbe fokozatosan fordul be és ki, olyan gyorsan, ahogy követni tudja.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Minden forduló annyival korábban fordul, hogy a munkagép külső sarkai megtartsák a beállított távolságot a határtól.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>A forduló ennyivel korábban fordul a munkagép miatt:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>K-fordulónál nem érvényes</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>Ebben a fordulóban a munkagép kiérhet a határon:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Fordulóelőnézet a munkagéppel</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>A munkagép útvonala a forduló előtt kirajzolódik: zöld = belefér, sárga = módosítás után belefér, piros = nem fér bele.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Visszaszámlálás és sebességfigyelmeztetés</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>A fordulóig hátralévő távolság színe változik; ha a tervezett fordulóhoz túl gyorsan haladsz, figyelmeztetést kapsz, és a forduló újratervezésre kerül.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Másik forduló, ha az egyik nem fér bele</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Ha a forduló nem fér bele, a másik alakzattal próbálkozik, majd még egy kihagyott sorral.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Csak U-forduló (omega nélkül)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>Nem fér el U-forduló, omega használva</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>A forduló nem fért bele, további sorok kihagyva:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>Fordulósáv a tábla végein</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Minden U-forduló előtt a szakaszok egy egyenes vonalnál lekapcsolnak, a forduló után ugyanott visszakapcsolnak. A sáv a munkaszélesség egész számú többszöröse, így a tábla későbbi körbeművelése rés és átfedés nélkül tölti ki.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Milyen széles</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>Az első U-forduló dönti el a szélességet: ahol elhagyja a nyomvonalat, egész munkaszélességre felkerekítve. Utána nem változik: a következő fordulókat a program olyan lassúra tervezi, hogy a sávon belül kezdődjenek, és ha gyorsabban mész, lassításra figyelmeztet. Csak a tábla végei maradnak ki, a szélek menti fogások a szokásos módon műveltek.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Táblahatár szükséges</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>A táblának saját forgója van: az kapcsolja a szakaszokat</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>A szélesség az első U-fordulónál dől el</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Sáv szélessége:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Újra</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Szakaszok a táblahatáron</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>A határon részben kilógó szakasz bekapcsolva marad, amíg legalább a fele a határon belül van, így a határ mentén nem marad műveletlen csík. Kikapcsolva: lekapcsol, amint az egyik vége kilóg.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Forgó fogás</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Nyomvonalak a forgóhoz</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>Táblavégenként egy nyomvonal. Az első fogásban a munkagép széle a határon van, és egész fogások pontosan kitöltik a sávot a vágóvonalig.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Nyomvonalak</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Létrehozva:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Még nincs sáv</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>A sáv részei</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Lassabb későbbi fordulók</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Távolság a vágóvonalig</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Vágóvonal a térképen</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>K-forduló tolatással (függesztett)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>K-forduló: az ív után tolass</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Omega csak a tábla felé</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Irány</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Másik irány</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>Fordulósáv</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Forduló</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Omega</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Tábla terv</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>U-forduló közben nem</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>A terv használatban: állj rá a vonalra, majd kapcsold be az U-fordulót és a kormányzást</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>Az első fogásban a munkagép széle a határon van, a te oldaladon. Utána a program saját U-fordulói a következő sorba (0 kihagyás), a tábla végein a fordulósáv, amit a végén körbe kell művelni.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Szélső fogás</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Szélső fogások</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Szélső fogások későbbre</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>A szélső fogások és a fordulósáv a végére maradnak, körbe kell művelni őket. Közben a program saját U-fordulói a következő sorba (0 kihagyás), a te oldaladról kezdve.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>Nincs egyenes táblaszél</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Körbe</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Blokkok (csak fordulók)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Választott oldalak</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Csak a végeken</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>A táblavégeken nincs forgó: ott nem férnek el a fordulók</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Forgó menet</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Keskeny utolsó menet</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Következő menet (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>Nincs RTK fix: a terv elkészült, de RTK-val menj</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Egy terv sem fér erre a táblára ezekkel a beállításokkal</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Előbb nyiss meg egy táblát</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>A menetek forgósáv nélküli oldalakon érnek véget: használd a körbe forgót</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>A menetek forgó nélküli oldalakon érnek véget: ott nincs hely fordulni</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Tervezés...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Add meg a fordulósugarat (Forduló beállítások)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Add meg a munkaszélességet (Beállítások, Eszköz)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Néhány menet kettévágódik (belső sarok vagy akadály)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Néhány forduló nem fér el: azokat kézzel menj, vagy válassz másik irányt</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Néhány forduló kivezet a tábláról (belső sarok): azokat kézzel menj</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Kezdő oldal</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Érintsd meg a tábla egy oldalát: legyen rajta forgó vagy ne</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Érintsd meg a tábla egy oldalát: azzal párhuzamos menetek</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>A blokkok nem érik el az utolsó meneteket: azokat kézzel menj</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>A blokkokhoz nagyobb kihagyás kell, mint amit a program tud: használd a következő menetet</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>A tábla túl kicsi ehhez a tervhez</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>A forgó keskenyebb, mint amit a fordulók igényelnek: a vonala előtt kezdődnek</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>A forgó túl széles ehhez a táblához</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>A mentett terv másik munkaszélességre készült: újratervezve ehhez</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Ez a terv nem használható</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>Forduló</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Csak fordulók: a következő menet túl közel van a fordulóhoz - használd a blokkokat</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>A csúcsoknál a nagyon rövid menetdarabok kimaradnak: dolgozd meg őket a forgóval</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Munkasorrend</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>oldal mentén</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>nem fér el</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>túlsó oldal</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>elfér</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>egyoldali omega</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>oldalmenetek</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>kihagyás</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>kezdő oldal</value>
   </data>
 </root>

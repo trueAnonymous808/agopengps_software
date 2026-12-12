@@ -68,6 +68,7 @@ namespace AgOpenGPS
             if (profile == steerAutoProfile) return;
             steerAutoProfile = profile;
             ResetAllTuners();
+            ForgetMotorLimits();
             steerDynamics.Reset();   // another tractor, another steering gear
             estimator.Reset();       // and another steer angle sensor and IMU to learn
             rollTune.Reset();        // and another antenna and IMU
@@ -143,6 +144,7 @@ namespace AgOpenGPS
             if (b == null) return false;
             WriteSteerValues(b);
             ResetAllTuners();
+            ForgetMotorLimits();
             Log.EventWriter("Steering auto-tune: starting values restored");
             return true;
         }
@@ -166,6 +168,13 @@ namespace AgOpenGPS
             motorTuneFast.Reset();
             steerGeometryCal.Reset();
             smartWAS.Reset();
+        }
+
+        // the Kp found swinging belongs to the values it swung with
+        private void ForgetMotorLimits()
+        {
+            motorTune.ForgetKpLimit();
+            motorTuneFast.ForgetKpLimit();
         }
 
         private static bool SteerSettingsOpen()
@@ -263,6 +272,7 @@ namespace AgOpenGPS
             if (!changed) return false;
             MpcLearnQuickly();
             ResetAllTuners();
+            ForgetMotorLimits();
             steerAutoHeld.Clear();
             steerAutoLastApplyS = secondsSinceStart;   // a fresh minute with the new values before any change
             if (otherProfile)
@@ -413,6 +423,7 @@ namespace AgOpenGPS
         {
             SaveSteerBaseline(CurrentSteerValues());
             steerAutoHeld.Clear();
+            ForgetMotorLimits();
             changeTrial.Forget();
             trialBefore = null;
             SteerAutoLog.Insert(0, DateTime.Now.ToString("HH:mm") + "  " + TrA("New starting values"));
@@ -482,8 +493,11 @@ namespace AgOpenGPS
                 return text;
             }
 
-            int? cpd = steerGeometryCal.RecommendedCpd(now.Cpd);
-            int? ackermann = steerGeometryCal.RecommendedAckermann(now.Ackermann);
+            // the geometry only on a sensor zero known to be right: a zero error reads the angles too big one way and
+            // too small the other - Ackermann (and the scale and linearity) would take it for their own error
+            bool zeroKnown = smartWAS.HasValidCalibration && Math.Abs(smartWAS.RecommendedOffset) < CSteerAutoGuard.MinWasStepDeg;
+            int? cpd = zeroKnown ? steerGeometryCal.RecommendedCpd(now.Cpd) : null;
+            int? ackermann = zeroKnown ? steerGeometryCal.RecommendedAckermann(now.Ackermann) : null;
             bool cpdGo = Allowed(TrA("Counts per degree"), cpd.HasValue && cpd.Value != now.Cpd, cpd.HasValue && CSteerAutoGuard.CpdOk(b, cpd.Value),
                 b.Cpd.ToString(), cpd.HasValue ? cpd.Value.ToString() : "");
             bool ackGo = Allowed(TrA("Ackermann"), ackermann.HasValue && ackermann.Value != now.Ackermann,
@@ -501,7 +515,7 @@ namespace AgOpenGPS
 
             // the sensor's linearity right after its scale (counts per degree, Ackermann)
             TuneVerdict linv = LinearityRecommend(out double linMiddle, out double linBig);
-            if (Allowed(TrA("Sensor linearity"), linv == TuneVerdict.SensorNotLinear,
+            if (Allowed(TrA("Sensor linearity"), zeroKnown && linv == TuneVerdict.SensorNotLinear,
                 CSteerAutoGuard.LinearityOk(b, linMiddle, linBig),
                 b.LinMiddle.ToString("0.00") + "/" + b.LinBig.ToString("0.00"), linMiddle.ToString("0.00") + "/" + linBig.ToString("0.00")))
             {
@@ -522,6 +536,7 @@ namespace AgOpenGPS
                 now.MinPwm = pwm;
                 WriteSteerValues(now);
                 motorTune.Reset();
+                motorTuneFast.Reset();   // without a fast Kp of its own the fast side steers with this one too
                 return text + "  -  " + SteerVerdicts.Text(mv);
             }
 
@@ -533,6 +548,7 @@ namespace AgOpenGPS
                 now.KpFast = kpFast;
                 WriteSteerValues(now);
                 motorTuneFast.Reset();
+                motorTune.Reset();   // a fast Kp switched on: the plain one's samples so far had the fast side in them
                 return text + "  -  " + SteerVerdicts.Text(kfv);
             }
 

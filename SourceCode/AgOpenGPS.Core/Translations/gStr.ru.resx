@@ -7659,4 +7659,553 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2051" xml:space="preserve">
     <value>Способ руления меняется после каждого прохода: pure pursuit, адаптивный, MPC, LQR, гибрид. Полностью автоматическая настройка пока ждёт.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>поворот</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>склон</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Сползание на склоне</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>крен сейчас</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>На линии орудие, а не трактор: в поворотах трактор идёт шире настолько, насколько орудие срезает внутрь, по длинам сцепки; на склоне выше на сползание, измеренное ниже.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Планировщик поля</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>следующая версия</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Проходы поворотной полосы</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Отступ</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>орудие</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>трактор</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>Как линии + автоматический разворот</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>Как полный маршрут</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Удалить план</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>План удалён</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>Нужна граница поля</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>разворотов</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>обработано</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>План применён</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Вспашка (оборотный плуг)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Вспашка (обычный плуг)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Обработка почвы</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Посев</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>Опрыскивание</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Скашивание</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>Поле слишком узкое для поворотной полосы</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Препятствия будут планироваться в следующей версии</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Уборка</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>Работа</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Пропуск</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Ширина загона</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Технологическая колея каждые</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>нет</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>против часовой стрелки</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>по часовой стрелке</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Круги открытия</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Части</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>Время при 10 км/ч</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Использовать как полный маршрут (автоматически)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Комбайн</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Шарнирный трактор</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>прицепной</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>спереди</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>сзади</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>радиус поворота</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>По технологическим колеям плана посева</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>Колеи не запланированы: проходы по ширине опрыскивателя</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>полный маршрут</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>кругов</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>препятствий</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Маршрут готов: подъедьте к его началу и нажмите «Старт» на карте</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>Ожидание</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Следующий разворот</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>Разворот</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Полный маршрут</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Подъедьте ближе к маршруту, по его направлению</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>Пауза</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>Полный маршрут остановлен</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>Маршрут завершён</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>слишком быстро для руления</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>Для разворотов нужно больше проходов поворотной полосы</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Препятствие слишком близко к краю или к другому препятствию</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Прямо</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>Вдоль края</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Форма проходов</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Пропущено (там негде развернуться)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Воспроизвести маршрут</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Всё поле</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Длина маршрута</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>проходы и развороты; поворотная полоса на вас</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>всё: проходы, развороты и поворотная полоса</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Переезды</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Колеи</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Включите руление, чтобы ехать</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Подъём</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>Опускание</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Полуавтоматический</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Линии на всю ширину по краям (там разворачиваешься сам)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Развернись сам на следующую линию, затем включи руление</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Край</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>В этом плане нет линий по краям</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Край: концевые линии как линии AB - кнопка руления ведёт по ним</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Использовать план</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>Линия AB, линия поворотной полосы на концах, собственный U-разворот программы</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>План используется: встаньте на линию, затем включите U-разворот и подруливание</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Линия поворотной полосы</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Плавные развороты</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>Орудие остаётся внутри границы</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>Рулевое управление плавно входит в каждую дугу разворота и выходит из неё так быстро, как способно отслеживать.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Каждый разворот начинается раньше, чтобы внешние углы орудия сохраняли заданное расстояние до границы.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>Развороты начинаются раньше из-за орудия:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>Не используется с K-разворотами</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>В этом развороте орудие может выйти за границу:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Предпросмотр разворота с орудием</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>Путь орудия рисуется перед каждым разворотом: зелёный — помещается, жёлтый — помещается после изменения, красный — не помещается.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Обратный отсчёт и предупреждение о скорости</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>Расстояние до разворота меняет цвет; если вы едете слишком быстро для запланированного разворота, вас предупредят, и разворот будет запланирован заново.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Другой разворот, если один не помещается</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Если разворот не помещается, пробуется другая форма, затем ещё один пропущенный ряд.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Только U-развороты (без омега)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>U-разворот не помещается, использована омега</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>Разворот не поместился, дополнительные ряды пропущены:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>Полоса разворотов на концах поля</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Перед каждым U-разворотом секции выключаются на прямой линии, а после него включаются снова на той же линии. Глубина полосы кратна целому числу рабочих ширин, поэтому последующая обработка по периметру поля заполняет её без пропусков и перекрытий.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Какой глубины</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>Первый U-разворот задаёт глубину: от места, где он уходит с линии, с округлением вверх до целого числа рабочих ширин. Дальше она не меняется: следующие развороты планируются настолько медленными, чтобы начинаться внутри полосы, а если едете быстрее, вас просят сбавить скорость. Остаются только концы поля; проходы вдоль боков обрабатываются как обычно.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Нужна граница поля</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>У поля есть собственная поворотная полоса: она переключает секции</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>Глубина задаётся при первом U-развороте</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Глубина полосы:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Задать заново</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Секции на границе поля</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>Секция, частично выходящая за границу, остаётся включённой, пока хотя бы половина внутри, поэтому вдоль границы не остаётся необработанной полосы. Выключено: отключается, как только один конец окажется снаружи.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Проход по полосе</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Линии для обработки полосы</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>По одной линии вдоль каждого конца поля. При первом проходе край орудия находится на границе, а целые проходы заполняют полосу точно до линии отключения.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Создать линии</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Создано линий:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Полосы пока нет</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>Части полосы</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Более медленные поздние развороты</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Расстояние до линии отключения</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Линия отключения на карте</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>K-разворот с задним ходом (навесной)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>K-разворот: после дуги дай задний ход</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Омега только в сторону поля</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Направление</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Другое направление</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>Полоса разворотов</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Разворот</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Омега</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>План поля</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>Не во время U-разворота</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>План используется: встаньте на линию, затем включите U-разворот и рулевое управление</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>При первом проходе край орудия находится на границе, с вашей стороны. Затем собственные U-развороты программы на следующую линию (пропуск 0) и полоса разворотов на концах поля, обрабатываемая в конце по кругу вокруг поля.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Боковой проход</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Боковые проходы</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Боковые проходы на потом</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>Боковые проходы и полоса разворотов оставляются на конец и обрабатываются по кругу вокруг поля. В промежутке собственные U-развороты программы на следующую линию (пропуск 0), начиная с вашей стороны.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>Не найдена прямая граница поля</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Вокруг</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Блоки (только развороты)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Выбранные стороны</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Только концы</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Концы поля без поворотной полосы: развороты там не поместятся</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Проход по поворотной полосе</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Узкий последний проход</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Следующий проход (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>Нет RTK-фикса: план готов, но езжайте с RTK</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Ни один план не подходит для этого поля с такими настройками</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Сначала откройте поле</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>Проходы заканчиваются на сторонах без полосы разворота: используйте полосу вокруг</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>Проходы заканчиваются на сторонах без поворотной полосы: там нет места для разворота</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Планирование...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Задайте радиус разворота (Настройки разворота)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Задайте ширину орудия (Настройки, Орудие)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Некоторые проходы разрезаны надвое (внутренний угол или препятствие)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Некоторые развороты не помещаются: ведите их вручную или выберите другое направление</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Некоторые развороты выходят за поле (внутренний угол): ведите их вручную</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Начальная сторона</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Коснитесь стороны поля: полоса на ней или нет</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Коснитесь стороны поля: проходы вдоль неё</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>Блоки не достают до последних проходов: ведите их вручную</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>Блокам нужен больший пропуск, чем есть в программе: используйте следующий проход</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>Поле слишком мало для этого плана</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>Поворотная полоса уже, чем нужно разворотам: они начинаются до её линии</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>Поворотная полоса слишком широка для этого поля</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>Сохранённый план был для другой ширины орудия: перепланировано для этой</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Этот план нельзя использовать</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>Разворот</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Только развороты: следующий проход слишком близко для разворота - используйте блоки</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>Очень короткие концы проходов в углах пропускаются: обработайте их полосой</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Порядок работы</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>вдоль стороны</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>не помещаются</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>дальняя сторона</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>помещаются</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>односторонняя омега</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>боковые проходы</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>пропуск</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>начальная сторона</value>
+  </data>
 </root>

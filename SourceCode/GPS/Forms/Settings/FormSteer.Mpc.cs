@@ -66,7 +66,7 @@ namespace AgOpenGPS
             hsbarMpcHorizon.Value = Math.Max(20, Math.Min(50, (int)Math.Round(Properties.ToolSettings.Default.setMpc_HorizonS * 10)));
             hsbarMpcHorizon.ValueChanged += (s, e) =>
             {
-                Properties.ToolSettings.Default.setMpc_HorizonS = hsbarMpcHorizon.Value * 0.1;
+                Properties.ToolSettings.Default.setMpc_HorizonS = SteerBar.FromBar(hsbarMpcHorizon.Value, 10);
                 ShowMpcValues();
             };
             tabMpc.Controls.Add(hsbarMpcHorizon);

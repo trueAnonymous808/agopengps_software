@@ -7659,4 +7659,553 @@ Varmuuskopio: {1}</value>
   <data name="UiS_2051" xml:space="preserve">
     <value>Ohjaustapa vaihtuu jokaisen ajokaistan jälkeen: pure pursuit, mukautuva, MPC, LQR, hybridi. Täysin automaattinen säätö odottaa sillä välin.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>kaarre</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>rinne</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Valuminen rinteessä</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>kallistus nyt</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>Työkone linjalla, ei traktori: kaarteissa traktori ajaa niin paljon ulompaa kuin työkone oikaisee sisäkautta, laskettuna vetopituuksista; rinteessä niin paljon ylempää kuin alla mitattu valuminen.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Lohkosuunnittelija</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>myöhempi versio</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Päisteajot</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Väli</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>työkone</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>traktori</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>Linjoina + automaattinen käännös</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>Koko reittinä</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Poista suunnitelma</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>Suunnitelma poistettu</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>Lohkon raja tarvitaan</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>käännöstä</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>käsitelty</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>Suunnitelma otettu käyttöön</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Kyntö (kääntöaura)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Kyntö (tavallinen aura)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Muokkaus</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Kylvö</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>Ruiskutus</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Niitto</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>Lohko on liian kapea päisteelleen</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Esteet suunnitellaan myöhemmässä versiossa</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Puinti</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>Työ</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Asetukset</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Ohitus</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Sarkaleveys</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Ajourat joka</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>ei mitään</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>vastapäivään</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>myötäpäivään</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Avauskierrokset</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Osat</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>Aika 10 km/h nopeudella</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Käytä kokonaisena reittinä (automaattinen)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Leikkuupuimuri</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Runko-ohjattu traktori</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>hinattava</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>edessä</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>takana</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>kääntösäde</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>Kylvösuunnitelman ajourilla</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>Ajouria ei ole suunniteltu: ajot ruiskun leveydellä</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>koko reitti</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>kierrosta</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>estettä</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Reitti valmis: aja sen alkuun ja paina kartalla Käynnistä</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>Odottaa</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Valmis</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Seuraava käännös</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>Kääntyy</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Koko reitti</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Aja lähemmäs reittiä, sen suuntaan</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>Tauolla</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>Koko reitti pysäytetty</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>Reitti on valmis</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>liian nopea ohjaukseen</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>Käännökset tarvitsevat lisää päisteajoja</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Este on liian lähellä reunaa tai toista estettä</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Suora</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>Reunaa pitkin</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Ajojen muoto</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Jätetty pois (ei tilaa kääntyä siellä)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Toista reitti</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Koko lohko</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Reitin pituus</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>ajot ja käännökset; päisteet ovat sinun</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>kaikki: ajot, käännökset ja päisteet</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Siirtymät</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Ajourat</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Kytke ohjaus päälle ajaaksesi</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Nosto</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>Lasku</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Puoliautomaattinen</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Täysleveät linjat päissä (käännät siellä itse)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Käänny itse seuraavalle linjalle ja kytke sitten ohjaus päälle</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Reuna</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>Tässä suunnitelmassa ei ole linjoja päissä</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Reuna: päätylinjat AB-linjoina - ohjauspainike ohjaa niitä</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Käytä suunnitelmaa</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>AB-linja, päistelinja päissä, ohjelman oma U-käännös</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>Suunnitelma käytössä: aja linjalle ja kytke sitten U-käännös ja ohjaus päälle</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Päistelinja</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Pehmeät käännökset</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>Työkone pysyy rajan sisäpuolella</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>Ohjaus siirtyy tasaisesti jokaiseen käännöskaareen ja pois siitä niin nopeasti kuin pystyy seuraamaan.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Jokainen käännös aloitetaan aikaisemmin, jotta työkoneen ulkokulmat pysyvät asetetulla etäisyydellä rajasta.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>Käännökset aloitetaan aiemmin työkoneen vuoksi:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>Ei käytössä K-käännöksissä</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>Työlaite voi ylittää rajan tässä käännöksessä:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Kääntöesikatselu työvälineen kanssa</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>Työvälineen reitti piirretään ennen jokaista käännöstä: vihreä mahtuu, keltainen mahtuu muutoksen jälkeen, punainen ei mahdu.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Lähtölaskenta ja nopeusvaroitus</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>Etäisyys käännökseen vaihtaa väriä; jos ajat liian lujaa suunniteltuun käännökseen, saat varoituksen ja käännös suunnitellaan uudelleen.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Toinen käännös, jos yksi ei mahdu</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Jos käännös ei mahdu, kokeillaan toista muotoa ja sitten yhtä ohitettua riviä lisää.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Vain U-käännökset (ei omegaa)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>Mikään U-käännös ei mahdu, omega käytössä</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>Käännös ei mahtunut, ylimääräisiä rivejä ohitettu:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>U-käännösten kaista pellon päissä</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Ennen jokaista U-käännöstä lohkot kytkeytyvät pois suoralla viivalla ja sen jälkeen takaisin samalla viivalla. Kaistan syvyys on täysi määrä työleveyksiä, joten myöhempi pellon kiertäminen täyttää sen ilman aukkoa ja päällekkäisyyttä.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Kuinka syvä</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>Ensimmäinen U-käännös määrää syvyyden: kohdasta, jossa se poistuu ajolinjalta, pyöristettynä ylös täysiin työleveyksiin. Sen jälkeen se pysyy: seuraavat käännökset suunnitellaan niin hitaiksi, että ne alkavat kaistan sisällä, ja jos ajat nopeammin, sinua kehotetaan hidastamaan. Vain pellon päät jätetään; sivujen ajokaistat tehdään tavalliseen tapaan.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Tarvitsee pellon rajan</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>Pellolla on oma päisteensä: se kytkee lohkot</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>Syvyys määräytyy ensimmäisessä U-käännöksessä</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Kaistan syvyys:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Aseta uudelleen</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Lohkot pellon rajalla</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>Osittain rajan ulkopuolella oleva lohko pysyy päällä, kunnes alle puolet siitä on sisällä, joten rajan varteen ei jää työstämätöntä kaistaa. Pois: se kytkeytyy pois heti, kun toinen pää on ulkopuolella.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Kaistan ajo</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Linjat kaistan ajamiseen</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>Yksi linja kunkin pellon pään varteen. Ensimmäisellä ajolla työlaitteen reuna on rajalla, ja kokonaiset ajot täyttävät kaistan tarkasti katkaisulinjaan asti.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Luo linjat</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Luotuja linjoja:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Ei vielä kaistaa</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>Kaistan osat</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Hitaammat myöhemmät käännökset</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Etäisyys katkaisulinjaan</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Katkaisulinja kartalla</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>K-käännös peruutuksella (kantava työlaite)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>K-käännös: peruuta kaaren jälkeen</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Omega vain pellon puolelle</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Suunta</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Toinen suunta</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>U-käännösten kaista</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Käännös</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Omega</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Peltosuunnitelma</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>Ei U-käännöksen aikana</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>Suunnitelma käytössä: aja linjalle, kytke sitten U-käännös ja ohjaus päälle</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>Ensimmäisellä ajolla työlaitteen reuna on rajalla, sinun puolellasi. Sitten ohjelman omat U-käännökset seuraavalle linjalle (ohita 0) ja U-käännösten kaista pellon päissä, joka ajetaan lopuksi pellon ympäri.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Sivuajo</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Sivuajot</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Sivuajot myöhemmäksi</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>Sivuajot ja U-käännösten kaista jätetään loppuun ja ajetaan pellon ympäri. Sillä välin ohjelman omat U-käännökset seuraavalle linjalle (ohita 0), aloittaen sinun puoleltasi.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>Suoraa pellon rajaa ei löytynyt</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Ympäri</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Lohkot (vain käännökset)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Valitut sivut</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Vain päät</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Pellon päät ilman vuoroviirua: käännökset eivät mahdu sinne</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Vuoroviirun ajo</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Kapea viimeinen ajo</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Seuraava ajo (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>Ei RTK-fiksiä: suunnitelma on tehty, mutta aja RTK:lla</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Mikään suunnitelma ei sovi tälle pellolle näillä asetuksilla</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Avaa ensin pelto</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>Ajourat päättyvät sivuille ilman kääntökaistaa: käytä vuoroviirua ympäri</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>Ajourat päättyvät sivuille ilman vuoroviirua: siellä ei ole tilaa kääntyä</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Suunnitellaan...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Aseta kääntösäde (Käännösasetukset)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Aseta työleveys (Asetukset, Työkone)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Jotkin ajourat katkeavat kahtia (sisänurkka tai este)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Jotkin käännökset eivät mahdu: aja ne käsin tai valitse toinen suunta</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Jotkin käännökset johtavat pellon ulkopuolelle (sisänurkka): aja ne käsin</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Aloitussivu</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Napauta pellon sivua: vuoroviiru siinä tai ei</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Napauta pellon sivua: ajourat sen suuntaisesti</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>Lohkot eivät yllä viimeisiin ajouriin: aja ne käsin</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>Lohkot tarvitsevat suuremman ohituksen kuin ohjelma osaa: käytä seuraavaa ajouraa</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>Pelto on liian pieni tälle suunnitelmalle</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>Vuoroviiru on kapeampi kuin käännökset vaativat: ne alkavat ennen sen linjaa</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>Vuoroviiru on liian leveä tälle pellolle</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>Tallennettu suunnitelma oli toiselle työleveydelle: suunniteltu uudelleen tälle</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Tätä suunnitelmaa ei voi käyttää</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>Käännös</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Vain käännökset: seuraava ajo on liian lähellä käännökselle - käytä lohkoja</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>Hyvin lyhyet ajon päät kärjissä jätetään pois: tee ne vuoroviirulla</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Työjärjestys</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>sivun suuntaisesti</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>eivät mahdu</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>vastakkainen sivu</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>mahtuvat</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>yksipuolinen omega</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>sivuajot</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>ohitus</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>aloitussivu</value>
+  </data>
 </root>

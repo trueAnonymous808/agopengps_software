@@ -7661,4 +7661,553 @@ Molnladdning: hämta alltid senaste från AgShare vid öppning</value>
   <data name="UiS_2051" xml:space="preserve">
     <value>Styrmetoden byts efter varje drag: pure pursuit, adaptiv, MPC, LQR, hybrid. Den helautomatiska justeringen väntar under tiden.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>kurva</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>sluttning</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Glidning i sluttningar</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>lutning nu</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>Redskapet på linjen, inte traktorn: i kurvor kör traktorn så mycket utanför som redskapet skär inåt, beräknat från draglängderna; i sluttningar så mycket högre som glidningen uppmätt nedan.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Fältplanerare</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>senare version</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Vändtegsvarv</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Marginal</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>redskapet</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>traktorn</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>Som linjer + automatisk vändning</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>Som fullständig rutt</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Ta bort plan</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>Plan borttagen</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>En fältgräns behövs</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>vändningar</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>bearbetat</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>Plan tillämpad</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Plöjning (växelplog)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Plöjning (vanlig plog)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Jordbearbetning</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Sådd</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>Besprutning</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Slåtter</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>Fältet är för smalt för sin vändteg</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Hinder planeras i en senare version</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Skörd</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>Arbete</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Inställningar</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Hoppa över</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Tegbredd</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Körspår var</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>inga</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>moturs</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>medurs</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Öppningsvarv</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Delar</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>Tid vid 10 km/h</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Använd som hel rutt (automatisk)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Skördetröska</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Midjestyrd traktor</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>dragen</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>fram</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>bak</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>vändradie</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>På såplanens körspår</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>Inga körspår planerade: drag i sprutbredd</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>hel rutt</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>varv</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>hinder</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Rutten är klar: kör till början och tryck Start på kartan</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>Väntar</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Klar</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Nästa vändning</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>Vänder</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Hel rutt</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Kör närmare rutten, i dess riktning</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>Pausad</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>Hel rutt stoppad</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>Rutten är klar</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>för fort för att styra</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>Vändningarna behöver fler vändtegsdrag</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Ett hinder är för nära kanten eller ett annat hinder</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Rakt</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>Längs kanten</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Dragens form</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Utelämnat (ingen plats att vända där)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Spela upp rutten</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Hela fältet</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Ruttens längd</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>drag och vändningar; vändtegen är din</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>allt: drag, vändningar och vändteg</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Förflyttningar</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Körspår</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Slå på styrningen för att köra</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Lyft</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>Sänk</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Halvautomatisk</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Linjer i full bredd vid ändarna (där vänder du själv)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Vänd själv in på nästa linje och slå sedan på styrningen</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Kant</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>Den här planen har inga linjer vid ändarna</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Kant: ändlinjerna som AB-linjer - styrknappen styr dem</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Använd planen</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>AB-linje, vändteglinje i ändarna, programmets egen U-sväng</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>Planen används: kör in på en linje och slå sedan på U-svängen och styrningen</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Vändteglinje</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Mjuka vändningar</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>Redskapet håller sig innanför gränsen</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>Styrningen mjukar in och ut ur varje vändningsbåge, så snabbt den hinner följa.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Varje sväng startar tidigare så att redskapets ytterhörn håller det inställda avståndet till gränsen.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>Svängar startas tidigare för redskapet:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>Används inte med K-vändningar</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>Redskapet kan korsa gränsen i denna sväng:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Vändningsförhandsgranskning med redskapet</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>Redskapets bana ritas före varje vändning: grönt passar, gult passar efter en ändring, rött passar inte.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Nedräkning och hastighetsvarning</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>Avståndet till vändningen byter färg; när du kör för fort för den planerade vändningen varnas du och vändningen planeras om.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Annan vändning när en inte passar</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Om en vändning inte passar prövas den andra formen, därefter ytterligare en överhoppad rad.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Endast U-vändningar (ingen omega)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>Ingen U-vändning passar, omega användes</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>Vändningen passade inte, extra rader hoppades över:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>Vändzon för U-svängar i fältets ändar</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Före varje U-sväng stängs sektionerna av vid en rak linje och slås på igen vid samma linje efteråt. Zonen är ett helt antal redskapsbredder djup, så att senare körning runt fältet fyller den utan glapp och överlapp.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Hur djup</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>Den första U-svängen bestämmer djupet: där den lämnar spåret, avrundat uppåt till hela redskapsbredder. Sedan ligger det fast: de följande svängarna planeras så långsamt att de börjar inne i zonen, och kör du fortare får du besked om att sakta ner. Bara fältets ändar lämnas; vändorna längs sidorna körs som vanligt.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Kräver en fältgräns</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>Fältet har sin egen vändteg: den styr sektionerna</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>Djupet bestäms vid första U-svängen</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Zonens djup:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Ställ in igen</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Sektioner vid fältgränsen</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>En sektion som delvis ligger utanför gränsen förblir på så länge minst hälften är innanför, så att ingen obearbetad rand blir kvar längs gränsen. Av: den stängs av så fort den ena änden är utanför.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Zonvarv</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Linjer för att bearbeta zonen</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>En linje längs varje fältände. Första varvet har redskapets kant på gränsen, och hela varv fyller zonen exakt upp till avstängningslinjen.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Skapa linjer</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Skapade linjer:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Ingen zon än</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>Zonens delar</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Långsammare senare svängar</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Avstånd till avstängningslinjen</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Avstängningslinje på kartan</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>K-vändning med backning (monterad)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>K-vändning: backa efter bågen</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Omega endast mot fältet</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Riktning</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Annan riktning</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>Vändzon för U-svängar</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Vändning</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Omega</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Fältplan</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>Inte medan en U-sväng körs</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>Plan används: kör upp på linjen, slå sedan på U-svängen och styrningen</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>Första varvet har redskapets kant på gränsen, på din sida. Sedan programmets egna U-svängar in på nästa linje (hoppa över 0) och vändzonen för U-svängar i fältets ändar, som körs runt fältet i slutet.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Sidovarv</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Sidovarv</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Sidovarv till senare</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>Sidovarven och vändzonen för U-svängar sparas till slutet och körs runt fältet. Däremellan programmets egna U-svängar in på nästa linje (hoppa över 0), med start på din sida.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>Ingen rak fältgräns hittades</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Hela vägen runt</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Block (endast vändningar)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Valda sidor</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Endast ändarna</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Åkerändar utan vändteg: vändningarna får inte plats där</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Vändtegskörning</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Smal sista körning</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Nästa körning (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>Ingen RTK-fix: planen är klar, men kör den med RTK</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Ingen plan passar åkern med de här inställningarna</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Öppna först en åker</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>Körningar slutar på sidor utan vändremsa: använd vändteget hela vägen runt</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>Körningar slutar på sidor utan vändteg: det finns ingen plats att vända där</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Planerar...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Ställ in vändradien (Vändinställningar)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Ställ in redskapsbredden (Inställningar, Redskap)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Vissa körningar är delade i två (innerhörn eller hinder)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Vissa vändningar får inte plats: kör dem för hand eller välj en annan riktning</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Vissa vändningar leder ut ur åkern (innerhörn): kör dem för hand</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Startsida</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Tryck på en sida av åkern: vändteg på den eller inte</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Tryck på en sida av åkern: körningar längs den</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>Blocken når inte de sista körningarna: kör dem för hand</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>Blocken behöver ett större hopp än programmet har: använd nästa körning</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>Åkern är för liten för den här planen</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>Vändteget är smalare än vändningarna behöver: de börjar före dess linje</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>Vändteget är för brett för den här åkern</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>Den sparade planen var för en annan redskapsbredd: planerad på nytt för denna</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Den här planen kan inte användas</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>Vändning</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Endast vändningar: nästa körning är för nära för en vändning - använd blocken</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>Mycket korta körningsändar i spetsarna utelämnas: ta dem med vändteget</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Arbetsordning</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>längs en sida</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>får inte plats</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>motsatt sida</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>får plats</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>ensidig omega</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>sidokörningar</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>hopp</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>startsida</value>
+  </data>
 </root>

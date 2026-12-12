@@ -369,13 +369,16 @@ namespace AgOpenGPS
                             GL.Color4(0.960f, 0.96232f, 0.30f, 1.0f);
                             bnd.bndList[0].hdLine.DrawPolygon();
                         }
+
+                        // the U-turn strip's cut line, where the sections switch off before the turns
+                        bnd.DrawTurnHeadland(ABLine.lineWidth);
                     }
 
                     #endregion
 
                     #region Guidance Lines
 
-                    //draw contour line if button on 
+                    //draw contour line if button on
                     if (ct.isContourBtnOn)
                     {
                         ct.DrawContourLine();
@@ -573,7 +576,7 @@ namespace AgOpenGPS
                         DrawVersion("Beta Testing v" + Program.SemVer);
                     }
 
-                    if (bnd.isHeadlandOn && isHeadlandDistanceOn)
+                    if ((bnd.isHeadlandOn && isHeadlandDistanceOn) || bnd.HeadlandDistance.HasValue && bnd.IsTurnHeadlandActive)
                     {
                         DrawHeadlandDistance();
                     }
@@ -912,6 +915,9 @@ namespace AgOpenGPS
                 }
             }
 
+            // the U-turn strip follows its depth, the line's heading and the boundaries
+            bnd.KeepTurnHeadland();
+
             //draw 240 green for boundary
             if (bnd.bndList.Count > 0)
             {
@@ -930,6 +936,8 @@ namespace AgOpenGPS
                     GL.Color3((byte)0, (byte)250, (byte)0);
                     bnd.bndList[0].hdLine.DrawPolygon();
                 }
+                // or the U-turn strip's cut line, the same way
+                else bnd.DrawTurnHeadlandForSections();
             }
 
             //finish it up - we need to read the ram of video card
@@ -972,7 +980,15 @@ namespace AgOpenGPS
                     isLeftIn = j == 0 ? bnd.IsPointInsideFenceArea(section[j].leftPoint) : isRightIn;
                     isRightIn = bnd.IsPointInsideFenceArea(section[j].rightPoint);
 
-                    if (!tool.isSectionOffWhenOut)
+                    // smart: on the boundary the section stays on while at least half of it is inside, so no
+                    // unworked strip is left along the boundary (both ends in or out: as before)
+                    if (tool.isSectionHalfIn && isLeftIn != isRightIn)
+                    {
+                        section[j].isInBoundary = bnd.IsPointInsideFenceArea(new vec2(
+                            (section[j].leftPoint.easting + section[j].rightPoint.easting) * 0.5,
+                            (section[j].leftPoint.northing + section[j].rightPoint.northing) * 0.5));
+                    }
+                    else if (!tool.isSectionOffWhenOut)
                     {
                         //merge the two sides into in or out
                         if (isLeftIn || isRightIn) section[j].isInBoundary = true;
@@ -1088,7 +1104,7 @@ namespace AgOpenGPS
 
             int endHeight = 1, startHeight = 1;
 
-            if (bnd.isHeadlandOn && bnd.isSectionControlledByHeadland) bnd.WhereAreToolLookOnPoints();
+            if (bnd.IsHeadlandSectionControl) bnd.WhereAreToolLookOnPoints();
 
             for (int j = 0; j < tool.numOfSections; j++)
             {
@@ -1162,8 +1178,8 @@ namespace AgOpenGPS
                     }
                     else
                     {
-                        //is headland coming up
-                        if (bnd.isHeadlandOn && bnd.isSectionControlledByHeadland)
+                        //is headland coming up (the field's headland, or the U-turn strip)
+                        if (bnd.IsHeadlandSectionControl)
                         {
                             bool isHeadlandInLookOn = false;
 
@@ -1830,6 +1846,26 @@ namespace AgOpenGPS
             two3 -= 140;
             GL.Color3(0.927f, 0.9635f, 0.74f);
 
+            // the countdown (switch on, U-turns waiting for the trigger): the distance coloured by the turn's state,
+            // "----" while no turn is ready (red when it could not be built); K-turns and a triggered turn as before
+            if (yt.isCountdown && !yt.IsKTurnNow && !yt.isYouTurnTriggered)
+            {
+                bool ready = yt.youTurnPhase == 10 && yt.ytList.Count > 5;
+                // red whether or not the preview is drawn: the kept turn crosses the boundary
+                bool notPossible = yt.isOutOfBounds || yt.TurnDoesNotFit;
+                bool failed = yt.youTurnPhase == 11 || yt.isTurnCreationTooClose;
+                CountdownState state = CTurnCountdown.State(ready, distancePivotToTurnLine, yt.IsTooFast(avgSpeed),
+                    notPossible, failed);
+                switch (state)
+                {
+                    case CountdownState.Far: GL.Color3(0.3f, 0.95f, 0.3f); break;
+                    case CountdownState.Near: GL.Color3(1.0f, 0.6f, 0.1f); break;
+                    case CountdownState.Alert: GL.Color3(1.0f, 0.25f, 0.2f); break;
+                }
+                font.DrawText(-40 + two3, 120, CTurnCountdown.ShowsDistance(ready, state) ? (isMetric ? DistPivotM : DistPivotFt) : "----");
+                return;
+            }
+
             if (isMetric)
             {
                 if (!yt.isYouTurnTriggered)
@@ -2423,7 +2459,7 @@ namespace AgOpenGPS
 
             int start = -(int)(((double)(dire.Length) * 0.45) * (22 * (1.0)));
             int down = 0;
-            int baseDown = (bnd.isHeadlandOn && isHeadlandDistanceOn) ? 175 : 70;
+            int baseDown = ((bnd.isHeadlandOn && isHeadlandDistanceOn) || bnd.HeadlandDistance.HasValue && bnd.IsTurnHeadlandActive) ? 175 : 70;
             int offset = (int)((oglMain.Height - 600) / 12.0);
             down = baseDown + offset;
 

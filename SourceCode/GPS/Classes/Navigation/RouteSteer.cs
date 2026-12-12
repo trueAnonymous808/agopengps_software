@@ -152,7 +152,7 @@ namespace AgOpenGPS.Navigation
         /// heading in radians, 0 = north, clockwise.
         /// </summary>
         public static SteerResult PurePursuit(IList<double> east, IList<double> north, double pivE, double pivN, double heading,
-            double lookAheadM, double wheelbase, double maxAngleDeg)
+            double lookAheadM, double wheelbase, double maxAngleDeg, double minLookAheadM = MinLookAheadM)
         {
             var result = new SteerResult();
             int count = Math.Min(east.Count, north.Count);
@@ -178,7 +178,7 @@ namespace AgOpenGPS.Navigation
                 result.CrossTrackM = ((ldz * pivE) - (ldx * pivN) + (bx * az) - (bz * ax)) / llen;
 
             // walk the look-ahead distance along the path from the point nearest the pivot
-            double lookAhead = Math.Max(MinLookAheadM, lookAheadM);
+            double lookAhead = Math.Max(minLookAheadM, lookAheadM);
             double se = ax + bestT * ldx, sn = az + bestT * ldz;
             double goalE = east[count - 1], goalN = north[count - 1];
             double sofar = 0;

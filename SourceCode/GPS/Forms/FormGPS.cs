@@ -366,6 +366,18 @@ namespace AgOpenGPS
             trackGapMenuItem.Click += (s, e) => OpenTrackGapWizard();
             wizardsMenu.DropDownItems.Add(trackGapMenuItem);
 
+            // the simple field planner beside it: the AB line, U-turns and U-turn strip laid out ahead
+            var fieldPlannerMenuItem = new ToolStripMenuItem
+            {
+                Text = AgLibrary.Localization.UiTranslator.TrText("Field planner"),
+                Image = FormTrackGapWizard.MenuIcon(),
+                ImageAlign = System.Drawing.ContentAlignment.MiddleLeft,
+                Size = steerWizardMenuItem.Size
+            };
+            fieldPlannerMenuItem.Click += (s, e) => OpenFieldPlanner();
+            wizardsMenu.DropDownItems.Add(fieldPlannerMenuItem);
+
+
             // the left bar's icons at even steps (the pictures themselves come from Tools/IconForge)
             try
             {
@@ -488,6 +500,9 @@ namespace AgOpenGPS
                     else
                     {
                         Log.EventWriter("Terms Accepted");
+                        // remembered: the terms are shown on the first start only
+                        Properties.Settings.Default.setDisplay_isTermsAccepted = true;
+                        Properties.Settings.Default.Save();
                     }
                 }
             }
@@ -1325,6 +1340,8 @@ namespace AgOpenGPS
         //close the current job
         public void JobClose()
         {
+            // the U-turn distance back to the implement's own setting for the next field
+            yt.uturnDistanceFromBoundary = Properties.ToolSettings.Default.set_youTurnDistanceFromBoundary;
             recPath.resumeState = 0;
             btnResumePath.Image = Properties.Resources.pathResumeStart;
             recPath.currentPositonIndex = 0;
@@ -1361,6 +1378,8 @@ namespace AgOpenGPS
 
             //clean all the lines
             bnd.bndList.Clear();
+            bnd.turnHeadNeed = 0;
+            bnd.turnStripHeading = double.NaN;
 
             panelRight.Enabled = false;
             FieldMenuButtonEnableDisable(false);
@@ -1501,7 +1520,7 @@ namespace AgOpenGPS
 
             //auto YouTurn shutdown
             yt.isYouTurnBtnOn = false;
-            btnAutoYouTurn.Image = Properties.Resources.YouTurnNo;
+            btnAutoYouTurn.Image = YouTurnButtonImage(false);
 
             btnABDraw.Visible = false;
 

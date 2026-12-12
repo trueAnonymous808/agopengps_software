@@ -468,15 +468,29 @@ namespace AgOpenGPS
 
             // The U-turn settings come from the loaded tool profile
             yt.youTurnRadius = Properties.ToolSettings.Default.set_youTurnRadius;
+            yt.isSmoothTurn = Properties.ToolSettings.Default.setYouTurn_isSmooth;
             yt.youTurnStartOffset = Properties.ToolSettings.Default.set_youTurnExtensionLength;
             yt.uTurnStyle = Properties.ToolSettings.Default.set_uTurnStyle;
             double turnDistance = Properties.ToolSettings.Default.set_youTurnDistanceFromBoundary;
-            if (yt.uturnDistanceFromBoundary != turnDistance)
+            yt.isToolInside = Properties.ToolSettings.Default.setYouTurn_isToolInside;
+            yt.isPreview = Properties.ToolSettings.Default.setYouTurn_isPreview;
+            yt.isCountdown = Properties.ToolSettings.Default.setYouTurn_isCountdown;
+            yt.isFallback = Properties.ToolSettings.Default.setYouTurn_isFallback;
+            yt.isUOnly = Properties.ToolSettings.Default.setYouTurn_isUOnly;
+            yt.isKFallback = Properties.ToolSettings.Default.setYouTurn_isKFallback;
+            yt.isOneSided = Properties.ToolSettings.Default.setYouTurn_isOneSided;
+            bnd.isTurnHeadland = Properties.ToolSettings.Default.setYouTurn_isTurnHeadland;
+            bnd.isTurnStripSlower = Properties.ToolSettings.Default.setYouTurn_isStripSlower;
+            bnd.isTurnStripDistance = Properties.ToolSettings.Default.setYouTurn_isStripDistance;
+            bnd.isTurnStripLine = Properties.ToolSettings.Default.setYouTurn_isStripLine;
+            // rebuilt when the distance or the implement's inset changed (another tool profile, other U-turn settings)
+            if (yt.uturnDistanceFromBoundary != turnDistance || CToolSweep.InsetChanged(yt.ComputeToolInset(), yt.toolInset))
             {
                 yt.uturnDistanceFromBoundary = turnDistance;
                 bnd.BuildTurnLines();
                 yt.ResetCreatedYouTurn();
             }
+            btnAutoYouTurn.Image = YouTurnButtonImage(yt.isYouTurnBtnOn);   // sparkles follow the smart U-turn switches
             isNudgeOn = Properties.Settings.Default.setFeatures.isABLineOn;
 
             isSectionlinesOn = Properties.Settings.Default.setDisplay_isSectionLinesOn;
@@ -1264,6 +1278,9 @@ namespace AgOpenGPS
                                 Properties.ToolSettings.Default.set_uTurnStyle = yt.uTurnStyle;
                                 Properties.ToolSettings.Default.Save();
 
+                                // K-turns get no implement inset, U-turns do: the turn line moves with the style
+                                if (CToolSweep.InsetChanged(yt.ComputeToolInset(), yt.toolInset)) bnd.BuildTurnLines();
+
                                 return;
                             }
 
@@ -1478,6 +1495,7 @@ namespace AgOpenGPS
             if (!yt.isYouTurnTriggered)
             {
                 yt.isTurnLeft = !yt.isTurnLeft;
+                yt.RememberTurnSide();
                 yt.ResetCreatedYouTurn();
             }
             else if (yt.isYouTurnBtnOn)
@@ -1502,12 +1520,12 @@ namespace AgOpenGPS
         {
             yt.ResetYouTurn();
             yt.isYouTurnBtnOn = false;
-            btnAutoYouTurn.Image = Properties.Resources.YouTurnNo;
+            btnAutoYouTurn.Image = YouTurnButtonImage(false);
         }
         public void DisableYouTurnButtons()
         {
             yt.isYouTurnBtnOn = false;
-            btnAutoYouTurn.Image = Properties.Resources.YouTurnNo;
+            btnAutoYouTurn.Image = YouTurnButtonImage(false);
             yt.ResetYouTurn();
         }
 

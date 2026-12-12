@@ -73,4 +73,172 @@
   <data name="gsArea" xml:space="preserve">
     <value>آلان</value>
   </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Omega to the field side only</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Direction</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Other direction</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>U-turn strip</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Turn</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Omega</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Field plan</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>Not while a U-turn is being driven</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>Plan in use: go onto the line, then switch on the U-turn and steering</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>The first pass has the implement's edge on the boundary, on your side. Then the program's own U-turns into the next line (skip 0), and the U-turn strip at the field ends, worked around the field at the end.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Side pass</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Side passes</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Side passes for later</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>The side passes and the U-turn strip are left for the end and worked around the field. In between, the program's own U-turns into the next line (skip 0), starting on your side.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>No straight field side found</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>All around</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Blocks (U-turns only)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Chosen sides</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Ends only</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Field ends without headland: the turns there will not fit</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Headland pass</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Narrow last pass</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Next pass (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>No RTK fix: the plan is made, but drive it with RTK</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>No plan fits this field with these settings</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Open a field first</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>Passes end on field sides without U-turn strip: use the headland all around</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>Passes end on sides without headland: no room to turn there</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Planning...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Set the U-turn radius (U-turn settings)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Set the implement width (Settings, Tool)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Some passes are cut in two (inner corner or obstacle)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Some turns do not fit: drive those by hand, or pick another direction</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Some turns lead out of the field (inner corner): drive those by hand</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Start side</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Tap a side of the field: headland on it or not</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Tap a side of the field: passes along it</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>The blocks do not reach the last passes: drive those by hand</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>The blocks need a bigger skip than the program has: use the next pass</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>The field is too small for this plan</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>The headland is narrower than the turns need: they start before its line</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>The headland is too wide for this field</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>The saved plan was for another implement width: planned again for this one</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>This plan cannot be used</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>U-turn</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>U-turns only: the next pass is too close for a U-turn - use the blocks</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>Very short pass ends at the tips are left out: work them with the headland</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Work order</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>along a side</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>do not fit</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>far side</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>fit</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>one-sided omega</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>side passes</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>skip</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>start side</value>
+  </data>
 </root>

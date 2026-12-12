@@ -248,7 +248,7 @@ namespace AgOpenGPS
                 yt.isTurnCreationTooClose = false;
                 yt.isTurnCreationNotCrossingError = false;
                 yt.ResetYouTurn();
-                btnAutoYouTurn.Image = Properties.Resources.Youturn80;
+                btnAutoYouTurn.Image = YouTurnButtonImage(true);
             }
             else
             {
@@ -256,7 +256,7 @@ namespace AgOpenGPS
                 //yt.rowSkipsWidth = Properties.ToolSettings.Default.set_youSkipWidth;
                 //yt.Set_Alternate_skips();
 
-                btnAutoYouTurn.Image = Properties.Resources.YouTurnNo;
+                btnAutoYouTurn.Image = YouTurnButtonImage(false);
 
                 // If a turn was already triggered, restore the original path before resetting
                 yt.RestorePreTriggerState();
@@ -1928,12 +1928,8 @@ namespace AgOpenGPS
                 case SkipMode.Alternative:
                     btnYouSkipEnable.Image = Resources.YouSkipWorkedTracks;
                     yt.skipMode = SkipMode.IgnoreWorkedTracks;
-                    //make sure at least 1
-                    if (yt.rowSkipsWidth < 2)
-                    {
-                        yt.rowSkipsWidth = 2;
-                        cboxpRowWidth.Text = "1";
-                    }
+                    // the skip is kept as set: with 0 the turn goes to the nearest line not yet worked, so right beside
+                    // itself when that one is free (the worked lines are passed over anyway)
                     break;
                 case SkipMode.IgnoreWorkedTracks:
                     btnYouSkipEnable.Image = Resources.YouSkipOff;

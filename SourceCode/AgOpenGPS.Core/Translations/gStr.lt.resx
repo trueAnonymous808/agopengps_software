@@ -7658,4 +7658,553 @@ Debesies įkėlimas: atidarant visada atsisiųsti naujausią versiją iš AgShar
   <data name="UiS_2051" xml:space="preserve">
     <value>Vairavimo būdas keičiasi po kiekvieno važiavimo: pure pursuit, prisitaikantis, MPC, LQR, hibridinis. Visiškai automatinis derinimas tuo metu laukia.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>posūkis</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>šlaitas</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Slydimas šlaite</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>posvyris dabar</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>Padargas ant linijos, ne traktorius: posūkiuose traktorius važiuoja tiek plačiau, kiek padargas kerta į vidų, apskaičiuota iš sukabinimo ilgių; šlaite tiek aukščiau, kiek išmatuota slydimo žemiau.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Lauko planuotojas</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>vėlesnė versija</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Galulaukės važiavimai</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Atsarga</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>padargas</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>traktorius</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>Kaip linijos + automatinis apsisukimas</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>Kaip visas maršrutas</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Pašalinti planą</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>Planas pašalintas</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>Reikia lauko ribos</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>apsisukimai</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>apdirbta</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>Planas pritaikytas</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Arimas (apverčiamas plūgas)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Arimas (paprastas plūgas)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Dirvos dirbimas</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Sėja</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>Purškimas</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Šienavimas</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>Laukas per siauras savo galulaukei</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Kliūtys bus planuojamos vėlesnėje versijoje</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Derliaus nuėmimas</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>Darbas</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Nustatymai</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Praleidimas</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Lysės plotis</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Technologinė vėžė kas</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>nėra</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>prieš laikrodžio rodyklę</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>pagal laikrodžio rodyklę</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Atidarymo ratai</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Dalys</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>Laikas esant 10 km/h</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Naudoti kaip visą maršrutą (automatiškai)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Kombainas</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Lankstinis traktorius</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>velkamas</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>priekyje</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>gale</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>posūkio spindulys</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>Ant sėjos plano technologinių vėžių</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>Technologinės vėžės nesuplanuotos: važiavimai purkštuvo pločiu</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>visas maršrutas</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>ratai</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>kliūtys</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Maršrutas paruoštas: nuvažiuokite į jo pradžią ir žemėlapyje paspauskite Pradėti</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>Laukia</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Baigta</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Kitas apsisukimas</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>Sukasi</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Visas maršrutas</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Privažiuokite arčiau maršruto, jo kryptimi</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>Pristabdyta</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>Visas maršrutas sustabdytas</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>Maršrutas baigtas</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>per greitai vairuoti</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>Apsisukimams reikia daugiau galulaukės važiavimų</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Kliūtis per arti krašto arba kitos kliūties</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Tiesiai</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>Palei kraštą</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Važiavimų forma</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Praleista (ten nėra vietos apsisukti)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Paleisti maršrutą</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Visas laukas</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Maršruto ilgis</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>važiavimai ir apsisukimai; galulaukė jūsų</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>viskas: važiavimai, apsisukimai ir galulaukė</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Pervažiavimai</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Technologinės vėžės</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Įjunkite vairavimą, kad važiuotumėte</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Pakelti</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>Nuleisti</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Pusiau automatinis</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Viso pločio linijos galuose (ten apsisuki pats)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Pats apsisuk į kitą liniją, tada įjunk vairavimą</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Kraštas</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>Šis planas neturi linijų galuose</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Kraštas: galų linijos kaip AB linijos - vairavimo mygtukas jas vairuoja</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Naudoti planą</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>AB linija, galulaukės linija galuose, paties programos U posūkis</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>Planas naudojamas: užvažiuokite ant linijos, tada įjunkite U posūkį ir vairavimą</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Galulaukės linija</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Sklandūs apsisukimai</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>Padargas lieka ribų viduje</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>Vairavimas sklandžiai įeina į kiekvieną posūkio lanką ir iš jo išeina, taip greitai, kaip gali sekti.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Kiekvienas posūkis pradedamas anksčiau, kad išoriniai padargo kampai išlaikytų nustatytą atstumą nuo ribos.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>Posūkiai pradedami anksčiau dėl padargo:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>Nenaudojama su K posūkiais</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>Šiame posūkyje padargas gali kirsti ribą:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Posūkio peržiūra su padargu</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>Padargo trajektorija nubraižoma prieš kiekvieną posūkį: žalia – telpa, geltona – telpa po pakeitimo, raudona – netelpa.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Atgalinis skaičiavimas ir greičio įspėjimas</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>Atstumas iki posūkio keičia spalvą; jei važiuojate per greitai planuojamam posūkiui, būsite įspėti ir posūkis bus suplanuotas iš naujo.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Kitas posūkis, kai vienas netelpa</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Jei posūkis netelpa, bandoma kita forma, tada dar viena praleista eilė.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Tik U posūkiai (be omega)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>Joks U posūkis netelpa, naudota omega</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>Posūkis netilpo, praleistos papildomos eilės:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>U posūkių juosta lauko galuose</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Prieš kiekvieną U posūkį sekcijos išsijungia ties tiesia linija, o po jo ties ta pačia linija vėl įsijungia. Juosta yra sveikas skaičius darbo plotų gylio, todėl vėliau apdirbant aplink lauką ji užpildoma be tarpų ir persidengimų.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Kokio gylio</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>Pirmasis U posūkis nustato gylį: nuo vietos, kur jis palieka vėžę, suapvalinus iki sveikų darbo plotų. Po to jis nebekinta: kiti posūkiai planuojami tiek lėtai, kad prasidėtų juostoje, o jei važiuoji greičiau, pranešama sulėtinti. Paliekami tik lauko galai; pravažiavimai išilgai kraštų apdirbami kaip įprasta.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Reikalinga lauko riba</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>Laukas turi savo posūkių juostą: ji perjungia sekcijas</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>Gylis nustatomas pirmo U posūkio metu</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Juostos gylis:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Nustatyti iš naujo</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Sekcijos ties lauko riba</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>Iš dalies už ribos esanti sekcija lieka įjungta, kol bent pusė jos yra viduje, todėl prie ribos nelieka neapdirbtos juostos. Išjungta: išsijungia, vos vienas galas atsiduria išorėje.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Juostos pravažiavimas</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Linijos juostai apdirbti</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>Viena linija prie kiekvieno lauko galo. Pirmojo pravažiavimo metu padargo kraštas yra ant ribos, o sveiki pravažiavimai užpildo juostą tiksliai iki išjungimo linijos.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Sukurti linijas</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Sukurta linijų:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Juostos dar nėra</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>Juostos dalys</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Lėtesni vėlesni posūkiai</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Atstumas iki išjungimo linijos</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Išjungimo linija žemėlapyje</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>K posūkis su atbuline eiga (kabinamas)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>K posūkis: po lanko važiuokite atgal</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Omega tik į lauko pusę</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Kryptis</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Kita kryptis</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>U posūkių juosta</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Posūkis</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Omega</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Lauko planas</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>Ne važiuojant U posūkį</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>Planas naudojamas: užvažiuokite ant linijos, tada įjunkite U posūkį ir vairavimą</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>Pirmojo pravažiavimo metu padargo kraštas yra ant ribos, jūsų pusėje. Toliau programos paties U posūkiai į kitą liniją (praleisti 0) ir U posūkių juosta lauko galuose, kuri pabaigoje apdirbama aplink lauką.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Šoninis pravažiavimas</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Šoniniai pravažiavimai</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Šoniniai pravažiavimai vėlesniam laikui</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>Šoniniai pravažiavimai ir U posūkių juosta paliekami pabaigai ir apdirbami aplink lauką. Tuo tarpu programos paties U posūkiai į kitą liniją (praleisti 0), pradedant jūsų pusėje.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>Nerasta tiesi lauko riba</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Aplink</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Blokai (tik apsisukimai)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Pasirinktos pusės</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Tik galai</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Lauko galai be posūkio juostos: apsisukimai ten netelpa</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Posūkio juostos pravažiavimas</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Siauras paskutinis pravažiavimas</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Kitas pravažiavimas (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>Nėra RTK fiksavimo: planas sudarytas, bet važiuokite su RTK</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Su šiais nustatymais joks planas netelpa į šį lauką</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Pirmiausia atidarykite lauką</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>Pravažiavimai baigiasi pusėse be apsisukimo juostos: naudokite posūkio juostą aplink</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>Pravažiavimai baigiasi pusėse be posūkio juostos: ten nėra vietos apsisukti</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Planuojama...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Nustatykite apsisukimo spindulį (Apsisukimo nustatymai)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Nustatykite padargo plotį (Nustatymai, Padargas)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Kai kurie pravažiavimai perskirti per pusę (vidinis kampas arba kliūtis)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Kai kurie apsisukimai netelpa: važiuokite juos rankiniu būdu arba rinkitės kitą kryptį</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Kai kurie apsisukimai veda iš lauko (vidinis kampas): važiuokite juos rankiniu būdu</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Pradžios pusė</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Bakstelėkite lauko pusę: posūkio juosta joje ar ne</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Bakstelėkite lauko pusę: pravažiavimai išilgai jos</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>Blokai nepasiekia paskutinių pravažiavimų: važiuokite juos rankiniu būdu</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>Blokams reikia didesnio praleidimo, nei turi programa: naudokite kitą pravažiavimą</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>Laukas per mažas šiam planui</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>Posūkio juosta siauresnė, nei reikia apsisukimams: jie prasideda prieš jos liniją</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>Posūkio juosta per plati šiam laukui</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>Išsaugotas planas buvo kitam padargo pločiui: perplanuota šiam</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Šio plano naudoti negalima</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>Apsisukimas</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Tik apsisukimai: kitas pravažiavimas per arti apsisukimui - naudokite blokus</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>Labai trumpi pravažiavimų galai kampuose praleidžiami: apdirbkite juos posūkio juosta</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Darbų eiga</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>išilgai pusės</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>netelpa</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>priešinga pusė</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>telpa</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>vienpusė omega</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>šoniniai pravažiavimai</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>praleidimas</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>pradžios pusė</value>
+  </data>
 </root>

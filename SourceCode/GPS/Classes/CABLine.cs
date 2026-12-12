@@ -1,4 +1,4 @@
-using AgOpenGPS.Core.Drawing;
+﻿using AgOpenGPS.Core.Drawing;
 using AgOpenGPS.Core.DrawLib;
 using AgOpenGPS.Core.Models;
 using System;
@@ -297,7 +297,11 @@ namespace AgOpenGPS
                     if (mf.ModelSteers)
                     {
                         double mpcDeg = mf.ModelSteerDeg();
-                        if (!double.IsNaN(mpcDeg)) steerAngleAB = mpcDeg;
+                        if (!double.IsNaN(mpcDeg))
+                        {
+                            steerAngleAB = mpcDeg;
+                            mf.steerByModelThisFix = true;
+                        }
                     }
                 }
 
@@ -377,35 +381,39 @@ namespace AgOpenGPS
             // Don't draw if AB line is not valid yet (prevents drawing with uninitialized values after track switch)
             if (!isABValid) return;
 
-            // Draw AB Points
             CTrk track = mf.trk.gArr[mf.trk.idx];
-            GLW.SetPointSize(8.0f);
-            GLW.BeginPointsPrimitive();
 
-            GLW.SetColor(pointBCyan);
-            GLW.Vertex2(track.ptB.ToGeoCoord());
-            GLW.SetColor(pointARed);
-            GLW.Vertex2(track.ptA.ToGeoCoord());
-            GLW.EndPrimitive();
-
-            GLW.DrawPoint(track.ptA.ToGeoCoord());
-
-            if (!isMakingABLine)
+            // A/B points and the reference line
             {
-                mf.font.DrawText3D(track.ptA.easting, track.ptA.northing, "&A", mf.camHeading);
-                mf.font.DrawText3D(track.ptB.easting, track.ptB.northing, "&B", mf.camHeading);
+                // Draw AB Points
+                GLW.SetPointSize(8.0f);
+                GLW.BeginPointsPrimitive();
+
+                GLW.SetColor(pointBCyan);
+                GLW.Vertex2(track.ptB.ToGeoCoord());
+                GLW.SetColor(pointARed);
+                GLW.Vertex2(track.ptA.ToGeoCoord());
+                GLW.EndPrimitive();
+
+                GLW.DrawPoint(track.ptA.ToGeoCoord());
+
+                if (!isMakingABLine)
+                {
+                    mf.font.DrawText3D(track.ptA.easting, track.ptA.northing, "&A", mf.camHeading);
+                    mf.font.DrawText3D(track.ptB.easting, track.ptB.northing, "&B", mf.camHeading);
+                }
+
+                GLW.SetPointSize(1.0f);
+
+                //Draw reference AB line
+                GeoCoord[] abEndPoints = { track.endPtA.ToGeoCoord(), track.endPtB.ToGeoCoord() };
+                GLW.SetLineWidth(4.0f);
+                GLW.EnableLineStipple();
+                GLW.SetLineStipple(1, 0x0F00);
+                GLW.SetColor(referenceLineRed);
+                GLW.DrawLinesPrimitive(abEndPoints);
+                GLW.DisableLineStipple();
             }
-
-            GLW.SetPointSize(1.0f);
-
-            //Draw reference AB line
-            GeoCoord[] abEndPoints = { track.endPtA.ToGeoCoord(), track.endPtB.ToGeoCoord() };
-            GLW.SetLineWidth(4.0f);
-            GLW.EnableLineStipple();
-            GLW.SetLineStipple(1, 0x0F00);
-            GLW.SetColor(referenceLineRed);
-            GLW.DrawLinesPrimitive(abEndPoints);
-            GLW.DisableLineStipple();
 
             // shadow
             double shadowOffset = isHeadingSameWay ? mf.tool.offset : -mf.tool.offset;

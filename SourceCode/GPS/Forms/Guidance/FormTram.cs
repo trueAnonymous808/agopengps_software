@@ -37,7 +37,7 @@ namespace AgOpenGPS
 
         private void FormTram_Load(object sender, EventArgs e)
         {
-            tbarTramAlpha.Value = (int)(mf.tram.alpha * 100);
+            tbarTramAlpha.Value = SteerBar.ToBar(mf.tram.alpha, 100);
             lblAplha.Text = tbarTramAlpha.Value.ToString() + "%";
 
             if (Properties.Settings.Default.setTram_passes < 1)
@@ -273,7 +273,7 @@ namespace AgOpenGPS
 
         private void tbarTramAlpha_Scroll(object sender, EventArgs e)
         {
-            mf.tram.alpha = (double)tbarTramAlpha.Value * 0.01;
+            mf.tram.alpha = SteerBar.FromBar(tbarTramAlpha.Value, 100);
             lblAplha.Text = tbarTramAlpha.Value.ToString() + "%";
         }
     }

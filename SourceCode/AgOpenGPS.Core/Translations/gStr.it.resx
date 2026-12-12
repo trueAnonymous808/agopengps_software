@@ -7661,4 +7661,553 @@ Caricale dal pannello Config e dal menu in alto a sinistra.</value>
   <data name="UiS_2051" xml:space="preserve">
     <value>Il metodo di sterzata cambia dopo ogni passata: pure pursuit, adattivo, MPC, LQR, ibrido. La regolazione completamente automatica intanto attende.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>curva</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>pendio</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Scivolamento in pendenza</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>rollio ora</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>L'attrezzo sulla linea, non il trattore: in curva il trattore va più largo di quanto l'attrezzo taglia all'interno, calcolato dalle lunghezze di traino; in pendenza più in alto dello scivolamento misurato sotto.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Pianificatore di campo</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>versione successiva</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Passate di capezzagna</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Margine</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>l'attrezzo</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>il trattore</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>Come linee + svolta automatica</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>Come percorso completo</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Rimuovi il piano</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>Piano rimosso</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>Serve un confine del campo</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>svolte</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>lavorato</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>Piano applicato</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Aratura (voltaorecchio)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Aratura (convenzionale)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Lavorazione del terreno</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Semina</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>Irrorazione</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Falciatura</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>Il campo è troppo stretto per la sua capezzagna</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Gli ostacoli saranno pianificati in una versione successiva</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Raccolta</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>Lavoro</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Impostazioni</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Salto</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Larghezza della prosa</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Corsia ogni</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>nessuna</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>antiorario</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>orario</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Giri di apertura</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Parti</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>Tempo a 10 km/h</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Usa come percorso completo (automatico)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Mietitrebbia</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Trattore articolato</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>trainato</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>anteriore</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>posteriore</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>raggio di sterzata</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>Sulle corsie del piano di semina</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>Nessuna corsia pianificata: passate alla larghezza dell'irroratrice</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>percorso completo</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>giri</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>ostacoli</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Percorso pronto: vai al suo inizio e premi Avvia sulla mappa</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>In attesa</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Fatto</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Prossima svolta</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>In svolta</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Percorso completo</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Avvicinati al percorso, nella sua direzione</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>In pausa</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>Percorso completo fermato</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>Il percorso è finito</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>troppo veloce per sterzare</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>Le svolte richiedono più passate di capezzagna</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Un ostacolo è troppo vicino al bordo o a un altro ostacolo</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Dritta</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>Lungo il bordo</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Forma delle passate</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Tralasciato (non c'è spazio per girare)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Riproduci il percorso</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Campo intero</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Lunghezza del percorso</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>passate e svolte; la capezzagna è tua</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>tutto: passate, svolte e capezzagna</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Spostamenti</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Corsie</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Attiva la guida per seguirla</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Sollevare</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>Abbassare</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Semiautomatico</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Linee a tutta larghezza alle estremità (lì giri tu)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Gira tu sulla linea successiva, poi attiva lo sterzo</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Bordo</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>Questo piano non ha linee alle estremità</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Bordo: le linee alle estremità come linee AB - il pulsante di sterzo le segue</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Usa il piano</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>Linea AB, linea di capezzagna alle estremità, l'inversione a U del programma</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>Piano in uso: portati su una linea, poi attiva l'inversione a U e la guida</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Linea di capezzagna</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Svolte morbide</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>L'attrezzo resta all'interno del confine</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>Lo sterzo entra ed esce da ogni arco di svolta in modo graduale, alla massima velocità con cui riesce a seguire.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Ogni svolta inizia prima in modo che gli angoli esterni dell'attrezzo mantengano la distanza impostata dal confine.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>Svolte anticipate per l'attrezzo:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>Non usato con le svolte a K</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>In questa svolta l'attrezzo può oltrepassare il confine:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Anteprima della svolta con l'attrezzo</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>Il percorso dell'attrezzo viene disegnato prima di ogni svolta: verde ci sta, giallo ci sta dopo una modifica, rosso non ci sta.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Conto alla rovescia e avviso di velocità</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>La distanza dalla svolta cambia colore; se sei troppo veloce per la svolta pianificata ricevi un avviso e la svolta viene pianificata di nuovo.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Altra svolta quando una non ci sta</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Se una svolta non ci sta, si prova l'altra forma, poi un'altra fila saltata.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Solo svolte a U (senza omega)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>Nessuna svolta a U ci sta, usata omega</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>La svolta non ci stava, file extra saltate:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>Fascia delle inversioni a U ai capi del campo</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Prima di ogni inversione a U le sezioni si spengono su una linea retta e si riaccendono sulla stessa linea dopo. La fascia è profonda un numero intero di larghezze di lavoro, così la lavorazione successiva intorno al campo la riempie senza vuoti né sovrapposizioni.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Quanto profonda</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>La prima inversione a U fissa la profondità: da dove lascia la linea, arrotondata per eccesso a larghezze di lavoro intere. Poi resta: le inversioni successive sono pianificate così lente da iniziare dentro la fascia, e se vai più veloce ti viene detto di rallentare. Restano solo i capi del campo; i passaggi lungo i lati si lavorano come al solito.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Serve un confine del campo</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>Il campo ha una sua capezzagna: è quella che commuta le sezioni</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>La profondità viene fissata alla prima inversione a U</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Profondità della fascia:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Imposta di nuovo</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Sezioni al confine del campo</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>Una sezione in parte fuori dal confine resta accesa finché almeno metà è dentro, così lungo il confine non resta una fascia non lavorata. Disattivato: si spegne appena un'estremità è fuori.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Passaggio fascia</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Linee per lavorare la fascia</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>Una linea lungo ogni capo del campo. Il primo passaggio ha il bordo dell'attrezzo sul confine, e i passaggi interi riempiono la fascia esattamente fino alla linea di taglio.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Crea linee</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Linee create:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Nessuna fascia</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>Parti della fascia</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Inversioni successive più lente</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Distanza dalla linea di taglio</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Linea di taglio sulla mappa</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>Svolta a K con retromarcia (portato)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>Svolta a K: retromarcia dopo l'arco</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Omega solo verso il campo</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Direzione</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Altra direzione</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>Fascia delle inversioni a U</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Svolta</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Omega</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Piano del campo</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>Non durante un'inversione a U</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>Piano in uso: mettiti sulla linea, poi attiva l'inversione a U e lo sterzo</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>Il primo passaggio ha il bordo dell'attrezzo sul confine, dal tuo lato. Poi le inversioni a U del programma verso la linea successiva (salta 0) e la fascia delle inversioni a U ai capi del campo, lavorata intorno al campo alla fine.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Passaggio laterale</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Passaggi laterali</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Passaggi laterali per dopo</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>I passaggi laterali e la fascia delle inversioni a U vengono lasciati per la fine e lavorati intorno al campo. Nel frattempo le inversioni a U del programma verso la linea successiva (salta 0), partendo dal tuo lato.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>Nessun confine rettilineo del campo</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Tutto intorno</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Blocchi (solo inversioni)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Lati scelti</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Solo le testate</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Testate del campo senza capezzagna: le inversioni non ci stanno</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Passata di capezzagna</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Ultima passata stretta</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Passata successiva (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>Nessun fix RTK: il piano è fatto, ma guida con l'RTK</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Nessun piano sta in questo campo con queste impostazioni</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Apri prima un campo</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>Le passate finiscono su lati senza fascia di inversione: usa la capezzagna tutto intorno</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>Le passate finiscono su lati senza capezzagna: non c'è spazio per girare</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Pianificazione...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Imposta il raggio di inversione (Impostazioni inversione)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Imposta la larghezza dell'attrezzo (Impostazioni, Attrezzo)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Alcune passate sono tagliate in due (angolo interno o ostacolo)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Alcune inversioni non ci stanno: falle a mano o scegli un'altra direzione</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Alcune inversioni portano fuori dal campo (angolo interno): falle a mano</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Lato di partenza</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Tocca un lato del campo: capezzagna su di esso o no</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Tocca un lato del campo: passate lungo di esso</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>I blocchi non arrivano alle ultime passate: falle a mano</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>I blocchi richiedono un salto maggiore di quello del programma: usa la passata successiva</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>Il campo è troppo piccolo per questo piano</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>La capezzagna è più stretta di quanto servano le inversioni: iniziano prima della sua linea</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>La capezzagna è troppo larga per questo campo</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>Il piano salvato era per un'altra larghezza dell'attrezzo: ripianificato per questa</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Questo piano non è utilizzabile</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>Inversione</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Solo inversioni: la passata successiva è troppo vicina per un'inversione - usa i blocchi</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>Le testate di passata molto corte sulle punte vengono omesse: lavorale con la capezzagna</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Ordine di lavoro</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>lungo un lato</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>non ci stanno</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>lato opposto</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>ci stanno</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>omega su un lato</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>passate laterali</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>salto</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>lato di partenza</value>
+  </data>
 </root>

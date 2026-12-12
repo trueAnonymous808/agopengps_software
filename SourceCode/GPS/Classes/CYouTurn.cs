@@ -1,4 +1,5 @@
-﻿using OpenTK.Graphics.OpenGL;
+﻿using AgLibrary.Logging;
+using OpenTK.Graphics.OpenGL;
 using System;
 using System.Collections.Generic;
 
@@ -83,6 +84,33 @@ namespace AgOpenGPS
         private int savedCurvePathsAway, savedABLinePathsAway;
         private bool savedCurveHeadingSameWay, savedABLineHeadingSameWay;
         private bool savedIsTurnLeft;
+        private bool? savedWorkSide;
+
+        // the side of the field the work moves to (CTurnSide), kept for the track it was set on
+        private bool? workSide;
+        private int workSideTrack = -1;
+
+        private bool LineHeadingSameWay()
+        {
+            bool isAB = mf.trk.idx >= 0 && mf.trk.idx < mf.trk.gArr.Count && mf.trk.gArr[mf.trk.idx].mode == TrackMode.AB;
+            return isAB ? mf.ABLine.isHeadingSameWay : mf.curve.isHeadingSameWay;
+        }
+
+        /// <summary>Remember the side the work moves to from the turn direction now set (arrows, automatic turn).</summary>
+        public void RememberTurnSide()
+        {
+            workSide = CTurnSide.Side(isTurnLeft, LineHeadingSameWay());
+            workSideTrack = mf.trk.idx;
+        }
+
+        // before a new turn is built: the direction that goes to the work side the way the tractor drives now,
+        // so a turn finished by hand does not send the next one back onto the worked pass
+        private void TurnToWorkSide()
+        {
+            if (isYouTurnTriggered || youTurnPhase != 0) return;
+            if (workSide == null || workSideTrack != mf.trk.idx) { RememberTurnSide(); return; }
+            isTurnLeft = CTurnSide.TurnLeft(workSide.Value, LineHeadingSameWay());
+        }
         private int savedRowSkipsWidth, savedTurnSkips;
         private bool savedPreviousBigSkip;
 
@@ -123,6 +151,876 @@ namespace AgOpenGPS
             uTurnStyle = Properties.ToolSettings.Default.set_uTurnStyle;
 
             uTurnSmoothing = (int)Properties.ToolSettings.Default.setAS_uTurnSmoothing;
+
+            isSmoothTurn = Properties.ToolSettings.Default.setYouTurn_isSmooth;
+            isToolInside = Properties.ToolSettings.Default.setYouTurn_isToolInside;
+            isPreview = Properties.ToolSettings.Default.setYouTurn_isPreview;
+            isCountdown = Properties.ToolSettings.Default.setYouTurn_isCountdown;
+            isFallback = Properties.ToolSettings.Default.setYouTurn_isFallback;
+            isUOnly = Properties.ToolSettings.Default.setYouTurn_isUOnly;
+            isKFallback = Properties.ToolSettings.Default.setYouTurn_isKFallback;
+            isOneSided = Properties.ToolSettings.Default.setYouTurn_isOneSided;
+        }
+
+        /// <summary>Wide and omega turns with continuous curvature (CTurnShape); off: the old circle and Dubins shapes.</summary>
+        public bool isSmoothTurn = true;
+
+        /// <summary>The turn line is moved in by the implement's overhang so the implement stays inside the boundary.</summary>
+        public bool isToolInside = true;
+
+        /// <summary>The implement's path is drawn ahead of each turn (green fits, yellow fits after a change, red does not).</summary>
+        public bool isPreview = true;
+
+        /// <summary>The distance to the turn changes colour; too fast for the planned turn: warning and a new plan.</summary>
+        public bool isCountdown = true;
+
+        /// <summary>A turn that does not fit is replaced by the other shape, then by one more skipped row.</summary>
+        public bool isFallback = true;
+
+        /// <summary>The fallback tries U-turns only (no omega turns).</summary>
+        public bool isUOnly = false;
+
+        /// <summary>The fallback may use a reversing K-turn into the same next line before a row is skipped (mounted implements).</summary>
+        public bool isKFallback = false;
+
+        /// <summary>The fallback may use a one-sided omega into the same next line (no bulge to the boundary side, no reversing).</summary>
+        public bool isOneSided = true;
+
+        /// <summary>The turn being built is the fallback's one-sided omega.</summary>
+        private bool OneSidedNow => FallbackOn && fitChain != null && fitCandidate.Shape == TurnShapePick.OneSided;
+
+        /// <summary>The turn being built or driven is a K-turn: the K-turn style, or the fallback's K-turn candidate.</summary>
+        public bool IsKTurnNow => uTurnStyle == 1 || (FallbackOn && fitChain != null && fitCandidate.Shape == TurnShapePick.KTurn);
+
+        /// <summary>The inset (m) the current turn lines were built with: 0 when off or for K-turns.</summary>
+        public double toolInset;
+
+        /// <summary>How far the turn line must move in for the current implement, vehicle and U-turn settings.</summary>
+        // every point of the turn being built must also be clear this far further on, towards the headland
+        // (CToolSweep.Push): the turn is held back for the implement, the turn line stays where it is
+        private double pushE, pushN;
+
+        // set when this turn does not fit held back: it is built the old way instead
+        private bool forceNoPush;
+
+        // the direction of travel into the headland of the turn being built (for the built-turn check)
+        private double pushTravel = double.NaN;
+
+        // extra hold-back along the travel for this turn, found by checking the built turn (CheckImplementInside)
+        private double holdExtra;
+        private int holdRounds;
+        private bool fitWarned;
+        // the extra hold-back of the last turn that was built, and whether a failed round went back to it
+        private double lastBuiltExtra;
+        private bool holdRestored;
+
+        // the fallback order for this turn (isFallback, U-turns only): built when the turn's build starts, moved on
+        // when a candidate does not fit, cleared in ResetCreatedYouTurn
+        private List<TurnCandidate> fitChain;
+        private int fitIndex;
+        // the skip before this turn's extra skip; -1 = no extra skip was applied (nothing to restore)
+        private int fitSkipBase = -1;
+        // the skip mode the extra skip was applied in: another mode sets its own skip, which is not overwritten
+        private SkipMode fitSkipMode;
+        private bool fitMessageShown;
+        private bool fitSkipLogged;
+        // the shape the last build of this turn chose (for the "U only" message)
+        private bool fitBuiltWide;
+        // the saved skip at the trigger, for a cancelled turn
+        private int savedFitSkipBase = -1;
+
+        /// <summary>The fallback candidate the current turn is built as (Auto, no extra skip without the fallback).</summary>
+        public TurnCandidate fitCandidate => fitChain != null && fitIndex >= 0 && fitIndex < fitChain.Count ? fitChain[fitIndex] : default(TurnCandidate);
+
+        /// <summary>The current turn is not the first estimate: another candidate, an extra skipped row, or held back further.</summary>
+        public bool FitChanged => (fitChain != null && fitIndex > 0) || fitCandidate.ExtraSkip > 0 || holdExtra > 0;
+
+        private bool FallbackOn => isFallback && uTurnStyle == 0;
+
+        // the skip to go back to after this turn, -1 = leave rowSkipsWidth as it is
+        private int FitSkipToRestore => fitSkipBase >= 0 && skipMode == fitSkipMode ? fitSkipBase : -1;
+
+        /// <summary>
+        /// The fallback for the turn being built (after the skip for it is worked out): builds the candidate order
+        /// once per turn and applies the current candidate's extra skip to rowSkipsWidth. sideOffset is the turn
+        /// offset part that does not depend on the skip; isAB for the worked-track lookup.
+        /// </summary>
+        private void ApplyFitCandidate(double sideOffset, bool isAB)
+        {
+            if (!FallbackOn) return;
+            // not during the start wait: the order is made on the call where the build goes on, with its sharpness
+            if (fitChain == null && mf.makeUTurnCounter < 4) return;
+            double swath = mf.tool.width - mf.tool.overlap;
+            if (fitChain == null)
+            {
+                int baseSkip = fitSkipBase >= 0 ? fitSkipBase : rowSkipsWidth;
+                double sigma = TurnSigma();
+                Func<int, bool> wideFor = k => CTurnShape.UseWideTurn(swath * (baseSkip + k) + sideOffset, youTurnRadius, sigma, isSmoothTurn);
+                // a trailed implement cannot be reversed reliably: no K-turn for it
+                bool kAllowed = isKFallback && !mf.tool.isToolTrailing && !mf.tool.isToolTBT;
+                fitChain = CTurnFallback.Chain(wideFor(0), isUOnly, skipMode != SkipMode.Alternative, wideFor, kAllowed, isOneSided);
+                fitIndex = 0;
+            }
+
+            TurnCandidate c = fitCandidate;
+            if (c.ExtraSkip > 0 && fitSkipBase < 0)
+            {
+                fitSkipBase = rowSkipsWidth;
+                fitSkipMode = skipMode;
+            }
+            // once an extra skip was applied, every later candidate of this turn starts from the same base
+            if (fitSkipBase >= 0)
+            {
+                int skip = CTurnFallback.SkipFor(fitSkipBase, c.ExtraSkip);
+                // "ignore worked tracks": the extra row must not be a worked one, look on from there
+                if (skipMode == SkipMode.IgnoreWorkedTracks && c.ExtraSkip > 0)
+                    skip = GetNextNotWorkedTrack(isTurnLeft, skip, isAB);
+                rowSkipsWidth = skip;
+            }
+        }
+
+        // wide or omega for the turn being built: the geometry's choice, unless the fallback candidate forces a shape
+        // (also the speed rebuild: it re-plans the same turn, so it keeps the shape the slower turn was built with)
+        private bool FitWide(bool geometryWide)
+        {
+            if (speedRebuild && speedBackup != null)
+            {
+                fitBuiltWide = speedBackup.FitBuiltWide;
+                return fitBuiltWide;
+            }
+            // the shape is always recorded, the speed rebuild needs it with or without the fallback
+            fitBuiltWide = (!FallbackOn || fitChain == null) ? geometryWide : CTurnFallback.IsWide(fitCandidate.Shape, geometryWide);
+            return fitBuiltWide;
+        }
+
+        /// <summary>
+        /// The current candidate does not fit: build the next one from the start (same start wait, no new one), if
+        /// there is a next one and the turn still starts far enough ahead. Never past the last resort (today's turn).
+        /// </summary>
+        private bool TryNextCandidate(string why)
+        {
+            if (!FallbackOn || fitChain == null || fitIndex + 1 >= fitChain.Count || fitCandidate.LastResort) return false;
+            if (ytList != null && ytList.Count > 0)
+            {
+                double ahead = (ytList[0].easting - mf.pivotAxlePos.easting) * Math.Sin(pushTravel)
+                    + (ytList[0].northing - mf.pivotAxlePos.northing) * Math.Cos(pushTravel);
+                if (!CToolSweep.CanHoldBackMore(false, 0, ahead, 0)) return false;
+            }
+
+            fitIndex++;
+            // the hold-back starts again for the new candidate, as in ResetCreatedYouTurn
+            forceNoPush = false;
+            pushE = pushN = 0;
+            holdExtra = 0;
+            holdRounds = 0;
+            lastBuiltExtra = 0;
+            holdRestored = false;
+            forceOldShapes = false;
+            // the next candidate finds its own way out (as after ResetCreatedYouTurn), not this one's same-curve flag
+            isOutSameCurve = false;
+            isOutOfBounds = false;
+            youTurnPhase = 0;
+            TurnCandidate c = fitCandidate;
+            Log.EventWriter("U-turn: " + why + ", trying " + (c.LastResort ? "the turn as built without the fallback" : c.Shape.ToString())
+                + " skip +" + c.ExtraSkip);
+            return true;
+        }
+
+        // once per turn, when the built turn is kept: a skipped row, or an omega although only U-turns were wanted
+        private void AnnounceFitCandidate(bool fits)
+        {
+            if (!FallbackOn || fitChain == null || fitMessageShown || youTurnPhase != 10) return;
+            TurnCandidate c = fitCandidate;
+            if (c.ExtraSkip > 0)
+            {
+                if (!fitSkipLogged)
+                {
+                    fitSkipLogged = true;
+                    Log.EventWriter("U-turn: built with " + c.ExtraSkip + " more row(s) skipped" + (fits ? "" : ", the implement still does not fit"));
+                }
+                if (!fits) return;
+                fitMessageShown = true;
+                mf.TimedMessageBox(3000, AgLibrary.Localization.UiTranslator.TrText("U-Turn"),
+                    AgLibrary.Localization.UiTranslator.TrText("Turn did not fit, extra rows skipped:") + " " + c.ExtraSkip);
+            }
+            else if (c.Shape == TurnShapePick.OneSided && !c.LastResort)
+            {
+                fitMessageShown = true;
+                Log.EventWriter("U-turn: the omega does not fit, one-sided omega used (no bulge to the boundary side)");
+            }
+            else if (c.Shape == TurnShapePick.KTurn && !c.LastResort)
+            {
+                fitMessageShown = true;
+                Log.EventWriter("U-turn: no turn into the next line fits, K-turn used");
+                mf.TimedMessageBox(3000, AgLibrary.Localization.UiTranslator.TrText("U-Turn"),
+                    AgLibrary.Localization.UiTranslator.TrText("K-turn: reverse after the arc"));
+            }
+            else if (isUOnly && c.LastResort && !fitBuiltWide)
+            {
+                fitMessageShown = true;
+                Log.EventWriter("U-turn: no U-turn fits, omega used");
+                mf.TimedMessageBox(3000, AgLibrary.Localization.UiTranslator.TrText("U-Turn"),
+                    AgLibrary.Localization.UiTranslator.TrText("No U-turn fits, omega used"));
+            }
+        }
+
+        private void SetTurnPush(double travelHeading, double turnLineHeading)
+        {
+            pushTravel = travelHeading;
+            if (forceNoPush) { pushE = pushN = 0; return; }
+            CToolSweep.Push(toolInset, travelHeading, turnLineHeading, out pushE, out pushN);
+            if (holdExtra > 0 && !double.IsNaN(travelHeading))
+            {
+                pushE += Math.Sin(travelHeading) * holdExtra;
+                pushN += Math.Cos(travelHeading) * holdExtra;
+            }
+        }
+
+        /// <summary>
+        /// The built U-turn checked with the implement driven along it: if a corner would still get closer to a
+        /// boundary than the set distance, the turn is held back that much more and built again (3 rounds at
+        /// most); if it cannot be, the driver is warned once for this turn. Only with the switch on, U-turns only.
+        /// </summary>
+        public void CheckImplementInside()
+        {
+            // a kept-aside turn was put back during the build (speed rebuild or fallback): it was checked when built
+            if (speedRestored)
+            {
+                speedRestored = false;
+                return;
+            }
+
+            // this build's check result is not known yet (the preview works it out itself if the check does not run)
+            lastChecked = false;
+            bool rebuilding = speedRebuild;
+            bool fits = CheckBuiltTurn();
+            // this candidate is kept: an earlier one kept aside by the fallback is no longer needed
+            if (youTurnPhase == 10) fitBackup = null;
+
+            // the U-turn strip: a turn that would start before the strip's line is planned slower until it starts inside
+            if (youTurnPhase == 10 && mf.bnd.isTurnStripSlower && !mf.bnd.TurnFitsStrip(ytList))
+            {
+                if (IsKTurnNow)
+                {
+                    // a K-turn is not planned for a speed: the next candidate, else it is kept as it is
+                    if (TryNextCandidate("the K-turn starts before the U-turn strip")) return;
+                }
+                else if (rebuilding && speedRebuild)
+                {
+                    // the faster turn starts too deep: the slower one stays, and no faster than it for this turn
+                    stripSpeedCapMs = speedBackup != null ? speedBackup.PlannedSpeedMs : plannedSpeedMs;
+                    RestoreSpeedBackup("the turn would start before the U-turn strip", false);
+                    return;
+                }
+                if (!rebuilding && !IsKTurnNow)
+                {
+                    double slower = CTurnHeadland.Slower(plannedSpeedMs);
+                    if (!double.IsNaN(slower))
+                    {
+                        stripSpeedCapMs = slower;
+                        isOutOfBounds = false;
+                        youTurnPhase = 0;
+                        return;
+                    }
+                    // even the slowest turn starts before the strip: the fallback's next turn (another shape, a row
+                    // more), planned at the normal speed again; only the last one is kept as it is
+                    if (TryNextCandidate("even the slowest turn starts before the U-turn strip"))
+                    {
+                        stripSpeedCapMs = double.NaN;
+                        return;
+                    }
+                    if (!stripWarned)
+                    {
+                        stripWarned = true;
+                        Log.EventWriter("U-turn strip: even the slowest turn starts before the strip, this turn is kept");
+                    }
+                }
+            }
+            if (rebuilding)
+            {
+                // the faster turn did not fit: the slower one was put back, nothing more to announce
+                if (!speedRebuild) return;
+                // the faster turn is built and kept: it is the turn now
+                if (youTurnPhase == 10)
+                {
+                    speedRebuild = false;
+                    speedBackup = null;
+                }
+            }
+            AnnounceFitCandidate(fits);
+        }
+
+        // the check itself; false only when the built turn is kept although the implement does not fit
+        private bool CheckBuiltTurn()
+        {
+            if (!isToolInside || IsKTurnNow || youTurnPhase != 10 || ytList == null || ytList.Count < 3) return true;
+            bool checkable = ImplementTrack(out List<vec2> corners, out double shortfall);
+            // the preview shows what this check found (a DoesNotFit kept below sets lastDoesNotFit)
+            lastCorners = corners;
+            lastShortfall = shortfall;
+            lastDoesNotFit = false;
+            lastChecked = true;
+            if (!checkable) return true;
+
+            // how far ahead of the tractor the turn starts: holding back further must leave it room to trigger
+            double ahead = (ytList[0].easting - mf.pivotAxlePos.easting) * Math.Sin(pushTravel)
+                + (ytList[0].northing - mf.pivotAxlePos.northing) * Math.Cos(pushTravel);
+            double more = shortfall + CToolSweep.FitTolerance;
+
+            switch (CToolSweep.Judge(shortfall, CToolSweep.CanHoldBackMore(forceNoPush, holdRounds, ahead, more)))
+            {
+                case CToolSweep.TurnFit.HoldBackMore:
+                    // a speed rebuild never holds back further: the slower turn is kept
+                    if (RestoreSpeedBackup("the implement needs more hold-back", false)) return true;
+                    lastBuiltExtra = holdExtra;
+                    holdExtra += more;
+                    holdRounds++;
+                    isOutOfBounds = false;
+                    youTurnPhase = 0;
+                    Log.EventWriter("U-turn: implement " + shortfall.ToString("0.00") + " m short, turn held back "
+                        + holdExtra.ToString("0.00") + " m more");
+                    break;
+
+                case CToolSweep.TurnFit.DoesNotFit:
+                    // a speed rebuild that does not fit: the slower turn is kept, never another candidate
+                    if (RestoreSpeedBackup("the implement does not fit", false)) return true;
+                    // the shortfall is to the turn line; past the boundary itself only beyond the set distance (red)
+                    bool crosses = CTurnFallback.CrossesBoundary(shortfall, uturnDistanceFromBoundary);
+                    // this built turn, kept aside in case no later candidate can be built (a turn is never lost)
+                    SpeedBackup built = FallbackOn && fitChain != null ? TakeBuiltCandidate(crosses) : null;
+                    // another shape or one more skipped row first (the fallback); the last one is today's turn
+                    if (TryNextCandidate("implement does not fit"))
+                    {
+                        fitBackup = built;
+                        break;
+                    }
+                    // the turn is kept although the implement does not fit: red when it crosses the boundary
+                    lastDoesNotFit = crosses;
+                    WarnDoesNotFit(shortfall);
+                    return false;
+            }
+            return true;
+        }
+
+        // once per turn: the kept turn gets closer to the boundary than the set distance (message when it crosses it)
+        private void WarnDoesNotFit(double shortfall)
+        {
+            if (fitWarned) return;
+            fitWarned = true;
+            Log.EventWriter("U-turn: the implement gets " + shortfall.ToString("0.00")
+                + " m closer to the boundary than the set distance");
+            if (CTurnFallback.CrossesBoundary(shortfall, uturnDistanceFromBoundary))
+            {
+                double crossing = shortfall - uturnDistanceFromBoundary;
+                mf.TimedMessageBox(3000, AgLibrary.Localization.UiTranslator.TrText("U-Turn"),
+                    AgLibrary.Localization.UiTranslator.TrText("The implement may cross the boundary in this turn:")
+                    + " " + (crossing * mf.m2FtOrM).ToString("0.0") + " " + mf.unitsFtM);
+            }
+        }
+
+        // the built candidate that does not fit, as it would be kept: its check, its red/yellow preview and the
+        // fallback state it was built with (candidate, skip, hold-back)
+        private SpeedBackup TakeBuiltCandidate(bool crosses)
+        {
+            SpeedBackup b = TakeBackup();
+            b.LastDoesNotFit = crosses;
+            b.LastChecked = true;
+            b.PreviewCorners = lastCorners ?? new List<vec2>();
+            b.PreviewColour = CTurnFallback.Preview(crosses, FitChanged);
+            b.FitIndex = fitIndex;
+            b.RowSkipsWidth = rowSkipsWidth;
+            b.HoldExtra = holdExtra;
+            b.HoldRounds = holdRounds;
+            b.LastBuiltExtra = lastBuiltExtra;
+            b.HoldRestored = holdRestored;
+            b.ForceNoPush = forceNoPush;
+            return b;
+        }
+
+        /// <summary>
+        /// A later fallback candidate could not be built (no room left for the next one, or the last resort failed):
+        /// the last candidate that was built is put back exactly as it was kept aside - phase 10, its preview, the
+        /// does-not-fit warning as for any kept turn - instead of no turn at all. False when there is none.
+        /// </summary>
+        private bool RestoreFitBackup(string why)
+        {
+            SpeedBackup b = fitBackup;
+            fitBackup = null;
+            if (b == null) return false;
+
+            fitIndex = b.FitIndex;
+            rowSkipsWidth = b.RowSkipsWidth;
+            holdExtra = b.HoldExtra;
+            holdRounds = b.HoldRounds;
+            lastBuiltExtra = b.LastBuiltExtra;
+            holdRestored = b.HoldRestored;
+            forceNoPush = b.ForceNoPush;
+            PutBack(b);
+            // called from the build: it is already smoothed and checked, Position must not redo it this frame
+            speedRestored = true;
+            Log.EventWriter("U-turn: " + why + ", the last turn that was built is kept");
+            WarnDoesNotFit(b.LastShortfall);
+            AnnounceFitCandidate(false);
+            return true;
+        }
+
+        /// <summary>
+        /// The implement's two outer corners along the built turn (pairs as CToolSweep.CornerTrack gives them) and
+        /// how much further the turn would have to be held back so none is past the turn line it is built on. False
+        /// when that turn cannot be measured (shortfall 0): round an obstacle back onto the same line (built the old
+        /// way, the headland there lies the other way) or no turn line. Used by the built-turn check and the preview.
+        /// </summary>
+        private bool ImplementTrack(out List<vec2> corners, out double shortfall)
+        {
+            shortfall = 0;
+            corners = (ytList == null || ytList.Count < 3) ? new List<vec2>() : CToolSweep.CornerTrack(ytList, ToolGeom(), 0.2);
+            if (corners.Count == 0 || double.IsNaN(pushTravel) || isOutSameCurve) return false;
+            int lineNum = inClosestTurnPt?.turnLineNum ?? -1;
+            if (lineNum < 0 || lineNum >= mf.bnd.bndList.Count) return false;
+
+            // only the turn line this turn is built on (not an island beside the pass), only across the strip
+            // the tractor turns in (not the side of the field on the outermost pass)
+            var lines = new List<List<vec3>> { mf.bnd.bndList[lineNum].turnLine };
+            CToolSweep.LateralSpan(ytList, pushTravel, out double latMin, out double latMax);
+            double maxBack = Math.Max(10, 2 * (toolInset + mf.tool.width));
+            shortfall = CToolSweep.HoldBackShortfall(corners, lines, pushTravel, latMin, latMax, maxBack,
+                c => mf.bnd.IsPointInsideTurnArea(new vec3(c.easting, c.northing, 0)) != 0);
+            return true;
+        }
+
+        /// <summary>The implement's corner tracks along the planned turn (even index one corner, odd the other).</summary>
+        public List<vec2> previewCorners = new List<vec2>();
+
+        /// <summary>Green fits, yellow fits after a change (hold-back, shape, skip), red does not fit.</summary>
+        public PreviewColour previewColour = PreviewColour.Green;
+
+        // what the built-turn check of this build found (also kept for the preview with the implement switch off)
+        private List<vec2> lastCorners;
+        private double lastShortfall;
+        private bool lastDoesNotFit;
+        // the last* values belong to the turn built now (set by the check, or by the preview itself)
+        private bool lastChecked;
+        // the preview was put back with the slower turn by a speed rebuild: keep it as it is
+        private bool previewRestored;
+
+        /// <summary>
+        /// The kept U-turn (style 0, phase 10) gets the implement past the boundary (beyond the set distance from it),
+        /// from the built-turn check or the preview's own measurement - with or without the preview switch.
+        /// </summary>
+        public bool TurnDoesNotFit => !IsKTurnNow && youTurnPhase == 10 && lastChecked && lastDoesNotFit;
+
+        /// <summary>
+        /// The preview of the built U-turn (switch on, U-turn style 0, phase 10): the implement's corner tracks and
+        /// their colour. Uses what CheckImplementInside found; with the implement switch off it measures the turn
+        /// itself, red when a corner gets past the boundary (beyond the set distance from it). That measurement is
+        /// also made for the countdown (TurnDoesNotFit) with the preview switch off; only the drawing needs the
+        /// switch. Position calls it right after CheckImplementInside while the turn is still built.
+        /// </summary>
+        public void UpdatePreview()
+        {
+            bool restored = previewRestored;
+            previewRestored = false;
+            bool built = !IsKTurnNow && youTurnPhase == 10 && ytList != null && ytList.Count >= 3;
+
+            // a turn put back (speed rebuild, fallback) brings its own check; nobody needs it with both switches off
+            if (built && !restored && !lastChecked && (isPreview || isCountdown))
+            {
+                ImplementTrack(out lastCorners, out lastShortfall);
+                lastDoesNotFit = CTurnFallback.CrossesBoundary(lastShortfall, uturnDistanceFromBoundary);
+                lastChecked = true;
+            }
+
+            if (!isPreview || !built)
+            {
+                previewCorners = new List<vec2>();
+                previewColour = PreviewColour.Green;
+                return;
+            }
+            // the turn put back by a speed rebuild or the fallback brings its own preview
+            if (restored) return;
+
+            previewCorners = lastCorners ?? new List<vec2>();
+            previewColour = CTurnFallback.Preview(lastDoesNotFit, FitChanged);
+        }
+
+        private ToolGeometry ToolGeom()
+        {
+            CTool t = mf.tool;
+            return new ToolGeometry
+            {
+                HitchLength = t.hitchLength,
+                IsTrailing = t.isToolTrailing,
+                IsTBT = t.isToolTBT,
+                TankHitchLength = t.tankTrailingHitchLength,
+                TrailingHitchLength = t.trailingHitchLength,
+                ToolToPivotLength = t.trailingToolToPivotLength,
+                Width = t.width,
+                Offset = t.offset
+            };
+        }
+
+        private vec3 Pushed(vec3 p) => new vec3(p.easting + pushE, p.northing + pushN, p.heading);
+
+        private bool PushOn => (pushE != 0 || pushN != 0) && !forceNoPush;
+
+        // build this turn again from the start without the hold-back (a turn is never lost for it)
+        private void RetryWithoutPush(string why)
+        {
+            // a speed rebuild is never built without the hold-back: the slower turn is kept
+            if (RestoreSpeedBackup(why, true)) return;
+
+            // a further hold-back that cannot be built: back to the last one that was, and no more rounds
+            if (CToolSweep.RestoreLastHoldBack(holdRounds, holdRestored))
+            {
+                holdRestored = true;
+                holdExtra = lastBuiltExtra;
+                holdRounds = 3;
+                pushE = pushN = 0;
+                isOutOfBounds = false;
+                youTurnPhase = 0;
+                Log.EventWriter("U-turn: " + why + ", back to the last hold-back that was built");
+                return;
+            }
+            forceNoPush = true;
+            pushE = pushN = 0;
+            isOutOfBounds = false;
+            youTurnPhase = 0;
+            Log.EventWriter("U-turn: " + why + ", this turn is built without the inset");
+        }
+
+        // a turn point is out if it is outside the turn area, or if the implement inset ahead of it is
+        private bool TurnPointOut(vec3 p)
+        {
+            if (mf.bnd.IsPointInsideTurnArea(p) != 0) return true;
+            return (pushE != 0 || pushN != 0) && mf.bnd.IsPointInsideTurnArea(Pushed(p)) != 0;
+        }
+
+        // the direction of travel along the curve at a curve point
+        private double CurveTravelHeading(int curveIndex)
+        {
+            if (curveIndex < 0 || curveIndex >= mf.curve.curList.Count) return double.NaN;
+            double h = mf.curve.curList[curveIndex].heading;
+            if (!mf.curve.isHeadingSameWay) h += Math.PI;
+            return h;
+        }
+
+        public double ComputeToolInset()
+        {
+            return CToolSweep.InsetFor(isToolInside, uTurnStyle, () =>
+            {
+                CTool t = mf.tool;
+                var g = ToolGeom();
+                double sigma = CTurnShape.Sharpness(mf.SteerTurnRateDegS, CToolSweep.ReferenceSpeedMs,
+                    mf.vehicle.VehicleConfig.Wheelbase, youTurnRadius);
+                return CToolSweep.TurnInset(g, youTurnRadius, sigma, t.width - t.overlap, isSmoothTurn);
+            });
+        }
+
+        // the speed when the last U-turn was triggered: the next one is planned for at least this speed
+        private double lastTriggerSpeedKmh = double.NaN;
+
+        // the sharpness of the turn being built, held from its phase 0 so the turn type cannot flip halfway
+        private readonly CTurnSigmaLatch sigmaLatch = new CTurnSigmaLatch();
+
+        /// <summary>
+        /// Sharpness (1/m^2) for the turn being built: the measured steering rate at the turn speed, worked out when
+        /// the build starts (phase 0) and held until it is done. NaN if unknown.
+        /// </summary>
+        private double TurnSigma()
+        {
+            return sigmaLatch.Get(youTurnPhase, () =>
+            {
+                // the speed the turn is planned for, held with its sharpness (for the speed check)
+                plannedSpeedMs = CTurnHeadland.Capped(CTurnShape.TurnSpeedMs(mf.avgSpeed, lastTriggerSpeedKmh), stripSpeedCapMs);
+                return CTurnShape.Sharpness(mf.SteerTurnRateDegS, plannedSpeedMs, mf.vehicle.VehicleConfig.Wheelbase, youTurnRadius);
+            });
+        }
+
+        /// <summary>The speed (m/s) the turn being built was planned for, latched with its sharpness; NaN until then.</summary>
+        public double plannedSpeedMs = double.NaN;
+
+        // the U-turn strip: this turn is planned no faster than this, so it starts inside the strip (NaN: no cap)
+        private double stripSpeedCapMs = double.NaN;
+        // the strip could not be kept even by the slowest turn (told once per turn)
+        private bool stripWarned;
+
+        // the speed rebuild (isCountdown): set while the waiting turn is built again for a higher speed
+        private bool speedRebuild;
+        // a speed rebuild of this turn was refused (the faster turn did not fit): no more for this turn
+        private bool speedRebuildBlocked;
+        // the "slow down" message was shown for this turn
+        private bool speedWarned;
+        // a kept-aside turn was put back during the build (speed rebuild or fallback): it is already smoothed and
+        // checked, Position must not redo it
+        private bool speedRestored;
+        // the slower turn, kept until the faster one is built and fits
+        private SpeedBackup speedBackup;
+        // the fallback: the last candidate that was built but does not fit, kept until a later one is built and
+        // kept (CheckImplementInside); put back by RestoreFitBackup when none can be. Never during a speed rebuild
+        // (it only starts from a kept turn, and a speed rebuild never moves on to another candidate).
+        private SpeedBackup fitBackup;
+
+        // a built turn kept aside (speed rebuild: the slower turn; fallback: the last built candidate)
+        private sealed class SpeedBackup
+        {
+            public List<vec3> YtList;
+            public bool IsGoingStraightThrough;
+            public double PlannedSpeedMs;
+            public CClose InClosest, OutClosest;
+            public List<vec3> NextCurve;
+            public bool IsOutSameCurve;
+            public double PushTravel, PushE, PushN;
+            public bool FitBuiltWide, ForceOldShapes;
+            // the turn's preview and the check it came from
+            public List<vec2> PreviewCorners, LastCorners;
+            public PreviewColour PreviewColour;
+            public double LastShortfall;
+            public bool LastDoesNotFit, LastChecked;
+            // the fallback only: the candidate, its skip and its hold-back (a speed rebuild keeps them as they are)
+            public int FitIndex, RowSkipsWidth, HoldRounds;
+            public double HoldExtra, LastBuiltExtra;
+            public bool HoldRestored, ForceNoPush;
+        }
+
+        // the built turn as it is now (ytList copied: the next build clears the list)
+        private SpeedBackup TakeBackup()
+        {
+            return new SpeedBackup
+            {
+                YtList = new List<vec3>(ytList),
+                IsGoingStraightThrough = isGoingStraightThrough,
+                PlannedSpeedMs = plannedSpeedMs,
+                InClosest = inClosestTurnPt == null ? null : new CClose(inClosestTurnPt),
+                OutClosest = outClosestTurnPt == null ? null : new CClose(outClosestTurnPt),
+                NextCurve = nextCurve,
+                IsOutSameCurve = isOutSameCurve,
+                PushTravel = pushTravel,
+                PushE = pushE,
+                PushN = pushN,
+                FitBuiltWide = fitBuiltWide,
+                ForceOldShapes = forceOldShapes,
+                PreviewCorners = previewCorners,
+                PreviewColour = previewColour,
+                LastCorners = lastCorners,
+                LastShortfall = lastShortfall,
+                LastDoesNotFit = lastDoesNotFit,
+                LastChecked = lastChecked
+            };
+        }
+
+        // the kept-aside turn becomes the built turn again (phase 10, with its own preview, which UpdatePreview keeps)
+        private void PutBack(SpeedBackup b)
+        {
+            ytList = b.YtList;
+            isGoingStraightThrough = b.IsGoingStraightThrough;
+            plannedSpeedMs = b.PlannedSpeedMs;
+            inClosestTurnPt = b.InClosest;
+            outClosestTurnPt = b.OutClosest;
+            nextCurve = b.NextCurve;
+            isOutSameCurve = b.IsOutSameCurve;
+            pushTravel = b.PushTravel;
+            pushE = b.PushE;
+            pushN = b.PushN;
+            fitBuiltWide = b.FitBuiltWide;
+            forceOldShapes = b.ForceOldShapes;
+            previewCorners = b.PreviewCorners ?? new List<vec2>();
+            previewColour = b.PreviewColour;
+            lastCorners = b.LastCorners;
+            lastShortfall = b.LastShortfall;
+            lastDoesNotFit = b.LastDoesNotFit;
+            lastChecked = b.LastChecked;
+            previewRestored = true;
+            isOutOfBounds = false;
+            youTurnPhase = 10;
+        }
+
+        /// <summary>The tractor is more than the margin faster than the speed the current turn was planned for.</summary>
+        public bool IsTooFast(double avgSpeedKmh)
+        {
+            return !double.IsNaN(plannedSpeedMs) && CTurnSpeed.TooFast(avgSpeedKmh / 3.6, plannedSpeedMs);
+        }
+
+        /// <summary>
+        /// Called every frame while a built U-turn waits for its trigger (countdown switch on, U-turn style 0): too
+        /// fast for the speed it was planned for -> build it again for the real speed while that can still be done
+        /// (smooth turns, more than 20 m ahead, same candidate, skip and hold-back, no start wait), else tell the
+        /// driver once to slow down. The turn is never refused for speed.
+        /// </summary>
+        public void CheckSpeed(double avgSpeedKmh, double distToTurnM)
+        {
+            if (!isCountdown || IsKTurnNow || youTurnPhase != 10 || isYouTurnTriggered || ytList == null || ytList.Count < 3) return;
+
+            bool tooFast = IsTooFast(avgSpeedKmh);
+            double newPlannedMs = CTurnShape.TurnSpeedMs(avgSpeedKmh, lastTriggerSpeedKmh);
+            // a turn built with the old shapes (smooth pieces overlapped) does not depend on the speed either
+            bool rebuild = CTurnSpeed.ShouldRebuild(tooFast, isSmoothTurn && !forceOldShapes, isYouTurnTriggered,
+                distToTurnM, newPlannedMs, plannedSpeedMs);
+            // the U-turn strip caps the turn speed: faster would start before the strip, so only "slow down" is left
+            bool stripCapped = !double.IsNaN(stripSpeedCapMs) && newPlannedMs > stripSpeedCapMs + 0.01;
+
+            switch (CTurnSpeed.Action(tooFast, rebuild, speedRebuildBlocked || stripCapped, speedWarned))
+            {
+                case TurnSpeedAction.Rebuild:
+                    speedBackup = TakeBackup();
+                    speedRebuild = true;
+                    Log.EventWriter("U-turn: too fast for the planned " + (plannedSpeedMs * 3.6).ToString("0.0")
+                        + " km/h, built again for " + (newPlannedMs * 3.6).ToString("0.0") + " km/h");
+                    // from the start, no reset: the candidate, its skip and the hold-back stay; the sharpness is
+                    // worked out again at phase 0 for the current speed
+                    isOutOfBounds = false;
+                    youTurnPhase = 0;
+                    break;
+
+                case TurnSpeedAction.SlowDown:
+                    speedWarned = true;
+                    double kmh = plannedSpeedMs * 3.6;
+                    Log.EventWriter("U-turn: too fast for the planned " + kmh.ToString("0.0") + " km/h, no new plan possible");
+                    string limit = mf.isMetric
+                        ? kmh.ToString("0") + " " + AgOpenGPS.Core.Translations.gStr.gsKmH
+                        : AgOpenGPS.Core.Models.Speed.KmhToMph(kmh).ToString("0.0") + " " + AgOpenGPS.Core.Translations.gStr.gsMPH;
+                    mf.TimedMessageBox(2000, AgOpenGPS.Core.Translations.gStr.gsTooFast,
+                        AgOpenGPS.Core.Translations.gStr.gsSlowDownBelow + " " + limit);
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Position is about to drop a turn that is being built (far off the line): during a speed rebuild the slower
+        /// turn is put back instead (already smoothed and checked). False when no speed rebuild is running.
+        /// </summary>
+        public bool KeepSlowerTurn()
+        {
+            return RestoreSpeedBackup("the build was stopped (far off the line)", true);
+        }
+
+        /// <summary>
+        /// During a speed rebuild: the faster turn could not be built or does not fit where the slower one did, so the
+        /// slower turn is put back exactly as it was. No other candidate, no further hold-back and no more speed
+        /// rebuilds for this turn (only the slow-down warning is left). inBuild: called from the build, so Position
+        /// would smooth and check the turn again this frame (it must not).
+        /// </summary>
+        private bool RestoreSpeedBackup(string why, bool inBuild)
+        {
+            if (!speedRebuild) return false;
+            speedRebuild = false;
+            speedRebuildBlocked = true;
+            SpeedBackup b = speedBackup;
+            speedBackup = null;
+            if (b == null) return false;
+
+            // with its own preview, not the faster turn's (UpdatePreview keeps it)
+            PutBack(b);
+            speedRestored = inBuild;
+            Log.EventWriter("U-turn: " + why + " at the higher speed, the slower turn is kept");
+            return true;
+        }
+
+        // set for one turn when the smooth wide-turn pieces would overlap: that turn is built with the old shapes
+        private bool forceOldShapes;
+        // the pieces of the wide turn being built are smooth ones (the overlap guard only applies to them)
+        private bool widePiecesSmooth;
+
+        /// <summary>
+        /// The old wide-turn piece: half a circle of youTurnRadius from start (the placement keeps the part up to
+        /// the turn line).
+        /// </summary>
+        private List<vec3> CirclePiece(vec3 start, bool turnLeft)
+        {
+            var list = new List<vec3> { start };
+            vec3 pos = start;
+            double head = start.heading;
+            while (Math.Abs(head - pos.heading) < Math.PI)
+            {
+                pos.easting += pointSpacing * Math.Sin(pos.heading);
+                pos.northing += pointSpacing * Math.Cos(pos.heading);
+                pos.heading += (pointSpacing / youTurnRadius) * (turnLeft ? -1.0 : 1.0);
+                list.Add(pos);
+            }
+            return list;
+        }
+
+        /// <summary>
+        /// A wide-turn piece from start before placement: the smooth piece ending along a turn line of heading
+        /// lineHeading, or the old half circle (smooth off, this turn forced to the old shapes, or no smooth piece).
+        /// </summary>
+        private List<vec3> PieceShape(vec3 start, bool turnLeft, double lineHeading, out bool smooth)
+        {
+            smooth = false;
+            if (isSmoothTurn && !forceOldShapes && !double.IsNaN(lineHeading))
+            {
+                double theta = CTurnShape.PieceAngle(start.heading, lineHeading, turnLeft);
+                var shape = CTurnShape.WidePiece(theta, youTurnRadius, TurnSigma(), pointSpacing, turnLeft);
+                if (shape != null)
+                {
+                    smooth = true;
+                    return CTurnShape.Place(shape, start);
+                }
+            }
+            return CirclePiece(start, turnLeft);
+        }
+
+        /// <summary>
+        /// Builds and places a wide-turn piece. A smooth piece must end along the turn line where it touches it: if
+        /// the line runs more than 2 degrees off there, the piece is rebuilt for that heading (3 rounds at most);
+        /// still off, or no smooth piece, and the old half circle is placed instead. place: the caller's placement
+        /// (MoveTurnInsideTurnLine with its flags); an empty result means it could not be placed.
+        /// </summary>
+        private List<vec3> PlacePiece(vec3 start, bool turnLeft, double lineHeading, Func<List<vec3>, bool, List<vec3>> place, out bool smooth)
+        {
+            for (int round = 0; round < 3; round++)
+            {
+                var shape = PieceShape(start, turnLeft, lineHeading, out smooth);
+                if (!smooth) break;
+                var placed = place(shape, true);
+                if (placed.Count == 0) break;
+                // looked up where the turn is held back to (the piece end is the hold-back away from the line)
+                double touched = TurnLineHeadingNear(Pushed(placed[placed.Count - 1]));
+                if (double.IsNaN(touched)) break;
+                double want = CTurnShape.PieceAngle(start.heading, touched, turnLeft);
+                double have = CTurnShape.PieceAngle(start.heading, lineHeading, turnLeft);
+                if (Math.Abs(want - have) <= 2 * Math.PI / 180) return placed;
+                lineHeading = touched;
+            }
+            smooth = false;
+            return place(CirclePiece(start, turnLeft), false);
+        }
+
+        /// <summary>The heading of the turn-line point nearest pt (any boundary), NaN without turn lines.</summary>
+        private double TurnLineHeadingNear(vec3 pt)
+        {
+            double best = double.MaxValue, heading = double.NaN;
+            for (int b = 0; b < mf.bnd.bndList.Count; b++)
+            {
+                var line = mf.bnd.bndList[b].turnLine;
+                for (int i = 0; i < line.Count; i++)
+                {
+                    double d = glm.DistanceSquared(line[i], pt);
+                    if (d < best) { best = d; heading = line[i].heading; }
+                }
+            }
+            return heading;
+        }
+
+        /// <summary>
+        /// Do the smooth entry and exit pieces overlap along the turn line (the exit's join point behind the entry's
+        /// along the entry's end heading)? Then the joined turn would run backwards.
+        /// </summary>
+        private static bool PiecesOverlap(vec3 entryEnd, vec3 exitEnd)
+        {
+            return (exitEnd.easting - entryEnd.easting) * Math.Sin(entryEnd.heading)
+                + (exitEnd.northing - entryEnd.northing) * Math.Cos(entryEnd.heading) < 0;
+        }
+
+        /// <summary>
+        /// The smooth omega in the local frame (start at the origin heading north) for a gap of turnOffset to the turn
+        /// side, or null (smooth off, a gap on the wrong side, or no shape): then the Dubins path is used.
+        /// </summary>
+        private List<vec3> SmoothOmegaShape(double turnOffset)
+        {
+            // the fallback's one-sided omega is always the smooth shape (there is no Dubins one)
+            if (OneSidedNow) return CTurnShape.OneSidedOmega(turnOffset, youTurnRadius, TurnSigma(), pointSpacing, isTurnLeft);
+            if (!isSmoothTurn || !(turnOffset > 0)) return null;
+            return CTurnShape.Omega(turnOffset, youTurnRadius, TurnSigma(), pointSpacing, isTurnLeft);
         }
 
         //find next not worked lane after the defined lanes to skip
@@ -174,6 +1072,8 @@ namespace AgOpenGPS
         //Finds the point where an AB Curve crosses the turn line
         public bool BuildCurveDubinsYouTurn()
         {
+            TurnToWorkSide();
+
             //if mode is skip workedTracks -> mark current track as worked if sections were on, then find next
             if (skipMode == SkipMode.IgnoreWorkedTracks)
             {
@@ -189,15 +1089,18 @@ namespace AgOpenGPS
                 rowSkipsWidth = GetNextNotWorkedTrack(isTurnLeft, Properties.ToolSettings.Default.set_youSkipWidth, false);
             }
 
+            // the fallback's extra skip for this turn goes on top of the skip worked out above
+            ApplyFitCandidate(isTurnLeft ? -mf.tool.offset * 2.0 : mf.tool.offset * 2.0, false);
+
             //TODO: is calculated many taimes after the priveous turn is complete
             //grab the vehicle widths and offsets
             double turnOffset = (mf.tool.width - mf.tool.overlap) * rowSkipsWidth + (isTurnLeft ? -mf.tool.offset * 2.0 : mf.tool.offset * 2.0);
             pointSpacing = youTurnRadius * 0.1;
 
-            if (uTurnStyle == 0)
+            if (!IsKTurnNow)
             {
                 //Albin turn
-                if (turnOffset > (youTurnRadius * 2.0))
+                if (FitWide(CTurnShape.UseWideTurn(turnOffset, youTurnRadius, TurnSigma(), isSmoothTurn)))
                 {
                     return CreateCurveWideTurn();
                 }
@@ -208,17 +1111,13 @@ namespace AgOpenGPS
                     return CreateCurveOmegaTurn();
                 }
             }
-            else if (uTurnStyle == 1)
-            {
-                return (KStyleTurnCurve());
-            }
-
-            //prgramming error if you got here
-            return false;
+            return KStyleTurnCurve();
         }
 
         public bool BuildABLineDubinsYouTurn()
         {
+            TurnToWorkSide();
+
             //if mode is skip workedTracks -> mark current track as worked if sections were on, then find next
             if (skipMode == SkipMode.IgnoreWorkedTracks)
             {
@@ -234,16 +1133,19 @@ namespace AgOpenGPS
                 rowSkipsWidth = GetNextNotWorkedTrack(isTurnLeft, Properties.ToolSettings.Default.set_youSkipWidth, true);
             }
 
+            // the fallback's extra skip for this turn goes on top of the skip worked out above
+            ApplyFitCandidate(isTurnLeft ? -mf.tool.offset * 2.0 : mf.tool.offset * 2.0, true);
+
             double turnOffset = (mf.tool.width - mf.tool.overlap) * rowSkipsWidth
                 + (isTurnLeft ? -mf.tool.offset * 2.0 : mf.tool.offset * 2.0);
 
             pointSpacing = youTurnRadius * 0.1;
 
-            if (uTurnStyle == 0)
+            if (!IsKTurnNow)
             {
 
                 //Wide turn
-                if (turnOffset > (youTurnRadius * 2.0))
+                if (FitWide(CTurnShape.UseWideTurn(turnOffset, youTurnRadius, TurnSigma(), isSmoothTurn)))
                 {
                     return CreateABWideTurn();
                 }
@@ -253,13 +1155,7 @@ namespace AgOpenGPS
                     return CreateABOmegaTurn();
                 }
             }
-            else if (uTurnStyle == 1)
-            {
-                return KStyleTurnAB();
-            }
-
-            //prgramming error if you got here
-            return false;
+            return KStyleTurnAB();
         }
 
         #region CreateTurn
@@ -286,15 +1182,18 @@ namespace AgOpenGPS
                     {
                         if (track.mode == TrackMode.waterPivot || track.mode == TrackMode.bndCurve)
                         {
-                            youTurnPhase = 11;//ignore
+                            // a speed rebuild keeps the slower turn, the fallback the last built candidate, rather than none
+                            if (!RestoreSpeedBackup("the turn point was not found", true)
+                                && !RestoreFitBackup("the turn point was not found")) youTurnPhase = 11;//ignore
                         }
                         else
                             FailCreate();
                         return false;
                     }
 
-                    //save a copy 
+                    //save a copy
                     inClosestTurnPt = new CClose(closestTurnPt);
+                    SetTurnPush(CurveTravelHeading(inClosestTurnPt.curveIndex), inClosestTurnPt.turnLineHeading);
 
                     ytList?.Clear();
 
@@ -305,6 +1204,15 @@ namespace AgOpenGPS
                     int stopIfWayOut = 0;
 
                     double head = 0; //gives error since isnt updated
+
+                    //the smooth omega once for this turn, placed at each try below; null: the Dubins path
+                    List<vec3> smoothShape = SmoothOmegaShape(turnOffset);
+                    if (smoothShape == null && OneSidedNow)
+                    {
+                        // the gap is too wide for the one-sided omega: the next candidate
+                        FailCreate();
+                        return false;
+                    }
 
                     while (isOutOfBounds)
                     {
@@ -347,7 +1255,7 @@ namespace AgOpenGPS
                         goal.heading = invertHead;
 
                         //generate the turn points
-                        ytList = dubYouTurnPath.GenerateDubins(currentPos, goal);
+                        ytList = smoothShape != null ? CTurnShape.Place(smoothShape, currentPos) : dubYouTurnPath.GenerateDubins(currentPos, goal);
                         if (ytList.Count == 0)
                         {
                             FailCreate();
@@ -363,7 +1271,7 @@ namespace AgOpenGPS
 
                         for (int i = 0; i < ytList.Count; i++)
                         {
-                            if (mf.bnd.IsPointInsideTurnArea(ytList[i]) != 0)
+                            if (TurnPointOut(ytList[i]))
                             {
                                 isOutOfBounds = true;
                                 break;
@@ -372,9 +1280,9 @@ namespace AgOpenGPS
                     }
                     inClosestTurnPt.curveIndex = curveIndex;
 
-                    //too many points from Dubins - so cut
+                    //too many points from Dubins - so cut (the smooth shape is already spaced pointSpacing apart)
                     double distance;
-                    int cnt = ytList.Count;
+                    int cnt = smoothShape != null ? 0 : ytList.Count;
                     for (int i = 1; i < cnt - 2; i++)
                     {
                         distance = glm.DistanceSquared(ytList[i], ytList[i + 1]);
@@ -507,7 +1415,9 @@ namespace AgOpenGPS
                     {
                         if (track.mode == TrackMode.waterPivot || track.mode == TrackMode.bndCurve)
                         {
-                            youTurnPhase = 11;//ignore
+                            // a speed rebuild keeps the slower turn, the fallback the last built candidate, rather than none
+                            if (!RestoreSpeedBackup("the turn point was not found", true)
+                                && !RestoreFitBackup("the turn point was not found")) youTurnPhase = 11;//ignore
                         }
                         else
                             FailCreate();
@@ -515,6 +1425,7 @@ namespace AgOpenGPS
                     }
                     inClosestTurnPt = new CClose(closestTurnPt);
                     startOfTurnPt = new CClose(inClosestTurnPt);
+                    SetTurnPush(CurveTravelHeading(inClosestTurnPt.curveIndex), inClosestTurnPt.turnLineHeading);
 
                     int stopIfWayOut = 0;
                     isOutOfBounds = true;
@@ -531,26 +1442,9 @@ namespace AgOpenGPS
                         if (head > glm.twoPI) head -= glm.twoPI;
                         currentPos.heading = head;
 
-                        // creates half a circle starting at the crossing point
-                        ytList.Clear();
-                        ytList.Add(currentPos);
-
-                        //Taken from Dubbins
-                        while (Math.Abs(head - currentPos.heading) < Math.PI)
-                        {
-                            //Update the position of the car
-                            currentPos.easting += pointSpacing * Math.Sin(currentPos.heading);
-                            currentPos.northing += pointSpacing * Math.Cos(currentPos.heading);
-
-                            //Which way are we turning?
-                            double turnParameter = isTurnLeft ? -1.0 : 1.0;
-
-                            //Update the heading
-                            currentPos.heading += (pointSpacing / youTurnRadius) * turnParameter;
-
-                            //Add the new coordinate to the path
-                            ytList.Add(currentPos);
-                        }
+                        // the entry piece (smooth, or half a circle) starting at the crossing point
+                        vec3 entryStart = currentPos;
+                        ytList = PieceShape(entryStart, isTurnLeft, inClosestTurnPt.turnLineHeading, out _);
 
                         int cnt4 = ytList.Count;
                         if (cnt4 == 0)
@@ -562,7 +1456,7 @@ namespace AgOpenGPS
                         //Are we out of bounds?
                         for (int j = 0; j < cnt4; j += 2)
                         {
-                            if (mf.bnd.IsPointInsideTurnArea(ytList[j]) != 0)
+                            if (TurnPointOut(ytList[j]))
                             {
                                 isOutOfBounds = true;
                                 break;
@@ -572,7 +1466,8 @@ namespace AgOpenGPS
                         //first check if not out of bounds, add a bit more to clear turn line, set to phase 2
                         if (!isOutOfBounds)
                         {
-                            ytList = MoveTurnInsideTurnLine(ytList, head, true, false);
+                            double entryHead = head;
+                            ytList = PlacePiece(entryStart, isTurnLeft, inClosestTurnPt.turnLineHeading, (l, sm) => PlaceFromInside(l, entryHead, false, sm), out widePiecesSmooth);
                             if (ytList.Count == 0)
                             {
                                 FailCreate();
@@ -627,6 +1522,11 @@ namespace AgOpenGPS
                         return false;
                     }
                     outClosestTurnPt = new CClose(closestTurnPt);
+                    if (CToolSweep.HoldBackFails(PushOn, isOutSameCurve, true, true))
+                    {
+                        RetryWithoutPush("round an obstacle onto the same line");
+                        return false;
+                    }
 
                     //move the turn inside of turnline with help from the crossingCurvePoints
                     isOutOfBounds = true;
@@ -640,26 +1540,9 @@ namespace AgOpenGPS
                         if (head > glm.twoPI) head -= glm.twoPI;
                         currentPos.heading = head;
 
-                        // creates half a circle starting at the crossing point
-                        ytList2?.Clear();
-                        ytList2.Add(currentPos);
-
-                        //Taken from Dubbins
-                        while (Math.Abs(head - currentPos.heading) < Math.PI)
-                        {
-                            //Update the position of the car
-                            currentPos.easting += pointSpacing * Math.Sin(currentPos.heading);
-                            currentPos.northing += pointSpacing * Math.Cos(currentPos.heading);
-
-                            //Which way are we turning?
-                            double turnParameter = isTurnLeft ? 1.0 : -1.0;
-
-                            //Update the heading
-                            currentPos.heading += (pointSpacing / youTurnRadius) * turnParameter;
-
-                            //Add the new coordinate to the path
-                            ytList2.Add(currentPos);
-                        }
+                        // the exit piece (smooth, or half a circle) starting at the crossing point of the next line
+                        vec3 exitStart = currentPos;
+                        ytList2 = PieceShape(exitStart, !isTurnLeft, outClosestTurnPt.turnLineHeading, out _);
 
                         int cnt3 = ytList2.Count;
                         if (cnt3 == 0)
@@ -671,7 +1554,7 @@ namespace AgOpenGPS
                         //Are we out of bounds?
                         for (int j = 0; j < cnt3; j += 2)
                         {
-                            if (mf.bnd.IsPointInsideTurnArea(ytList2[j]) != 0)
+                            if (TurnPointOut(ytList2[j]))
                             {
                                 isOutOfBounds = true;
                                 break;
@@ -681,7 +1564,9 @@ namespace AgOpenGPS
                         //first check if not out of bounds, add a bit more to clear turn line, set to phase 2
                         if (!isOutOfBounds)
                         {
-                            ytList2 = MoveTurnInsideTurnLine(ytList2, head, true, true);
+                            double exitHead = head;
+                            ytList2 = PlacePiece(exitStart, !isTurnLeft, outClosestTurnPt.turnLineHeading, (l, sm) => PlaceFromInside(l, exitHead, true, sm), out bool exitSmooth);
+                            widePiecesSmooth &= exitSmooth;
                             if (ytList2.Count == 0)
                             {
                                 FailCreate();
@@ -718,17 +1603,33 @@ namespace AgOpenGPS
                         return false;
                     }
 
+                    //smooth pieces that overlap along the turn line: build this turn again with the old shapes
+                    if (widePiecesSmooth && PiecesOverlap(ytList[cnt1 - 1], ytList2[cnt2 - 1]))
+                    {
+                        forceOldShapes = true;
+                        pushE = pushN = 0;   // set again in phase 0; a failure before that is a real one
+                        youTurnPhase = 0;
+                        return true;
+                    }
+
                     //Find if the turn goes same way as turnline heading
                     bool isFirstTurnLineSameWay = true;
                     double firstHeadingDifference = Math.Abs(inClosestTurnPt.turnLineHeading - ytList[ytList.Count - 1].heading);
                     if (firstHeadingDifference > glm.PIBy2 && firstHeadingDifference < 3 * glm.PIBy2) isFirstTurnLineSameWay = false;
 
                     //finds out start and goal point along the tunline
-                    FindInnerTurnPoints(ytList[cnt1 - 1], ytList[0].heading, inClosestTurnPt, isFirstTurnLineSameWay);
+                    bool startFound = FindInnerTurnPoints(Pushed(ytList[cnt1 - 1]), ytList[0].heading, inClosestTurnPt, isFirstTurnLineSameWay);
                     CClose startClosestTurnPt = new CClose(closestTurnPt);
 
-                    FindInnerTurnPoints(ytList2[cnt2 - 1], ytList2[0].heading + Math.PI, outClosestTurnPt, !isFirstTurnLineSameWay);
+                    bool goalFound = FindInnerTurnPoints(Pushed(ytList2[cnt2 - 1]), ytList2[0].heading + Math.PI, outClosestTurnPt, !isFirstTurnLineSameWay);
                     CClose goalClosestTurnPt = new CClose(closestTurnPt);
+
+                    // a held-back run whose ends were not found on the turn line: build it the old way
+                    if (CToolSweep.HoldBackFails(PushOn, false, startFound, goalFound))
+                    {
+                        RetryWithoutPush("the held-back run along the turn line was not found");
+                        return false;
+                    }
 
                     //we have 2 different turnLine crossings
                     if (startClosestTurnPt.turnLineNum != goalClosestTurnPt.turnLineNum)
@@ -779,7 +1680,7 @@ namespace AgOpenGPS
                                 startClosestTurnPt.turnLineIndex++;
                                 if (startClosestTurnPt.turnLineIndex >= turnCount)
                                     startClosestTurnPt.turnLineIndex = 0;
-                                ytList.Add(tPoint);
+                                ytList.Add(new vec3(tPoint.easting - pushE, tPoint.northing - pushN, tPoint.heading));   // the turn line, held back like the pieces
                             }
                         }
                         else //countExit down = start with A
@@ -790,7 +1691,7 @@ namespace AgOpenGPS
                                 startClosestTurnPt.turnLineIndex--;
                                 if (startClosestTurnPt.turnLineIndex == -1)
                                     startClosestTurnPt.turnLineIndex = turnCount - 1;
-                                ytList.Add(tPoint);
+                                ytList.Add(new vec3(tPoint.easting - pushE, tPoint.northing - pushN, tPoint.heading));   // the turn line, held back like the pieces
                             }
                         }
 
@@ -893,6 +1794,7 @@ namespace AgOpenGPS
                         return false;
                     }
                     inClosestTurnPt = new CClose(closestTurnPt);
+                    SetTurnPush(head, inClosestTurnPt.turnLineHeading);
 
                     CDubins dubYouTurnPath = new CDubins();
                     CDubins.turningRadius = youTurnRadius;
@@ -923,8 +1825,15 @@ namespace AgOpenGPS
 
                     goal.heading = invertedHead;
 
-                    //generate the turn points
-                    ytList = dubYouTurnPath.GenerateDubins(start, goal);
+                    //generate the turn points: the smooth omega when it can be built, else the Dubins path
+                    List<vec3> smoothShape = SmoothOmegaShape(turnOffset);
+                    if (smoothShape == null && OneSidedNow)
+                    {
+                        // the gap is too wide for the one-sided omega: the next candidate
+                        FailCreate();
+                        return false;
+                    }
+                    ytList = smoothShape != null ? CTurnShape.Place(smoothShape, start) : dubYouTurnPath.GenerateDubins(start, goal);
                     isOutOfBounds = true;
 
                     if (ytList.Count == 0)
@@ -937,7 +1846,8 @@ namespace AgOpenGPS
 
                     double distance;
 
-                    int cnt = ytList.Count;
+                    //thin the dense Dubins output; the smooth shape is already spaced pointSpacing apart
+                    int cnt = smoothShape != null ? 0 : ytList.Count;
                     for (int i = 1; i < cnt - 2; i++)
                     {
                         distance = glm.DistanceSquared(ytList[i], ytList[i + 1]);
@@ -1003,38 +1913,19 @@ namespace AgOpenGPS
                     inClosestTurnPt = new CClose(closestTurnPt);
                     startOfTurnPt = new CClose(closestTurnPt);
 
-                    //already no turnline
+                    //already no turnline (a real failure, not one of the hold-back: no retry without it)
                     if (inClosestTurnPt.turnLineIndex == -1)
                     {
+                        pushE = pushN = 0;
                         FailCreate();
                         return false;
                     }
+                    SetTurnPush(head, inClosestTurnPt.turnLineHeading);
 
-                    //creates half a circle starting at the crossing point
-                    ytList?.Clear();
+                    //the entry piece (smooth, or half a circle) from the crossing point, moved to tangent the turnline
                     vec3 currentPos = new vec3(inClosestTurnPt.closePt.easting, inClosestTurnPt.closePt.northing, head);
-                    ytList.Add(currentPos);
-
-                    //Taken from Dubbins
-                    while (Math.Abs(head - currentPos.heading) < Math.PI)
-                    {
-                        //Update the position of the car
-                        currentPos.easting += pointSpacing * Math.Sin(currentPos.heading);
-                        currentPos.northing += pointSpacing * Math.Cos(currentPos.heading);
-
-                        //Which way are we turning?
-                        double turnParameter = isTurnLeft ? -1.0 : 1.0;
-
-                        //Update the heading
-                        currentPos.heading += (pointSpacing / youTurnRadius) * turnParameter;
-
-                        //Add the new coordinate to the path
-                        ytList.Add(currentPos);
-                    }
-
-                    //move the half circle to tangent the turnline
-                    isOutOfBounds = true;
-                    ytList = MoveTurnInsideTurnLine(ytList, head, true, false);
+                    ytList = PlacePiece(currentPos, isTurnLeft, inClosestTurnPt.turnLineHeading,
+                        (l, sm) => { isOutOfBounds = true; return MoveTurnInsideTurnLine(l, head, true, false, sm); }, out widePiecesSmooth);
 
                     //if it couldn't be done this will trigger
                     if (ytList.Count == 0)
@@ -1072,6 +1963,11 @@ namespace AgOpenGPS
                         return false;
                     }
                     outClosestTurnPt = new CClose(closestTurnPt);
+                    if (CToolSweep.HoldBackFails(PushOn, isOutSameCurve, true, true))
+                    {
+                        RetryWithoutPush("round an obstacle onto the same line");
+                        return false;
+                    }
 
                     vec3 pointPos = new vec3(outClosestTurnPt.closePt.easting, outClosestTurnPt.closePt.northing, 0);
                     double headie;
@@ -1086,30 +1982,10 @@ namespace AgOpenGPS
                     }
                     pointPos.heading = headie;
 
-                    //step 3 create half cirkle in new list
-                    ytList2?.Clear();
-                    ytList2.Add(pointPos);
-
-                    //Taken from Dubbins
-                    while (Math.Abs(headie - pointPos.heading) < Math.PI)
-                    {
-                        //Update the position of the car
-                        pointPos.easting += pointSpacing * Math.Sin(pointPos.heading);
-                        pointPos.northing += pointSpacing * Math.Cos(pointPos.heading);
-
-                        //Which way are we turning?
-                        double turnParameter = isTurnLeft ? 1.0 : -1.0;
-
-                        //Update the heading
-                        pointPos.heading += (pointSpacing / youTurnRadius) * turnParameter;
-
-                        //Add the new coordinate to the path
-                        ytList2.Add(pointPos);
-                    }
-
-                    //move the half circle to tangent the turnline
-                    isOutOfBounds = true;
-                    ytList2 = MoveTurnInsideTurnLine(ytList2, headie, true, true);
+                    //step 3 the exit piece (smooth, or half a circle) from the next line, moved to tangent the turnline
+                    ytList2 = PlacePiece(pointPos, !isTurnLeft, outClosestTurnPt.turnLineHeading,
+                        (l, sm) => { isOutOfBounds = true; return MoveTurnInsideTurnLine(l, headie, true, true, sm); }, out bool exitSmooth);
+                    widePiecesSmooth &= exitSmooth;
 
                     if (ytList2.Count == 0)
                     {
@@ -1131,6 +2007,15 @@ namespace AgOpenGPS
                         return false;
                     }
 
+                    //smooth pieces that overlap along the turn line: build this turn again with the old shapes
+                    if (widePiecesSmooth && PiecesOverlap(ytList[cnt1 - 1], ytList2[cnt2 - 1]))
+                    {
+                        forceOldShapes = true;
+                        pushE = pushN = 0;   // set again in phase 0; a failure before that is a real one
+                        youTurnPhase = 0;
+                        return true;
+                    }
+
                     //Find if the turn goes same way as turnline heading
                     bool isFirstTurnLineSameWay = true;
                     double firstHeadingDifference = Math.Abs(inClosestTurnPt.turnLineHeading - ytList[ytList.Count - 1].heading);
@@ -1138,11 +2023,18 @@ namespace AgOpenGPS
                     if (firstHeadingDifference > glm.PIBy2 && firstHeadingDifference < 3 * glm.PIBy2) isFirstTurnLineSameWay = false;
 
                     //finds out start and goal point along the tunline
-                    FindInnerTurnPoints(ytList[cnt1 - 1], ytList[0].heading, inClosestTurnPt, isFirstTurnLineSameWay);
+                    bool startFound = FindInnerTurnPoints(Pushed(ytList[cnt1 - 1]), ytList[0].heading, inClosestTurnPt, isFirstTurnLineSameWay);
                     CClose startClosestTurnPt = new CClose(closestTurnPt);
 
-                    FindInnerTurnPoints(ytList2[cnt2 - 1], ytList2[0].heading + Math.PI, outClosestTurnPt, !isFirstTurnLineSameWay);
+                    bool goalFound = FindInnerTurnPoints(Pushed(ytList2[cnt2 - 1]), ytList2[0].heading + Math.PI, outClosestTurnPt, !isFirstTurnLineSameWay);
                     CClose goalClosestTurnPt = new CClose(closestTurnPt);
+
+                    // a held-back run whose ends were not found on the turn line: build it the old way
+                    if (CToolSweep.HoldBackFails(PushOn, false, startFound, goalFound))
+                    {
+                        RetryWithoutPush("the held-back run along the turn line was not found");
+                        return false;
+                    }
 
                     //we have 2 different turnLine crossings
                     if (startClosestTurnPt.turnLineNum != goalClosestTurnPt.turnLineNum)
@@ -1195,7 +2087,7 @@ namespace AgOpenGPS
                                 startClosestTurnPt.turnLineIndex++;
                                 if (startClosestTurnPt.turnLineIndex >= turnCount)
                                     startClosestTurnPt.turnLineIndex = 0;
-                                ytList.Add(tPoint);
+                                ytList.Add(new vec3(tPoint.easting - pushE, tPoint.northing - pushN, tPoint.heading));   // the turn line, held back like the pieces
                             }
                         }
                         else //countExit down = start with A
@@ -1206,7 +2098,7 @@ namespace AgOpenGPS
                                 startClosestTurnPt.turnLineIndex--;
                                 if (startClosestTurnPt.turnLineIndex == -1)
                                     startClosestTurnPt.turnLineIndex = turnCount - 1;
-                                ytList.Add(tPoint);
+                                ytList.Add(new vec3(tPoint.easting - pushE, tPoint.northing - pushN, tPoint.heading));   // the turn line, held back like the pieces
                             }
                         }
 
@@ -2307,7 +3199,7 @@ namespace AgOpenGPS
             return 0; // No collision
         }
 
-        private List<vec3> MoveTurnInsideTurnLine(List<vec3> uTurnList, double head, bool deleteSecondHalf, bool invertHeading)
+        private List<vec3> MoveTurnInsideTurnLine(List<vec3> uTurnList, double head, bool deleteSecondHalf, bool invertHeading, bool smoothPiece = false)
         {
             //step 1 make array out of the list so that we can modify the position
             double cosHead = Math.Cos(head);
@@ -2336,7 +3228,7 @@ namespace AgOpenGPS
 
                 for (; j < cnt; j += 1)
                 {
-                    if (mf.bnd.IsPointInsideTurnArea(arr2[j]) != 0)
+                    if (TurnPointOut(arr2[j]))
                     {
                         pointOutOfBnd = true;
                         if (j > 0) j--;
@@ -2352,35 +3244,17 @@ namespace AgOpenGPS
             }
 
             //step 3, we ar now inside turnline, move the turn forward until it hits the turnfence in steps of 0.1 meters
-            while (!pointOutOfBnd)
+            //step 4, delete the points from the one that is outside (deleteSecondHalf), turn the headings round if asked
+            //a smooth wide piece keeps its whole curve instead: cutting at the first crossing point would cut inside it
+            Func<vec3, bool> isOut = TurnPointOut;
+            if (smoothPiece)
             {
-                for (int i = 0; i < cnt; i++)
-                {
-                    arr2[i].easting += (sinHead * 0.1);
-                    arr2[i].northing += (cosHead * 0.1);
-                }
-
-                for (int a = 0; a < cnt; a++)
-                {
-                    if (mf.bnd.IsPointInsideTurnArea(arr2[a]) != 0)
-                    {
-                        semiCircleIndex = a;
-                        pointOutOfBnd = true;
-                        break;
-
-                    }
-                }
+                uTurnList.AddRange(CTurnShape.PushWidePiece(new List<vec3>(arr2), head, isOut, invertHeading));
+                semiCircleIndex = uTurnList.Count - 1;
             }
-
-            //step 4, Should we delete the points after the one that is outside? and where the points made in the wrong direction?
-            for (int i = 0; i < cnt; i++)
+            else
             {
-                if (i == semiCircleIndex && deleteSecondHalf)
-                    break;
-                if (invertHeading) arr2[i].heading += Math.PI;
-                if (arr2[i].heading >= glm.twoPI) arr2[i].heading -= glm.twoPI;
-                else if (arr2[i].heading < 0) arr2[i].heading += glm.twoPI;
-                uTurnList.Add(arr2[i]);
+                uTurnList.AddRange(CTurnShape.PushToTouch(arr2, head, isOut, deleteSecondHalf, invertHeading, out semiCircleIndex));
             }
 
             //we have succesfully moved the turn inside
@@ -2393,6 +3267,9 @@ namespace AgOpenGPS
 
         public void SmoothYouTurn(int smPts)
         {
+            // the slower turn put back by a speed rebuild is already smoothed
+            if (speedRestored) return;
+
             //countExit the reference list of original curve
             int cnt = ytList.Count;
 
@@ -2443,6 +3320,7 @@ namespace AgOpenGPS
         {
             //trigger pulled
             isYouTurnTriggered = true;
+            lastTriggerSpeedKmh = mf.avgSpeed;
 
             if (!isGoingStraightThrough)
             {
@@ -2452,7 +3330,9 @@ namespace AgOpenGPS
                 savedCurveHeadingSameWay = mf.curve.isHeadingSameWay;
                 savedABLineHeadingSameWay = mf.ABLine.isHeadingSameWay;
                 savedIsTurnLeft = isTurnLeft;
+                savedWorkSide = workSide;
                 savedRowSkipsWidth = rowSkipsWidth;
+                savedFitSkipBase = FitSkipToRestore;
                 savedTurnSkips = turnSkips;
                 savedPreviousBigSkip = previousBigSkip;
                 isPathAdvancedForTurn = true;
@@ -2476,6 +3356,9 @@ namespace AgOpenGPS
                         rowSkipsWidth = rowSkipsWidth2;
                 }
                 else isTurnLeft = !isTurnLeft;
+
+                // the lines are already flipped to the new pass: the side stays (alternating skips may move it)
+                RememberTurnSide();
             }
         }
 
@@ -2489,7 +3372,9 @@ namespace AgOpenGPS
             mf.ABLine.howManyPathsAway = savedABLinePathsAway;
             mf.ABLine.isHeadingSameWay = savedABLineHeadingSameWay;
             isTurnLeft = savedIsTurnLeft;
-            rowSkipsWidth = savedRowSkipsWidth;
+            workSide = savedWorkSide;
+            // without this turn's extra skip from the fallback (if any): the pattern continues as set
+            rowSkipsWidth = CTurnFallback.RestoredSkip(savedRowSkipsWidth, savedFitSkipBase);
             turnSkips = savedTurnSkips;
             previousBigSkip = savedPreviousBigSkip;
             isPathAdvancedForTurn = false;
@@ -2506,6 +3391,8 @@ namespace AgOpenGPS
 
         public void Set_Alternate_skips()
         {
+            // the skip was just set (settings, skip box, skip mode): the fallback's saved skip is no longer the one to restore
+            fitSkipBase = -1;
             rowSkipsWidth2 = rowSkipsWidth;
             turnSkips = rowSkipsWidth2 * 2 - 1;
             previousBigSkip = false;
@@ -2526,8 +3413,57 @@ namespace AgOpenGPS
             mf.p_239.pgn[mf.p_239.uturn] = 0;
         }
 
+        /// <summary>
+        /// The curve wide turn's placement: its piece starts inside the turn area, so MoveTurnInsideTurnLine only has to
+        /// move it out to the turn line - unless a rebuilt smooth piece pokes out, then it is moved back in first.
+        /// </summary>
+        private List<vec3> PlaceFromInside(List<vec3> piece, double head, bool invertHeading, bool smoothPiece)
+        {
+            isOutOfBounds = false;
+            for (int j = 0; j < piece.Count; j += 2)
+            {
+                if (TurnPointOut(piece[j])) { isOutOfBounds = true; break; }
+            }
+            return MoveTurnInsideTurnLine(piece, head, true, invertHeading, smoothPiece);
+        }
+
         public void ResetCreatedYouTurn()
         {
+            // the fallback: back to the skip before this turn's extra skip, a new candidate order for the next turn
+            rowSkipsWidth = CTurnFallback.RestoredSkip(rowSkipsWidth, FitSkipToRestore);
+            fitSkipBase = -1;
+            fitChain = null;
+            fitIndex = 0;
+            fitMessageShown = false;
+            fitSkipLogged = false;
+            fitBuiltWide = false;
+            // the speed check starts again with the next turn's plan
+            plannedSpeedMs = double.NaN;
+            speedRebuild = false;
+            speedRebuildBlocked = false;
+            speedWarned = false;
+            stripSpeedCapMs = double.NaN;
+            stripWarned = false;
+            speedRestored = false;
+            speedBackup = null;
+            fitBackup = null;
+            // no preview until the next turn is built and checked
+            previewCorners = new List<vec2>();
+            previewColour = PreviewColour.Green;
+            lastCorners = null;
+            lastShortfall = 0;
+            lastDoesNotFit = false;
+            lastChecked = false;
+            previewRestored = false;
+            forceOldShapes = false;
+            forceNoPush = false;
+            pushE = pushN = 0;
+            pushTravel = double.NaN;
+            holdExtra = 0;
+            holdRounds = 0;
+            fitWarned = false;
+            lastBuiltExtra = 0;
+            holdRestored = false;
             youTurnPhase = 0;
             ytList?.Clear();
             mf.makeUTurnCounter = 0;
@@ -2539,6 +3475,22 @@ namespace AgOpenGPS
 
         public void FailCreate()
         {
+            // a speed rebuild that cannot be built: the slower turn is kept (no other candidate, no less hold-back)
+            if (RestoreSpeedBackup("the turn could not be built", true)) return;
+
+            // a turn held back for the implement that does not fit: build this one the old way, never lose a turn
+            if (PushOn)
+            {
+                RetryWithoutPush("no room to keep the implement inside");
+                return;
+            }
+
+            // another shape or one more skipped row first (the fallback); the last one is today's turn
+            if (TryNextCandidate("turn could not be built")) return;
+
+            // no next candidate (no room left, or the last resort failed): the last one that was built is kept
+            if (RestoreFitBackup("the turn could not be built")) return;
+
             //fail
             isOutOfBounds = true;
             isTurnCreationTooClose = true;
@@ -2577,6 +3529,14 @@ namespace AgOpenGPS
         //build the points and path of youturn to be scaled and transformed
         public void BuildManualYouTurn(bool isTurnRight, bool isTurnButtonTriggered)
         {
+            // a manual turn is built as before: with the set skip, not the auto turn's extra fallback row, and
+            // without the auto turn's preview (DrawPreview draws nothing, the countdown sees no unfit turn)
+            rowSkipsWidth = CTurnFallback.RestoredSkip(rowSkipsWidth, FitSkipToRestore);
+            fitSkipBase = -1;
+            previewCorners = new List<vec2>();
+            previewColour = PreviewColour.Green;
+            lastDoesNotFit = false;
+
             double head;
             //point on AB line closest to pivot axle point from ABLine PurePursuit
             if (mf.trk.idx > -1 && mf.trk.gArr.Count > 0)
@@ -2645,6 +3605,9 @@ namespace AgOpenGPS
         }
 
         public int onA;
+
+        /// <summary>The point of the turn path the vehicle is at, while the turn is driven (either steering method).</summary>
+        public int TurnPathIndex => A;
         private int maxProgressIndexReached = 0;
 
         //determine distance from youTurn guidance line
@@ -2727,7 +3690,7 @@ namespace AgOpenGPS
                         return false;
                     }
 
-                    if (uTurnStyle == 1 && mf.isReverse)
+                    if (IsKTurnNow && mf.isReverse)
                     {
                         CompleteYouTurn();
                         return true;
@@ -2888,7 +3851,7 @@ namespace AgOpenGPS
                             return false;
                         }
 
-                        if (uTurnStyle == 1 && mf.isReverse)
+                        if (IsKTurnNow && mf.isReverse)
                         {
                             CompleteYouTurn();
                             return true;
@@ -2936,10 +3899,40 @@ namespace AgOpenGPS
             }
         }
 
+        // the implement's two corner tracks along the built turn, under the turn points; also while it is driven
+        private void DrawPreview()
+        {
+            if (!isPreview || IsKTurnNow || youTurnPhase != 10 || previewCorners == null || previewCorners.Count < 4) return;
+
+            float[] oldWidth = new float[1];
+            GL.GetFloat(GetPName.LineWidth, oldWidth);
+            GL.LineWidth(2);
+
+            switch (previewColour)
+            {
+                case PreviewColour.Red: GL.Color3(0.95f, 0.30f, 0.25f); break;
+                case PreviewColour.Yellow: GL.Color3(0.95f, 0.85f, 0.20f); break;
+                default: GL.Color3(0.30f, 0.90f, 0.30f); break;
+            }
+
+            // even indices one corner, odd the other
+            for (int side = 0; side < 2; side++)
+            {
+                GL.Begin(PrimitiveType.LineStrip);
+                for (int i = side; i < previewCorners.Count; i += 2)
+                    GL.Vertex3(previewCorners[i].easting, previewCorners[i].northing, 0);
+                GL.End();
+            }
+
+            GL.LineWidth(oldWidth[0]);
+        }
+
         //Duh.... What does this do....
         public void DrawYouTurn()
         {
             if (ytList.Count < 3) return;
+
+            DrawPreview();
 
             GL.PointSize(mf.ABLine.lineWidth + 2);
 

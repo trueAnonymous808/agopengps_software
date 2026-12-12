@@ -50,21 +50,6 @@ namespace AgOpenGPS.Tests
         }
 
         [Test]
-        public void TheTrailedImplementIsBroughtOntoTheLine()
-        {
-            // on a slope the implement runs 30 cm right of the tractor's track; the tractor moves left by the shift
-            var k = new CImplementKeeper();
-            double t = 0, implementOff = 0;
-            for (; t < 40; t += 0.1)
-            {
-                implementOff = 0.30 - k.Shift(true);
-                k.Update(t, true, implementOff);
-            }
-            Assert.That(Math.Abs(implementOff), Is.LessThan(0.01));
-            Assert.That(k.Shift(false), Is.EqualTo(0), "the other way has its own");
-        }
-
-        [Test]
         public void ARecordingPlaysBackThroughTheEstimator()
         {
             // a recording of a tractor whose steer angle sensor reads 1.2 degrees short

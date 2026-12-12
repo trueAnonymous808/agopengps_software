@@ -14,7 +14,9 @@ namespace AgOpenGPS.Tests
     {
         private const double Wheelbase = 3.0;
 
-        private enum Method { PurePursuit, PurePursuitPreview, Adaptive, Mpc, Lqr, Hybrid, AdaptiveTurn }
+        // RouteFixed: the field plan's route as it steered before (the pass's look-ahead, in a turn a short fixed one);
+        // RouteAdaptive: as it steers now (adaptive look-ahead and the curve preview)
+        private enum Method { PurePursuit, PurePursuitPreview, Adaptive, Mpc, Lqr, Hybrid, AdaptiveTurn, RouteFixed, RouteAdaptive }
 
         private sealed class Result
         {
@@ -112,7 +114,7 @@ namespace AgOpenGPS.Tests
         private static Result Drive(Method method, List<vec2> path, double startOff, double seconds, double speedMs, double deadTimeS, double rateDegS, int seed = 1,
             double mpcWeight = 3e-5, bool mpcQuick = false, CSteerLqr lqrSet = null, bool mpcCold = false,
             Func<double, double> speedAt = null, double speedAverage = 1, double speedScale = 1, double countFromS = 3,
-            double deadZoneDeg = 0, int deadZoneDelay = 5, bool deadZoneBySpeed = false, double wheelShare = 1)
+            double deadZoneDeg = 0, int deadZoneDelay = 5, bool deadZoneBySpeed = false, double wheelShare = 1, double routeRadius = 8)
         {
             // the dead zone as the program has it: the asked angle within it of the wheels' for longer than the delay,
             // the angle is no longer sent (the wheels keep the last one); wheelShare: the wheels take this share of it
@@ -196,6 +198,10 @@ namespace AgOpenGPS.Tests
                     else
                     {
                         double ld = BaseLookAhead(speedMs, side);
+                        if (method == Method.RouteFixed && Math.Abs(CAdaptiveLookAhead.TightestCurvature(ahead, 3)) > 0.01)
+                            ld = Math.Max(1.5, 0.4 * routeRadius);
+                        if (method == Method.RouteAdaptive)
+                            ld = adaptive.Adapt(t, ld, speedMs, deadTimeS, CAdaptiveLookAhead.TightestCurvature(ahead, ld + speedMs * deadTimeS), side, t > 3);
                         if (method == Method.Adaptive || method == Method.AdaptiveTurn)
                             ld = adaptive.Adapt(t, ld, speedMs, deadTimeS, CAdaptiveLookAhead.TightestCurvature(ahead, ld + speedMs * deadTimeS), side, t > 3);
                         vec2 goal = CPathAhead.PointAt(ahead, ld);
@@ -203,7 +209,9 @@ namespace AgOpenGPS.Tests
                         double lateral = dx * Math.Cos(h) - dy * Math.Sin(h);
                         u = Math.Atan(2 * Wheelbase * lateral / (dx * dx + dy * dy)) * 180 / Math.PI;
                         // (in a U-turn the program has no curve preview: only the adaptive look-ahead)
-                        if (method != Method.PurePursuit && method != Method.AdaptiveTurn)
+                        if (method == Method.RouteAdaptive && Math.Abs(CAdaptiveLookAhead.TightestCurvature(ahead, ld + speedMs * (deadTimeS + 1) + 3)) < 1 / 25.0)
+                            u += CPathAhead.CurvePreviewDeg(ahead, ld, speedMs, deadTimeS, Wheelbase, rateDegS);
+                        else if (method != Method.PurePursuit && method != Method.AdaptiveTurn && method != Method.RouteFixed && method != Method.RouteAdaptive)
                             u += CPathAhead.CurvePreviewDeg(ahead, ld, speedMs, deadTimeS, Wheelbase, rateDegS);
                         u = Math.Max(-35, Math.Min(35, u));
                     }
@@ -264,6 +272,30 @@ namespace AgOpenGPS.Tests
             for (double a = 0; a < Math.PI; a += 0.5 / radius) p.Add(new vec2(radius - radius * Math.Cos(a), 30 + radius * Math.Sin(a)));
             for (double s = 0; s <= 200; s += 0.5) p.Add(new vec2(2 * radius, 30 - s));
             return p;
+        }
+
+        // the field plan route's U-turns, as it steered before and as it steers now, for quick to slow steerings, 6 to
+        // 12 km/h, radius 6 and 9 m: the fixed short look-ahead swung out of the turn with a slow steering (metres off)
+        [Test]
+        public void TheRoutesTurnsAreDrivenSafelyWithAnySteering()
+        {
+            var sb = new StringBuilder();
+            double sumFixed = 0, sumAdaptive = 0;
+            foreach (var g in new (string Name, double Dead, double Rate)[] { ("quick 0.15 s 30°/s", 0.15, 30), ("medium 0.3 s 20°/s", 0.3, 20), ("slow 0.6 s 12°/s", 0.6, 12) })
+                foreach (double kmh in new[] { 6.0, 9.0, 12.0 })
+                    foreach (double r in new[] { 6.0, 9.0 })
+                    {
+                        sb.Append((g.Name + ", " + kmh + " km/h, radius " + r + " m").PadRight(42));
+                        Result before = Drive(Method.RouteFixed, UTurn(r), 0, 25, kmh / 3.6, g.Dead, g.Rate, routeRadius: r);
+                        Result now = Drive(Method.RouteAdaptive, UTurn(r), 0, 25, kmh / 3.6, g.Dead, g.Rate, routeRadius: r);
+                        sumFixed += before.RmsCm;
+                        sumAdaptive += now.RmsCm;
+                        sb.AppendLine("before " + before.RmsCm.ToString("0.0") + "/" + before.MaxCm.ToString("0") + " cm, now "
+                            + now.RmsCm.ToString("0.0") + "/" + now.MaxCm.ToString("0") + " cm");
+                        Assert.That(now.MaxCm, Is.LessThan(40), sb.ToString());
+                        Assert.That(now.BusyDegS, Is.LessThanOrEqualTo(before.BusyDegS * 1.3), "no busier at the wheel: " + sb);
+                    }
+            Assert.That(sumAdaptive, Is.LessThan(sumFixed / 5), sb.ToString());
         }
 
         [Test, Explicit("U-turns, run by name")]

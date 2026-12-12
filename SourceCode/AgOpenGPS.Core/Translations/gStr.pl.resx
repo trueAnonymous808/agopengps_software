@@ -7659,4 +7659,553 @@ Kopia zapasowa: {1}</value>
   <data name="UiS_2051" xml:space="preserve">
     <value>Metoda kierowania zmienia się po każdym przejeździe: pure pursuit, adaptacyjny, MPC, LQR, hybrydowy. W tym czasie w pełni automatyczne strojenie czeka.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>zakręt</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>zbocze</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Zsuwanie na zboczu</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>przechył teraz</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>Maszyna na linii, nie ciągnik: na zakrętach ciągnik jedzie szerzej o tyle, ile maszyna ścina do środka, liczone z długości zaczepów; na zboczu wyżej o zsuwanie zmierzone poniżej.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Planer pola</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>późniejsza wersja</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Przejazdy uwrocia</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Margines</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>maszyna</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>ciągnik</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>Jako linie + automatyczny nawrót</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>Jako pełna trasa</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Usuń plan</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>Plan usunięty</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>Potrzebna jest granica pola</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>nawroty</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>uprawione</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>Plan zastosowany</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Orka (pług obracalny)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Orka (pług zwykły)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Uprawa gleby</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Siew</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>Opryskiwanie</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Koszenie</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>Pole jest za wąskie na swoje uwrocie</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Przeszkody będą planowane w późniejszej wersji</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Zbiór</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>Praca</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Ustawienia</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Pominięcie</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Szerokość zagonu</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Ścieżka co</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>brak</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>przeciwnie do wskazówek zegara</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>zgodnie ze wskazówkami zegara</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Rundy otwierające</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Części</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>Czas przy 10 km/h</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Użyj jako pełnej trasy (automatycznie)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Kombajn</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Ciągnik przegubowy</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>przyczepiany</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>z przodu</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>z tyłu</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>promień skrętu</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>Na ścieżkach planu siewu</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>Brak zaplanowanych ścieżek: przejazdy na szerokość opryskiwacza</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>pełna trasa</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>rundy</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>przeszkody</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Trasa gotowa: dojedź do jej początku i naciśnij Start na mapie</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>Czeka</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Gotowe</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Następny nawrót</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>Nawraca</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Pełna trasa</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Podjedź bliżej trasy, w jej kierunku</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>Wstrzymano</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>Pełna trasa zatrzymana</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>Trasa jest ukończona</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>za szybko do kierowania</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>Nawroty wymagają więcej przejazdów uwrocia</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Przeszkoda jest za blisko krawędzi lub innej przeszkody</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Prosto</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>Wzdłuż krawędzi</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Kształt przejazdów</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Pominięto (brak miejsca na nawrót)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Odtwórz trasę</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Całe pole</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Długość trasy</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>przejazdy i nawroty; uwrocie robisz sam</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>wszystko: przejazdy, nawroty i uwrocie</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Przejazdy dojazdowe</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Ścieżki</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Włącz kierowanie, aby jechać</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Podnieś</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>Opuść</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Półautomatyczny</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Linie na całą szerokość na końcach (tam zawracasz sam)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Zawróć sam na następną linię, potem włącz prowadzenie</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Brzeg</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>Ten plan nie ma linii na końcach</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Brzeg: linie końcowe jako linie AB - przycisk prowadzenia je prowadzi</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Użyj planu</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>Linia AB, linia uwrocia na końcach, własny nawrót programu</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>Plan w użyciu: wjedź na linię, potem włącz nawrót i kierowanie</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Linia uwrocia</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Płynne nawroty</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>Narzędzie pozostaje wewnątrz granicy</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>Układ kierowniczy łagodnie wchodzi w każdy łuk nawrotu i z niego wychodzi, tak szybko, jak jest w stanie nadążyć.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Każdy nawrót rozpoczyna się wcześniej, aby zewnętrzne narożniki narzędzia utrzymywały ustawioną odległość od granicy.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>Nawroty rozpoczynane wcześniej ze względu na narzędzie:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>Nie dotyczy nawrotów typu K</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>W tym zawracaniu maszyna może przekroczyć granicę:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Podgląd zawracania z narzędziem</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>Tor narzędzia jest rysowany przed każdym zawracaniem: zielony – mieści się, żółty – mieści się po zmianie, czerwony – nie mieści się.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Odliczanie i ostrzeżenie o prędkości</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>Odległość do zawracania zmienia kolor; gdy jedziesz zbyt szybko na planowane zawracanie, otrzymasz ostrzeżenie, a zawracanie zostanie zaplanowane ponownie.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Inne zawracanie, gdy jedno się nie mieści</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Jeśli zawracanie się nie mieści, próbowany jest drugi kształt, a potem jeszcze jeden pominięty rząd.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Tylko zawracanie w kształcie U (bez omega)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>Żadne zawracanie U się nie mieści, użyto omega</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>Zawracanie się nie zmieściło, pominięto dodatkowe rzędy:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>Pas nawrotów U na końcach pola</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Przed każdym nawrotem U sekcje wyłączają się na prostej linii, a po nim włączają się ponownie na tej samej linii. Pas ma głębokość równą całkowitej wielokrotności szerokości roboczej, więc późniejsze objechanie pola wypełnia go bez przerw i zakładek.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Jak głęboki</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>Pierwszy nawrót U ustala głębokość: od miejsca, w którym opuszcza ścieżkę, zaokrągloną w górę do pełnych szerokości roboczych. Potem ona zostaje: kolejne nawroty są planowane na tyle wolno, by zaczynały się w pasie, a jeśli jedziesz szybciej, dostajesz polecenie zwolnienia. Zostają tylko końce pola; przejazdy wzdłuż boków wykonuje się jak zwykle.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Wymagana granica pola</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>Pole ma własne uwrocie: to ono przełącza sekcje</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>Głębokość ustalana jest przy pierwszym nawrocie U</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Głębokość pasa:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Ustaw ponownie</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Sekcje na granicy pola</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>Sekcja częściowo wystająca poza granicę pozostaje włączona, dopóki przynajmniej połowa jest wewnątrz, więc wzdłuż granicy nie zostaje nieuprawiony pas. Wyłączone: wyłącza się, gdy tylko jeden koniec jest na zewnątrz.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Przejazd pasa</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Linie do obrobienia pasa</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>Jedna linia wzdłuż każdego końca pola. Pierwszy przejazd ma krawędź narzędzia na granicy, a pełne przejazdy wypełniają pas dokładnie do linii wyłączania.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Utwórz linie</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Utworzone linie:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Brak pasa</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>Części pasa</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Wolniejsze kolejne nawroty</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Odległość do linii wyłączania</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Linia wyłączania na mapie</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>Zawracanie K z cofaniem (zawieszane)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>Zawracanie K: cofnij po łuku</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Omega tylko w stronę pola</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Kierunek</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Inny kierunek</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>Pas nawrotów U</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Zawracanie</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Omega</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Plan pola</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>Nie podczas wykonywania nawrotu U</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>Plan w użyciu: najedź na linię, potem włącz nawrót U i kierowanie</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>Pierwszy przejazd ma krawędź narzędzia na granicy, po twojej stronie. Potem własne nawroty U programu na następną linię (pomiń 0) oraz pas nawrotów U na końcach pola, obrabiany na końcu dookoła pola.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Przejazd boczny</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Przejazdy boczne</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Przejazdy boczne na później</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>Przejazdy boczne i pas nawrotów U zostają na koniec i są obrabiane dookoła pola. W międzyczasie własne nawroty U programu na następną linię (pomiń 0), zaczynając po twojej stronie.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>Brak prostej granicy pola</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Dookoła</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Bloki (tylko zawracanie)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Wybrane boki</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Tylko końce</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Końce pola bez uwrocia: zawracanie się tam nie zmieści</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Przejazd uwrociem</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Wąski ostatni przejazd</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Następny przejazd (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>Brak RTK Fix: plan gotowy, ale jedź z RTK</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Żaden plan nie mieści się na tym polu przy tych ustawieniach</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Najpierw otwórz pole</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>Przejazdy kończą się na bokach bez pasa zawracania: użyj uwroci dookoła</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>Przejazdy kończą się na bokach bez uwroci: nie ma tam miejsca na zawracanie</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Planowanie...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Ustaw promień zawracania (Ustawienia zawracania)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Ustaw szerokość narzędzia (Ustawienia, Narzędzie)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Niektóre przejazdy są przecięte na pół (narożnik wewnętrzny lub przeszkoda)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Niektóre zawracania się nie mieszczą: jedź je ręcznie lub wybierz inny kierunek</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Niektóre zawracania wychodzą poza pole (narożnik wewnętrzny): jedź je ręcznie</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Strona startowa</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Dotknij boku pola: uwrocie na nim lub nie</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Dotknij boku pola: przejazdy wzdłuż niego</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>Bloki nie sięgają ostatnich przejazdów: jedź je ręcznie</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>Bloki wymagają większego pominięcia, niż ma program: użyj następnego przejazdu</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>Pole jest za małe dla tego planu</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>Uwrocie jest węższe, niż potrzeba do zawracania: zaczyna się przed jego linią</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>Uwrocie jest za szerokie dla tego pola</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>Zapisany plan był dla innej szerokości narzędzia: zaplanowano ponownie dla tej</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Tego planu nie można użyć</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>Zawracanie</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Tylko zawracanie: następny przejazd jest za blisko na zawracanie - użyj bloków</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>Bardzo krótkie końce przejazdów w narożach są pomijane: obrób je uwrociem</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Kolejność pracy</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>wzdłuż boku</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>nie mieszczą się</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>przeciwny bok</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>mieszczą się</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>jednostronna omega</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>przejazdy boczne</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>pominięcie</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>strona startowa</value>
+  </data>
 </root>

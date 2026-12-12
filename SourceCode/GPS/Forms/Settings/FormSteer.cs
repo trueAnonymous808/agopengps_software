@@ -191,37 +191,37 @@ namespace AgOpenGPS
             lblMaxSteerAngle.Text = hsbarMaxSteerAngle.Value.ToString();
 
             mf.vehicle.stanleyDistanceErrorGain = Properties.ToolSettings.Default.stanleyDistanceErrorGain;
-            hsbarStanleyGain.Value = (Int16)(mf.vehicle.stanleyDistanceErrorGain * 10);
+            hsbarStanleyGain.Value = SteerBar.ToBar(mf.vehicle.stanleyDistanceErrorGain, 10);
             lblStanleyGain.Text = mf.vehicle.stanleyDistanceErrorGain.ToString();
 
             mf.vehicle.stanleyHeadingErrorGain = Properties.ToolSettings.Default.stanleyHeadingErrorGain;
-            hsbarHeadingErrorGain.Value = (Int16)(mf.vehicle.stanleyHeadingErrorGain * 10);
+            hsbarHeadingErrorGain.Value = SteerBar.ToBar(mf.vehicle.stanleyHeadingErrorGain, 10);
             lblHeadingErrorGain.Text = mf.vehicle.stanleyHeadingErrorGain.ToString();
 
             mf.vehicle.stanleyIntegralGainAB = Properties.ToolSettings.Default.stanleyIntegralGainAB;
-            hsbarIntegral.Value = (int)(Properties.ToolSettings.Default.stanleyIntegralGainAB * 100);
-            lblIntegralPercent.Text = ((int)(mf.vehicle.stanleyIntegralGainAB * 100)).ToString();
+            hsbarIntegral.Value = SteerBar.ToBar(Properties.ToolSettings.Default.stanleyIntegralGainAB, 100);
+            lblIntegralPercent.Text = hsbarIntegral.Value.ToString();
 
             mf.vehicle.purePursuitIntegralGain = Properties.ToolSettings.Default.purePursuitIntegralGainAB;
-            hsbarIntegralPurePursuit.Value = (int)(Properties.ToolSettings.Default.purePursuitIntegralGainAB * 100);
-            lblPureIntegral.Text = ((int)(mf.vehicle.purePursuitIntegralGain * 100)).ToString();
+            hsbarIntegralPurePursuit.Value = SteerBar.ToBar(Properties.ToolSettings.Default.purePursuitIntegralGainAB, 100);
+            lblPureIntegral.Text = hsbarIntegralPurePursuit.Value.ToString();
 
             mf.gyd.sideHillCompFactor = Properties.VehicleSettings.Default.setAS_sideHillComp;
-            hsbarSideHillComp.Value = (int)(Properties.VehicleSettings.Default.setAS_sideHillComp * 100);
+            hsbarSideHillComp.Value = SteerBar.ToBar(Properties.VehicleSettings.Default.setAS_sideHillComp, 100);
 
             mf.vehicle.goalPointLookAheadHold = Properties.ToolSettings.Default.setVehicle_goalPointLookAheadHold;
-            hsbarHoldLookAhead.Value = (Int16)(mf.vehicle.goalPointLookAheadHold * 10);
+            hsbarHoldLookAhead.Value = SteerBar.ToBar(mf.vehicle.goalPointLookAheadHold, 10);
             lblHoldLookAhead.Text = mf.vehicle.goalPointLookAheadHold.ToString();
 
-            hsbarLookAheadMult.Value = (Int16)(Properties.ToolSettings.Default.setVehicle_goalPointLookAheadMult * 10);
+            hsbarLookAheadMult.Value = SteerBar.ToBar(Properties.ToolSettings.Default.setVehicle_goalPointLookAheadMult, 10);
             lblLookAheadMult.Text = mf.vehicle.goalPointLookAheadMult.ToString();
 
-            hsbarAcquireFactor.Value = (int)(Properties.ToolSettings.Default.setVehicle_goalPointAcquireFactor * 100);
+            hsbarAcquireFactor.Value = SteerBar.ToBar(Properties.ToolSettings.Default.setVehicle_goalPointAcquireFactor, 100);
             lblAcquireFactor.Text = mf.vehicle.goalPointAcquireFactor.ToString();
 
             lblAcquirePP.Text = (mf.vehicle.goalPointLookAheadHold * mf.vehicle.goalPointAcquireFactor).ToString("N1");
 
-            hsbarUTurnCompensation.Value = (Int16)(Properties.ToolSettings.Default.setAS_uTurnCompensation * 10);
+            hsbarUTurnCompensation.Value = SteerBar.ToBar(Properties.ToolSettings.Default.setAS_uTurnCompensation, 10);
             lblUTurnCompensation.Text = (hsbarUTurnCompensation.Value - 10).ToString();
 
             //make sure free drive is off
@@ -623,7 +623,7 @@ namespace AgOpenGPS
 
         private void hsbarUTurnCompensation_ValueChanged(object sender, EventArgs e)
         {
-            mf.vehicle.uturnCompensation = hsbarUTurnCompensation.Value * 0.1;
+            mf.vehicle.uturnCompensation = SteerBar.FromBar(hsbarUTurnCompensation.Value, 10);
             lblUTurnCompensation.Text = (hsbarUTurnCompensation.Value - 10).ToString();
         }
 
@@ -635,8 +635,7 @@ namespace AgOpenGPS
 
         private void hsbarSideHillComp_ValueChanged(object sender, EventArgs e)
         {
-            double deg = hsbarSideHillComp.Value;
-            deg *= 0.01;
+            double deg = SteerBar.FromBar(hsbarSideHillComp.Value, 100);
             lblSideHillComp.Text = (deg.ToString("N2") + "\u00B0");
             Properties.VehicleSettings.Default.setAS_sideHillComp = deg;
             mf.gyd.sideHillCompFactor = deg;
@@ -776,7 +775,7 @@ namespace AgOpenGPS
             if (mf.isMetric)
             {
                 nudSnapDistance.DecimalPlaces = 0;
-                nudSnapDistance.Value = (int)((double)Properties.ToolSettings.Default.setAS_snapDistance * mf.cm2CmOrIn);
+                nudSnapDistance.Value = (int)Math.Round((double)Properties.ToolSettings.Default.setAS_snapDistance * mf.cm2CmOrIn);
             }
             else
             {
@@ -1003,19 +1002,19 @@ namespace AgOpenGPS
 
         private void hsbarStanleyGain_ValueChanged(object sender, EventArgs e)
         {
-            mf.vehicle.stanleyDistanceErrorGain = hsbarStanleyGain.Value * 0.1;
+            mf.vehicle.stanleyDistanceErrorGain = SteerBar.FromBar(hsbarStanleyGain.Value, 10);
             lblStanleyGain.Text = mf.vehicle.stanleyDistanceErrorGain.ToString();
         }
 
         private void hsbarHeadingErrorGain_ValueChanged(object sender, EventArgs e)
         {
-            mf.vehicle.stanleyHeadingErrorGain = hsbarHeadingErrorGain.Value * 0.1;
+            mf.vehicle.stanleyHeadingErrorGain = SteerBar.FromBar(hsbarHeadingErrorGain.Value, 10);
             lblHeadingErrorGain.Text = mf.vehicle.stanleyHeadingErrorGain.ToString();
         }
 
         private void hsbarIntegral_ValueChanged(object sender, EventArgs e)
         {
-            mf.vehicle.stanleyIntegralGainAB = hsbarIntegral.Value * 0.01;
+            mf.vehicle.stanleyIntegralGainAB = SteerBar.FromBar(hsbarIntegral.Value, 100);
             lblIntegralPercent.Text = hsbarIntegral.Value.ToString();
         }
 
@@ -1025,26 +1024,26 @@ namespace AgOpenGPS
 
         private void hsbarHoldLookAhead_ValueChanged(object sender, EventArgs e)
         {
-            mf.vehicle.goalPointLookAheadHold = hsbarHoldLookAhead.Value * 0.1;
+            mf.vehicle.goalPointLookAheadHold = SteerBar.FromBar(hsbarHoldLookAhead.Value, 10);
             lblHoldLookAhead.Text = mf.vehicle.goalPointLookAheadHold.ToString();
             lblAcquirePP.Text = (mf.vehicle.goalPointLookAheadHold * mf.vehicle.goalPointAcquireFactor).ToString("N1");
         }
 
         private void hsbarIntegralPurePursuit_ValueChanged(object sender, EventArgs e)
         {
-            mf.vehicle.purePursuitIntegralGain = hsbarIntegralPurePursuit.Value * 0.01;
+            mf.vehicle.purePursuitIntegralGain = SteerBar.FromBar(hsbarIntegralPurePursuit.Value, 100);
             lblPureIntegral.Text = hsbarIntegralPurePursuit.Value.ToString();
         }
 
         private void hsbarLookAheadMult_ValueChanged(object sender, EventArgs e)
         {
-            mf.vehicle.goalPointLookAheadMult = hsbarLookAheadMult.Value * 0.1;
+            mf.vehicle.goalPointLookAheadMult = SteerBar.FromBar(hsbarLookAheadMult.Value, 10);
             lblLookAheadMult.Text = mf.vehicle.goalPointLookAheadMult.ToString();
         }
 
         private void hsbarAcquireFactor_ValueChanged(object sender, EventArgs e)
         {
-            mf.vehicle.goalPointAcquireFactor = hsbarAcquireFactor.Value * 0.01;
+            mf.vehicle.goalPointAcquireFactor = SteerBar.FromBar(hsbarAcquireFactor.Value, 100);
             lblAcquireFactor.Text = mf.vehicle.goalPointAcquireFactor.ToString();
         }
 
@@ -1430,11 +1429,11 @@ namespace AgOpenGPS
                     hsbarProportionalGain.Value = Clamp(hsbarProportionalGain, kp);
                     hsbarMinPWM.Value = Clamp(hsbarMinPWM, pwm);
                 },
-                Hold = () => hsbarHoldLookAhead.Value * 0.1,
+                Hold = () => SteerBar.FromBar(hsbarHoldLookAhead.Value, 10),
                 HoldMin = hsbarHoldLookAhead.Minimum * 0.1,
                 HoldMax = hsbarHoldLookAhead.Maximum * 0.1,
                 SetHold = hold => hsbarHoldLookAhead.Value = Clamp(hsbarHoldLookAhead, (int)Math.Round(hold * 10)),
-                SideHill = () => hsbarSideHillComp.Value * 0.01,
+                SideHill = () => SteerBar.FromBar(hsbarSideHillComp.Value, 100),
                 SideHillMin = hsbarSideHillComp.Minimum * 0.01,
                 SideHillMax = hsbarSideHillComp.Maximum * 0.01,
                 SetSideHill = comp => hsbarSideHillComp.Value = Clamp(hsbarSideHillComp, (int)Math.Round(comp * 100)),
@@ -1452,7 +1451,7 @@ namespace AgOpenGPS
                     mf.vehicle.deadZoneHeading = (int)(nudDeadZoneHeading.Value * 100);
                     mf.vehicle.deadZoneDelay = (int)nudDeadZoneDelay.Value;
                 },
-                SpeedFactor = () => hsbarLookAheadMult.Value * 0.1,
+                SpeedFactor = () => SteerBar.FromBar(hsbarLookAheadMult.Value, 10),
                 SpeedFactorMin = hsbarLookAheadMult.Minimum * 0.1,
                 SpeedFactorMax = hsbarLookAheadMult.Maximum * 0.1,
                 SetSpeedFactor = f => hsbarLookAheadMult.Value = Clamp(hsbarLookAheadMult, (int)Math.Round(f * 10)),
@@ -1464,15 +1463,15 @@ namespace AgOpenGPS
                     hsbarAckerman.Value = Clamp(hsbarAckerman, ackermann);
                 },
                 SetWasOffset = wasOffset => hsbarWasOffset.Value = Clamp(hsbarWasOffset, wasOffset),
-                AcquireFactor = () => hsbarAcquireFactor.Value * 0.01,
+                AcquireFactor = () => SteerBar.FromBar(hsbarAcquireFactor.Value, 100),
                 AcquireMin = hsbarAcquireFactor.Minimum * 0.01,
                 AcquireMax = hsbarAcquireFactor.Maximum * 0.01,
                 SetAcquireFactor = f => hsbarAcquireFactor.Value = Clamp(hsbarAcquireFactor, (int)Math.Round(f * 100)),
-                Integral = () => hsbarIntegralPurePursuit.Value * 0.01,
+                Integral = () => SteerBar.FromBar(hsbarIntegralPurePursuit.Value, 100),
                 IntegralMin = hsbarIntegralPurePursuit.Minimum * 0.01,
                 IntegralMax = hsbarIntegralPurePursuit.Maximum * 0.01,
                 SetIntegral = g => hsbarIntegralPurePursuit.Value = Clamp(hsbarIntegralPurePursuit, (int)Math.Round(g * 100)),
-                UTurnComp = () => hsbarUTurnCompensation.Value * 0.1,
+                UTurnComp = () => SteerBar.FromBar(hsbarUTurnCompensation.Value, 10),
                 UTurnMin = hsbarUTurnCompensation.Minimum * 0.1,
                 UTurnMax = hsbarUTurnCompensation.Maximum * 0.1,
                 SetUTurnComp = c => hsbarUTurnCompensation.Value = Clamp(hsbarUTurnCompensation, (int)Math.Round(c * 10)),

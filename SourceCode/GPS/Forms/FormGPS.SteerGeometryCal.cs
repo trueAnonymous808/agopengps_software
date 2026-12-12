@@ -29,7 +29,7 @@ namespace AgOpenGPS
             if (!isSteerGeometryCalOn && !SteerAutoOn) return;
             // an RTK fix (4) is needed for a heading change per metre that means something; the simulator is exact
             bool goodFix = pn.fixQuality == 4 || timerSim.Enabled;
-            steerGeometryCal.AddFix(secondsSinceStart, pivotAxlePos.easting, pivotAxlePos.northing, fixHeading,
+            steerGeometryCal.AddFix(secondsSinceStart, pivotAxlePos.easting, pivotAxlePos.northing, rawFixHeading,
                 mc.actualSteerAngleDegrees, avgSpeed, isReverse, goodFix, vehicle.VehicleConfig.Wheelbase);
         }
     }

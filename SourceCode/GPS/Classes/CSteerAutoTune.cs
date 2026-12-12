@@ -27,9 +27,16 @@ namespace AgOpenGPS
         private readonly List<Sample> samples = new List<Sample>();
         private readonly object sync = new object();
 
+        // the lowest Kp seen swinging: a slow answer is never cured by going back to it (a long dead time looks slow
+        // at any Kp). Kept over Reset (that only drops the samples); forgotten when the values change by hand.
+        private int swungAtKp = int.MaxValue;
+
         public int Count { get { lock (sync) return samples.Count; } }
 
         public void Reset() { lock (sync) samples.Clear(); }
+
+        /// <summary>Another tractor or values changed by hand: the Kp that swung says nothing any more.</summary>
+        public void ForgetKpLimit() { lock (sync) swungAtKp = int.MaxValue; }
 
         public void AddSample(double timeS, double wantedDeg, double reportedDeg, double speedKmh, bool steering)
         {
@@ -122,6 +129,7 @@ namespace AgOpenGPS
 
             if (swingPerS > SwingPerS && swingRms > SwingRmsDeg)
             {
+                lock (sync) swungAtKp = Math.Min(swungAtKp, kp);
                 newKp = Math.Max(1, (int)Math.Round(kp * 0.85));
                 return TuneVerdict.Oscillates;
             }
@@ -132,8 +140,11 @@ namespace AgOpenGPS
             }
             if (!double.IsNaN(delay) && delay > SlowS)
             {
-                newKp = Math.Min(200, Math.Max(kp + 1, (int)Math.Round(kp * 1.15)));
-                return TuneVerdict.Slow;
+                int ceiling;
+                lock (sync) ceiling = swungAtKp == int.MaxValue ? 200 : swungAtKp - 1;
+                newKp = Math.Min(Math.Min(200, ceiling), Math.Max(kp + 1, (int)Math.Round(kp * 1.15)));
+                if (newKp > kp) return TuneVerdict.Slow;
+                newKp = kp;   // just under the Kp that swung: what is left of the delay is the steering's own dead time
             }
             return TuneVerdict.Good;
         }
@@ -245,6 +256,9 @@ namespace AgOpenGPS
 
         public int Count { get { lock (sync) return rolls.Count; } }
 
+        /// <summary>A roll reading to learn from: the IMU's 88888 (none) or NaN is not, nor anything no field slope gives.</summary>
+        public static bool RollValid(double rollDeg) => !double.IsNaN(rollDeg) && Math.Abs(rollDeg) <= 30;
+
         public void Reset()
         {
             lock (sync) { rolls.Clear(); angles.Clear(); lastE = lastN = double.NaN; run = 0; }
@@ -254,7 +268,7 @@ namespace AgOpenGPS
         {
             lock (sync)
             {
-                if (!onLine || Math.Abs(offLineM) > OnLineM || Math.Abs(reportedDeg) > StraightDeg) { lastE = double.NaN; return; }
+                if (!onLine || !RollValid(rollDeg) || Math.Abs(offLineM) > OnLineM || Math.Abs(reportedDeg) > StraightDeg) { lastE = double.NaN; return; }
                 if (double.IsNaN(lastE)) { lastE = east; lastN = north; run = 0; return; }
                 run += Math.Sqrt((east - lastE) * (east - lastE) + (north - lastN) * (north - lastN));
                 lastE = east;
@@ -343,9 +357,15 @@ namespace AgOpenGPS
         /// <summary>The sensor noise (degrees), dead zone switches per minute, motor direction changes per second while held.</summary>
         public void Measure(out double noiseDeg, out double switchesPerMin, out double huntsPerS, out int heldCount)
         {
+            Measure(out noiseDeg, out switchesPerMin, out huntsPerS, out heldCount, out _);
+        }
+
+        /// <param name="stepDeg">The sensor's resolution when it reads in steps coarser than its noise (0 otherwise).</param>
+        private void Measure(out double noiseDeg, out double switchesPerMin, out double huntsPerS, out int heldCount, out double stepDeg)
+        {
             lock (sync)
             {
-                noiseDeg = 0; switchesPerMin = 0; huntsPerS = 0; heldCount = 0;
+                noiseDeg = 0; switchesPerMin = 0; huntsPerS = 0; heldCount = 0; stepDeg = 0;
                 if (samples.Count < 2) return;
 
                 int switches = 0;
@@ -373,6 +393,32 @@ namespace AgOpenGPS
                 abs.Sort();
                 // the median step of white noise is 0.674 * sigma * sqrt(2): back to the noise of one reading
                 noiseDeg = abs[abs.Count / 2] / (0.674 * Math.Sqrt(2));
+                double gate = 2 * noiseDeg;
+                if (noiseDeg <= 0)
+                {
+                    // a sensor in steps (its resolution coarser than its noise): most readings repeat, the median step
+                    // is zero. The noise is then the spread of the steps of about one resolution step, zeros included;
+                    // with hardly any steps at all it is not known.
+                    double quantum = 0;
+                    int moved = 0;
+                    foreach (double a in abs) if (a > 1e-9) { if (moved++ == 0) quantum = a; }
+                    if (moved < 10) noiseDeg = double.NaN;
+                    else
+                    {
+                        double sq = 0;
+                        int n = 0;
+                        foreach (double a in abs)
+                        {
+                            if (a > 1.5 * quantum) continue;
+                            sq += a * a;
+                            n++;
+                        }
+                        noiseDeg = Math.Sqrt(sq / n) / Math.Sqrt(2);
+                    }
+                    // a flip by one resolution step is noise, not the motor
+                    gate = quantum * 1.01;
+                    stepDeg = quantum;
+                }
 
                 // the motor reverses: a real step (beyond the noise) the other way than the last real step
                 int reversals = 0, lastSign = 0;
@@ -380,7 +426,7 @@ namespace AgOpenGPS
                 for (int i = 0; i < steps.Count; i++)
                 {
                     heldTime += times[i];
-                    if (Math.Abs(steps[i]) <= 2 * noiseDeg) continue;
+                    if (Math.Abs(steps[i]) <= gate) continue;
                     int sign = Math.Sign(steps[i]);
                     if (lastSign != 0 && sign != lastSign) reversals++;
                     lastSign = sign;
@@ -397,10 +443,13 @@ namespace AgOpenGPS
             newDelay = delay;
             double noise, switches, hunts;
             int held;
-            Measure(out noise, out switches, out hunts, out held);
+            Measure(out noise, out switches, out hunts, out held, out double stepDeg);
             if (held < MinHeldSamples) return TuneVerdict.Collecting;
 
-            double target = Math.Max(zoneMin, Math.Min(zoneMax, Math.Round(2 * noise, 1)));
+            // the noise not known (a reading that hardly ever moves): the zone stays, only the delay is judged. A sensor
+            // in steps: the zone at least two of them, or every one-step flicker leaves it.
+            double target = double.IsNaN(noise) ? zoneDeg
+                : Math.Max(zoneMin, Math.Min(zoneMax, Math.Round(Math.Max(2 * noise, 2 * stepDeg), 1)));
             if (target - zoneDeg >= 0.1 - 1e-9)
             {
                 newZoneDeg = target;

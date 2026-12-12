@@ -38,9 +38,14 @@ namespace AgOpenGPS
         /// </summary>
         public double HybridSteerDeg()
         {
-            if (!HybridActive || isReverse || pathAhead.Count < 2 || avgSpeed < 1)
+            if (!HybridActive)
             {
                 hybridBlend.Reset();
+                return double.NaN;
+            }
+            if (isReverse || pathAhead.Count < 2 || avgSpeed < 1)
+            {
+                hybridBlend.Suspend();
                 return double.NaN;
             }
             double pe = pathAhead[1].easting - pathAhead[0].easting, pn = pathAhead[1].northing - pathAhead[0].northing;

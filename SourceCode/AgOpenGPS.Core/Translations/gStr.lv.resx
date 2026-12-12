@@ -7659,4 +7659,553 @@ Ielādēt: konfigurācijas panelī un augšējā kreisajā izvēlnē.</value>
   <data name="UiS_2051" xml:space="preserve">
     <value>Stūrēšanas metode mainās pēc katra brauciena: pure pursuit, adaptīvs, MPC, LQR, hibrīds. Pilnīgi automātiskā regulēšana pa to laiku gaida.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>līkums</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>nogāze</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Slīdēšana nogāzē</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>sānsvere tagad</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>Agregāts uz līnijas, nevis traktors: līkumos traktors brauc tik daudz ārpusē, cik agregāts griež uz iekšu, aprēķināts no sakabes garumiem; nogāzē tik daudz augstāk, cik zemāk izmērīta slīdēšana.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Lauka plānotājs</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>vēlāka versija</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Galulauka braucieni</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Atstarpe</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>agregāts</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>traktors</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>Kā līnijas + automātisks apgrieziens</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>Kā pilns maršruts</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Noņemt plānu</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>Plāns noņemts</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>Vajadzīga lauka robeža</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>apgriezieni</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>apstrādāts</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>Plāns pielietots</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Aršana (apgriežamais arkls)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Aršana (parastais arkls)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Augsnes apstrāde</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Sēja</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>Smidzināšana</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Pļaušana</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>Lauks ir par šauru savam galulaukam</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Šķēršļi tiks plānoti vēlākā versijā</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Novākšana</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>Darbs</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Iestatījumi</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Izlaišana</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Vagas platums</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Tehnoloģiskā sliede ik</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>nav</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>pretēji pulksteņrādītājam</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>pulksteņrādītāja virzienā</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Atvēršanas apļi</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Daļas</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>Laiks pie 10 km/h</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Izmantot kā pilnu maršrutu (automātiski)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Kombains</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Lauzta rāmja traktors</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>velkams</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>priekšā</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>aizmugurē</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>pagrieziena rādiuss</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>Uz sējas plāna tehnoloģiskajām sliedēm</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>Tehnoloģiskās sliedes nav plānotas: braucieni smidzinātāja platumā</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>pilns maršruts</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>apļi</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>šķēršļi</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Maršruts gatavs: brauciet uz tā sākumu un kartē nospiediet Sākt</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>Gaida</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Gatavs</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Nākamais pagrieziens</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>Pagriežas</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Pilns maršruts</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Brauciet tuvāk maršrutam, tā virzienā</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>Pauzēts</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>Pilns maršruts apturēts</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>Maršruts ir pabeigts</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>pārāk ātri stūrēšanai</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>Pagriezieniem vajag vairāk galalauka braucienu</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Šķērslis ir pārāk tuvu malai vai citam šķērslim</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Taisni</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>Gar malu</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Braucienu forma</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Izlaists (tur nav vietas pagriezties)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Atskaņot maršrutu</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Viss lauks</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Maršruta garums</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>braucieni un pagriezieni; galalauks ir jūsu</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>viss: braucieni, pagriezieni un galalauks</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Pārbraucieni</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Tehnoloģiskās sliedes</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Ieslēdziet stūrēšanu, lai brauktu</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Pacelt</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>Nolaist</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Pusautomātisks</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Pilna platuma līnijas galos (tur apgriezies pats)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Pats apgriezies uz nākamo līniju un tad ieslēdz stūrēšanu</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Mala</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>Šim plānam galos nav līniju</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Mala: galu līnijas kā AB līnijas - stūrēšanas poga tās stūrē</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Izmantot plānu</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>AB līnija, galulauka līnija galos, programmas paša U apgrieziens</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>Plāns tiek izmantots: uzbrauciet uz līnijas, tad ieslēdziet U apgriezienu un stūrēšanu</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Galulauka līnija</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Vienmērīgi apgriezieni</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>Aprīkojums paliek robežu iekšpusē</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>Stūrēšana vienmērīgi ieiet katrā pagrieziena lokā un iziet no tā, tik ātri, cik spēj sekot.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Katrs pagrieziens sākas agrāk, lai aprīkojuma ārējie stūri saglabātu iestatīto attālumu no robežas.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>Pagriezieni sākas agrāk aprīkojuma dēļ:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>Netiek izmantots ar K pagriezieniem</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>Šajā pagriezienā agregāts var šķērsot robežu:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Pagrieziena priekšskatījums ar aprīkojumu</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>Aprīkojuma trajektorija tiek uzzīmēta pirms katra pagrieziena: zaļš – ietilpst, dzeltens – ietilpst pēc izmaiņas, sarkans – neietilpst.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Atpakaļskaitīšana un ātruma brīdinājums</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>Attālums līdz pagriezienam maina krāsu; ja braucat pārāk ātri plānotajam pagriezienam, tiekat brīdināts un pagrieziens tiek plānots no jauna.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Cits pagrieziens, ja viens neietilpst</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Ja pagrieziens neietilpst, tiek izmēģināta otra forma, pēc tam vēl viena izlaista rinda.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Tikai U pagriezieni (bez omega)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>Neviens U pagrieziens neietilpst, izmantota omega</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>Pagrieziens neietilpa, izlaistas papildu rindas:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>U pagriezienu josla lauka galos</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Pirms katra U pagrieziena sekcijas izslēdzas pie taisnas līnijas un pēc tā pie tās pašas līnijas atkal ieslēdzas. Josla ir vesels skaits darba platumu dziļa, tāpēc vēlāk apstrādājot apkārt laukam, tā tiek aizpildīta bez spraugām un pārklāšanās.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Cik dziļa</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>Pirmais U pagrieziens nosaka dziļumu: no vietas, kur tas atstāj sliedi, noapaļots uz augšu līdz veseliem darba platumiem. Pēc tam tas paliek: nākamie pagriezieni tiek plānoti tik lēni, lai sāktos joslā, un, ja brauc ātrāk, tiek likts samazināt ātrumu. Paliek tikai lauka gali; braucieni gar malām tiek apstrādāti kā parasti.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Nepieciešama lauka robeža</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>Laukam ir sava apgriešanās josla: tā pārslēdz sekcijas</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>Dziļums tiek noteikts pirmajā U pagriezienā</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Joslas dziļums:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Iestatīt vēlreiz</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Sekcijas pie lauka robežas</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>Sekcija, kas daļēji atrodas ārpus robežas, paliek ieslēgta, kamēr vismaz puse ir iekšā, tāpēc gar robežu neatliek neapstrādāta josla. Izslēgts: tā izslēdzas, tiklīdz viens gals ir ārā.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Joslas brauciens</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Līnijas joslas apstrādei</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>Viena līnija gar katru lauka galu. Pirmajā braucienā darbarīka mala ir uz robežas, un veseli braucieni aizpilda joslu tieši līdz izslēgšanas līnijai.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Veidot līnijas</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Izveidotas līnijas:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Joslas vēl nav</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>Joslas daļas</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Lēnāki vēlākie pagriezieni</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Attālums līdz izslēgšanas līnijai</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Izslēgšanas līnija kartē</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>K pagrieziens ar atpakaļgaitu (piekārts)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>K pagrieziens: pēc loka brauciet atpakaļ</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Omega tikai uz lauka pusi</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Virziens</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Cits virziens</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>U pagriezienu josla</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Pagrieziens</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Omega</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Lauka plāns</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>Ne U pagrieziena laikā</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>Plāns tiek izmantots: uzbrauciet uz līnijas, pēc tam ieslēdziet U pagriezienu un stūrēšanu</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>Pirmajā braucienā darbarīka mala ir uz robežas, jūsu pusē. Pēc tam programmas paša U pagriezieni uz nākamo līniju (izlaist 0) un U pagriezienu josla lauka galos, ko beigās apstrādā ap lauku.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Sānu brauciens</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Sānu braucieni</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Sānu braucieni vēlākam laikam</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>Sānu braucieni un U pagriezienu josla tiek atstāti beigām un apstrādāti ap lauku. Pa to laiku programmas paša U pagriezieni uz nākamo līniju (izlaist 0), sākot jūsu pusē.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>Nav atrasta taisna lauka robeža</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Visapkārt</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Bloki (tikai apgriezieni)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Izvēlētās malas</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Tikai gali</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Lauka gali bez apgriešanās joslas: apgriezieni tur neietilps</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Apgriešanās joslas brauciens</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Šaurs pēdējais brauciens</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Nākamais brauciens (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>Nav RTK fiksācijas: plāns sagatavots, bet brauciet ar RTK</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Ar šiem iestatījumiem neviens plāns neietilpst šajā laukā</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Vispirms atveriet lauku</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>Braucieni beidzas malās bez apgriešanās joslas: izmantojiet apgriešanās joslu visapkārt</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>Braucieni beidzas malās bez apgriešanās joslas: tur nav vietas apgriezties</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Plānošana...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Iestatiet apgrieziena rādiusu (Apgrieziena iestatījumi)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Iestatiet agregāta platumu (Iestatījumi, Agregāts)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Daži braucieni ir pārgriezti uz pusēm (iekšējais stūris vai šķērslis)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Daži apgriezieni neietilpst: brauciet tos ar roku vai izvēlieties citu virzienu</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Daži apgriezieni ved ārpus lauka (iekšējais stūris): brauciet tos ar roku</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Sākuma mala</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Pieskarieties lauka malai: apgriešanās josla uz tās vai nē</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Pieskarieties lauka malai: braucieni gar to</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>Bloki nesasniedz pēdējos braucienus: brauciet tos ar roku</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>Blokiem vajag lielāku izlaidumu, nekā programmai ir: izmantojiet nākamo braucienu</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>Lauks ir par mazu šim plānam</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>Apgriešanās josla ir šaurāka, nekā vajag apgriezieniem: tie sākas pirms tās līnijas</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>Apgriešanās josla ir par platu šim laukam</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>Saglabātais plāns bija citam agregāta platumam: pārplānots šim</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Šo plānu nevar izmantot</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>Apgrieziens</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Tikai apgriezieni: nākamais brauciens ir par tuvu apgriezienam - izmantojiet blokus</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>Ļoti īsi braucienu gali stūros tiek izlaisti: apstrādājiet tos ar apgriešanās joslu</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Darbu secība</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>gar malu</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>neietilpst</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>pretējā mala</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>ietilpst</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>vienpusēja omega</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>sānu braucieni</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>izlaidums</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>sākuma mala</value>
+  </data>
 </root>

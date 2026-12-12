@@ -44,7 +44,11 @@ namespace AgOpenGPS
             nudDualHeadingOffset.Value = (decimal)Properties.VehicleSettings.Default.setGPS_dualHeadingOffset;
             nudDualReverseDistance.Value = (decimal)Properties.VehicleSettings.Default.setGPS_dualReverseDetectionDistance;
 
-            hsbarFusion.Value = (int)(Properties.VehicleSettings.Default.setIMU_fusionWeight2 * 500);
+            // the bar shows the weight to its step; the exact (tuned) weight stays unless the bar is moved
+            fusionBarLoading = true;
+            hsbarFusion.Value = Math.Max(hsbarFusion.Minimum, Math.Min(hsbarFusion.Maximum, SteerBar.ToBar(Properties.VehicleSettings.Default.setIMU_fusionWeight2, 500)));
+            fusionBarLoading = false;
+            fusionBarShown = hsbarFusion.Value;
             lblFusion.Text = (hsbarFusion.Value).ToString();
             lblFusionIMU.Text = (100 - hsbarFusion.Value).ToString();
 
@@ -107,8 +111,8 @@ namespace AgOpenGPS
 
         private void tabDHeading_Leave(object sender, EventArgs e)
         {
-            Properties.VehicleSettings.Default.setIMU_fusionWeight2 = (double)hsbarFusion.Value * 0.002;
-            mf.ahrs.fusionWeight = (double)hsbarFusion.Value * 0.002;
+            if (hsbarFusion.Value != fusionBarShown)
+                Properties.VehicleSettings.Default.setIMU_fusionWeight2 = mf.ahrs.fusionWeight = SteerBar.FromBar(hsbarFusion.Value, 500);
 
             Properties.Settings.Default.setGPS_isRTK = mf.isRTK_AlarmOn = cboxIsRTK.Checked;
 
@@ -172,12 +176,17 @@ namespace AgOpenGPS
         //    }
         //}
 
+        // the fusion bar being set from the settings (not moved by hand), and the step it showed then
+        private bool fusionBarLoading;
+        private int fusionBarShown = -1;
+        private int rollFilterBarShown = -1;
+
         private void hsbarFusion_ValueChanged(object sender, EventArgs e)
         {
             lblFusion.Text = (hsbarFusion.Value).ToString() + "%";
             lblFusionIMU.Text = (100 - hsbarFusion.Value).ToString() + "%";
 
-            mf.ahrs.fusionWeight = (double)hsbarFusion.Value * 0.002;
+            if (!fusionBarLoading) mf.ahrs.fusionWeight = SteerBar.FromBar(hsbarFusion.Value, 500);
         }
 
         private void cboxIsAutoSwitchDualFixOn_CheckedChanged(object sender, EventArgs e)
@@ -290,13 +299,15 @@ namespace AgOpenGPS
         {
             //Roll
             lblRollZeroOffset.Text = ((double)Properties.VehicleSettings.Default.setIMU_rollZero).ToString("N2");
-            hsbarRollFilter.Value = (int)(Properties.VehicleSettings.Default.setIMU_rollFilter * 100);
+            hsbarRollFilter.Value = Math.Max(hsbarRollFilter.Minimum, Math.Min(hsbarRollFilter.Maximum, SteerBar.ToBar(Properties.VehicleSettings.Default.setIMU_rollFilter, 100)));
+            rollFilterBarShown = hsbarRollFilter.Value;
             cboxDataInvertRoll.Checked = Properties.VehicleSettings.Default.setIMU_invertRoll;
         }
 
         private void tabDRoll_Leave(object sender, EventArgs e)
         {
-            Properties.VehicleSettings.Default.setIMU_rollFilter = (double)hsbarRollFilter.Value * 0.01;
+            if (hsbarRollFilter.Value != rollFilterBarShown)
+                Properties.VehicleSettings.Default.setIMU_rollFilter = SteerBar.FromBar(hsbarRollFilter.Value, 100);
             Properties.VehicleSettings.Default.setIMU_rollZero = mf.ahrs.rollZero;
             Properties.VehicleSettings.Default.setIMU_invertRoll = cboxDataInvertRoll.Checked;
 

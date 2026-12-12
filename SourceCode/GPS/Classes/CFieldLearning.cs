@@ -87,39 +87,4 @@ namespace AgOpenGPS
             }
         }
     }
-
-    /// <summary>
-    /// A trailed implement kept on the line: where the implement runs beside it (on a slope it slides downhill, in a
-    /// curve it cuts inside) the tractor is moved the other way, slowly, until the implement is on the line - each
-    /// way along the line on its own (downhill is the other side coming back).
-    /// </summary>
-    public sealed class CImplementKeeper
-    {
-        public double GainPerS = 0.15;    // of the implement's offset a second
-        public double MaxShiftM = 1.0;
-
-        private readonly double[] shift = new double[2];
-        private double lastT = double.NaN;
-
-        public double Shift(bool sameWay) => shift[sameWay ? 0 : 1];
-
-        public void Reset()
-        {
-            shift[0] = shift[1] = 0;
-            lastT = double.NaN;
-        }
-
-        /// <summary>One fix on the line: the implement's distance off it (m, + right).</summary>
-        public void Update(double t, bool sameWay, double implementOffM)
-        {
-            double dt = double.IsNaN(lastT) ? 0 : Math.Max(0, Math.Min(0.5, t - lastT));
-            lastT = t;
-            if (double.IsNaN(implementOffM) || Math.Abs(implementOffM) > 3) return;
-            int i = sameWay ? 0 : 1;
-            shift[i] = Math.Max(-MaxShiftM, Math.Min(MaxShiftM, shift[i] + GainPerS * implementOffM * dt));
-        }
-
-        /// <summary>Off the line (a turn, autosteer off): the time base starts again, the shifts are kept.</summary>
-        public void Pause() => lastT = double.NaN;
-    }
 }

@@ -7659,4 +7659,553 @@ Carga en nube: descarga siempre lo último de AgShare al abrir</value>
   <data name="UiS_2051" xml:space="preserve">
     <value>El método de dirección cambia tras cada pasada: pure pursuit, adaptativo, MPC, LQR, híbrido. El ajuste totalmente automático espera mientras tanto.</value>
   </data>
+  <data name="UiS_2052" xml:space="preserve">
+    <value>curva</value>
+  </data>
+  <data name="UiS_2053" xml:space="preserve">
+    <value>pendiente</value>
+  </data>
+  <data name="UiS_2054" xml:space="preserve">
+    <value>Deslizamiento en pendiente</value>
+  </data>
+  <data name="UiS_2055" xml:space="preserve">
+    <value>inclinación ahora</value>
+  </data>
+  <data name="UiS_2056" xml:space="preserve">
+    <value>El apero en la línea, no el tractor: en las curvas el tractor va más abierto lo que el apero corta hacia dentro, calculado con las longitudes de enganche; en pendiente más arriba lo que se midió de deslizamiento abajo.</value>
+  </data>
+  <data name="UiS_2057" xml:space="preserve">
+    <value>Planificador de parcela</value>
+  </data>
+  <data name="UiS_2058" xml:space="preserve">
+    <value>versión posterior</value>
+  </data>
+  <data name="UiS_2059" xml:space="preserve">
+    <value>Pasadas de cabecera</value>
+  </data>
+  <data name="UiS_2060" xml:space="preserve">
+    <value>Margen</value>
+  </data>
+  <data name="UiS_2061" xml:space="preserve">
+    <value>el apero</value>
+  </data>
+  <data name="UiS_2062" xml:space="preserve">
+    <value>el tractor</value>
+  </data>
+  <data name="UiS_2063" xml:space="preserve">
+    <value>Como líneas + giro automático</value>
+  </data>
+  <data name="UiS_2064" xml:space="preserve">
+    <value>Como ruta completa</value>
+  </data>
+  <data name="UiS_2065" xml:space="preserve">
+    <value>Quitar el plan</value>
+  </data>
+  <data name="UiS_2066" xml:space="preserve">
+    <value>Plan quitado</value>
+  </data>
+  <data name="UiS_2067" xml:space="preserve">
+    <value>Se necesita un límite de parcela</value>
+  </data>
+  <data name="UiS_2068" xml:space="preserve">
+    <value>giros</value>
+  </data>
+  <data name="UiS_2069" xml:space="preserve">
+    <value>trabajado</value>
+  </data>
+  <data name="UiS_2070" xml:space="preserve">
+    <value>Plan aplicado</value>
+  </data>
+  <data name="UiS_2071" xml:space="preserve">
+    <value>Arado (reversible)</value>
+  </data>
+  <data name="UiS_2072" xml:space="preserve">
+    <value>Arado (convencional)</value>
+  </data>
+  <data name="UiS_2073" xml:space="preserve">
+    <value>Laboreo</value>
+  </data>
+  <data name="UiS_2074" xml:space="preserve">
+    <value>Siembra</value>
+  </data>
+  <data name="UiS_2075" xml:space="preserve">
+    <value>Pulverización</value>
+  </data>
+  <data name="UiS_2076" xml:space="preserve">
+    <value>Siega</value>
+  </data>
+  <data name="UiS_2077" xml:space="preserve">
+    <value>La parcela es demasiado estrecha para su cabecera</value>
+  </data>
+  <data name="UiS_2078" xml:space="preserve">
+    <value>Los obstáculos se planificarán en una versión posterior</value>
+  </data>
+  <data name="UiS_2079" xml:space="preserve">
+    <value>Cosecha</value>
+  </data>
+  <data name="UiS_2080" xml:space="preserve">
+    <value>Trabajo</value>
+  </data>
+  <data name="UiS_2081" xml:space="preserve">
+    <value>Ajustes</value>
+  </data>
+  <data name="UiS_2082" xml:space="preserve">
+    <value>Salto</value>
+  </data>
+  <data name="UiS_2083" xml:space="preserve">
+    <value>Ancho de besana</value>
+  </data>
+  <data name="UiS_2084" xml:space="preserve">
+    <value>Calle cada</value>
+  </data>
+  <data name="UiS_2085" xml:space="preserve">
+    <value>ninguna</value>
+  </data>
+  <data name="UiS_2086" xml:space="preserve">
+    <value>antihorario</value>
+  </data>
+  <data name="UiS_2087" xml:space="preserve">
+    <value>horario</value>
+  </data>
+  <data name="UiS_2088" xml:space="preserve">
+    <value>Vueltas de apertura</value>
+  </data>
+  <data name="UiS_2089" xml:space="preserve">
+    <value>Partes</value>
+  </data>
+  <data name="UiS_2090" xml:space="preserve">
+    <value>Tiempo a 10 km/h</value>
+  </data>
+  <data name="UiS_2091" xml:space="preserve">
+    <value>Usar como ruta completa (automática)</value>
+  </data>
+  <data name="UiS_2092" xml:space="preserve">
+    <value>Cosechadora</value>
+  </data>
+  <data name="UiS_2093" xml:space="preserve">
+    <value>Tractor articulado</value>
+  </data>
+  <data name="UiS_2094" xml:space="preserve">
+    <value>remolcado</value>
+  </data>
+  <data name="UiS_2095" xml:space="preserve">
+    <value>delante</value>
+  </data>
+  <data name="UiS_2096" xml:space="preserve">
+    <value>detrás</value>
+  </data>
+  <data name="UiS_2097" xml:space="preserve">
+    <value>radio de giro</value>
+  </data>
+  <data name="UiS_2098" xml:space="preserve">
+    <value>Sobre las calles del plan de siembra</value>
+  </data>
+  <data name="UiS_2099" xml:space="preserve">
+    <value>No hay calles planificadas: pasadas al ancho del pulverizador</value>
+  </data>
+  <data name="UiS_2100" xml:space="preserve">
+    <value>ruta completa</value>
+  </data>
+  <data name="UiS_2101" xml:space="preserve">
+    <value>vueltas</value>
+  </data>
+  <data name="UiS_2102" xml:space="preserve">
+    <value>obstáculos</value>
+  </data>
+  <data name="UiS_2103" xml:space="preserve">
+    <value>Ruta lista: vaya a su inicio y pulse Iniciar en el mapa</value>
+  </data>
+  <data name="UiS_2104" xml:space="preserve">
+    <value>Esperando</value>
+  </data>
+  <data name="UiS_2105" xml:space="preserve">
+    <value>Terminado</value>
+  </data>
+  <data name="UiS_2106" xml:space="preserve">
+    <value>Próximo giro</value>
+  </data>
+  <data name="UiS_2107" xml:space="preserve">
+    <value>Girando</value>
+  </data>
+  <data name="UiS_2108" xml:space="preserve">
+    <value>Ruta completa</value>
+  </data>
+  <data name="UiS_2109" xml:space="preserve">
+    <value>Acérquese a la ruta, en su dirección</value>
+  </data>
+  <data name="UiS_2110" xml:space="preserve">
+    <value>En pausa</value>
+  </data>
+  <data name="UiS_2111" xml:space="preserve">
+    <value>Ruta completa detenida</value>
+  </data>
+  <data name="UiS_2112" xml:space="preserve">
+    <value>La ruta está terminada</value>
+  </data>
+  <data name="UiS_2113" xml:space="preserve">
+    <value>demasiado rápido para guiar</value>
+  </data>
+  <data name="UiS_2114" xml:space="preserve">
+    <value>Los giros necesitan más pasadas de cabecera</value>
+  </data>
+  <data name="UiS_2115" xml:space="preserve">
+    <value>Un obstáculo está demasiado cerca del borde o de otro obstáculo</value>
+  </data>
+  <data name="UiS_2116" xml:space="preserve">
+    <value>Recta</value>
+  </data>
+  <data name="UiS_2117" xml:space="preserve">
+    <value>A lo largo del borde</value>
+  </data>
+  <data name="UiS_2118" xml:space="preserve">
+    <value>Forma de las pasadas</value>
+  </data>
+  <data name="UiS_2119" xml:space="preserve">
+    <value>Omitido (no hay espacio para girar allí)</value>
+  </data>
+  <data name="UiS_2120" xml:space="preserve">
+    <value>Reproducir la ruta</value>
+  </data>
+  <data name="UiS_2121" xml:space="preserve">
+    <value>Campo entero</value>
+  </data>
+  <data name="UiS_2122" xml:space="preserve">
+    <value>Longitud de la ruta</value>
+  </data>
+  <data name="UiS_2123" xml:space="preserve">
+    <value>pasadas y giros; la cabecera es suya</value>
+  </data>
+  <data name="UiS_2124" xml:space="preserve">
+    <value>todo: pasadas, giros y cabecera</value>
+  </data>
+  <data name="UiS_2125" xml:space="preserve">
+    <value>Traslados</value>
+  </data>
+  <data name="UiS_2126" xml:space="preserve">
+    <value>Calles</value>
+  </data>
+  <data name="UiS_2127" xml:space="preserve">
+    <value>Active la dirección para seguirla</value>
+  </data>
+  <data name="UiS_2128" xml:space="preserve">
+    <value>Elevar</value>
+  </data>
+  <data name="UiS_2129" xml:space="preserve">
+    <value>Bajar</value>
+  </data>
+  <data name="UiS_2130" xml:space="preserve">
+    <value>Semiautomático</value>
+  </data>
+  <data name="UiS_2131" xml:space="preserve">
+    <value>Líneas de ancho completo en los extremos (allí giras tú)</value>
+  </data>
+  <data name="UiS_2132" xml:space="preserve">
+    <value>Gira tú mismo hacia la siguiente línea y luego activa la dirección</value>
+  </data>
+  <data name="UiS_2133" xml:space="preserve">
+    <value>Borde</value>
+  </data>
+  <data name="UiS_2134" xml:space="preserve">
+    <value>Este plan no tiene líneas en los extremos</value>
+  </data>
+  <data name="UiS_2135" xml:space="preserve">
+    <value>Borde: las líneas de los extremos como líneas AB - el botón de dirección las sigue</value>
+  </data>
+  <data name="UiS_2136" xml:space="preserve">
+    <value>Usar el plan</value>
+  </data>
+  <data name="UiS_2137" xml:space="preserve">
+    <value>Línea AB, línea de cabecera en los extremos, el giro en U del programa</value>
+  </data>
+  <data name="UiS_2138" xml:space="preserve">
+    <value>Plan en uso: colóquese en una línea y active el giro en U y la dirección</value>
+  </data>
+  <data name="UiS_2139" xml:space="preserve">
+    <value>Línea de cabecera</value>
+  </data>
+  <data name="UiS_2140" xml:space="preserve">
+    <value>Giros suaves</value>
+  </data>
+  <data name="UiS_2141" xml:space="preserve">
+    <value>El apero permanece dentro del lindero</value>
+  </data>
+  <data name="UiS_2142" xml:space="preserve">
+    <value>La dirección entra y sale suavemente de cada arco de giro, tan rápido como pueda seguirlo.</value>
+  </data>
+  <data name="UiS_2143" xml:space="preserve">
+    <value>Cada giro empieza antes para que las esquinas exteriores del apero mantengan la distancia indicada respecto al lindero.</value>
+  </data>
+  <data name="UiS_2144" xml:space="preserve">
+    <value>Giros adelantados por el apero:</value>
+  </data>
+  <data name="UiS_2145" xml:space="preserve">
+    <value>No se usa con giros en K</value>
+  </data>
+  <data name="UiS_2146" xml:space="preserve">
+    <value>El apero puede cruzar el límite en este giro:</value>
+  </data>
+  <data name="UiS_2147" xml:space="preserve">
+    <value>Vista previa del giro con el apero</value>
+  </data>
+  <data name="UiS_2148" xml:space="preserve">
+    <value>La trayectoria del apero se dibuja antes de cada giro: verde cabe, amarillo cabe tras un cambio, rojo no cabe.</value>
+  </data>
+  <data name="UiS_2149" xml:space="preserve">
+    <value>Cuenta atrás y aviso de velocidad</value>
+  </data>
+  <data name="UiS_2150" xml:space="preserve">
+    <value>La distancia al giro cambia de color; si va demasiado rápido para el giro planificado, se le avisa y el giro se planifica de nuevo.</value>
+  </data>
+  <data name="UiS_2151" xml:space="preserve">
+    <value>Otro giro cuando uno no cabe</value>
+  </data>
+  <data name="UiS_2152" xml:space="preserve">
+    <value>Si un giro no cabe, se prueba la otra forma y luego una fila más omitida.</value>
+  </data>
+  <data name="UiS_2153" xml:space="preserve">
+    <value>Solo giros en U (sin omega)</value>
+  </data>
+  <data name="UiS_2154" xml:space="preserve">
+    <value>Ningún giro en U cabe, se usó omega</value>
+  </data>
+  <data name="UiS_2155" xml:space="preserve">
+    <value>El giro no cupo, filas adicionales omitidas:</value>
+  </data>
+  <data name="UiS_2156" xml:space="preserve">
+    <value>Franja de giros en U en los extremos del campo</value>
+  </data>
+  <data name="UiS_2157" xml:space="preserve">
+    <value>Antes de cada giro en U las secciones se apagan en una línea recta y se vuelven a encender en la misma línea después. La franja tiene un número entero de anchos de trabajo de fondo, de modo que al rodear luego el campo se rellena sin huecos ni solapes.</value>
+  </data>
+  <data name="UiS_2158" xml:space="preserve">
+    <value>Qué profundidad</value>
+  </data>
+  <data name="UiS_2159" xml:space="preserve">
+    <value>El primer giro en U fija la profundidad: donde deja la línea, redondeada hacia arriba a anchos de trabajo enteros. Después se mantiene: los siguientes giros se planifican tan despacio que empiecen dentro de la franja, y si vas más rápido se te avisa de que reduzcas. Solo se dejan los extremos del campo; las pasadas de los lados se trabajan como siempre.</value>
+  </data>
+  <data name="UiS_2160" xml:space="preserve">
+    <value>Requiere un límite del campo</value>
+  </data>
+  <data name="UiS_2161" xml:space="preserve">
+    <value>El campo tiene su propia cabecera: esa es la que conmuta las secciones</value>
+  </data>
+  <data name="UiS_2162" xml:space="preserve">
+    <value>La profundidad se fija en el primer giro en U</value>
+  </data>
+  <data name="UiS_2163" xml:space="preserve">
+    <value>Profundidad de la franja:</value>
+  </data>
+  <data name="UiS_2164" xml:space="preserve">
+    <value>Fijar de nuevo</value>
+  </data>
+  <data name="UiS_2165" xml:space="preserve">
+    <value>Secciones en el límite del campo</value>
+  </data>
+  <data name="UiS_2166" xml:space="preserve">
+    <value>Una sección que queda en parte fuera del límite sigue encendida mientras al menos la mitad esté dentro, así no queda una franja sin trabajar junto al límite. Desactivado: se apaga en cuanto un extremo queda fuera.</value>
+  </data>
+  <data name="UiS_2167" xml:space="preserve">
+    <value>Pasada de franja</value>
+  </data>
+  <data name="UiS_2168" xml:space="preserve">
+    <value>Líneas para trabajar la franja</value>
+  </data>
+  <data name="UiS_2169" xml:space="preserve">
+    <value>Una línea a lo largo de cada extremo del campo. La primera pasada lleva el borde del apero sobre el límite, y las pasadas enteras llenan la franja exactamente hasta la línea de corte.</value>
+  </data>
+  <data name="UiS_2170" xml:space="preserve">
+    <value>Crear líneas</value>
+  </data>
+  <data name="UiS_2171" xml:space="preserve">
+    <value>Líneas creadas:</value>
+  </data>
+  <data name="UiS_2172" xml:space="preserve">
+    <value>Aún no hay franja</value>
+  </data>
+  <data name="UiS_2173" xml:space="preserve">
+    <value>Partes de la franja</value>
+  </data>
+  <data name="UiS_2174" xml:space="preserve">
+    <value>Giros posteriores más lentos</value>
+  </data>
+  <data name="UiS_2175" xml:space="preserve">
+    <value>Distancia a la línea de corte</value>
+  </data>
+  <data name="UiS_2176" xml:space="preserve">
+    <value>Línea de corte en el mapa</value>
+  </data>
+  <data name="UiS_2177" xml:space="preserve">
+    <value>Giro en K con marcha atrás (suspendido)</value>
+  </data>
+  <data name="UiS_2178" xml:space="preserve">
+    <value>Giro en K: marcha atrás tras el arco</value>
+  </data>
+  <data name="UiS_2179" xml:space="preserve">
+    <value>Omega solo hacia la parcela</value>
+  </data>
+  <data name="UiS_2180" xml:space="preserve">
+    <value>Dirección</value>
+  </data>
+  <data name="UiS_2181" xml:space="preserve">
+    <value>Otra dirección</value>
+  </data>
+  <data name="UiS_2182" xml:space="preserve">
+    <value>Franja de giros en U</value>
+  </data>
+  <data name="UiS_2183" xml:space="preserve">
+    <value>Giro</value>
+  </data>
+  <data name="UiS_2184" xml:space="preserve">
+    <value>Omega</value>
+  </data>
+  <data name="UiS_2185" xml:space="preserve">
+    <value>Plan del campo</value>
+  </data>
+  <data name="UiS_2186" xml:space="preserve">
+    <value>No mientras se hace un giro en U</value>
+  </data>
+  <data name="UiS_2187" xml:space="preserve">
+    <value>Plan en uso: colócate sobre la línea y luego activa el giro en U y la dirección</value>
+  </data>
+  <data name="UiS_2188" xml:space="preserve">
+    <value>La primera pasada lleva el borde del apero sobre el límite, de tu lado. Después los giros en U propios del programa hacia la siguiente línea (omitir 0) y la franja de giros en U en los extremos del campo, trabajada alrededor del campo al final.</value>
+  </data>
+  <data name="UiS_2189" xml:space="preserve">
+    <value>Pasada lateral</value>
+  </data>
+  <data name="UiS_2190" xml:space="preserve">
+    <value>Pasadas laterales</value>
+  </data>
+  <data name="UiS_2191" xml:space="preserve">
+    <value>Pasadas laterales para después</value>
+  </data>
+  <data name="UiS_2192" xml:space="preserve">
+    <value>Las pasadas laterales y la franja de giros en U se dejan para el final y se trabajan alrededor del campo. Entre tanto, los giros en U propios del programa hacia la siguiente línea (omitir 0), empezando por tu lado.</value>
+  </data>
+  <data name="UiS_2193" xml:space="preserve">
+    <value>No hay un lindero recto en la parcela</value>
+  </data>
+  <data name="UiS_2194" xml:space="preserve">
+    <value>Todo alrededor</value>
+  </data>
+  <data name="UiS_2195" xml:space="preserve">
+    <value>Bloques (solo giros)</value>
+  </data>
+  <data name="UiS_2196" xml:space="preserve">
+    <value>Lados elegidos</value>
+  </data>
+  <data name="UiS_2197" xml:space="preserve">
+    <value>Solo los extremos</value>
+  </data>
+  <data name="UiS_2198" xml:space="preserve">
+    <value>Extremos del campo sin cabecera: los giros no caben ahí</value>
+  </data>
+  <data name="UiS_2199" xml:space="preserve">
+    <value>Pasada de cabecera</value>
+  </data>
+  <data name="UiS_2200" xml:space="preserve">
+    <value>Última pasada estrecha</value>
+  </data>
+  <data name="UiS_2201" xml:space="preserve">
+    <value>Siguiente pasada (Ω)</value>
+  </data>
+  <data name="UiS_2202" xml:space="preserve">
+    <value>Sin fix RTK: el plan está hecho, pero conduzca con RTK</value>
+  </data>
+  <data name="UiS_2203" xml:space="preserve">
+    <value>Ningún plan cabe en este campo con estos ajustes</value>
+  </data>
+  <data name="UiS_2204" xml:space="preserve">
+    <value>Abra primero un campo</value>
+  </data>
+  <data name="UiS_2205" xml:space="preserve">
+    <value>Las pasadas terminan en lados sin franja de giro: use la cabecera en todo el contorno</value>
+  </data>
+  <data name="UiS_2206" xml:space="preserve">
+    <value>Las pasadas terminan en lados sin cabecera: no hay espacio para girar</value>
+  </data>
+  <data name="UiS_2207" xml:space="preserve">
+    <value>Planificando...</value>
+  </data>
+  <data name="UiS_2208" xml:space="preserve">
+    <value>Defina el radio de giro (Ajustes de giro)</value>
+  </data>
+  <data name="UiS_2209" xml:space="preserve">
+    <value>Defina el ancho del apero (Ajustes, Apero)</value>
+  </data>
+  <data name="UiS_2210" xml:space="preserve">
+    <value>Algunas pasadas están cortadas en dos (esquina interior u obstáculo)</value>
+  </data>
+  <data name="UiS_2211" xml:space="preserve">
+    <value>Algunos giros no caben: hágalos a mano o elija otra dirección</value>
+  </data>
+  <data name="UiS_2212" xml:space="preserve">
+    <value>Algunos giros salen del campo (esquina interior): hágalos a mano</value>
+  </data>
+  <data name="UiS_2213" xml:space="preserve">
+    <value>Lado de inicio</value>
+  </data>
+  <data name="UiS_2214" xml:space="preserve">
+    <value>Toque un lado del campo: con cabecera o no</value>
+  </data>
+  <data name="UiS_2215" xml:space="preserve">
+    <value>Toque un lado del campo: pasadas a lo largo</value>
+  </data>
+  <data name="UiS_2216" xml:space="preserve">
+    <value>Los bloques no llegan a las últimas pasadas: hágalas a mano</value>
+  </data>
+  <data name="UiS_2217" xml:space="preserve">
+    <value>Los bloques necesitan un salto mayor del que tiene el programa: use la siguiente pasada</value>
+  </data>
+  <data name="UiS_2218" xml:space="preserve">
+    <value>El campo es demasiado pequeño para este plan</value>
+  </data>
+  <data name="UiS_2219" xml:space="preserve">
+    <value>La cabecera es más estrecha de lo que necesitan los giros: empiezan antes de su línea</value>
+  </data>
+  <data name="UiS_2220" xml:space="preserve">
+    <value>La cabecera es demasiado ancha para este campo</value>
+  </data>
+  <data name="UiS_2221" xml:space="preserve">
+    <value>El plan guardado era para otro ancho de apero: replanificado para este</value>
+  </data>
+  <data name="UiS_2222" xml:space="preserve">
+    <value>Este plan no se puede usar</value>
+  </data>
+  <data name="UiS_2223" xml:space="preserve">
+    <value>Giro</value>
+  </data>
+  <data name="UiS_2224" xml:space="preserve">
+    <value>Solo giros: la siguiente pasada está muy cerca para un giro - use los bloques</value>
+  </data>
+  <data name="UiS_2225" xml:space="preserve">
+    <value>Se omiten los extremos de pasada muy cortos en las puntas: trabájelos con la cabecera</value>
+  </data>
+  <data name="UiS_2226" xml:space="preserve">
+    <value>Orden de trabajo</value>
+  </data>
+  <data name="UiS_2227" xml:space="preserve">
+    <value>a lo largo de un lado</value>
+  </data>
+  <data name="UiS_2228" xml:space="preserve">
+    <value>no caben</value>
+  </data>
+  <data name="UiS_2229" xml:space="preserve">
+    <value>lado opuesto</value>
+  </data>
+  <data name="UiS_2230" xml:space="preserve">
+    <value>caben</value>
+  </data>
+  <data name="UiS_2231" xml:space="preserve">
+    <value>omega unilateral</value>
+  </data>
+  <data name="UiS_2232" xml:space="preserve">
+    <value>pasadas laterales</value>
+  </data>
+  <data name="UiS_2233" xml:space="preserve">
+    <value>salto</value>
+  </data>
+  <data name="UiS_2234" xml:space="preserve">
+    <value>lado de inicio</value>
+  </data>
 </root>

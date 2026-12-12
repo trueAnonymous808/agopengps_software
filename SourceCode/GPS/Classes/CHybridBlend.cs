@@ -17,7 +17,10 @@ namespace AgOpenGPS
         public double UpPerS = 2.0, DownPerS = 0.4;
 
         private double share, lastT = double.NaN;
-        private bool wantMpc;
+        private bool wantMpc, resumed;
+
+        /// <summary>A pause longer than this (a U-turn, reversing, a stop): it comes back by the situation, not ramping.</summary>
+        public const double PauseS = 0.5;
 
         /// <summary>MPC's share of the angle now (0: LQR alone, 1: MPC alone).</summary>
         public double MpcShare => share;
@@ -26,6 +29,18 @@ namespace AgOpenGPS
         {
             share = 0;
             wantMpc = false;
+            resumed = false;
+            lastT = double.NaN;
+        }
+
+        /// <summary>
+        /// Not steering for a while (pure pursuit drives a U-turn, reversing, too slow): the share is kept, and when it
+        /// steers again it starts with the one the situation wants (MPC when coming onto the line) - the handover after
+        /// the blend takes the jump out of the angle.
+        /// </summary>
+        public void Suspend()
+        {
+            resumed = true;
             lastT = double.NaN;
         }
 
@@ -37,6 +52,15 @@ namespace AgOpenGPS
             if (k > CurveToMpc || off > OffToMpcM || hd > HeadingToMpcDeg) wantMpc = true;
             else if (k < CurveToLqr && off < OffToLqrM && hd < HeadingToLqrDeg) wantMpc = false;
 
+            if (!double.IsNaN(lastT) && t - lastT > PauseS) resumed = true;
+            if (resumed)
+            {
+                resumed = false;
+                lastT = t;
+                wantMpc = k > CurveToMpc || off > OffToMpcM || hd > HeadingToMpcDeg;
+                share = wantMpc ? 1 : 0;
+                return share;
+            }
             double dt = double.IsNaN(lastT) ? 0 : Math.Max(0, Math.Min(0.5, t - lastT));
             lastT = t;
             double target = wantMpc ? 1 : 0;

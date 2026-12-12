@@ -112,6 +112,12 @@ namespace AgOpenGPS
 
         public void BuildTurnLines()
         {
+            // the implement inset for the U-turn builder (the turn line itself stays at the set distance)
+            mf.yt.toolInset = mf.yt.ComputeToolInset();
+
+            // the boundaries may have changed: the U-turn strip is made again with them
+            builtBandCount = -1;
+
             if (bndList.Count == 0)
             {
                 //mf.TimedMessageBox(1500, " No Boundaries", "No Turn Lines Made");

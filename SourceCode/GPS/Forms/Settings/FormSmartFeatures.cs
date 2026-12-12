@@ -46,7 +46,9 @@ namespace AgOpenGPS
     // changes until an Apply is pressed - or by itself, within limits, when fully automatic is on.
     public partial class FormSmartFeatures : Form
     {
-        private const int W = 620, Gap = 12, MenuW = 150, MenuH = 54, PageH = 500, BottomBar = 58;
+        private const int W = 880, Gap = 12, MenuW = 236, MenuH = 72, PageH = 540, BottomBar = 62;
+        // touch: every switch and button at least this big
+        private const int SwitchW = 120, SwitchH = 44;
         private const int PageX = Gap + MenuW + Gap, PageW = W - PageX - Gap;
         private const int TunerH = 112, TunerStep = TunerH + 8;
 
@@ -117,14 +119,17 @@ namespace AgOpenGPS
             ClientSize = new Size(W, Gap + PageH + BottomBar);
 
             // ---- the menu on the left, a page for each ----
-            menuNames = new[] { Tr("Automatic"), Tr("Calibration"), Tr("Sensors"), Tr("Steer motor"), Tr("Line following"), Tr("GPS and RTK"), Tr("Measurements"), Tr("Directions"), Tr("Comparison"), Tr("Learning"), Tr("Status") };
+            menuNames = new[] { Tr("Automatic"), Tr("Calibration"), Tr("Sensors"), Tr("Steer motor"), Tr("Line following"), Tr("GPS and RTK"), Tr("Measurements"), Tr("Directions"), Tr("Comparison"), Tr("Learning"), Tr("Status"), Tr("U-Turn"), Tr("Sections"), Tr("Headland") };
             Image[] icons =
             {
                 Properties.Resources.ST_SmartFeatures, SmartIcons.SmartWas(), SmartIcons.Linearity(), SmartIcons.Motor(), SmartIcons.LookAhead(), SmartIcons.Gps(),
-                SmartIcons.Geometry(), SmartIcons.Directions(), SmartIcons.Speed(), SmartIcons.Integral(), SmartIcons.Gps()
+                SmartIcons.Geometry(), SmartIcons.Directions(), SmartIcons.Speed(), SmartIcons.Integral(), SmartIcons.Gps(), SmartIcons.UTurn(), SmartIcons.Boundary(), SmartIcons.Headland()
             };
-            // the menu buttons a little closer when there are many, so all fit beside the page
-            int menuStep = Math.Min(MenuH + 8, (PageH + 4 - MenuH) / Math.Max(1, menuNames.Length - 1));
+
+            // the menu as big tiles in two columns (touch): the icon above the name
+            int menuRows = (menuNames.Length + 1) / 2;
+            int menuStep = Math.Min(MenuH + 6, (PageH + 6) / Math.Max(1, menuRows));
+            int menuTileW = (MenuW - 6) / 2;
             pages = new Panel[menuNames.Length];
             menu = new Button[menuNames.Length];
             for (int i = 0; i < menuNames.Length; i++)
@@ -133,16 +138,16 @@ namespace AgOpenGPS
                 menu[i] = new Button
                 {
                     Text = menuNames[i],
-                    Image = new Bitmap(icons[i], new Size(32, 32)),
-                    ImageAlign = ContentAlignment.MiddleLeft,
-                    TextAlign = ContentAlignment.MiddleLeft,
-                    TextImageRelation = TextImageRelation.ImageBeforeText,
-                    Location = new Point(Gap, Gap + i * menuStep),
-                    Size = new Size(MenuW, Math.Min(MenuH, menuStep - 3)),
+                    Image = new Bitmap(icons[i], new Size(30, 30)),
+                    ImageAlign = ContentAlignment.TopCenter,
+                    TextAlign = ContentAlignment.BottomCenter,
+                    TextImageRelation = TextImageRelation.ImageAboveText,
+                    Location = new Point(Gap + (i % 2) * (menuTileW + 6), Gap + (i / 2) * menuStep),
+                    Size = new Size(menuTileW, menuStep - 6),
                     FlatStyle = FlatStyle.Flat,
                     UseVisualStyleBackColor = false,
-                    Padding = new Padding(4, 0, 2, 0),
-                    Font = new Font("Segoe UI Semibold", 10f)
+                    Padding = new Padding(2, 4, 2, 4),
+                    Font = new Font("Segoe UI Semibold", 9.5f)
                 };
                 menu[i].FlatAppearance.BorderSize = 0;
                 int page = i;
@@ -203,7 +208,7 @@ namespace AgOpenGPS
             autoStatus = new Label
             {
                 Location = new Point(Gap, Gap + PageH + 6),
-                Size = new Size(W - 2 * Gap - 96, BottomBar - 12),
+                Size = new Size(W - 2 * Gap - 116, BottomBar - 12),
                 TextAlign = ContentAlignment.MiddleLeft,
                 Font = new Font("Segoe UI Semibold", 10f)
             };
@@ -265,13 +270,13 @@ namespace AgOpenGPS
 
             // ---- GPS and RTK: the quality guard ----
             Panel gps = Card(pGps, 0, 0, colW, TunerH, SmartIcons.Gps(), Tr("GPS quality guard"));
-            gpsStatus = Lbl(10, 36, colW - 136, 36, 10f, true);
-            gpsStats = Lbl(10, 74, colW - 136, 32, 9f, false);
+            gpsStatus = Lbl(10, 36, colW - 304, 40, 10f, true);
+            gpsStats = Lbl(10, 80, colW - 20, 28, 9f, false);
             gpsSwitch = new CheckBox
             {
                 Appearance = Appearance.Button,
-                Location = new Point(colW - 118, 34),
-                Size = new Size(108, 34),
+                Location = new Point(colW - SwitchW - 10, 34),
+                Size = new Size(SwitchW, SwitchH),
                 FlatStyle = FlatStyle.Flat,
                 TextAlign = ContentAlignment.MiddleCenter,
                 BackColor = Color.FromArgb(246, 248, 251),
@@ -286,23 +291,24 @@ namespace AgOpenGPS
                 Properties.Settings.Default.Save();
                 ShowState();
             };
-            Button gpsLess = Tile("-", colW - 118, 72, 32, 32, 12f);
-            gpsOffAfter = Lbl(colW - 86, 72, 44, 32, 9.5f, true);
+            // - value +, on the switch's row (big enough to touch)
+            Button gpsLess = Tile("-", colW - 290, 34, 44, SwitchH, 14f);
+            gpsOffAfter = Lbl(colW - 246, 34, 64, SwitchH, 9.5f, true);
             gpsOffAfter.TextAlign = ContentAlignment.MiddleCenter;
-            Button gpsMore = Tile("+", colW - 42, 72, 32, 32, 12f);
+            Button gpsMore = Tile("+", colW - 182, 34, 44, SwitchH, 14f);
             gpsLess.Click += (s, e) => StepGpsOffAfter(-5);
             gpsMore.Click += (s, e) => StepGpsOffAfter(5);
             gps.Controls.AddRange(new Control[] { gpsStatus, gpsStats, gpsSwitch, gpsLess, gpsOffAfter, gpsMore });
 
             // the RTK bridge under the guard
             Panel bridge = Card(pGps, 0, TunerStep, colW, TunerH + BridgeExtra, SmartIcons.Bridge(), Tr("RTK bridge"));
-            bridgeStatus = Lbl(10, 36, colW - 136, 36, 10f, true);
-            bridgeStats = Lbl(10, 74, colW - 136, 32, 9f, false);
+            bridgeStatus = Lbl(10, 36, colW - 304, 40, 10f, true);
+            bridgeStats = Lbl(10, 80, colW - 20, 28, 9f, false);
             bridgeSwitch = new CheckBox
             {
                 Appearance = Appearance.Button,
-                Location = new Point(colW - 118, 34),
-                Size = new Size(108, 34),
+                Location = new Point(colW - SwitchW - 10, 34),
+                Size = new Size(SwitchW, SwitchH),
                 FlatStyle = FlatStyle.Flat,
                 TextAlign = ContentAlignment.MiddleCenter,
                 BackColor = Color.FromArgb(246, 248, 251),
@@ -317,19 +323,19 @@ namespace AgOpenGPS
                 Properties.Settings.Default.Save();
                 ShowState();
             };
-            Button bridgeLess = Tile("-", colW - 118, 72, 32, 32, 12f);
-            bridgeMax = Lbl(colW - 86, 72, 44, 32, 9.5f, true);
+            Button bridgeLess = Tile("-", colW - 290, 34, 44, SwitchH, 14f);
+            bridgeMax = Lbl(colW - 246, 34, 64, SwitchH, 9.5f, true);
             bridgeMax.TextAlign = ContentAlignment.MiddleCenter;
-            Button bridgeMore = Tile("+", colW - 42, 72, 32, 32, 12f);
+            Button bridgeMore = Tile("+", colW - 182, 34, 44, SwitchH, 14f);
             bridgeLess.Click += (s, e) => StepBridgeMax(-30);
             bridgeMore.Click += (s, e) => StepBridgeMax(30);
             // the exams: virtual outages in the background, what they and the real outages have shown
-            examLine = Lbl(10, 108, colW - 136, 46, 9f, false);
+            examLine = Lbl(10, 108, colW - SwitchW - 28, 46, 9f, false);
             examSwitch = new CheckBox
             {
                 Appearance = Appearance.Button,
-                Location = new Point(colW - 118, 112),
-                Size = new Size(108, 34),
+                Location = new Point(colW - SwitchW - 10, 108),
+                Size = new Size(SwitchW, SwitchH),
                 FlatStyle = FlatStyle.Flat,
                 TextAlign = ContentAlignment.MiddleCenter,
                 BackColor = Color.FromArgb(246, 248, 251),
@@ -352,9 +358,9 @@ namespace AgOpenGPS
             var tdcpHint = Lbl(10, 32, colW - 20, 32, 8.5f, false);
             tdcpHint.Text = Tr("Receiver, GPS port, 5-10 Hz: RTCM 3 MSM + ephemerides (1019/1020/1042/1046), or u-blox RXM-RAWX + RXM-SFRBX");
             tdcpHint.ForeColor = Color.Gray;
-            tdcpStatus = Lbl(10, 68, colW - 136, 54, 9f, true);
+            tdcpStatus = Lbl(10, 68, colW - SwitchW - 28, 54, 9f, true);
             tdcpExams = Lbl(10, 126, colW - 20, 40, 9f, false);
-            tdcpMode = Tile("", colW - 118, 70, 108, 44, 10f);
+            tdcpMode = Tile("", colW - SwitchW - 10, 70, SwitchW, 48, 10f);
             tdcpMode.Click += (s, e) =>
             {
                 Properties.Settings.Default.setTdcp_Mode = (mf.TdcpMode + 1) % 3;
@@ -367,7 +373,7 @@ namespace AgOpenGPS
             // (all on one screen: cards a little tighter, buttons on the right; the steering method is in the steer settings)
             Panel pMeasure = pages[6];
             pMeasure.AutoScroll = false;
-            const int MGap = 6, BtnW = 108;
+            const int MGap = 6, BtnW = SwitchW;
             int textW = colW - BtnW - 28;
 
             Panel gear = Card(pMeasure, 0, 0, colW, 108, SmartIcons.Motor(), Tr("Steering gear"));
@@ -381,13 +387,13 @@ namespace AgOpenGPS
             gear.Controls.AddRange(new Control[] { gearFigures, gearWarning, leadState, leadButton });
 
             int y = 108 + MGap;
-            Panel tools = Card(pMeasure, 0, y, colW, 70, SmartIcons.FastGain(), Tr("Steering values per implement"));
+            Panel tools = Card(pMeasure, 0, y, colW, 82, SmartIcons.FastGain(), Tr("Steering values per implement"));
             toolState = Lbl(10, 36, textW, 28, 9f, false);
-            toolSwitch = HelperSwitch(colW - BtnW - 10, 32, mf.PerToolTuning, on => { mf.SetPerToolTuning(on); ShowState(); });
+            toolSwitch = HelperSwitch(colW - BtnW - 10, 34, mf.PerToolTuning, on => { mf.SetPerToolTuning(on); ShowState(); });
             tools.Controls.AddRange(new Control[] { toolState, toolSwitch });
 
             // rough ground: the roll compensation's timing and height, and pit mode
-            y += 70 + MGap;
+            y += 82 + MGap;
             const int RoughH = 94;
             Panel rollCard = Card(pMeasure, 0, y, colW, RoughH, SmartIcons.RollZero(), Tr("Roll compensation on rough ground"));
             rollFigures = Lbl(10, 32, textW, 42, 8.5f, false);
@@ -398,11 +404,12 @@ namespace AgOpenGPS
 
             y += RoughH + MGap;
             Panel pitCard = Card(pMeasure, 0, y, colW, RoughH, SmartIcons.SideHill(), Tr("Pit mode"));
-            pitFigures = Lbl(10, 32, textW, 42, 8.5f, false);
-            pitSuggestion = Lbl(10, 72, textW, 20, 9.5f, true);
-            pitSwitch = HelperSwitch(colW - BtnW - 10, 30, mf.PitGuardOn, on => { mf.SetPitGuard(on); ShowState(); });
-            pitSwitch.Height = 30;
-            pitApply = Tile(Tr("Apply"), colW - BtnW - 10, 63, BtnW, 28, 10f);
+            // the switch and Apply side by side (both big enough to touch)
+            int pitTextW = colW - 2 * BtnW - 36;
+            pitFigures = Lbl(10, 32, pitTextW, 42, 8.5f, false);
+            pitSuggestion = Lbl(10, 72, pitTextW, 20, 9.5f, true);
+            pitSwitch = HelperSwitch(colW - BtnW - 10, 38, mf.PitGuardOn, on => { mf.SetPitGuard(on); ShowState(); });
+            pitApply = Tile(Tr("Apply"), colW - 2 * BtnW - 18, 38, BtnW, SwitchH, 10.5f);
             pitApply.Click += (s, e) => { mf.ApplyPitRate(pitNewRate); ShowState(); };
             pitCard.Controls.AddRange(new Control[] { pitFigures, pitSuggestion, pitSwitch, pitApply });
 
@@ -424,20 +431,21 @@ namespace AgOpenGPS
                 helpers.Controls.Add(l);
                 return l;
             }
-            HelperName(32, Tr("Calm steering"));
-            smoothState = HelperLine(32);
-            smoothSwitch = HelperSwitch(colW - BtnW - 10, 32, mf.SteerSmoothOn, on => mf.SetSteerSmooth(on));
-            smoothSwitch.Height = 30;
-            HelperName(70, Tr("Play compensation"));
-            playState = HelperLine(70);
-            playSwitch = HelperSwitch(colW - BtnW - 10, 68, mf.PlayCompOn, on => mf.SetPlayComp(on));
-            playSwitch.Height = 30;
+            HelperName(36, Tr("Calm steering"));
+            smoothState = HelperLine(36);
+            smoothSwitch = HelperSwitch(colW - BtnW - 10, 34, mf.SteerSmoothOn, on => mf.SetSteerSmooth(on));
+            HelperName(86, Tr("Play compensation"));
+            playState = HelperLine(86);
+            playSwitch = HelperSwitch(colW - BtnW - 10, 84, mf.PlayCompOn, on => mf.SetPlayComp(on));
             helpers.Controls.AddRange(new Control[] { smoothSwitch, playSwitch });
 
             BuildDirectionsPage(pages[7], colW);
             BuildComparePage(pages[8], colW);
             BuildLearningPage(pages[9], colW);
             BuildStatusPage(pages[10], colW);
+            BuildUTurnsPage(pages[11], colW);
+            BuildSectionsPage(pages[12], colW);
+            BuildHeadlandPage(pages[13], colW);
 
             linearity.Apply.Click += (s, e) => ApplyLinearity();
             fusion.Apply.Click += (s, e) => ApplyFusion();
@@ -455,8 +463,8 @@ namespace AgOpenGPS
             // ---- bottom ----
             Button close = new Button
             {
-                Location = new Point(W - Gap - 80, Gap + PageH + 6),
-                Size = new Size(80, 44),
+                Location = new Point(W - Gap - 100, Gap + PageH + 4),
+                Size = new Size(100, 54),
                 FlatStyle = FlatStyle.Flat,
                 Image = new Bitmap(Properties.Resources.OK64, new Size(40, 40)),
                 DialogResult = DialogResult.OK
@@ -600,12 +608,12 @@ namespace AgOpenGPS
             {
                 Appearance = Appearance.Button,
                 Location = new Point(x, y),
-                Size = new Size(108, 34),
+                Size = new Size(SwitchW, SwitchH),
                 FlatStyle = FlatStyle.Flat,
                 TextAlign = ContentAlignment.MiddleCenter,
                 BackColor = Color.FromArgb(246, 248, 251),
                 UseVisualStyleBackColor = false,
-                Font = new Font("Segoe UI Semibold", 10.5f),
+                Font = new Font("Segoe UI Semibold", 11f),
                 Checked = on
             };
             c.FlatAppearance.CheckedBackColor = Color.FromArgb(104, 159, 56);
@@ -659,9 +667,9 @@ namespace AgOpenGPS
             hint.ForeColor = Color.Gray;
             var t = new Tuner
             {
-                Status = Lbl(10, 52, w - 136, 34, 9f, false),
-                Suggestion = Lbl(10, 86, w - 136, 20, 9.5f, true),
-                Apply = Tile(Tr("Apply"), w - 118, 56, 108, 50, 11f)
+                Status = Lbl(10, 52, w - SwitchW - 28, 34, 9f, false),
+                Suggestion = Lbl(10, 86, w - SwitchW - 28, 20, 9.5f, true),
+                Apply = Tile(Tr("Apply"), w - SwitchW - 10, 52, SwitchW, 54, 11f)
             };
             card.Controls.AddRange(new Control[] { hint, t.Status, t.Suggestion, t.Apply });
             return t;
@@ -721,6 +729,9 @@ namespace AgOpenGPS
             ShowCompare();
             ShowLearning();
             ShowStatus();
+            ShowUTurns();
+            ShowSections();
+            ShowHeadland();
             if (IsDisposed) return;
 
             // fully automatic
@@ -805,7 +816,7 @@ namespace AgOpenGPS
                 values.DelayMin, values.DelayMax, out newZone, out newDelay);
             mf.deadZoneTune.Measure(out double noise, out double switches, out double hunts, out int zoneHeld);
             Show(deadZone, dv,
-                Tr("Sensor noise") + ": " + noise.ToString("0.00") + "°   " + Tr("Switches") + ": " + switches.ToString("0") + "/min   " +
+                Tr("Sensor noise") + ": " + (double.IsNaN(noise) ? "-" : noise.ToString("0.00") + "°") + "   " + Tr("Switches") + ": " + switches.ToString("0") + "/min   " +
                 Tr("Hunting") + ": " + hunts.ToString("0.0") + "/s   " + Tr("Samples") + ": " + zoneHeld,
                 Tr("Heading") + ": " + zone.ToString("0.0") + " → " + newZone.ToString("0.0") + "    " + Tr("Delay") + ": " + zoneDelay + " → " + newDelay);
 
