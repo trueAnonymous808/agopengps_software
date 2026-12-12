@@ -22,7 +22,7 @@ namespace AgOpenGPS
         private EndPoint endPointLoopBack = new IPEndPoint(IPAddress.Loopback, 0);
 
         // Data stream
-        private byte[] loopBuffer = new byte[1024];
+        private byte[] loopBuffer = new byte[65536];   // the largest UDP datagram
 
         // Status delegate
         public int missedSentenceCount = 0;
@@ -390,9 +390,21 @@ namespace AgOpenGPS
 
                 BeginInvoke((MethodInvoker)(() => ReceiveFromAgIO(localMsg)));
             }
+            catch (ObjectDisposedException)
+            {
+                // closing
+            }
             catch (Exception)
             {
-                // MessageBox.Show("ReceiveData Error: " + ex.Message, "UDP Server", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                // one bad datagram (too big, an ICMP reset) must not end the listening for good
+                try
+                {
+                    loopBackSocket?.BeginReceiveFrom(loopBuffer, 0, loopBuffer.Length, SocketFlags.None,
+                        ref endPointLoopBack, new AsyncCallback(ReceiveAppData), null);
+                }
+                catch (Exception)
+                {
+                }
             }
         }
 

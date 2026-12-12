@@ -70,11 +70,11 @@ namespace AgIO
         public string scanReturn = "Scanning...";
         
         // Data stream
-        private byte[] buffer = new byte[1024];
+        private byte[] buffer = new byte[65536];   // the largest UDP datagram: GPS modules send raw frames over 2 kB (TDCP)
 
         // Separate buffer for the loopback socket: both sockets receive asynchronously at the same time,
         // sharing one buffer let a datagram from one overwrite the other before it was copied out.
-        private byte[] loopBuffer = new byte[1024];
+        private byte[] loopBuffer = new byte[65536];
 
         // Windows reports an ICMP "port unreachable" from an earlier send as a receive error (WSAECONNRESET),
         // which ended the receive loop for good. Turn that behaviour off.
@@ -273,7 +273,26 @@ namespace AgIO
 
                 BeginInvoke((MethodInvoker)(() => ReceiveFromLoopBack(localMsg)));
             }
+            catch (ObjectDisposedException)
+            {
+                // closing
+            }
             catch
+            {
+                // one bad datagram must not end the listening for good
+                RearmReceive(loopBackSocket, loopBuffer, ref endPointLoopBack, ReceiveDataLoopAsync);
+            }
+        }
+
+        // Listens again after a failed receive (a datagram too big for the buffer, an ICMP reset, ...): without this,
+        // one such datagram stops all UDP input until AgIO is restarted.
+        private static void RearmReceive(Socket socket, byte[] buf, ref EndPoint from, AsyncCallback callback)
+        {
+            try
+            {
+                socket?.BeginReceiveFrom(buf, 0, buf.Length, SocketFlags.None, ref from, callback, null);
+            }
+            catch (Exception)
             {
             }
         }
@@ -381,8 +400,14 @@ namespace AgIO
                 }));
 
             }
-            catch 
+            catch (ObjectDisposedException)
             {
+                // closing
+            }
+            catch
+            {
+                // one bad datagram must not end the listening for good
+                RearmReceive(UDPSocket, buffer, ref endPointUDP, ReceiveDataUDPAsync);
             }
         }
 
