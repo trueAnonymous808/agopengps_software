@@ -24,6 +24,17 @@ namespace AgIO
         // who sent the datagram being handled now (set on the UI thread just before it is handled)
         private IPAddress udpFrom;
 
+        // A receiver on this computer's GPS serial port, or a module passing the raw stream on over UDP, answers in
+        // that stream (not in PGN 0xB0): its answers are picked out there. One each, as each keeps a partial line.
+        private readonly AgLibrary.Gnss.ReceiverReplies gpsReplies = new AgLibrary.Gnss.ReceiverReplies();
+        private readonly AgLibrary.Gnss.ReceiverReplies udpGpsReplies = new AgLibrary.Gnss.ReceiverReplies();
+
+        // on the UI thread: answers of the position receiver (port 1) for the configurator
+        private void RaiseGnssReplies(System.Collections.Generic.List<byte[]> replies)
+        {
+            foreach (byte[] r in replies) GnssReply?.Invoke(1, r);
+        }
+
         private bool HandleGnssReply(byte[] data)
         {
             if (data.Length >= 8 && data[3] == PgnFirmwareUpdate)

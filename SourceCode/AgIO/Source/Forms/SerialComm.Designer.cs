@@ -841,6 +841,9 @@ namespace AgIO
             var text = new System.Collections.Generic.List<byte>();
             udpGpsFrames.Feed(data, data.Length, frames, text);
             foreach (byte[] frame in frames) SendDataToLoopBack(AgLibrary.Gnss.Rtcm3Frames.Tagged(AgLibrary.Gnss.Rtcm3Frames.TagRover, frame), epRawGnss);
+            var replies = new System.Collections.Generic.List<byte[]>();
+            udpGpsReplies.Take(frames, text, replies);
+            RaiseGnssReplies(replies);
             traffic.cntrGPSOut += data.Length;
             if (text.Count == 0) return;
             rawBuffer += System.Text.Encoding.ASCII.GetString(text.ToArray());
@@ -901,6 +904,9 @@ namespace AgIO
                     gpsTextList.Clear();
                     gpsFrames.Feed(gpsReadBuffer, count, gpsFrameList, gpsTextList);
                     foreach (byte[] frame in gpsFrameList) SendDataToLoopBack(AgLibrary.Gnss.Rtcm3Frames.Tagged(AgLibrary.Gnss.Rtcm3Frames.TagRover, frame), epRawGnss);
+                    var replies = new System.Collections.Generic.List<byte[]>();
+                    gpsReplies.Take(gpsFrameList, gpsTextList, replies);
+                    if (replies.Count > 0) BeginInvoke((MethodInvoker)(() => RaiseGnssReplies(replies)));
                     if (gpsTextList.Count == 0) return;
                     string sentence = System.Text.Encoding.ASCII.GetString(gpsTextList.ToArray());
                     BeginInvoke((MethodInvoker)(() => ReceiveGPSPort(sentence)));
