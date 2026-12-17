@@ -41,6 +41,11 @@ namespace AgIO
         private int toUDP_Port = 0;
         private int NTRIP_Watchdog = 100;
 
+        // a radio / serial port that would not open is tried again every few seconds (a USB radio found later,
+        // unplugged and back); its message comes once, not on every try
+        private int radioRetryAtCounter;
+        private bool radioOpenFailShown;
+
         //NTRIP over the internet is switched on
         public bool isNTRIP_RequiredOn = false;
 
@@ -69,7 +74,7 @@ namespace AgIO
             {
                 IncrementNTRIPWatchDog();
 
-                if (!isNTRIP_Connected && !isNTRIP_Connecting && !isNTRIP_Starting)
+                if (!isNTRIP_Connected && !isNTRIP_Connecting && !isNTRIP_Starting && ntripCounter >= radioRetryAtCounter)
                 {
                     StartNTRIP();
                 }
@@ -626,15 +631,21 @@ namespace AgIO
                     try
                     {
                         spRadio.Open();
+                        NTRIP_Watchdog = 0;   // 30 s for the first data from now
+                        radioOpenFailShown = false;
                     }
                     catch (Exception ex)
                     {
                         isNTRIP_Connecting = false;
                         isNTRIP_Connected = false;
-                        isRadio_RequiredOn = false;
-                        Log.EventWriter("Catch - > Error connecting to radio" + ex.ToString());
-
-                        TimedMessageBox(2000, "Error connecting to radio", $"{ex.Message}");
+                        // still wanted: tried again in 5 s
+                        radioRetryAtCounter = ntripCounter + 5;
+                        if (!radioOpenFailShown)
+                        {
+                            radioOpenFailShown = true;
+                            Log.EventWriter("Catch - > Error connecting to radio, trying again every 5 s: " + ex.Message);
+                            TimedMessageBox(2000, "Error connecting to radio", $"{ex.Message}");
+                        }
                     }
                 }
             }
@@ -663,15 +674,20 @@ namespace AgIO
                     try
                     {
                         spRadio.Open();
+                        NTRIP_Watchdog = 0;
+                        radioOpenFailShown = false;
                     }
                     catch (Exception ex)
                     {
                         isNTRIP_Connecting = false;
                         isNTRIP_Connected = false;
-                        isSerialPass_RequiredOn = false;
-                        Log.EventWriter("Catch - > Serial Pass Radio: " + ex.ToString());
-
-                        TimedMessageBox(2000, "Error connecting to Serial Pass", $"{ex.Message}");
+                        radioRetryAtCounter = ntripCounter + 5;
+                        if (!radioOpenFailShown)
+                        {
+                            radioOpenFailShown = true;
+                            Log.EventWriter("Catch - > Serial Pass Radio, trying again every 5 s: " + ex.Message);
+                            TimedMessageBox(2000, "Error connecting to Serial Pass", $"{ex.Message}");
+                        }
                     }
                 }
             }

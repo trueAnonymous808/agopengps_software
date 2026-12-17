@@ -1395,7 +1395,8 @@ namespace AgOpenGPS
                         ytList.Add(pt3);
                     }
 
-                    //check to close
+                    //check to close (and a path too short to steer on: nothing to build)
+                    if (ytList.Count < 3) { FailCreate(); return false; }
                     if (glm.Distance(ytList[0], mf.pivotAxlePos) < 3)
                     {
                         FailCreate();
@@ -1761,7 +1762,8 @@ namespace AgOpenGPS
                         ytList.Add(pt3);
                     }
 
-                    //check to close
+                    //check to close (and a path too short to steer on: nothing to build)
+                    if (ytList.Count < 3) { FailCreate(); return false; }
                     if (glm.Distance(ytList[0], mf.pivotAxlePos) < 3)
                     {
                         FailCreate();
@@ -2172,7 +2174,8 @@ namespace AgOpenGPS
                     }
 
                     //AddABSequenceLines
-                    //check to close
+                    //check to close (and a path too short to steer on: nothing to build)
+                    if (ytList.Count < 3) { FailCreate(); return false; }
                     if (glm.Distance(ytList[0], mf.pivotAxlePos) < 3)
                     {
                         FailCreate();

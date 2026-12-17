@@ -75,6 +75,7 @@ namespace AgIO
                 };
                 aogTaskControllerProcess.Start();
                 aogTaskControllerProcess.BeginOutputReadLine();
+                aogTaskControllerProcess.BeginErrorReadLine();   // unread, a full error pipe would stop the task controller
 
                 UpdateComponentVisibility();
 

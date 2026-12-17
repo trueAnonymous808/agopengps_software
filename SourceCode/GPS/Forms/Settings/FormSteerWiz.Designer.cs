@@ -1035,6 +1035,7 @@
             this.hsbarProportionalGain.Name = "hsbarProportionalGain";
             this.hsbarProportionalGain.Size = new System.Drawing.Size(270, 41);
             this.hsbarProportionalGain.TabIndex = 254;
+            this.hsbarProportionalGain.Minimum = 1;
             this.hsbarProportionalGain.Value = 4;
             this.hsbarProportionalGain.ValueChanged += new System.EventHandler(this.hsbarProportionalGain_ValueChanged);
             // 

@@ -89,10 +89,14 @@ namespace AgLibrary.Ntrip
 
             NtripProfileSet copy = set.Clone();
             copy.Name = safe;
-            using (FileStream stream = File.Create(temp))
-            using (var writer = XmlWriter.Create(stream, new XmlWriterSettings { Indent = true, Encoding = new UTF8Encoding(false) }))
+            // written through to the disk before the swap: a key-off right after a save must not leave an empty profile
+            using (var stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None, 4096, FileOptions.WriteThrough))
             {
-                Serializer.Serialize(writer, copy);
+                using (var writer = XmlWriter.Create(stream, new XmlWriterSettings { Indent = true, Encoding = new UTF8Encoding(false), CloseOutput = false }))
+                {
+                    Serializer.Serialize(writer, copy);
+                }
+                stream.Flush(true);
             }
 
             // Replace in one step so a power cut cannot leave the profile deleted but not yet moved

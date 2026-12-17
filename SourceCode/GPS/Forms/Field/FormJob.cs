@@ -114,6 +114,8 @@ namespace AgOpenGPS
             if (mf.isJobStarted)
             {
                 await mf.FileSaveEverythingBeforeClosingField();
+                // the save failed and the field is still open: do not open another over it
+                if (mf.isJobStarted) return;
             }
             //back to FormGPS
             DialogResult = DialogResult.Yes;
@@ -137,6 +139,8 @@ namespace AgOpenGPS
             if (mf.isJobStarted)
             {
                 await mf.FileSaveEverythingBeforeClosingField();
+                // the save failed and the field is still open: do not open another over it
+                if (mf.isJobStarted) return;
             }
 
             mf.filePickerFileAndDirectory = "";
@@ -158,6 +162,8 @@ namespace AgOpenGPS
             if (mf.isJobStarted)
             {
                 await mf.FileSaveEverythingBeforeClosingField();
+                // the save failed and the field is still open: do not open another over it
+                if (mf.isJobStarted) return;
             }
 
             string infieldList = "";
@@ -253,6 +259,8 @@ namespace AgOpenGPS
             if (mf.isJobStarted)
             {
                 await mf.FileSaveEverythingBeforeClosingField();
+                // the save failed and the field is still open: do not open another over it
+                if (mf.isJobStarted) return;
             }
             DialogResult = DialogResult.No;
             Close();
@@ -270,6 +278,8 @@ namespace AgOpenGPS
             if (mf.isJobStarted)
             {
                 await mf.FileSaveEverythingBeforeClosingField();
+                // the save failed and the field is still open: do not open another over it
+                if (mf.isJobStarted) return;
             }
             //back to FormGPS
             DialogResult = DialogResult.OK;
@@ -288,6 +298,8 @@ namespace AgOpenGPS
             if (mf.isJobStarted)
             {
                 await mf.FileSaveEverythingBeforeClosingField();
+                // the save failed and the field is still open: do not open another over it
+                if (mf.isJobStarted) return;
             }
             //back to FormGPS
             DialogResult = DialogResult.Abort;
@@ -304,6 +316,8 @@ namespace AgOpenGPS
             if (mf.isJobStarted)
             {
                 await mf.FileSaveEverythingBeforeClosingField();
+                // the save failed and the field is still open: do not open another over it
+                if (mf.isJobStarted) return;
             }
             using (var form = new FormAgShareDownloader(mf))
             {

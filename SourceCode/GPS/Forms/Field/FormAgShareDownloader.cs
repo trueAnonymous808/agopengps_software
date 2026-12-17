@@ -139,6 +139,8 @@ namespace AgOpenGPS.Forms.Field
             if (gps.isJobStarted)
             {
                 await gps.FileSaveEverythingBeforeClosingField();
+                // the save failed and the field is still open: do not open another over it
+                if (gps.isJobStarted) return;
             }
 
             await gps.FileOpenField(fieldFile);

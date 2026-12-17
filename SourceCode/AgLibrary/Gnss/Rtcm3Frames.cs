@@ -44,7 +44,11 @@ namespace AgLibrary.Gnss
                         continue;
                     }
                     int total = 3 + length + 3;
-                    if (buffer.Count - pos < total) break;   // wait for the rest
+                    if (buffer.Count - pos < total)
+                    {
+                        if (NmeaSentenceAfter(pos + 1)) { pos++; continue; }   // text came on: it was noise
+                        break;   // wait for the rest
+                    }
 
                     var frame = new byte[total];
                     buffer.CopyTo(pos, frame, 0, total);
@@ -74,7 +78,11 @@ namespace AgLibrary.Gnss
                         continue;
                     }
                     int total = 6 + length + 2;
-                    if (buffer.Count - pos < total) break;
+                    if (buffer.Count - pos < total)
+                    {
+                        if (NmeaSentenceAfter(pos + 2)) { pos++; continue; }
+                        break;
+                    }
 
                     var frame = new byte[total];
                     buffer.CopyTo(pos, frame, 0, total);
@@ -97,6 +105,31 @@ namespace AgLibrary.Gnss
             buffer.RemoveRange(0, pos);
             if (buffer.Count > 4 * (MaxUbxPayload + 8)) buffer.Clear();   // never grow without bound
         }
+
+        // A whole NMEA sentence ($, printable text, *hh, CR LF) in the bytes after a sync byte: a frame still waited for
+        // would not have text in it, so the sync was a stray byte (a broken frame) and the text behind it must not wait
+        // seconds for bytes that never come.
+        private bool NmeaSentenceAfter(int from)
+        {
+            int start = -1;
+            for (int i = from; i < buffer.Count; i++)
+            {
+                byte c = buffer[i];
+                if (c == (byte)'$') { start = i; continue; }
+                if (start < 0) continue;
+                if (c == (byte)'\n')
+                {
+                    // ...*hh\r\n with at least a talker and a type before it
+                    if (i - start >= 10 && buffer[i - 1] == (byte)'\r' && buffer[i - 4] == (byte)'*'
+                        && IsHex(buffer[i - 3]) && IsHex(buffer[i - 2])) return true;
+                    start = -1;
+                }
+                else if ((c < 32 && c != (byte)'\r') || c > 126) start = -1;
+            }
+            return false;
+        }
+
+        private static bool IsHex(byte c) => (c >= (byte)'0' && c <= (byte)'9') || (c >= (byte)'A' && c <= (byte)'F') || (c >= (byte)'a' && c <= (byte)'f');
 
         /// <summary>The RTCM message number of a frame (0 when it is not an RTCM frame).</summary>
         public static int RtcmType(byte[] frame)

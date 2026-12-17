@@ -6,6 +6,7 @@ using AgOpenGPS.Forms.Field;
 using AgOpenGPS.Forms;
 using AgOpenGPS.Helpers;
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
@@ -19,7 +20,6 @@ namespace AgOpenGPS
         private readonly FormGPS mf = null;
 
 
-        private double latK, lonK;
         private int fenceSelected = -1;
 
         private bool isClosing;
@@ -194,7 +194,10 @@ namespace AgOpenGPS
                 fenceSelected = Convert.ToInt32(b.Name);
 
                 if (fenceSelected == oldfenceSelected)
+                {
                     fenceSelected = -1;
+                    btnDelete.Enabled = false;
+                }
                 else if (fenceSelected == 0)
                     btnDelete.Enabled = mf.bnd.bndList.Count == 1;
                 else if (fenceSelected > 0)
@@ -216,7 +219,7 @@ namespace AgOpenGPS
             {
                 btnDelete.Enabled = false;
 
-                if (mf.bnd.bndList.Count > fenceSelected)
+                if (fenceSelected >= 0 && mf.bnd.bndList.Count > fenceSelected)
                 {
                     // Clear and remove selected boundary
                     mf.bnd.bndList[fenceSelected].hdLine?.Clear();
@@ -227,6 +230,8 @@ namespace AgOpenGPS
 
                 // Save updated boundary data and refresh UI
                 mf.FileSaveBoundary();
+                // headlands are matched to boundaries by position, so rewrite them too
+                mf.FileSaveHeadland();
                 mf.fd.UpdateFieldBoundaryGUIAreas();
                 mf.bnd.BuildTurnLines();
                 UpdateChart();
@@ -239,6 +244,7 @@ namespace AgOpenGPS
             fenceSelected = -1;
             mf.bnd.bndList.Clear();
             mf.FileSaveBoundary();
+            mf.FileSaveHeadland();
             flp1.Controls.Clear();
 
             UpdateChart();
@@ -313,7 +319,8 @@ namespace AgOpenGPS
 
                 using (StreamReader reader = new StreamReader(fileAndDirectory))
                 {
-                    if (button.Name == "btnLoadMultiBoundaryFromGE") ResetAllBoundary();
+                    // parse into a temporary list first: the current boundaries stay untouched if the file has no valid ring
+                    var newRings = new List<CBoundaryList>();
 
                     try
                     {
@@ -333,13 +340,13 @@ namespace AgOpenGPS
                                     if (endIndex == -1)
                                     {
                                         //just add the line
-                                        if (startIndex == -1) coordinates += line.Substring(0);
-                                        else coordinates += line.Substring(startIndex + 13);
+                                        if (startIndex == -1) coordinates += " " + line.Substring(0);
+                                        else coordinates += " " + line.Substring(startIndex + 13);
                                     }
                                     else
                                     {
-                                        if (startIndex == -1) coordinates += line.Substring(0, endIndex);
-                                        else coordinates += line.Substring(startIndex + 13, endIndex - (startIndex + 13));
+                                        if (startIndex == -1) coordinates += " " + line.Substring(0, endIndex);
+                                        else coordinates += " " + line.Substring(startIndex + 13, endIndex - (startIndex + 13));
                                         break;
                                     }
                                     line = reader.ReadLine();
@@ -349,31 +356,26 @@ namespace AgOpenGPS
 
                                 line = coordinates;
                                 char[] delimiterChars = { ' ', '\t', '\r', '\n' };
-                                string[] numberSets = line.Split(delimiterChars);
+                                string[] numberSets = line.Split(delimiterChars, StringSplitOptions.RemoveEmptyEntries);
+
+                                CBoundaryList New = new CBoundaryList();
+
+                                foreach (string item in numberSets)
+                                {
+                                    // "lon,lat[,alt]": skip anything that is not a coordinate
+                                    string[] fix = item.Split(',');
+                                    if (fix.Length < 2) continue;
+                                    if (!double.TryParse(fix[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double kmlLon)) continue;
+                                    if (!double.TryParse(fix[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double kmlLat)) continue;
+
+                                    GeoCoord geoCoord = mf.AppModel.LocalPlane.ConvertWgs84ToGeoCoord(new Wgs84(kmlLat, kmlLon));
+                                    New.fenceLine.Add(new vec3(geoCoord));
+                                }
 
                                 //at least 3 points
-                                if (numberSets.Length > 2)
+                                if (New.fenceLine.Count > 2)
                                 {
-                                    CBoundaryList New = new CBoundaryList();
-
-                                    foreach (string item in numberSets)
-                                    {
-                                        string[] fix = item.Split(',');
-                                        double.TryParse(fix[0], NumberStyles.Float, CultureInfo.InvariantCulture, out lonK);
-                                        double.TryParse(fix[1], NumberStyles.Float, CultureInfo.InvariantCulture, out latK);
-
-                                        GeoCoord geoCoord = mf.AppModel.LocalPlane.ConvertWgs84ToGeoCoord(new Wgs84(latK, lonK));
-                                        New.fenceLine.Add(new vec3(geoCoord));
-                                    }
-
-                                    New.CalculateFenceArea(mf.bnd.bndList.Count);
-                                    New.FixFenceLine(mf.bnd.bndList.Count);
-
-                                    mf.bnd.bndList.Add(New);
-
-                                    mf.btnABDraw.Visible = true;
-
-                                    coordinates = "";
+                                    newRings.Add(New);
                                 }
                                 else
                                 {
@@ -381,16 +383,32 @@ namespace AgOpenGPS
                                     Log.EventWriter("KML Read Error to make new field");
                                 }
 
+                                coordinates = "";
+
                                 if (button.Name == "btnLoadBoundaryFromGE")
                                 {
                                     break;
                                 }
                             }
                         }
-                        mf.FileSaveBoundary();
-                        mf.bnd.BuildTurnLines();
-                        mf.btnABDraw.Visible = true;
-                        UpdateChart();
+
+                        // only now touch the real boundaries
+                        if (newRings.Count > 0)
+                        {
+                            if (button.Name == "btnLoadMultiBoundaryFromGE") ResetAllBoundary();
+
+                            foreach (CBoundaryList ring in newRings)
+                            {
+                                ring.CalculateFenceArea(mf.bnd.bndList.Count);
+                                ring.FixFenceLine(mf.bnd.bndList.Count);
+                                mf.bnd.bndList.Add(ring);
+                            }
+
+                            mf.btnABDraw.Visible = true;
+                            mf.FileSaveBoundary();
+                            mf.bnd.BuildTurnLines();
+                            UpdateChart();
+                        }
                     }
                     catch (Exception ed)
                     {
@@ -441,6 +459,8 @@ namespace AgOpenGPS
                 if (result != DialogResult.OK) return;
 
                 mf.bnd.bndList.Clear();
+                // the old headlands belong to the removed boundaries
+                mf.FileSaveHeadland();
             }
 
             var form = new FormBuildBoundaryFromTracks(mf, this);

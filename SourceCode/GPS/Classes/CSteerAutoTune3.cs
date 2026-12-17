@@ -190,5 +190,19 @@ namespace AgOpenGPS
             if (v >= FastKmh) return fastKp;
             return (int)Math.Round(slowKp + (fastKp - slowKp) * (v - SlowKmh) / (FastKmh - SlowKmh));
         }
+
+        /// <summary>
+        /// Whether a new speed Kp is worth sending. It goes with the steer settings (PGN 252), which the module writes to
+        /// its EEPROM every time: only a real step from the last one sent, or a band end, so a speed that wanders
+        /// around does not wear the module out.
+        /// </summary>
+        public static bool WorthSending(int kp, int lastSent, int slowKp, int fastKp)
+        {
+            if (lastSent < 0) return true;
+            if (kp == lastSent) return false;
+            if (kp == slowKp || kp == fastKp) return true;
+            int step = Math.Max(2, Math.Abs(fastKp - slowKp) / 4);
+            return Math.Abs(kp - lastSent) >= step;
+        }
     }
 }

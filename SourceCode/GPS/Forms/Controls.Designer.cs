@@ -693,8 +693,17 @@ namespace AgOpenGPS
                     else
                         tool.numOfSections = Properties.ToolSettings.Default.setTool_numSectionsMulti;
 
-                    SectionSetPosition();
-                    SectionCalcWidths();
+                    if (tool.isSectionsNotZones)
+                    {
+                        SectionSetPosition();
+                        SectionCalcWidths();
+                    }
+                    else
+                    {
+                        // zones: Easy Drive left its width and section positions behind
+                        tool.width = Properties.ToolSettings.Default.setVehicle_toolWidth;
+                        SectionCalcMulti();
+                    }
 
                     // Restore vehicle in-memory properties from freshly loaded profile
                     vehicle.maxSteerAngle = Properties.VehicleSettings.Default.setVehicle_maxSteerAngle;
@@ -774,6 +783,10 @@ namespace AgOpenGPS
             // either do not await this or run in async void handlers, where the exception would be lost or fatal.
             // the minute autosave appends the same pending lists to the same files: not while this runs
             isFieldCloseSaving = true;
+            // take the pending patches on the UI thread, the paint code still adds to the list
+            var patchesToSave = new List<List<vec3>>(patchSaveList);
+            patchSaveList.Clear();
+            bool sectionsSaved = false;
             try
             {
                 await Task.Run(() =>
@@ -781,8 +794,9 @@ namespace AgOpenGPS
                     try { FileSaveBoundary(); }
                     catch (Exception ex) { Log.EventWriter($"CRITICAL: Boundary save failed: {ex}"); throw; }
 
-                    try { FileSaveSections(); }
+                    try { FileSaveSections(patchesToSave); }
                     catch (Exception ex) { Log.EventWriter($"CRITICAL: Sections save failed: {ex}"); throw; }
+                    sectionsSaved = true;
 
                     try { FileSaveContour(); }
                     catch (Exception ex) { Log.EventWriter($"CRITICAL: Contour save failed: {ex}"); throw; }
@@ -802,6 +816,8 @@ namespace AgOpenGPS
             catch (Exception ex)
             {
                 Log.EventWriter("Field save failed, field left open: " + ex);
+                // the field stays open: its unsaved patches go back for the next save
+                if (!sectionsSaved) patchSaveList.InsertRange(0, patchesToSave);
                 TimedMessageBox(6000, "Field NOT saved", "Saving the field failed, so it was left open. Check disk space and try again.");
                 return;
             }
@@ -1262,6 +1278,14 @@ namespace AgOpenGPS
         }
         private void btnAutoSteerConfig_Click(object sender, EventArgs e)
         {
+            // the steer wizard edits the same values: do not open both
+            Form wiz = Application.OpenForms["FormSteerWiz"];
+            if (wiz != null)
+            {
+                wiz.Focus();
+                return;
+            }
+
             //check if window already exists
             Form fc = Application.OpenForms["FormSteer"];
 

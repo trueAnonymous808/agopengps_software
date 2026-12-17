@@ -7,7 +7,7 @@ namespace GPS_Out
     public class UDPComm
     {
         private readonly frmStart mf;
-        private byte[] buffer = new byte[1024];
+        private byte[] buffer = new byte[65536];   // the biggest UDP datagram: a bigger one must not end the receive
         private int cReceivePort;   // local ports must be unique for each app on same pc and each class instance
         private IPAddress cSourceIP;
         private HandleDataDelegateObj HandleDataDelegate = null;
@@ -88,6 +88,7 @@ namespace GPS_Out
 
         private void ReceiveData(IAsyncResult asyncResult)
         {
+            bool armed = false;
             try
             {
                 // Initialise the IPEndPoint for the client
@@ -101,6 +102,7 @@ namespace GPS_Out
 
                 // Listen for more connections again...
                 recvSocket.BeginReceiveFrom(buffer, 0, buffer.Length, SocketFlags.None, ref epSender, new AsyncCallback(ReceiveData), epSender);
+                armed = true;
 
                 int port = ((IPEndPoint)epSender).Port;
                 // Update status through a delegate
@@ -114,6 +116,17 @@ namespace GPS_Out
             {
                 //mf.Tls.ShowHelp("ReceiveData Error \n" + e.Message, "Comm", 3000, true);
                 mf.Tls.WriteErrorLog("UDPcomm/ReceiveData " + ex.Message);
+                // listen again: one bad datagram must not stop this port for the rest of the session
+                // (only when it does not listen already: two receives on one buffer would mix the data)
+                if (!armed)
+                {
+                    try
+                    {
+                        EndPoint ep = new IPEndPoint(IPAddress.Any, 0);
+                        recvSocket.BeginReceiveFrom(buffer, 0, buffer.Length, SocketFlags.None, ref ep, new AsyncCallback(ReceiveData), ep);
+                    }
+                    catch (Exception) { }
+                }
             }
         }
 

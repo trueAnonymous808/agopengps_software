@@ -665,7 +665,12 @@ namespace AgIO
             if (text.Length == 0) return;
             byte[] msg;
             if (System.Text.RegularExpressions.Regex.IsMatch(text, "^(?:[0-9A-Fa-f]{2}\\s*)+$"))
-                msg = text.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(h => Convert.ToByte(h, 16)).ToArray();
+            {
+                // with or without spaces between the bytes: "B5 62 06" and "B56206" are the same
+                string hex = System.Text.RegularExpressions.Regex.Replace(text, "\\s+", "");
+                msg = new byte[hex.Length / 2];
+                for (int i = 0; i < msg.Length; i++) msg[i] = Convert.ToByte(hex.Substring(i * 2, 2), 16);
+            }
             else if (text.StartsWith("CONFIG COM1 ", StringComparison.OrdinalIgnoreCase))
             {
                 AddLog(Tr("Not sent: the baud rate to the module must stay as it is"));

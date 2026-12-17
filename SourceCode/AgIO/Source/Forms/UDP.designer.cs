@@ -345,7 +345,7 @@ namespace AgIO
                     }
                     else
                     {
-                        logUDPSentence.Append(DateTime.Now.ToString("ss.fff\t") + endPoint.ToString() + "\t" + " > " + byteData[3].ToString() + "\r\n");
+                        logUDPSentence.Append(DateTime.Now.ToString("ss.fff\t") + endPoint.ToString() + "\t" + " > " + (byteData.Length > 3 ? byteData[3].ToString() : "?") + "\r\n");
                     }
                 }
 

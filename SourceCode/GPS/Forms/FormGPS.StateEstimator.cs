@@ -43,6 +43,9 @@ namespace AgOpenGPS
         /// </summary>
         private double rawFixHeading;
 
+        // the pivot before the estimator may replace it (for the same reason)
+        private double fixPivotE, fixPivotN;
+
         /// <summary>The guidance takes the estimator's position on this fix.</summary>
         public bool KalmanPositionInUse { get; private set; }
 
@@ -54,11 +57,14 @@ namespace AgOpenGPS
         {
             KalmanPositionInUse = false;
             rawFixHeading = fixHeading;
+            fixPivotE = pivotAxlePos.easting;
+            fixPivotN = pivotAxlePos.northing;
             try
             {
                 StepEstimator();
                 if (!KalmanPositionOn || !estimator.Ready) return;
                 double e = estimator[CStateEstimator.E], n = estimator[CStateEstimator.N], h = estimator[CStateEstimator.H];
+                if (double.IsNaN(e + n + h) || double.IsInfinity(e + n + h)) return;   // (NaN passes every "too far" test below)
                 double de = e - pivotAxlePos.easting, dn = n - pivotAxlePos.northing;
                 double dh = Math.Abs(CStateEstimator.Wrap(h - fixHeading));
                 if (de * de + dn * dn > 0.3 * 0.3 || dh > glm.toRadians(3) || estimator.PositionInnovationCm > 10)

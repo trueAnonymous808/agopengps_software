@@ -149,11 +149,12 @@ namespace AgOpenGPS.Updater.Services
                 bool agOpenClosed = await CloseProcessAsync(AgOpenGPSProcessName);
                 bool agIOClosed = await CloseProcessAsync(AgIOProcessName);
 
-                if (!agOpenClosed && !agIOClosed)
+                // (a process not running counts as closed: false means one would not close)
+                if (!agOpenClosed || !agIOClosed)
                 {
-                    updaterMutex.ReleaseMutex();
-                    updaterMutex.Dispose();
-                    return (true, "No applications were running.");
+                    _updaterMutex = updaterMutex;
+                    updaterMutex = null;
+                    return (false, "AgOpenGPS or AgIO could not be closed: close it by hand before the files are replaced.");
                 }
 
                 // Keep mutex alive during update - will be released when UpdateService is disposed

@@ -149,7 +149,8 @@ namespace AgOpenGPS
                 patchList.Add(triangleList);
 
                 //Add Patch colour
-                if (!mf.tool.isMultiColoredSections)
+                // secColors only has 16 entries: zones (up to 64 patches) use the single colour
+                if (!mf.tool.isMultiColoredSections || !mf.tool.isSectionsNotZones || j >= mf.tool.secColors.Length)
                     triangleList.Add(new vec3(mf.sectionColorDay.R, mf.sectionColorDay.G, mf.sectionColorDay.B));
                 else
                     triangleList.Add(new vec3(mf.tool.secColors[j].R, mf.tool.secColors[j].G, mf.tool.secColors[j].B));

@@ -216,10 +216,29 @@ namespace AgOpenGPS
 
                         if (!TrySegmentIntersection(a0, a1, b0, b1, out vec2 intersection)) continue;
 
-                        // Remove the loop between the two segments and insert the intersection point once.
-                        working.RemoveRange(i + 1, j - i);
-                        working.Insert(i + 1, new vec3(intersection.easting, intersection.northing, 0));
-                        working[working.Count - 1] = new vec3(working[0]);
+                        // The crossing splits the ring in two: the loop X, P(i+1)..Pj and the rest of the ring.
+                        // Remove the smaller one so a boundary that overshoots its start keeps the field.
+                        var crossing = new vec3(intersection.easting, intersection.northing, 0);
+                        var loop = new List<vec3>(j - i + 1) { crossing };
+                        for (int k = i + 1; k <= j; k++) loop.Add(working[k]);
+
+                        var rest = new List<vec3>(working.Count - (j - i) + 1);
+                        for (int k = 0; k <= i; k++) rest.Add(working[k]);
+                        rest.Add(crossing);
+                        for (int k = j + 1; k < working.Count - 1; k++) rest.Add(working[k]);
+
+                        if (RingArea(loop) > RingArea(rest))
+                        {
+                            // the loop is the field: keep it, drop the rest
+                            loop.Add(crossing);
+                            working = loop;
+                        }
+                        else
+                        {
+                            working.RemoveRange(i + 1, j - i);
+                            working.Insert(i + 1, crossing);
+                            working[working.Count - 1] = new vec3(working[0]);
+                        }
 
                         removedAny = true;
                         changed = true;
@@ -270,6 +289,17 @@ namespace AgOpenGPS
             CalculateFenceLineHeadings();
 
             return true;
+        }
+
+        // Absolute shoelace area of an open point list treated as a closed ring.
+        private static double RingArea(List<vec3> ring)
+        {
+            double sum = 0;
+            for (int k = 0, m = ring.Count - 1; k < ring.Count; m = k++)
+            {
+                sum += (ring[m].easting + ring[k].easting) * (ring[m].northing - ring[k].northing);
+            }
+            return Math.Abs(sum * 0.5);
         }
 
         private static bool TrySegmentIntersection(vec2 a0, vec2 a1, vec2 b0, vec2 b1, out vec2 intersection)

@@ -68,10 +68,14 @@ namespace AgOpenGPS
         private async void btnSave_Click(object sender, EventArgs e)
         {
             if (mf.isJobStarted)
+            {
                 await mf.FileSaveEverythingBeforeClosingField();
+                // the save failed and the field is still open: do not open another over it
+                if (mf.isJobStarted) return;
+            }
 
-            //reset sim and world to kml position
-            CreateNewField();
+            //reset sim and world to kml position; stop if no new field was made
+            if (!CreateNewField()) return;
 
             //Load the outer boundary
             LoadKMLBoundary(fileName, true);
@@ -319,13 +323,13 @@ namespace AgOpenGPS
             mf.bnd.isOkToAddPoints = false;
         }
 
-        private void CreateNewField()
+        private bool CreateNewField()
         {
             //fill something in
             if (String.IsNullOrEmpty(tboxFieldName.Text.Trim()))
             {
                 Close();
-                return;
+                return false;
             }
 
             //append date time to name
@@ -333,7 +337,7 @@ namespace AgOpenGPS
             if (Directory.Exists(Path.Combine(RegistrySettings.fieldsDirectory, tboxFieldName.Text.Trim())))
             {
                 FormDialog.Show(gStr.gsChooseADifferentName, gStr.gsDirectoryExists, DialogSeverity.Error);
-                return;
+                return false;
             }
 
             mf.currentFieldDirectory = tboxFieldName.Text.Trim();
@@ -352,7 +356,7 @@ namespace AgOpenGPS
                 if ((!string.IsNullOrEmpty(directoryName)) && (Directory.Exists(directoryName)))
                 {
                     FormDialog.Show(gStr.gsChooseADifferentName, gStr.gsDirectoryExists, DialogSeverity.Error);
-                    return;
+                    return false;
                 }
                 else
                 {
@@ -366,7 +370,7 @@ namespace AgOpenGPS
                     if (!mf.isJobStarted)
                     {
                         FormDialog.Show(gStr.gsFieldNotOpen, gStr.gsCreateNewField, DialogSeverity.Error);
-                        return;
+                        return false;
                     }
                     string myFileName;
 
@@ -415,7 +419,10 @@ namespace AgOpenGPS
 
                 FormDialog.Show(gStr.gsError, ex.ToString(), DialogSeverity.Error);
                 mf.currentFieldDirectory = "";
+                return false;
             }
+
+            return true;
         }
     }
 }

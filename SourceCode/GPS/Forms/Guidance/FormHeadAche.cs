@@ -32,6 +32,10 @@ namespace AgOpenGPS
 
         private bool isLinesVisible = true;
 
+        // the headland as it was on open, put back on close unless a build or an explicit headland off saved a new one
+        private readonly List<vec3> hdBackup = new List<vec3>();
+        private bool isHeadlandSaved;
+
         public FormHeadAche(Form callingForm)
         {
             //get copy of the calling main form
@@ -53,6 +57,8 @@ namespace AgOpenGPS
             lblToolWidth.Text = "( " + mf.unitsFtM + " )      Tool: "
                 + ((mf.tool.width - mf.tool.overlap) * mf.m2FtOrM).ToString("N1") + mf.unitsFtM + " ";
 
+            hdBackup.Clear();
+            if (mf.bnd.bndList[0].hdLine != null) hdBackup.AddRange(mf.bnd.bndList[0].hdLine);
             mf.bnd.bndList[0].hdLine?.Clear();
 
             cboxIsSectionControlled.Checked = Properties.ToolSettings.Default.setHeadland_isSectionControlled;
@@ -83,6 +89,13 @@ namespace AgOpenGPS
         private void FormHeadLine_FormClosing(object sender, FormClosingEventArgs e)
         {
             mf.FileSaveHeadLines();
+
+            // left without building: keep the headland the field had
+            if (!isHeadlandSaved && mf.bnd.bndList.Count > 0 && mf.bnd.bndList[0].hdLine != null)
+            {
+                mf.bnd.bndList[0].hdLine.Clear();
+                mf.bnd.bndList[0].hdLine.AddRange(hdBackup);
+            }
 
             if (mf.hdl.tracksArr.Count > 0)
             {
@@ -850,6 +863,7 @@ namespace AgOpenGPS
                 }
             }
 
+            isHeadlandSaved = true;
             mf.FileSaveHeadland();
         }
 
@@ -861,6 +875,7 @@ namespace AgOpenGPS
         private void btnHeadlandOff_Click(object sender, EventArgs e)
         {
             mf.bnd.bndList[0].hdLine?.Clear();
+            isHeadlandSaved = true;
             mf.FileSaveHeadland();
             mf.bnd.isHeadlandOn = false;
             mf.vehicle.isHydLiftOn = false;

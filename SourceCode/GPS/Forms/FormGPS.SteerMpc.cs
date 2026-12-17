@@ -298,9 +298,13 @@ namespace AgOpenGPS
 
         // driving straight on: the angle the wheels needed for the heading change that really came is the offset
         // (a slope, a sensor zero a little off); learnt slowly, only while the steering is quiet
+        // (its own clock: the solve may fail after this, and the hybrid calls it from LQR and MPC on the same fix)
+        private double mpcBiasLastS = -1e9;
+
         private void LearnMpcBias(double t, double v, double wheelbase, double wheels)
         {
-            double dt = t - mpcLastS;
+            double dt = t - mpcBiasLastS;
+            if (double.IsNaN(rawFixHeading) || double.IsNaN(wheels)) { mpcLastHeading = double.NaN; return; }
             if (!double.IsNaN(mpcLastHeading) && dt > 0.04 && dt < 0.5 && v > 1 && Math.Abs(wheels) < 4
                 && steerModuleConnectedCounter <= 30)
             {
@@ -315,6 +319,7 @@ namespace AgOpenGPS
                 }
             }
             mpcLastHeading = rawFixHeading;
+            mpcBiasLastS = t;
         }
 
         // ---- on the angle sent ----
@@ -331,8 +336,9 @@ namespace AgOpenGPS
                 steerSmoother.Reset();
                 return deg;
             }
-            // never faster than the wheels turn (measured; 25 degrees a second until it is), whatever steers
-            return steerSmoother.Apply(secondsSinceStart, deg, SteerTurnRateDegS, SteerSmoothOn);
+            // never faster than the wheels turn (measured; 25 degrees a second until it is), whatever steers;
+            // switched off it is the old steering: the angle goes as it is
+            return steerSmoother.Apply(secondsSinceStart, deg, SteerSmoothOn ? SteerTurnRateDegS : double.NaN, SteerSmoothOn);
         }
 
         // ---- the handover between the steerings ----

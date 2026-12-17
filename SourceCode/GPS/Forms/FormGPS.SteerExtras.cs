@@ -603,7 +603,7 @@ namespace AgOpenGPS
                 return;
             }
             int kp = Math.Max(1, Math.Min(255, CSpeedGain.Kp(vs.setAS_Kp, vs.setAS_KpFast, avgSpeed)));
-            if (kp == lastSentKp || secondsSinceStart - lastKpSendS < 1) return;
+            if (!CSpeedGain.WorthSending(kp, lastSentKp, vs.setAS_Kp, vs.setAS_KpFast) || secondsSinceStart - lastKpSendS < 2) return;
             p_252.pgn[p_252.gainProportional] = (byte)kp;
             SendPgnToLoop(p_252.pgn);
             lastSentKp = kp;

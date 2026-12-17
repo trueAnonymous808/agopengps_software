@@ -380,6 +380,13 @@ namespace AgOpenGPS.Forms.Profiles
             buttonLoad.Enabled = vehicleChanged || toolChanged;
         }
 
+        // The steer forms hold bars of the old profile: close them (they save into it) before it is switched
+        private void CloseSteerForms()
+        {
+            foreach (var f in Application.OpenForms.Cast<Form>().Where(x => x is FormSteer || x is FormSteerWiz).ToList())
+                f.Close();
+        }
+
         private void buttonLoad_Click(object sender, EventArgs e)
         {
             if (_formGPS.isJobStarted)
@@ -391,6 +398,11 @@ namespace AgOpenGPS.Forms.Profiles
             bool vehicleChanged = _selectedVehicle != null && _selectedVehicle != RegistrySettings.vehicleProfileName;
             bool toolChanged = _selectedTool != null && _selectedTool != RegistrySettings.toolProfileName;
 
+            if (vehicleChanged || toolChanged) CloseSteerForms();
+
+            string oldVehicle = RegistrySettings.vehicleProfileName;
+            string oldTool = RegistrySettings.toolProfileName;
+
             // Save current profiles before switching so unsaved changes are not lost
             if (vehicleChanged) VehicleSettings.Default.Save();
             if (toolChanged) ToolSettings.Default.Save();
@@ -400,6 +412,8 @@ namespace AgOpenGPS.Forms.Profiles
                 var result = VehicleSettings.Default.Load(_selectedVehicle);
                 if (result != LoadResult.Ok)
                 {
+                    // Put the active profile back, a half loaded one must not be saved over it
+                    VehicleSettings.Default.Load(oldVehicle);
                     Log.EventWriter($"Error loading vehicle {_selectedVehicle}.xml ({result})");
                     FormDialog.Show(gStr.gsError,
                         gStr.gsErrorLoadingVehicle + " '" + _selectedVehicle + ".xml' " + Environment.NewLine + gStr.gsFileResult + ": " + result + Environment.NewLine,
@@ -415,14 +429,21 @@ namespace AgOpenGPS.Forms.Profiles
                 var result = ToolSettings.Default.Load(_selectedTool);
                 if (result != LoadResult.Ok)
                 {
+                    // Put the active profile back, a half loaded one must not be saved over it
+                    ToolSettings.Default.Load(oldTool);
                     Log.EventWriter($"Error loading tool {_selectedTool}.xml ({result})");
                     FormDialog.Show(gStr.gsError,
                         gStr.gsErrorLoadingTool + " '" + _selectedTool + ".xml' " + Environment.NewLine + gStr.gsFileResult + ": " + result + Environment.NewLine,
                         DialogSeverity.Error);
-                    return;
+                    // The vehicle may already be switched: rebuild the runtime objects below in that case
+                    if (!vehicleChanged) return;
+                    toolChanged = false;
                 }
-                RegistrySettings.Save(RegKeys.toolProfileName, _selectedTool);
-                Log.EventWriter($"Tool loaded: {_selectedTool}");
+                else
+                {
+                    RegistrySettings.Save(RegKeys.toolProfileName, _selectedTool);
+                    Log.EventWriter($"Tool loaded: {_selectedTool}");
+                }
             }
 
             if (vehicleChanged || toolChanged)
@@ -491,6 +512,7 @@ namespace AgOpenGPS.Forms.Profiles
                 gStr.gsCreateDefaultVehicleConfirm + Environment.NewLine + Environment.NewLine + AgLibrary.Localization.UiTranslator.TrText("This will create and load the new profile."),
                 DialogSeverity.Info);
             if (result != DialogResult.OK) return;
+            CloseSteerForms();
 
             string defaultName = "Default";
             string path = Path.Combine(RegistrySettings.vehiclesDirectory, defaultName + ".xml");
@@ -536,6 +558,7 @@ namespace AgOpenGPS.Forms.Profiles
                 gStr.gsCreateDefaultToolConfirm + Environment.NewLine + Environment.NewLine + AgLibrary.Localization.UiTranslator.TrText("This will create and load the new profile."),
                 DialogSeverity.Info);
             if (result != DialogResult.OK) return;
+            CloseSteerForms();
 
             string defaultName = "Default";
             string path = Path.Combine(RegistrySettings.toolsDirectory, defaultName + ".xml");

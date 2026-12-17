@@ -163,6 +163,10 @@ namespace AgOpenGPS
                 double sigma = Rad(0.4) + Math.Abs(m.YawRateRadS) * 0.05;
                 UpdateVector(h, m.YawRateRadS - v * tanD / L, sigma * sigma);
             }
+
+            // a measurement gone wrong (NaN, infinity) must never reach the guidance: start again
+            for (int i = 0; i < Count; i++)
+                if (double.IsNaN(x[i]) || double.IsInfinity(x[i])) { Reset(); return; }
         }
 
         private void Start(Inputs m)

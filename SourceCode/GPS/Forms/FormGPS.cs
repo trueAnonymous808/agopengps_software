@@ -1358,6 +1358,9 @@ namespace AgOpenGPS
 
             sbGrid.Clear();
 
+            // the field is saved by now (Easy Drive skips saves): no patches into the next field
+            patchSaveList.Clear();
+
             //reset field offsets
             if (!isKeepOffsetsOn)
             {
@@ -1658,6 +1661,7 @@ namespace AgOpenGPS
             p_252.pgn[p_252.minPWM] = unchecked((byte)Properties.VehicleSettings.Default.setAS_minSteerPWM);
 
             SendPgnToLoop(p_252.pgn);
+            SendSpeedKpAgain();   // the plain Kp just went: the speed dependent one follows
 
             //steer config
             p_251.pgn[p_251.set0] = Properties.VehicleSettings.Default.setArdSteer_setting0;

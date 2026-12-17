@@ -1037,8 +1037,9 @@ namespace AgOpenGPS
 
                 // delay on dead zone. (Smaller the faster: how far a held angle error carries the tractor sideways
                 // grows with the square of the speed - the dead zone as set holds up to 10 km/h.)
+                // Part of calm steering: switched off, the dead zone is the one set at every speed.
                 if (p_254.pgn[p_254.status] == 1 && !isReverse
-                    && Math.Abs(aimSteerAngle - mc.actualSteerAngleDegrees*100) < vehicle.deadZoneHeading * CVehicleDeadZone.SpeedFactor(avgSpeed))
+                    && Math.Abs(aimSteerAngle - mc.actualSteerAngleDegrees*100) < vehicle.deadZoneHeading * (SteerSmoothOn ? CVehicleDeadZone.SpeedFactor(avgSpeed) : 1))
                 {
                     if (vehicle.deadZoneDelayCounter > vehicle.deadZoneDelay)
                     {

@@ -521,7 +521,7 @@ namespace AgOpenGPS
 
             }
 
-            p_239.pgn[p_239.speed] = unchecked((byte)(avgSpeed * 10));
+            p_239.pgn[p_239.speed] = (byte)Math.Min(255, Math.Max(0, Math.Round(avgSpeed * 10)));
             p_239.pgn[p_239.tram] = unchecked((byte)tram.controlByte);
         }
 
@@ -775,6 +775,7 @@ namespace AgOpenGPS
                     {
                         if ((section[i + 8].sectionBtnState != btnStates.Auto) && ((mc.ss[mc.swAutoGr1] & (1 << i)) == (1 << i)) && (tool.numOfSections > i + 8) && (mc.ss[mc.swNumSections] > i + 8))
                         {
+                            section[i + 8].sectionBtnState = btnStates.Off;
                             PerformSectionClick(i + 8);
                         }
                     }
@@ -825,6 +826,7 @@ namespace AgOpenGPS
                     {
                         if ((section[i + 8].sectionBtnState != btnStates.Off) && ((mc.ss[mc.swOffGr1] & (1 << i)) == (1 << i)) && (tool.numOfSections > i + 8)) // !check mc.ss[tool.numOfSections] => to be on the save side by switching eveything off
                         {
+                            section[i + 8].sectionBtnState = btnStates.On;
                             PerformSectionClick(i + 8);
                         }
                     }

@@ -566,6 +566,9 @@ namespace AgIO
 
         private void TenSecondLoop()
         {
+            // the event log to the file now and then: a crash, a kill by the updater or a power cut keeps it
+            Log.FileSaveSystemEvents();
+
             if (focusSkipCounter != 0 && WindowState == FormWindowState.Minimized)
             {
                 focusSkipCounter = 0;

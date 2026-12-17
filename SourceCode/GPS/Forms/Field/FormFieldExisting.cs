@@ -297,7 +297,11 @@ namespace AgOpenGPS
             }
 
             if (mf.isJobStarted)
+            {
                 await mf.FileSaveEverythingBeforeClosingField();
+                // the save failed and the field is still open: do not create another over it
+                if (mf.isJobStarted) return;
+            }
 
             //get the directory and make sure it exists, create if not
             string directoryName = Path.Combine(RegistrySettings.fieldsDirectory, tboxFieldName.Text.Trim());

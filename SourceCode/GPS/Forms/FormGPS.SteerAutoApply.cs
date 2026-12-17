@@ -71,6 +71,7 @@ namespace AgOpenGPS
             ForgetMotorLimits();
             steerDynamics.Reset();   // another tractor, another steering gear
             estimator.Reset();       // and another steer angle sensor and IMU to learn
+            mpcBiasDeg = 0;          // and another offset
             rollTune.Reset();        // and another antenna and IMU
             steerAutoLastApplyS = secondsSinceStart;   // a minute of the new vehicle's data before any change
             SteerAutoLog.Insert(0, DateTime.Now.ToString("HH:mm") + "  " + TrA("Vehicle") + ": " + profile);
@@ -306,6 +307,7 @@ namespace AgOpenGPS
             p_252.pgn[p_252.highPWM] = vs.setAS_highSteerPWM;
             p_252.pgn[p_252.lowPWM] = vs.setAS_lowSteerPWM;
             SendPgnToLoop(p_252.pgn);
+            SendSpeedKpAgain();
         }
 
         /// <summary>Every few seconds while fully automatic: applies the first suggestion that is ready and within limits.</summary>
@@ -326,6 +328,9 @@ namespace AgOpenGPS
             if (timerSim.Enabled) { SteerAutoStatus = TrA("Paused in the simulator"); return; }
             // on the road (route autosteer) nothing changes: the data still comes, the changes wait for the field
             if (routeSteerActive) { SteerAutoStatus = TrA("Paused while route autosteer steers"); return; }
+            // no value changes in a U-turn (a sensor zero or Kp moving under a full lock) nor while RTK is lost
+            // (what was measured then is the GPS, not the steering): it waits for the next line
+            if (yt.isYouTurnTriggered || gpsGuard.Now == CGpsGuard.State.Degraded) { SteerAutoStatus = TrA("Learning..."); return; }
             // a change on trial is decided before any other comes
             if (CheckChangeOnTrial()) return;
             if (secondsSinceStart - steerAutoLastApplyS < CSteerAutoGuard.CooldownS) { SteerAutoStatus = TrA("Learning..."); return; }

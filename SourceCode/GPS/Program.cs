@@ -41,6 +41,13 @@ namespace AgOpenGPS
         {
             try { Log.EventWriter("UNHANDLED EXCEPTION (" + where + "): " + (ex?.ToString() ?? "unknown")); }
             catch (Exception) { /* logging must never throw from here */ }
+            // to the file at once: a background-thread error ends the process right after this (the UI thread's
+            // errors go on running and are saved with the minute's log save; one every fix would write every fix)
+            if (!showDialog)
+            {
+                try { Log.FileSaveSystemEvents(); }
+                catch (Exception) { }
+            }
 
             // A repeating error (every GPS fix) must not stack up modal dialogs: at most one a minute
             if (!showDialog || (DateTime.UtcNow - lastErrorDialogUtc).TotalSeconds < 60) return;

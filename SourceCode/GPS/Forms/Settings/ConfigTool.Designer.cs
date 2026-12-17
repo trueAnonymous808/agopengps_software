@@ -824,7 +824,7 @@ namespace AgOpenGPS
             }
 
             //no multi color zones
-            if (mf.tool.isSectionsNotZones)
+            if (!mf.tool.isSectionsNotZones)
                 Properties.ToolSettings.Default.setColor_isMultiColorSections = mf.tool.isMultiColoredSections = false;
 
             Properties.ToolSettings.Default.Save();

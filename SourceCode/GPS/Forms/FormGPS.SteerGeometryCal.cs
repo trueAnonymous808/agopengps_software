@@ -27,9 +27,11 @@ namespace AgOpenGPS
         {
             // while its window is open, or all the time for fully automatic tuning
             if (!isSteerGeometryCalOn && !SteerAutoOn) return;
-            // an RTK fix (4) is needed for a heading change per metre that means something; the simulator is exact
-            bool goodFix = pn.fixQuality == 4 || timerSim.Enabled;
-            steerGeometryCal.AddFix(secondsSinceStart, pivotAxlePos.easting, pivotAxlePos.northing, rawFixHeading,
+            // an RTK fix (4) with fresh corrections is needed for a heading change per metre that means something - not a
+            // bridged position (dead reckoning from the steer angle itself); the simulator is exact. The raw pivot: the
+            // estimator's is made partly from the steer angle.
+            bool goodFix = (pn.fixQuality == 4 && pn.age <= CGpsGuard.OldCorrectionS && !rtkBridge.Active) || timerSim.Enabled;
+            steerGeometryCal.AddFix(secondsSinceStart, fixPivotE, fixPivotN, rawFixHeading,
                 mc.actualSteerAngleDegrees, avgSpeed, isReverse, goodFix, vehicle.VehicleConfig.Wheelbase);
         }
     }

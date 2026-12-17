@@ -276,6 +276,8 @@ namespace AgIO
                     Properties.Settings.Default.etIP_SubnetOne.ToString() + "." +
                     Properties.Settings.Default.etIP_SubnetTwo.ToString() + "." +
                     Properties.Settings.Default.etIP_SubnetThree.ToString() + ".255"), 8888);
+                // the corrections go to the new subnet too (else no RTK until NTRIP is started again)
+                mf.SetNtripEndpoint(Properties.Settings.Default.setNTRIP_sendToUDPPort);
 
                 lblNetworkHelp.Text =
                     Properties.Settings.Default.etIP_SubnetOne.ToString() + " . " +

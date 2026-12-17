@@ -24,6 +24,9 @@ namespace AgOpenGPS
         private bool isA = true;
         private int start = 99999, end = 99999;
         private int bndSelect = 0;
+
+        // no headland existed on open: the fence copy shown is only kept if the user changed it
+        private bool hdWasEmptyOnLoad;
         TrackMode mode = TrackMode.None;
         public List<vec3> sliceArr = new List<vec3>();
         public List<vec3> backupList = new List<vec3>();
@@ -60,7 +63,9 @@ namespace AgOpenGPS
 
             btnClipLine.Enabled = false;
 
-            if (mf.bnd.bndList[0].hdLine.Count == 0)
+            hdWasEmptyOnLoad = mf.bnd.bndList[0].hdLine.Count == 0;
+
+            if (hdWasEmptyOnLoad)
             {
                 mf.bnd.bndList[0].hdLine?.Clear();
 
@@ -140,6 +145,12 @@ namespace AgOpenGPS
 
         private void FormHeadLine_FormClosing(object sender, FormClosingEventArgs e)
         {
+            // no headland before and nothing built: drop the fence copy shown in the form
+            if (hdWasEmptyOnLoad && mf.bnd.bndList.Count > 0 && IsHeadlandSameAsFence())
+            {
+                mf.bnd.bndList[0].hdLine.Clear();
+            }
+
             if (sliceArr.Count > 0)
             {
                 mf.hdl.idx = 0;
@@ -590,8 +601,28 @@ namespace AgOpenGPS
             if (nudSetDistance.Value == 0) btnBndLoop.Enabled = false; else btnBndLoop.Enabled = true;
         }
 
+        // true when the headland is still the untouched copy of the fence line
+        private bool IsHeadlandSameAsFence()
+        {
+            var hd = mf.bnd.bndList[0].hdLine;
+            var fence = mf.bnd.bndList[0].fenceLine;
+            if (hd.Count != fence.Count) return false;
+            for (int i = 0; i < hd.Count; i++)
+            {
+                if (hd[i].easting != fence[i].easting || hd[i].northing != fence[i].northing) return false;
+            }
+            return true;
+        }
+
         private void btnExit_Click(object sender, EventArgs e)
         {
+            // just looked at it: do not turn the fence into a headland (FormClosing clears it)
+            if (hdWasEmptyOnLoad && IsHeadlandSameAsFence())
+            {
+                Close();
+                return;
+            }
+
             vec3[] hdArr;
 
             if (mf.bnd.bndList[0].hdLine.Count > 0)
@@ -844,7 +875,7 @@ namespace AgOpenGPS
             }
 
             //overlaps start finish
-            if ((Math.Abs(startBnd - endBnd)) > (mf.bnd.bndList[bndSelect].fenceLine.Count * 0.5))
+            if ((Math.Abs(startBnd - endBnd)) > (mf.bnd.bndList[0].hdLine.Count * 0.5))
             {
                 if (startBnd < endBnd)
                 {

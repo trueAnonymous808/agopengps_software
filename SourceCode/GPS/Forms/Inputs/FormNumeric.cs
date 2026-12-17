@@ -129,7 +129,13 @@ namespace AgOpenGPS
                 if (tboxNumber.Text == "") return;
 
                 //culture invariant parse to double
-                double tryNumber = double.Parse(tboxNumber.Text, CultureInfo.CurrentCulture);
+                double tryNumber;
+                if (!double.TryParse(tboxNumber.Text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out tryNumber))
+                {
+                    //not a number (for example just a minus sign)
+                    tboxNumber.Text = gStr.gsError;
+                    return;
+                }
 
                 //test if above or below min/max
                 if (tryNumber < min)

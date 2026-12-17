@@ -270,6 +270,13 @@ namespace AgOpenGPS
             }
         }
 
+        // Append a snapshot of patches taken earlier (field close, background thread).
+        public void FileSaveSections(List<List<vec3>> patches)
+        {
+            if (patches.Count > 0)
+                SectionsFiles.Append(GetFieldDir(true), patches);
+        }
+
         // Create empty Sections.txt.
         public void FileCreateSections()
         {

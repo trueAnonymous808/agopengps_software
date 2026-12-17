@@ -59,6 +59,9 @@ namespace AgIO
         {
             try { Log.EventWriter("UNHANDLED EXCEPTION (" + where + "): " + (ex?.ToString() ?? "unknown")); }
             catch (Exception) { /* logging must never throw from here */ }
+            // to the file at once: a background-thread error ends the process right after this
+            try { Log.FileSaveSystemEvents(); }
+            catch (Exception) { }
         }
 
         // If the application needs to be restarted, it should be done via this method.

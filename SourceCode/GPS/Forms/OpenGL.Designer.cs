@@ -147,9 +147,9 @@ namespace AgOpenGPS
                             //for every new chunk of patch
                             foreach (var triList in triStrip[j].patchList)
                             {
-                                //check for even
+                                //check for even (a broken patch: only this one is left out, not the rest of the section's)
                                 if (triList.Count % 2 == 0)
-                                    break;
+                                    continue;
 
                                 isDraw = false;
                                 int count2 = triList.Count;

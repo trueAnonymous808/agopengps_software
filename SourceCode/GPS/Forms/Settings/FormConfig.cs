@@ -347,10 +347,6 @@ namespace AgOpenGPS
             nudTurnDistanceFromBoundary.Minimum = Math.Round(nudTurnDistanceFromBoundary.Minimum * 3.28M);
             nudTurnDistanceFromBoundary.Maximum = Math.Round(nudTurnDistanceFromBoundary.Maximum * 3.28M);
 
-            nudOffset.Maximum = Math.Round(nudOffset.Maximum / 2.54M);
-            nudOffset.Minimum = Math.Round(nudOffset.Minimum / 2.54M);
-            nudOverlap.Maximum = Math.Round(nudOverlap.Maximum / 2.54M);
-            nudOverlap.Minimum = Math.Round(nudOverlap.Minimum / 2.54M);
 
             nudTrailingToolToPivotLength.Maximum = Math.Round(nudTrailingToolToPivotLength.Maximum / 2.54M);
             nudTrailingToolToPivotLength.Minimum = Math.Round(nudTrailingToolToPivotLength.Minimum / 2.54M);

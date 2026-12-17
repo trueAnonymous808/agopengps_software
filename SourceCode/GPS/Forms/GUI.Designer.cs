@@ -783,6 +783,7 @@ namespace AgOpenGPS
 
             //load uturn properties
             yt = new CYouTurn(this);
+            yt.toolInset = yt.ComputeToolInset();   // the new yt starts at 0: the turn lines were built with the real inset
 
             lblNumCu.Visible = false;
             lblNumCu.Text = "";

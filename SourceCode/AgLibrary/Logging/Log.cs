@@ -12,10 +12,14 @@ namespace AgLibrary.Logging
 
         public static void EventWriter(string message)
         {
-            sbEvents.Append(DateTime.Now.ToString("T", CultureInfo.InvariantCulture));
-            sbEvents.Append("-> ");
-            sbEvents.Append(message);
-            sbEvents.Append("\r");
+            // (background threads write too: one line at a time, never in the middle of a save)
+            lock (sbEvents)
+            {
+                sbEvents.Append(DateTime.Now.ToString("T", CultureInfo.InvariantCulture));
+                sbEvents.Append("-> ");
+                sbEvents.Append(message);
+                sbEvents.Append("\r");
+            }
         }
 
         /// <summary>
@@ -23,35 +27,42 @@ namespace AgLibrary.Logging
         /// </summary>
         public static void ErrorWriter(string source, string component, string result, Exception ex = null)
         {
-            sbEvents.Append(DateTime.Now.ToString("T", CultureInfo.InvariantCulture));
-            sbEvents.Append("-> ");
-            sbEvents.Append($"Error in {source} - {component}: {result}");
-            if (ex != null)
+            lock (sbEvents)
             {
-                sbEvents.Append(" | Exception: ");
-                sbEvents.Append(ex.Message);
+                sbEvents.Append(DateTime.Now.ToString("T", CultureInfo.InvariantCulture));
+                sbEvents.Append("-> ");
+                sbEvents.Append($"Error in {source} - {component}: {result}");
+                if (ex != null)
+                {
+                    sbEvents.Append(" | Exception: ");
+                    sbEvents.Append(ex.Message);
+                }
+                sbEvents.Append("\r");
             }
-            sbEvents.Append("\r");
         }
 
         public static void FileSaveSystemEvents()
         {
             if (logsDirectory != "")
             {
+                // what is there now goes to the file; what comes meanwhile waits for the next save
+                string text;
+                lock (sbEvents)
+                {
+                    text = sbEvents.ToString();
+                    sbEvents.Clear();
+                }
+                if (text.Length == 0) return;
                 try
                 {
                     using (StreamWriter writer = new StreamWriter(logsDirectory, true))
                     {
-                        writer.Write(sbEvents);
+                        writer.Write(text);
                     }
                 }
                 catch
                 {
                     // suppressing an edge-case error for eg if someone has onedrive client locking the file
-                }
-                finally
-                {
-                    sbEvents.Clear();
                 }
             }
         }

@@ -434,24 +434,6 @@ namespace AgOpenGPS.Updater.Forms
             try
             {
 
-                // Step 1: Close applications
-                SetStatus("Closing AgOpenGPS and AgIO...", true);
-                progressBar1.Value = 10;
-
-                var (closed, closeMsg) = await _updateService.CloseApplicationsAsync();
-                if (!closed)
-                {
-                    // Non-fatal warning, continue
-                    SetStatus($"Warning: {closeMsg}");
-                }
-
-                // Wait for applications to close
-                await System.Threading.Tasks.Task.Delay(2000);
-                SetStatus("Applications closed", true, 20);
-
-                // Check for cancellation
-                token.ThrowIfCancellationRequested();
-
                 string downloadPath;
 
                 if (currentSource == _updateSource.Web)
@@ -518,6 +500,24 @@ namespace AgOpenGPS.Updater.Forms
 
                     SetStatus("Installing...", true, 85);
                 }
+
+                // Close the applications only now: the update is downloaded and checked, a failed download leaves them running
+                SetStatus("Closing AgOpenGPS and AgIO...", true);
+                progressBar1.Value = 82;
+
+                var (closed, closeMsg) = await _updateService.CloseApplicationsAsync();
+                if (!closed)
+                {
+                    // Non-fatal warning, continue
+                    SetStatus($"Warning: {closeMsg}");
+                }
+
+                // Wait for applications to close
+                await System.Threading.Tasks.Task.Delay(2000);
+                SetStatus("Applications closed", true, 84);
+
+                // Check for cancellation
+                token.ThrowIfCancellationRequested();
 
                 // Install update with progress
                 var installProgress = new Progress<UpdateService.InstallProgress>(progressInfo =>

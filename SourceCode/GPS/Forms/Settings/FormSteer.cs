@@ -147,8 +147,8 @@ namespace AgOpenGPS
             hsbarWasOffset.ValueChanged -= hsbarSteerAngleSensorZero_ValueChanged;
             hsbarCountsPerDegree.ValueChanged -= hsbarCountsPerDegree_ValueChanged;
 
-            hsbarWasOffset.Value = Properties.VehicleSettings.Default.setAS_wasOffset;
-            hsbarCountsPerDegree.Value = Properties.VehicleSettings.Default.setAS_countsPerDegree;
+            hsbarWasOffset.Value = Clamp(hsbarWasOffset, Properties.VehicleSettings.Default.setAS_wasOffset);
+            hsbarCountsPerDegree.Value = Clamp(hsbarCountsPerDegree, Properties.VehicleSettings.Default.setAS_countsPerDegree);
 
             lblCountsPerDegree.Text = hsbarCountsPerDegree.Value.ToString();
             lblSteerAngleSensorZero.Text = (hsbarWasOffset.Value / (double)(hsbarCountsPerDegree.Value)).ToString("N2");
@@ -157,7 +157,7 @@ namespace AgOpenGPS
             hsbarCountsPerDegree.ValueChanged += hsbarCountsPerDegree_ValueChanged;
 
             hsbarAckerman.ValueChanged -= hsbarAckerman_ValueChanged;
-            hsbarAckerman.Value = Properties.VehicleSettings.Default.setAS_ackerman;
+            hsbarAckerman.Value = Clamp(hsbarAckerman, Properties.VehicleSettings.Default.setAS_ackerman);
             lblAckerman.Text = hsbarAckerman.Value.ToString();
             hsbarAckerman.ValueChanged += hsbarAckerman_ValueChanged;
 
@@ -165,10 +165,10 @@ namespace AgOpenGPS
             hsbarMinPWM.ValueChanged -= hsbarMinPWM_ValueChanged;
             hsbarProportionalGain.ValueChanged -= hsbarProportionalGain_ValueChanged;
 
-            hsbarMinPWM.Value = Properties.VehicleSettings.Default.setAS_minSteerPWM;
+            hsbarMinPWM.Value = Clamp(hsbarMinPWM, Properties.VehicleSettings.Default.setAS_minSteerPWM);
             lblMinPWM.Text = hsbarMinPWM.Value.ToString();
 
-            hsbarProportionalGain.Value = Properties.VehicleSettings.Default.setAS_Kp;
+            hsbarProportionalGain.Value = Clamp(hsbarProportionalGain, Properties.VehicleSettings.Default.setAS_Kp);
             lblProportionalGain.Text = hsbarProportionalGain.Value.ToString();
 
             hsbarMinPWM.ValueChanged += hsbarMinPWM_ValueChanged;
@@ -181,47 +181,47 @@ namespace AgOpenGPS
             //hsbarLowSteerPWM.Value = Properties.VehicleSettings.Default.setAS_lowSteerPWM;
             //lblLowSteerPWM.Text = hsbarLowSteerPWM.Value.ToString();
 
-            hsbarHighSteerPWM.Value = Properties.VehicleSettings.Default.setAS_highSteerPWM;
+            hsbarHighSteerPWM.Value = Clamp(hsbarHighSteerPWM, Properties.VehicleSettings.Default.setAS_highSteerPWM);
             lblHighSteerPWM.Text = hsbarHighSteerPWM.Value.ToString();
 
             //hsbarLowSteerPWM.ValueChanged += hsbarLowSteerPWM_ValueChanged;
             hsbarHighSteerPWM.ValueChanged += hsbarHighSteerPWM_ValueChanged;
 
-            hsbarMaxSteerAngle.Value = (Int16)Properties.VehicleSettings.Default.setVehicle_maxSteerAngle;
+            hsbarMaxSteerAngle.Value = Clamp(hsbarMaxSteerAngle, (Int16)Properties.VehicleSettings.Default.setVehicle_maxSteerAngle);
             lblMaxSteerAngle.Text = hsbarMaxSteerAngle.Value.ToString();
 
             mf.vehicle.stanleyDistanceErrorGain = Properties.ToolSettings.Default.stanleyDistanceErrorGain;
-            hsbarStanleyGain.Value = SteerBar.ToBar(mf.vehicle.stanleyDistanceErrorGain, 10);
+            hsbarStanleyGain.Value = Clamp(hsbarStanleyGain, SteerBar.ToBar(mf.vehicle.stanleyDistanceErrorGain, 10));
             lblStanleyGain.Text = mf.vehicle.stanleyDistanceErrorGain.ToString();
 
             mf.vehicle.stanleyHeadingErrorGain = Properties.ToolSettings.Default.stanleyHeadingErrorGain;
-            hsbarHeadingErrorGain.Value = SteerBar.ToBar(mf.vehicle.stanleyHeadingErrorGain, 10);
+            hsbarHeadingErrorGain.Value = Clamp(hsbarHeadingErrorGain, SteerBar.ToBar(mf.vehicle.stanleyHeadingErrorGain, 10));
             lblHeadingErrorGain.Text = mf.vehicle.stanleyHeadingErrorGain.ToString();
 
             mf.vehicle.stanleyIntegralGainAB = Properties.ToolSettings.Default.stanleyIntegralGainAB;
-            hsbarIntegral.Value = SteerBar.ToBar(Properties.ToolSettings.Default.stanleyIntegralGainAB, 100);
+            hsbarIntegral.Value = Clamp(hsbarIntegral, SteerBar.ToBar(Properties.ToolSettings.Default.stanleyIntegralGainAB, 100));
             lblIntegralPercent.Text = hsbarIntegral.Value.ToString();
 
             mf.vehicle.purePursuitIntegralGain = Properties.ToolSettings.Default.purePursuitIntegralGainAB;
-            hsbarIntegralPurePursuit.Value = SteerBar.ToBar(Properties.ToolSettings.Default.purePursuitIntegralGainAB, 100);
+            hsbarIntegralPurePursuit.Value = Clamp(hsbarIntegralPurePursuit, SteerBar.ToBar(Properties.ToolSettings.Default.purePursuitIntegralGainAB, 100));
             lblPureIntegral.Text = hsbarIntegralPurePursuit.Value.ToString();
 
             mf.gyd.sideHillCompFactor = Properties.VehicleSettings.Default.setAS_sideHillComp;
-            hsbarSideHillComp.Value = SteerBar.ToBar(Properties.VehicleSettings.Default.setAS_sideHillComp, 100);
+            hsbarSideHillComp.Value = Clamp(hsbarSideHillComp, SteerBar.ToBar(Properties.VehicleSettings.Default.setAS_sideHillComp, 100));
 
             mf.vehicle.goalPointLookAheadHold = Properties.ToolSettings.Default.setVehicle_goalPointLookAheadHold;
-            hsbarHoldLookAhead.Value = SteerBar.ToBar(mf.vehicle.goalPointLookAheadHold, 10);
+            hsbarHoldLookAhead.Value = Clamp(hsbarHoldLookAhead, SteerBar.ToBar(mf.vehicle.goalPointLookAheadHold, 10));
             lblHoldLookAhead.Text = mf.vehicle.goalPointLookAheadHold.ToString();
 
-            hsbarLookAheadMult.Value = SteerBar.ToBar(Properties.ToolSettings.Default.setVehicle_goalPointLookAheadMult, 10);
+            hsbarLookAheadMult.Value = Clamp(hsbarLookAheadMult, SteerBar.ToBar(Properties.ToolSettings.Default.setVehicle_goalPointLookAheadMult, 10));
             lblLookAheadMult.Text = mf.vehicle.goalPointLookAheadMult.ToString();
 
-            hsbarAcquireFactor.Value = SteerBar.ToBar(Properties.ToolSettings.Default.setVehicle_goalPointAcquireFactor, 100);
+            hsbarAcquireFactor.Value = Clamp(hsbarAcquireFactor, SteerBar.ToBar(Properties.ToolSettings.Default.setVehicle_goalPointAcquireFactor, 100));
             lblAcquireFactor.Text = mf.vehicle.goalPointAcquireFactor.ToString();
 
             lblAcquirePP.Text = (mf.vehicle.goalPointLookAheadHold * mf.vehicle.goalPointAcquireFactor).ToString("N1");
 
-            hsbarUTurnCompensation.Value = SteerBar.ToBar(Properties.ToolSettings.Default.setAS_uTurnCompensation, 10);
+            hsbarUTurnCompensation.Value = Clamp(hsbarUTurnCompensation, SteerBar.ToBar(Properties.ToolSettings.Default.setAS_uTurnCompensation, 10));
             lblUTurnCompensation.Text = (hsbarUTurnCompensation.Value - 10).ToString();
 
             //make sure free drive is off
@@ -269,7 +269,7 @@ namespace AgOpenGPS
             else cboxEncoder.Checked = true;
 
             nudMaxCounts.Value = (decimal)Properties.VehicleSettings.Default.setArdSteer_maxPulseCounts;
-            hsbarSensor.Value = (int)Properties.VehicleSettings.Default.setArdSteer_maxPulseCounts;
+            hsbarSensor.Value = Clamp(hsbarSensor, (int)Properties.VehicleSettings.Default.setArdSteer_maxPulseCounts);
             lblhsbarSensor.Text = ((int)((double)hsbarSensor.Value * 0.3921568627)).ToString() + "%";
 
             sett = Properties.VehicleSettings.Default.setArdSteer_setting1;
