@@ -145,7 +145,7 @@ namespace AgOpenGPS
 
         private async Task BuildCurveCurrentListAsync(vec3 pivot)
         {
-            double minDistA = 1000000, minDistB;
+            double minDistA = double.MaxValue, minDistB;
 
             //move the ABLine over based on the overlap amount set in vehicle
             double widthMinusOverlap = mf.tool.SwathWidth;
@@ -182,7 +182,10 @@ namespace AgOpenGPS
                         }
                     }
 
-                    minDistA = minDistB = 1000000;
+                    // no limit on the distance (further than 1 km left the indexes of the last track), and both start on
+                    // this one
+                    minDistA = minDistB = double.MaxValue;
+                    rA = rB = cc;
 
                     dd = cc + 7; if (dd > refCount - 1) dd = refCount;
                     cc -= 7; if (cc < 0) cc = 0;
@@ -209,6 +212,7 @@ namespace AgOpenGPS
                     }
 
                     if (rA > rB) { C = rA; rA = rB; rB = C; }
+                    if (rA == rB) { if (rB < refCount - 1) rB++; else rA--; }
 
                     //same way as line creation or not
                     isHeadingSameWay = Math.PI - Math.Abs(Math.Abs(pivot.heading - track.curvePts[rA].heading) - Math.PI) < glm.PIBy2;
@@ -261,11 +265,16 @@ namespace AgOpenGPS
 
                 cts?.Cancel();
                 cts = new CancellationTokenSource();
+                // this build's own token: a newer build replaces the field while this one runs
+                CancellationToken token = cts.Token;
 
                 if (build != null) await build;
 
-                build = Task.Run(() => BuildNewOffsetList(distAway, track, cts.Token), cts.Token);
-                curList = await build;
+                build = Task.Run(() => BuildNewOffsetList(distAway, track, token), token);
+                List<vec3> built = await build;
+                // cancelled by a newer build (another pass): what it returned is cut short - the newer one sets the line
+                if (token.IsCancellationRequested) return;
+                curList = built;
                 findGlobalNearestCurvePoint = true;
 
                 if (mf.isSideGuideLines && mf.camera.camSetDistance > mf.tool.width * -400)
@@ -273,7 +282,7 @@ namespace AgOpenGPS
                     if (buildList != null)
                         await buildList;
                     //build the list list of guide lines
-                    buildList = Task.Run(() => BuildCurveGuidelines(distAway, mf.ABLine.numGuideLines, track, cts.Token), cts.Token);
+                    buildList = Task.Run(() => BuildCurveGuidelines(distAway, mf.ABLine.numGuideLines, track, token), token);
                     guideArr = await buildList;
                 }
                 else

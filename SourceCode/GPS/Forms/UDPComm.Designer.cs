@@ -149,7 +149,9 @@ namespace AgOpenGPS
                                     if (ahrs.isRollInvert) rollK *= -0.1;
                                     else rollK *= 0.1;
                                     rollK -= ahrs.rollZero;
-                                    ahrs.imuRoll = ahrs.imuRoll * ahrs.rollFilter + rollK * (1 - ahrs.rollFilter);
+                                    // after "no IMU" (88888) the first roll is taken as it is, not blended in from the marker
+                                    ahrs.imuRoll = Math.Abs(ahrs.imuRoll) > 90 ? rollK
+                                        : ahrs.imuRoll * ahrs.rollFilter + rollK * (1 - ahrs.rollFilter);
                                 }
 
                                 short imuPich = BitConverter.ToInt16(data, 52);
@@ -232,7 +234,9 @@ namespace AgOpenGPS
                                 if (ahrs.isRollInvert) rollK *= -0.1;
                                 else rollK *= 0.1;
                                 rollK -= ahrs.rollZero;
-                                ahrs.imuRoll = ahrs.imuRoll * ahrs.rollFilter + rollK * (1 - ahrs.rollFilter);
+                                // after "no IMU" (88888) the first roll is taken as it is, not blended in from the marker
+                                ahrs.imuRoll = Math.Abs(ahrs.imuRoll) > 90 ? rollK
+                                    : ahrs.imuRoll * ahrs.rollFilter + rollK * (1 - ahrs.rollFilter);
                             }
                             //else ahrs.imuRoll = 88888;
 
@@ -344,7 +348,7 @@ namespace AgOpenGPS
                 catch (Exception) { /* not supported on this platform */ }
                 loopBackSocket.Bind(new IPEndPoint(IPAddress.Loopback, 15555));
                 loopBackSocket.BeginReceiveFrom(loopBuffer, 0, loopBuffer.Length, SocketFlags.None,
-                    ref endPointLoopBack, new AsyncCallback(ReceiveAppData), null);
+                    ref endPointLoopBack, recvAppCallback ?? (recvAppCallback = ReceiveAppData), null);
                 Log.EventWriter("UDP Loopback network started: " + IPAddress.Loopback.ToString() + ":" + "15555");
             }
             catch (Exception ex)
@@ -386,7 +390,7 @@ namespace AgOpenGPS
 
                 // Listen for more connections again...
                 loopBackSocket.BeginReceiveFrom(loopBuffer, 0, loopBuffer.Length, SocketFlags.None,
-                    ref endPointLoopBack, new AsyncCallback(ReceiveAppData), null);
+                    ref endPointLoopBack, recvAppCallback ?? (recvAppCallback = ReceiveAppData), null);
 
                 BeginInvoke((MethodInvoker)(() => ReceiveFromAgIO(localMsg)));
             }
@@ -400,13 +404,16 @@ namespace AgOpenGPS
                 try
                 {
                     loopBackSocket?.BeginReceiveFrom(loopBuffer, 0, loopBuffer.Length, SocketFlags.None,
-                        ref endPointLoopBack, new AsyncCallback(ReceiveAppData), null);
+                        ref endPointLoopBack, recvAppCallback ?? (recvAppCallback = ReceiveAppData), null);
                 }
                 catch (Exception)
                 {
                 }
             }
         }
+
+        // made once: a new callback for every send was garbage several times a fix
+        private AsyncCallback sendLoopCallback, recvAppCallback;
 
         public void SendPgnToLoop(byte[] byteData)
         {
@@ -422,7 +429,7 @@ namespace AgOpenGPS
                     byteData[byteData.Length - 1] = (byte)crc;
 
                     loopBackSocket.BeginSendTo(byteData, 0, byteData.Length, SocketFlags.None,
-                        epAgIO, new AsyncCallback(SendAsyncLoopData), null);
+                        epAgIO, sendLoopCallback ?? (sendLoopCallback = SendAsyncLoopData), null);
                 }
                 catch (Exception)
                 {

@@ -497,6 +497,8 @@ namespace AgOpenGPS
             lastPage = index;
             for (int i = 0; i < pages.Length; i++) pages[i].Visible = i == index;
             UpdateMenu();
+            // the page just opened shows its values at once (only the visible page is refreshed by the timer)
+            if (IsHandleCreated && !IsDisposed) ShowState();
         }
 
         // the selected entry stands out (in the day and the night theme); a dot where a suggestion waits for Apply
@@ -724,14 +726,16 @@ namespace AgOpenGPS
         private void ShowState()
         {
             UpdateMenu();
-            ShowMeasurements();
-            ShowDirections();
-            ShowCompare();
-            ShowLearning();
-            ShowStatus();
-            ShowUTurns();
-            ShowSections();
-            ShowHeadland();
+            // added: only the page on screen is worked out (each one rebuilds its texts; hidden, nobody reads them).
+            // Pages 0-5 share the code below; a page is shown fresh at once when it is opened (ShowPage).
+            if (pages[6].Visible) ShowMeasurements();
+            if (pages[7].Visible) ShowDirections();
+            if (pages[8].Visible) ShowCompare();
+            if (pages[9].Visible) ShowLearning();
+            if (pages[10].Visible) ShowStatus();
+            if (pages[11].Visible) ShowUTurns();
+            if (pages[12].Visible) ShowSections();
+            if (pages[13].Visible) ShowHeadland();
             if (IsDisposed) return;
 
             // fully automatic

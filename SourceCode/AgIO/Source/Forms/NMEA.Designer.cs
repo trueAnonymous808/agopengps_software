@@ -82,8 +82,9 @@ namespace AgIO
             //if sentence has valid checksum, its all good
             while (!ValidateChecksum(sentence));
 
-            // Remove trailing checksum and \r\n and return
-            sentence = sentence.Substring(0, sentence.IndexOf("*", StringComparison.Ordinal));
+            // Remove trailing checksum and \r\n and return (a $KS sentence is let through without a checksum)
+            int star = sentence.IndexOf('*');
+            sentence = star >= 0 ? sentence.Substring(0, star) : sentence.TrimEnd('\r', '\n');
 
             return sentence;
         }
@@ -91,6 +92,10 @@ namespace AgIO
         public void ParseNMEA(ref string buffer)
         {
             if (rawBuffer == null) return;
+
+            // no line end coming (a receiver sending LF only, or text at a wrong baud rate): the buffer would grow for
+            // ever and slow everything down - keep only its last part
+            if (rawBuffer.Length > 8192) rawBuffer = rawBuffer.Substring(rawBuffer.Length - 2048);
 
             //find end of a sentence
             int cr = rawBuffer.IndexOf("\r", StringComparison.Ordinal);
@@ -173,13 +178,13 @@ namespace AgIO
                 //    if (isGPSSentencesOn) rmcSentence = nextNMEASentence;
                 //}
 
-                else if (words[0] == "$KSXT")
+                else if (words[0] == "$KSXT" && words.Length > 20)   // (a short or garbled sentence is skipped, not read past its end)
                 {
                     ParseKSXT();
                     if (isGPSSentencesOn) ksxtSentence = nextNMEASentence;
                 }
 
-                else if (words[0] == "$GPHPD")
+                else if (words[0] == "$GPHPD" && words.Length > 18)
                 {
                     ParseHPD();
                     if (isGPSSentencesOn) hpdSentence = nextNMEASentence;
@@ -209,7 +214,7 @@ namespace AgIO
                     if (isGPSSentencesOn) avrSentence = nextNMEASentence;
                 }
 
-                else if (words[0] == "$GNTRA" || words[0] == "$GPTRA")
+                else if ((words[0] == "$GNTRA" || words[0] == "$GPTRA") && words.Length > 5)
                 {
                     ParseTRA();
                 }
@@ -219,18 +224,18 @@ namespace AgIO
                     ParsePASHR();
                 }
 
-                else if (words[0] == "$PSTI" && words[1] == "032" && !isSti035Available && !isSti036Available) //PSTI,032 and 035 messages are kind of outdated, but stay here for supporting older SkyTraq setups with two receivers.
+                else if (words[0] == "$PSTI" && words.Length > 10 && words[1] == "032" && !isSti035Available && !isSti036Available) //PSTI,032 and 035 messages are kind of outdated, but stay here for supporting older SkyTraq setups with two receivers.
                 {
                     ParseSTI032STI035();
                 }
 
-                else if (words[0] == "$PSTI" && words[1] == "035" && !isSti036Available)
+                else if (words[0] == "$PSTI" && words.Length > 10 && words[1] == "035" && !isSti036Available)
                 {
                     isSti035Available = true; //set to true to avoid using PSTI,032 message
                     ParseSTI032STI035();
                 }
 
-                else if (words[0] == "$PSTI" && words[1] == "036") //Heading, Pitch and Roll Messages from SkyTraq PX1172RH modules... only available if RTK
+                else if (words[0] == "$PSTI" && words.Length > 7 && words[1] == "036") //Heading, Pitch and Roll Messages from SkyTraq PX1172RH modules... only available if RTK
                 {
                     isSti036Available = true; //set to true to avoid using PSTI,032 or PSTI,035 messages
                     ParseSTI036(); //there are also different $PSTI,0XX,... sentences which contain compete different data!
@@ -1067,34 +1072,34 @@ namespace AgIO
             int sum = 0;
             try
             {
-                char[] sentenceChars = Sentence.ToCharArray();
                 // All character xor:ed results in the trailing hex checksum
                 // The checksum calc starts after '$' and ends before '*'
+                // (read in place, with no copies: this runs for every sentence)
 
-                int inx = Sentence.IndexOf("*", StringComparison.Ordinal);
+                int inx = Sentence.IndexOf('*');
 
-                if (sentenceChars.Length - inx == 4)
+                if (Sentence.Length - inx == 4)
                 {
                     for (inx = 1; ; inx++)
                     {
-                        if (inx >= sentenceChars.Length) // No checksum found
+                        if (inx >= Sentence.Length) // No checksum found
                             return false;
-                        var tmp = sentenceChars[inx];
+                        char tmp = Sentence[inx];
                         // Indicates end of data and start of checksum
                         if (tmp == '*') break;
                         sum ^= tmp;    // Build checksum
                     }
 
-                    // Calculated checksum converted to a 2 digit hex string
-                    string sumStr = string.Format("{0:X2}", sum);
-
-                    // Compare to checksum in sentence
-                    return sumStr.Equals(Sentence.Substring(inx + 1, 2));
+                    // Compare to the checksum in the sentence: two upper case hex digits, as before
+                    // (sum can be above 0xFF only with characters past ASCII: then it never matched)
+                    if (sum > 0xFF) return false;
+                    const string Hex = "0123456789ABCDEF";
+                    return Sentence[inx + 1] == Hex[sum >> 4] && Sentence[inx + 2] == Hex[sum & 0xF];
                 }
                 else
                 {
                     //CRC code goes here - return true for now if $KS
-                    if (sentenceChars[0] == 36 && sentenceChars[1] == 75 && sentenceChars[2] == 83) return true;
+                    if (Sentence[0] == 36 && Sentence[1] == 75 && Sentence[2] == 83) return true;
                     else return false;
                 }
             }

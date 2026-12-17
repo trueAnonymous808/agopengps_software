@@ -28,6 +28,9 @@ namespace AgOpenGPS
     //the main form object
     public partial class FormGPS : Form
     {
+        // the process start, read once: Process.GetCurrentProcess() makes a new Process object and asks the OS each time
+        private static readonly DateTime processStartTime = Process.GetCurrentProcess().StartTime;
+
         public ApplicationCore AppCore { get; }
 
         public ApplicationModel AppModel => AppCore.AppModel;
@@ -127,6 +130,13 @@ namespace AgOpenGPS
         private readonly Stopwatch swFrame = new Stopwatch();
 
         public double secondsSinceStart;
+
+        // the clock behind secondsSinceStart: monotonic (no jump with a clock or summer time change) and read on every
+        // fix. It was set only by the 250 ms watchdog, so two or three 10 Hz fixes in a row had the same time and the
+        // per-fix steps of the steering code (rates, delays, filters) saw dt = 0 on them.
+        private static readonly System.Diagnostics.Stopwatch runClock = System.Diagnostics.Stopwatch.StartNew();
+        private static readonly double runClockStartS = (DateTime.Now - processStartTime).TotalSeconds;
+        private static double SecondsSinceStartNow() => runClockStartS + runClock.Elapsed.TotalSeconds;
         public double gridToolSpacing;
 
         //private readonly Stopwatch swDraw = new Stopwatch();
@@ -396,7 +406,7 @@ namespace AgOpenGPS
                 null);
 
             //time keeper
-            secondsSinceStart = (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds;
+            secondsSinceStart = SecondsSinceStartNow();
 
             camera = new Camera(
                 Properties.Settings.Default.setDisplay_camPitch,
@@ -1062,7 +1072,7 @@ namespace AgOpenGPS
         {
             SaveFormGPSWindowSettings();
 
-            double minutesSinceStart = ((DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds) / 60;
+            double minutesSinceStart = ((DateTime.Now - processStartTime).TotalSeconds) / 60;
             if (minutesSinceStart < 1) minutesSinceStart = 1;
 
             Log.EventWriter("Missed Sentence Counter Total: " + missedSentenceCount.ToString()

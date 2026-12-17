@@ -92,6 +92,10 @@ namespace AgOpenGPS
             var K = new double[m];
             var AP = new double[m, m];
             var PB = new double[m];
+            // (worked in place: no new arrays each round)
+            var Knew = new double[m];
+            var ABK = new double[m, m];
+            var Pn = new double[m, m];
             for (int iter = 0; iter < 3000; iter++)
             {
                 // PB = P B, s = R + B'PB, K = (B'PA) / s
@@ -105,7 +109,6 @@ namespace AgOpenGPS
                 // else it would chase tenths of a degree from side to side
                 double s = WeightSteer * Math.Max(1, Math.Pow(v / 4, 4));
                 for (int i = 0; i < m; i++) s += B[i] * PB[i];
-                var Knew = new double[m];
                 for (int j = 0; j < m; j++)
                 {
                     double sum = 0;
@@ -113,7 +116,6 @@ namespace AgOpenGPS
                     Knew[j] = sum / s;
                 }
                 // P = A'P A - A'P B K + Q  =  A'P (A - B K) + Q
-                var ABK = new double[m, m];
                 for (int i = 0; i < m; i++)
                     for (int j = 0; j < m; j++)
                         ABK[i, j] = A[i, j] - B[i] * Knew[j];
@@ -125,7 +127,6 @@ namespace AgOpenGPS
                         AP[i, j] = sum;   // P (A - BK)
                     }
                 double change = 0;
-                var Pn = new double[m, m];
                 for (int i = 0; i < m; i++)
                     for (int j = 0; j < m; j++)
                     {
@@ -134,8 +135,12 @@ namespace AgOpenGPS
                         Pn[i, j] = sum + (i == j ? Q[i] : 0);
                         change = Math.Max(change, Math.Abs(Pn[i, j] - P[i, j]));
                     }
+                var swapP = P;
                 P = Pn;
+                Pn = swapP;
+                var swapK = K;
                 K = Knew;
+                Knew = swapK;
                 if (change < 1e-10 * (1 + Math.Abs(P[0, 0]))) break;
             }
             return K;

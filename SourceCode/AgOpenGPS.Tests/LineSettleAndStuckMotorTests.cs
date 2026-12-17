@@ -1,0 +1,101 @@
+using NUnit.Framework;
+using System;
+
+namespace AgOpenGPS.Tests
+{
+    /// <summary>
+    /// What the auto-tuner learns from: the line held (not the metres of coming onto it), and a motor that stops short
+    /// because it does not start for small errors (a minimum PWM, not a Kp, matter).
+    /// </summary>
+    public class LineSettleAndStuckMotorTests
+    {
+        [Test]
+        public void ComingOntoTheLineIsNotHoldingIt()
+        {
+            var s = new CLineSettle();
+            double north = 0, off = 1.2;
+            int held = 0, fixes = 0;
+            for (; off > 0.06; off *= 0.95, north += 0.25, fixes++)
+                if (s.Update(0, north, off, true)) held++;
+            Assert.That(held, Is.EqualTo(0), "the approach from 1.2 m counted as holding the line");
+            Assert.That(s.Update(0, north += 0.25, 0.04, true), Is.True, "within 5 cm: on the line");
+        }
+
+        [Test]
+        public void AJumpIsANewLine_ADriftIsNot()
+        {
+            var s = new CLineSettle();
+            double north = 0;
+            for (int i = 0; i < 20; i++) s.Update(0, north += 0.25, 0.01, true);
+            // drifting off slowly (a setting that weaves wide) stays judged
+            double off = 0.01;
+            for (int i = 0; i < 100; i++) Assert.That(s.Update(0, north += 0.25, off += 0.01, true), Is.True);
+            // the line moved by a pass: coming onto it again
+            Assert.That(s.Update(0, north += 0.25, off + 3, true), Is.False);
+        }
+
+        [Test]
+        public void NeverSettlingIsStillJudgedAfter30m()
+        {
+            var s = new CLineSettle();
+            double north = 0;
+            bool any = false;
+            for (int i = 0; i < 200; i++) any |= s.Update(0, north += 0.25, 0.3 * Math.Sin(i * 0.1) + 0.2, true);
+            Assert.That(any, Is.True);
+        }
+
+        [Test]
+        public void OffLineStartsAgain()
+        {
+            var s = new CLineSettle();
+            double north = 0;
+            for (int i = 0; i < 20; i++) s.Update(0, north += 0.25, 0.01, true);
+            s.Update(0, north += 0.25, 0.01, false);
+            Assert.That(s.Update(0, north += 0.25, 0.2, true), Is.False);
+        }
+
+        private static double Wanted(double t) => ((int)(t / 5)) % 2 == 0 ? 3 : -3;
+
+        [Test]
+        public void AMotorThatStopsShortWantsMoreMinimumPwm_NotMoreKp()
+        {
+            // late (starts moving only once the error has grown) and then standing half a degree short
+            var tune = new CMotorTune();
+            var rnd = new Random(1);
+            double act = 0;
+            for (double t = 0; t < 60; t += 0.1)
+            {
+                double e = Wanted(t - 0.6) - act;
+                if (Math.Abs(e) > 0.5) act += Math.Sign(e) * Math.Min(Math.Abs(e) - 0.45, 3);   // moves only well away
+                tune.AddSample(t, Wanted(t), act + (rnd.NextDouble() - 0.5) * 0.04, 6, true);
+            }
+            Assert.That(tune.StuckDegrees(), Is.GreaterThan(CMotorTune.StuckDeg));
+            Assert.That(tune.Recommend(60, 10, out int kp, out int pwm), Is.EqualTo(TuneVerdict.DeadBand));
+            Assert.That(kp, Is.EqualTo(60));
+            Assert.That(pwm, Is.EqualTo(15));
+        }
+
+        [Test]
+        public void StandingInsideTheDeadZoneIsByDesign()
+        {
+            var tune = new CMotorTune { DeadZoneDeg = 0.5 };
+            double act = 0;
+            for (double t = 0; t < 60; t += 0.1)
+            {
+                double e = Wanted(t) - act;
+                if (Math.Abs(e) > 0.45) act += Math.Sign(e) * Math.Min(Math.Abs(e) - 0.42, 3);
+                tune.AddSample(t, Wanted(t), act, 6, true);
+            }
+            Assert.That(tune.Recommend(60, 10, out _, out int pwm), Is.Not.EqualTo(TuneVerdict.DeadBand));
+            Assert.That(pwm, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void AWheelOnTheAngleIsNotStuck()
+        {
+            var tune = new CMotorTune();
+            for (double t = 0; t < 60; t += 0.1) tune.AddSample(t, Wanted(t), Wanted(t - 0.2), 6, true);
+            Assert.That(tune.StuckDegrees(), Is.LessThan(0.05));
+        }
+    }
+}

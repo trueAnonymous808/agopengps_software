@@ -146,6 +146,14 @@ namespace AgOpenGPS
             //locked to this stripNum so find closest within a range
             else
             {
+                // no strip found before autosteer came on, or the strips deleted since: nothing to lock to
+                if (stripNum < 0 || stripNum >= stripCount)
+                {
+                    ctList.Clear();
+                    isLocked = false;
+                    mf.SetContourLockImage(isLocked);
+                    return;
+                }
                 //no points in the box, exit
                 ptCount = stripList[stripNum].Count;
 
@@ -213,6 +221,8 @@ namespace AgOpenGPS
                                         / Math.Sqrt((dz * dz) + (dx * dx));
             }
             else return;
+            // two points of the strip on the same spot (stood still): no direction to measure from, keep the line
+            if (double.IsNaN(distanceFromRefLine) || double.IsInfinity(distanceFromRefLine)) return;
 
             //are we going same direction as stripList was created?
             bool isSameWay = Math.PI - Math.Abs(Math.Abs(mf.fixHeading - stripList[stripNum][pt].heading) - Math.PI) < 1.57;

@@ -11,7 +11,7 @@ namespace AgOpenGPS
         public readonly CStateEstimator estimator = new CStateEstimator();
         public readonly CImuSummary imuSummary = new CImuSummary();   // PGN 0xB2 from the modified module firmwares
         private double estimatorLoggedS = -1e9, estimatorWheelbase = double.NaN;
-        private string estimatorSensor;   // the steer angle sensor's zero, scale and linearity the offset was learnt with
+        private (int, byte, byte, double, double)? estimatorSensor;   // the steer angle sensor's zero, scale and linearity the offset was learnt with
 
         /// <summary>MPC takes the estimator's steer offset and slip once it is ready.</summary>
         public bool KalmanForMpc => Properties.Settings.Default.setKalman_Mpc;
@@ -121,9 +121,9 @@ namespace AgOpenGPS
 
             var vs = Properties.VehicleSettings.Default;
             // the sensor set otherwise (fully automatic, by hand, the wizard): the offset learnt is the old sensor's
-            string sensor = vs.setAS_wasOffset + "|" + vs.setAS_countsPerDegree + "|" + vs.setAS_ackerman + "|" +
-                vs.setAS_WasLinMiddle.ToString("R") + "|" + vs.setAS_WasLinBig.ToString("R");
-            if (estimatorSensor != null && sensor != estimatorSensor) estimator.ForgetSteerOffset();
+            // (the values compared as they are: no text built every fix)
+            var sensor = (vs.setAS_wasOffset, vs.setAS_countsPerDegree, vs.setAS_ackerman, vs.setAS_WasLinMiddle, vs.setAS_WasLinBig);
+            if (estimatorSensor.HasValue && !estimatorSensor.Value.Equals(sensor)) estimator.ForgetSteerOffset();
             estimatorSensor = sensor;
             bool module = timerSim.Enabled || steerModuleConnectedCounter <= 30;
             double reading = mc.actualSteerAngleDegrees;

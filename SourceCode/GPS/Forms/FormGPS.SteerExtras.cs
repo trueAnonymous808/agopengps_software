@@ -245,29 +245,50 @@ namespace AgOpenGPS
         /// <summary>Called on every fix (from the auto-tune feed).</summary>
         private void FeedSteerExtras(bool steering, bool straightOnLine)
         {
-            if (extrasFailed) return;
+            if (!extrasFailed)
+            {
+                try
+                {
+                    FeedSteerExtrasNow(steering, straightOnLine);
+                }
+                catch (Exception ex)
+                {
+                    // the fusion and motor learning must never stop the position: off for this session
+                    extrasFailed = true;
+                    Log.EventWriter("Steering extras switched off after an error: " + ex);
+                }
+            }
+            SteerSafetyNow();
+        }
+
+        private bool steerSafetyErrorLogged;
+
+        /// <summary>
+        /// The RTK-loss guard and the speed Kp, on every fix and on their own: an error in a tuner or in the learning
+        /// (which switches those off for the session) must never switch off the guard that stops autosteer.
+        /// </summary>
+        private void SteerSafetyNow()
+        {
             try
             {
-                FeedSteerExtrasNow(steering, straightOnLine);
+                UpdateGpsGuard();
+                SendSpeedKp();
             }
             catch (Exception ex)
             {
-                // the guard, the fusion and the fast Kp must never stop the position: off for this session
-                extrasFailed = true;
-                Log.EventWriter("Steering extras switched off after an error: " + ex);
+                if (!steerSafetyErrorLogged) Log.EventWriter("Steering guard error: " + ex);
+                steerSafetyErrorLogged = true;
             }
         }
 
         private void FeedSteerExtrasNow(bool steering, bool straightOnLine)
         {
-            UpdateGpsGuard();
-
             if (FusionTunable) fusionTune.AddSample(gpsHeading, rawFixHeading, straightOnLine && avgSpeed > 5);
             else fusionTune.AddSample(0, 0, false);
 
+            motorTuneFast.DeadZoneDeg = vehicle.deadZoneHeading * 0.01;
             motorTuneFast.AddSample(secondsSinceStart, SteerAimDeg(), mc.actualSteerAngleDegrees,
                 avgSpeed, steering && avgSpeed >= 11);   // as the window says (from 11 km/h the fast Kp is most of what is sent)
-            SendSpeedKp();
         }
 
         // ---- RTK bridge ----

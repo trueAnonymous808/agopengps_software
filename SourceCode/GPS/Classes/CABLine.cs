@@ -85,7 +85,7 @@ namespace AgOpenGPS
 
         public void BuildCurrentABLineList(vec3 pivot)
         {
-            if (mf.trk.gArr.Count < mf.trk.idx || mf.trk.idx < 0) return;
+            if (mf.trk.gArr.Count <= mf.trk.idx || mf.trk.idx < 0) return;
 
             CTrk track = mf.trk.gArr[mf.trk.idx];
 

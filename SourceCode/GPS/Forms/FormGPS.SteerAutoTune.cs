@@ -6,6 +6,7 @@ namespace AgOpenGPS
     {
         public readonly CMotorTune motorTune = new CMotorTune();
         public readonly CLookAheadTune lookAheadTune = new CLookAheadTune();
+        private readonly CLineSettle lineSettle = new CLineSettle();
         public readonly CSideHillTune sideHillTune = new CSideHillTune();
         public readonly CDeadZoneTune deadZoneTune = new CDeadZoneTune();
         public readonly CLookAheadSpeedTune lookAheadSpeedTune = new CLookAheadSpeedTune();
@@ -42,7 +43,11 @@ namespace AgOpenGPS
         // the tuners run in the position path: an error in them must never stop the position
         private void FeedSteerAutoTune()
         {
-            if (autoTuneFailed) return;
+            if (autoTuneFailed)
+            {
+                SteerSafetyNow();   // the tuners are off after an error, the RTK-loss guard is not
+                return;
+            }
             // the simulator teaches nothing: its tractor is not the real one (no tuner, no gear, no passes, no
             // learning on the field); only where the front is goes on being remembered, and the auto-tune says it waits
             if (timerSim.Enabled)
@@ -66,6 +71,7 @@ namespace AgOpenGPS
             {
                 autoTuneFailed = true;
                 AgLibrary.Logging.Log.EventWriter("Steering auto-tune switched off after an error: " + ex);
+                SteerSafetyNow();
             }
         }
 
@@ -83,6 +89,8 @@ namespace AgOpenGPS
             // with a separate fast Kp, the plain Kp is tuned only on the slow side
             // (only where the slow Kp alone is sent: between the two speeds it is a blend of both)
             bool slowSide = Properties.VehicleSettings.Default.setAS_KpFast <= 0 || avgSpeed <= CSpeedGain.SlowKmh;
+            // the wheels may stand off a held angle by as much as the dead zone, by design
+            motorTune.DeadZoneDeg = vehicle.deadZoneHeading * 0.01;
             motorTune.AddSample(secondsSinceStart, sentDeg, mc.actualSteerAngleDegrees, avgSpeed, steering && slowSide);
             deadZoneTune.AddSample(secondsSinceStart, sentDeg, mc.actualSteerAngleDegrees, vehicle.isInDeadZone, avgSpeed, steering);
 
@@ -92,15 +100,17 @@ namespace AgOpenGPS
             bool onLine = steering && isBtnAutoSteerOn && trk.idx > -1 && !ct.isContourBtnOn && !yt.isYouTurnTriggered
                 && avgSpeed > 3 && hasOffset && rtkFix;
             double offLineM = hasOffset ? guidanceLineDistanceOff * 0.001 : 0;
+            // holding the line, not coming onto it (that is the acquire tuner's): what the line tuners and the change check judge
+            bool held = lineSettle.Update(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, onLine);
             // the look-ahead only matters to pure pursuit
-            lookAheadTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, onLine && PurePursuitSteers);
-            lookAheadSpeedTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, onLine && PurePursuitSteers, avgSpeed);
+            lookAheadTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, held && PurePursuitSteers);
+            lookAheadSpeedTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, held && PurePursuitSteers, avgSpeed);
             sideHillTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, ahrs.imuRoll, mc.actualSteerAngleDegrees, offLineM, onLine);
 
             // straight on the line: the roll zero (passes both ways) and the integral (staying to one side)
             bool straightOnLine = onLine && System.Math.Abs(mc.actualSteerAngleDegrees) < 5;
             rollZeroTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, fixHeading, ahrs.imuRoll, straightOnLine && System.Math.Abs(offLineM) < 0.1);
-            integralTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, straightOnLine && PurePursuitSteers);
+            integralTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, straightOnLine && held && PurePursuitSteers);
             acquireTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, onLine && PurePursuitSteers);
             uTurnTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, yt.isYouTurnTriggered, onLine);
 
@@ -108,7 +118,7 @@ namespace AgOpenGPS
             FeedSteerExtras(steering, straightOnLine);
 
             // the steering gear, and the distance off the line for checking automatic changes
-            FeedSteerMore(steering, sentDeg, offLineM, onLine);
+            FeedSteerMore(steering, sentDeg, offLineM, onLine, held);
 
             // fully automatic: apply what is ready (it checks itself only every few seconds)
             SteerAutoTick();

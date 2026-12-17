@@ -80,6 +80,14 @@ namespace AgOpenGPS
 
             //append date time to name
 
+            // an existing field: say so before anything changes (opening the job first left a field open on that
+            // folder, and closing it later saved the empty boundary and tracks over the real ones)
+            if (Directory.Exists(Path.Combine(RegistrySettings.fieldsDirectory, tboxFieldName.Text.Trim())))
+            {
+                FormDialog.Show(gStr.gsDirectoryExists, gStr.gsChooseADifferentName, DialogSeverity.Error);
+                return;
+            }
+
             mf.currentFieldDirectory = tboxFieldName.Text.Trim();
 
             //get the directory and make sure it exists, create if not

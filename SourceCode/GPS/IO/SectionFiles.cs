@@ -30,6 +30,9 @@ namespace AgOpenGPS.IO
                         continue;
 
                     var patch = FileIoUtils.ReadVec3Block(reader, verts);
+                    // fewer points than the file says: cut short by a power cut in the middle of the save. Left out - the
+                    // even-count repair below would turn its colour line into a point and draw a spike to the origin
+                    if (patch.Count < verts) continue;
                     if (patch.Count > 0)
                     {
                         // Ensure patch has odd vertex count (first vertex is RGB color, rest are coordinates)

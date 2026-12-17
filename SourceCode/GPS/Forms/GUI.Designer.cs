@@ -383,7 +383,7 @@ namespace AgOpenGPS
 
                 btnAutoSteerConfig.Text = SetSteerAngle + "\r\n" + ActualSteerAngle;
 
-                secondsSinceStart = (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds;
+                secondsSinceStart = SecondsSinceStartNow();
             }
 
         }//wait till timer fires again.         

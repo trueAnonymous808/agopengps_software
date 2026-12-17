@@ -111,7 +111,7 @@ namespace AgIO
                 DisableUdpConnReset(UDPSocket);
                 UDPSocket.Bind(new IPEndPoint(IPAddress.Any, 9999));
                 UDPSocket.BeginReceiveFrom(buffer, 0, buffer.Length, SocketFlags.None, ref endPointUDP,
-                    new AsyncCallback(ReceiveDataUDPAsync), null);
+                    recvUdpCallback ?? (recvUdpCallback = ReceiveDataUDPAsync), null);
 
                 isUDPNetworkConnected = true;
 
@@ -154,7 +154,7 @@ namespace AgIO
                 DisableUdpConnReset(loopBackSocket);
                 loopBackSocket.Bind(new IPEndPoint(IPAddress.Loopback, 17777));
                 loopBackSocket.BeginReceiveFrom(loopBuffer, 0, loopBuffer.Length, SocketFlags.None, ref endPointLoopBack, 
-                    new AsyncCallback(ReceiveDataLoopAsync), null);
+                    recvLoopCallback ?? (recvLoopCallback = ReceiveDataLoopAsync), null);
                 Log.EventWriter("Loopback is Connected: " + IPAddress.Loopback.ToString() + ":17777");
 
             }
@@ -180,13 +180,16 @@ namespace AgIO
                 {
                     // Send packet to AgVR
                     loopBackSocket.BeginSendTo(byteData, 0, byteData.Length, SocketFlags.None, endPoint,
-                        new AsyncCallback(SendDataLoopAsync), null);
+                        sendLoopCallback ?? (sendLoopCallback = SendDataLoopAsync), null);
                 }
             }
             catch
             {
             }
         }
+
+        // made once: a new callback for every datagram sent was garbage many times a second
+        private AsyncCallback sendLoopCallback, sendUdpCallback, recvLoopCallback, recvUdpCallback;
 
         public void SendDataLoopAsync(IAsyncResult asyncResult)
         {
@@ -208,7 +211,8 @@ namespace AgIO
             //Send out to udp network
             SendUDPMessage(data, epModule);
 
-            if (data[0] == 0x80 && data[1] == 0x81)
+            // a PGN has its header, source and number at least (a stray short datagram is passed on, not read)
+            if (data.Length > 3 && data[0] == 0x80 && data[1] == 0x81)
             {
                 switch (data[3])
                 {
@@ -269,7 +273,7 @@ namespace AgIO
 
                 // Listen for more connections again...
                 loopBackSocket.BeginReceiveFrom(loopBuffer, 0, loopBuffer.Length, SocketFlags.None, ref endPointLoopBack, 
-                    new AsyncCallback(ReceiveDataLoopAsync), null);
+                    recvLoopCallback ?? (recvLoopCallback = ReceiveDataLoopAsync), null);
 
                 BeginInvoke((MethodInvoker)(() => ReceiveFromLoopBack(localMsg)));
             }
@@ -311,7 +315,7 @@ namespace AgIO
 
             try
             {
-                socket.BeginSendTo(data, 0, data.Length, SocketFlags.None, endPoint, new AsyncCallback(SendDataUDPAsync), null);
+                socket.BeginSendTo(data, 0, data.Length, SocketFlags.None, endPoint, sendUdpCallback ?? (sendUdpCallback = SendDataUDPAsync), null);
             }
             catch (Exception)
             {
@@ -351,7 +355,7 @@ namespace AgIO
                     if (byteData.Length != 0)
                     {
                         UDPSocket.BeginSendTo(byteData, 0, byteData.Length, SocketFlags.None,
-                           endPoint, new AsyncCallback(SendDataUDPAsync), null);
+                           endPoint, sendUdpCallback ?? (sendUdpCallback = SendDataUDPAsync), null);
                     }
                 }
                 catch (Exception)
@@ -391,7 +395,7 @@ namespace AgIO
 
                 // Listen for more connections again...
                 UDPSocket.BeginReceiveFrom(buffer, 0, buffer.Length, SocketFlags.None, ref endPointUDP, 
-                    new AsyncCallback(ReceiveDataUDPAsync), null);
+                    recvUdpCallback ?? (recvUdpCallback = ReceiveDataUDPAsync), null);
 
                 BeginInvoke((MethodInvoker)(() =>
                 {
@@ -430,7 +434,7 @@ namespace AgIO
                         traffic.helloFromAutoSteer = 0;
                         if (isViewAdvanced && isUiActive)
                         {
-                            lblPing.Text = (((DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds - pingSecondsStart) * 1000).ToString("N0");
+                            lblPing.Text = (((DateTime.Now - processStartTime).TotalSeconds - pingSecondsStart) * 1000).ToString("N0");
                             double actualSteerAngle = (Int16)((data[6] << 8) + data[5]);
                             lblSteerAngle.Text = (actualSteerAngle * 0.01).ToString("N1");
                             lblWASCounts.Text = ((Int16)((data[8] << 8) + data[7])).ToString();
@@ -447,7 +451,7 @@ namespace AgIO
 
                         if (isViewAdvanced && isUiActive)
                         {
-                            lblPingMachine.Text = (((DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds - pingSecondsStart) * 1000).ToString("N0");
+                            lblPingMachine.Text = (((DateTime.Now - processStartTime).TotalSeconds - pingSecondsStart) * 1000).ToString("N0");
                             lbl1To8.Text = Convert.ToString(data[5], 2).PadLeft(8, '0');
                             lbl9To16.Text = Convert.ToString(data[6], 2).PadLeft(8, '0');
                         }

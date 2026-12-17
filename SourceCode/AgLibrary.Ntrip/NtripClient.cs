@@ -94,6 +94,8 @@ namespace AgLibrary.Ntrip
             NtripCategory? rowCategory = null;
             int row = 0;
             int anyRow = 0;
+            // corrections came in during this run: the account and the mount are right
+            bool everStreamed = false;
 
             try
             {
@@ -129,10 +131,15 @@ namespace AgLibrary.Ntrip
 
                     // A session that delivered corrections ends the earlier run of failures.
                     if (streamed) { rowCategory = null; row = 0; anyRow = 0; }
+                    if (streamed) everStreamed = true;
                     if (outcome.Category != NtripCategory.NoNetwork) anyRow++;
                     if (outcome.Category == rowCategory) row++; else { rowCategory = outcome.Category; row = 1; }
 
                     RetryDecision decision = _policy.Next(outcome.Category, row);
+                    // After corrections have come in, "no such mount" or "login rejected" is a caster or base restarting (they
+                    // answer so for a few minutes): keep trying, slowly, instead of no RTK for the rest of the day.
+                    if (decision.GiveUp && everStreamed)
+                        decision = _policy.Next(NtripCategory.CasterBusy, row - RetryPolicy.StopAfterAttempts + 1);
                     string text = Describe(outcome, row, decision);
                     if (decision.GiveUp)
                     {

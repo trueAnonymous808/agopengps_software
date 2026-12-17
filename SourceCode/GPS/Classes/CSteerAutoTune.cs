@@ -21,6 +21,9 @@ namespace AgOpenGPS
         public const double SwingPerS = 1.0, SwingRmsDeg = 0.3;
         public const double ShortDeg = 0.6;
         public const double SlowS = 0.6;
+        public const double StuckDeg = 0.4;        // the wheels standing still this far from a held angle: the motor does not start
+        public const double StillDeg = 0.15;       // the reading moved less than this over half a second: standing still
+        public const double MinKpStep = 0.05;      // a Kp raise smaller than this share is not worth a change
         private const double WindowS = 60;
 
         private struct Sample { public double T, Set, Act; }
@@ -37,6 +40,9 @@ namespace AgOpenGPS
 
         /// <summary>Another tractor or values changed by hand: the Kp that swung says nothing any more.</summary>
         public void ForgetKpLimit() { lock (sync) swungAtKp = int.MaxValue; }
+
+        /// <summary>The dead zone in use (degrees): the wheels may stand that far from the angle by design.</summary>
+        public double DeadZoneDeg { get; set; }
 
         public void AddSample(double timeS, double wantedDeg, double reportedDeg, double speedKmh, bool steering)
         {
@@ -82,6 +88,39 @@ namespace AgOpenGPS
                 shortDeg = errors[errors.Count / 2];
                 swingRmsDeg = Math.Sqrt(sumSq / heldCount);
                 swingPerS = heldTime > 0 ? crossings / heldTime : 0;
+            }
+        }
+
+        /// <summary>
+        /// How far from a held angle the wheels stand still (the median, degrees): a motor that does not start for small
+        /// errors stops short and stays there, also when it looks slow (it starts only once the error has grown). 0 when the
+        /// wheels seldom stand still while an angle is held.
+        /// </summary>
+        public double StuckDegrees()
+        {
+            lock (sync)
+            {
+                var stuck = new List<double>();
+                int heldCount = 0, back = 0, still = 0;
+                for (int i = 0; i < samples.Count; i++)
+                {
+                    while (back < i && samples[i].T - samples[back + 1].T >= 1) back++;
+                    bool held = samples[i].T - samples[back].T >= 0.9 && Math.Abs(samples[i].Set - samples[back].Set) < HeldDeg;
+                    if (!held) continue;
+                    heldCount++;
+                    while (still < i && samples[i].T - samples[still].T > 0.5) still++;
+                    if (samples[i].T - samples[still].T < 0.4) continue;   // not half a second of readings to judge
+                    double lo = double.MaxValue, hi = double.MinValue;
+                    for (int k = still; k <= i; k++)
+                    {
+                        lo = Math.Min(lo, samples[k].Act);
+                        hi = Math.Max(hi, samples[k].Act);
+                    }
+                    if (hi - lo < StillDeg) stuck.Add(Math.Abs(samples[i].Set - samples[i].Act));
+                }
+                if (heldCount == 0 || stuck.Count < 0.3 * heldCount) return 0;
+                stuck.Sort();
+                return stuck[stuck.Count / 2];
             }
         }
 
@@ -133,7 +172,12 @@ namespace AgOpenGPS
                 newKp = Math.Max(1, (int)Math.Round(kp * 0.85));
                 return TuneVerdict.Oscillates;
             }
-            if (shortfall > ShortDeg)
+            // stopping short: the motor does not start for small errors. Standing still away from the angle says the same
+            // (and a Kp raised for a late answer would only make it swing): the minimum PWM first
+            // Late and standing still at half of that: the motor waits for the error to grow before it starts.
+            double stuck = StuckDegrees(), stuckLimit = Math.Max(StuckDeg, 1.5 * DeadZoneDeg);
+            bool late = !double.IsNaN(delay) && delay > SlowS;
+            if ((shortfall > ShortDeg || stuck > stuckLimit || (late && stuck > stuckLimit * 0.5)) && minPwm < 100)
             {
                 newMinPwm = Math.Min(100, minPwm + 5);
                 return TuneVerdict.DeadBand;
@@ -141,12 +185,67 @@ namespace AgOpenGPS
             if (!double.IsNaN(delay) && delay > SlowS)
             {
                 int ceiling;
-                lock (sync) ceiling = swungAtKp == int.MaxValue ? 200 : swungAtKp - 1;
+                // well under a Kp that swung (just under it swings again soon: down, up, down for ever)
+                lock (sync) ceiling = swungAtKp == int.MaxValue ? 200 : Math.Min(swungAtKp - 1, (int)Math.Floor(swungAtKp * 0.9));
                 newKp = Math.Min(Math.Min(200, ceiling), Math.Max(kp + 1, (int)Math.Round(kp * 1.15)));
-                if (newKp > kp) return TuneVerdict.Slow;
+                if (newKp > kp && newKp - kp >= Math.Max(1, kp * MinKpStep)) return TuneVerdict.Slow;
                 newKp = kp;   // just under the Kp that swung: what is left of the delay is the steering's own dead time
             }
             return TuneVerdict.Good;
+        }
+    }
+
+    /// <summary>
+    /// Holding the line, not coming onto it: after autosteer takes a line (after a U-turn, a line picked up by hand, the
+    /// distance jumping by more than 25 cm from one fix to the next: another line, a line moved) the tractor is on it once
+    /// it has been within 5 cm, or after 30 m at the latest. Drifting off slowly is not a new line: a setting that weaves
+    /// wide is judged, not left out. Coming onto the line is the acquire tuner's; the distances of it
+    /// (decimetres to metres) in the line tuners' and the change check's figures say how often a line was picked up,
+    /// not how well it is held.
+    /// </summary>
+    public sealed class CLineSettle
+    {
+        public const double JumpM = 0.25, OnM = 0.05, MaxWaitM = 30;
+
+        private double waited, lastE = double.NaN, lastN, lastOff;
+
+        public bool Settled { get; private set; }
+
+        public void Reset()
+        {
+            Settled = false;
+            waited = 0;
+            lastE = double.NaN;
+        }
+
+        /// <summary>One fix; whether it belongs to holding the line.</summary>
+        public bool Update(double east, double north, double offLineM, bool onLine)
+        {
+            if (!onLine || double.IsNaN(offLineM))
+            {
+                Reset();
+                return false;
+            }
+            double step = double.IsNaN(lastE) ? 0 : Math.Sqrt((east - lastE) * (east - lastE) + (north - lastN) * (north - lastN));
+            lastE = east;
+            lastN = north;
+            bool jumped = step > 0 && Math.Abs(offLineM - lastOff) > JumpM;
+            lastOff = offLineM;
+            double off = Math.Abs(offLineM);
+            if (Settled)
+            {
+                if (jumped)
+                {
+                    Settled = false;
+                    waited = 0;
+                }
+            }
+            else
+            {
+                waited += step;
+                if (off < OnM || waited >= MaxWaitM) Settled = true;
+            }
+            return Settled;
         }
     }
 
@@ -171,8 +270,13 @@ namespace AgOpenGPS
 
         public void Reset()
         {
-            lock (sync) { offsets.Clear(); lastE = lastN = double.NaN; run = 0; }
+            lock (sync) { offsets.Clear(); runIds.Clear(); lastE = lastN = double.NaN; run = 0; }
         }
+
+        // which unbroken run (a pass, mostly) each sample is from: a pull to one side is steady within a pass, but turns
+        // with the driving direction (a slope pulls left one way and right the other)
+        private readonly List<int> runIds = new List<int>();
+        private int runId;
 
         /// <summary>One fix while autosteer holds a line (onLine false breaks the run).</summary>
         public void AddSample(double east, double north, double offLineM, bool onLine)
@@ -180,14 +284,19 @@ namespace AgOpenGPS
             lock (sync)
             {
                 if (!onLine) { lastE = double.NaN; return; }
-                if (double.IsNaN(lastE)) { lastE = east; lastN = north; run = 0; return; }
+                if (double.IsNaN(lastE)) { lastE = east; lastN = north; run = 0; runId++; return; }
                 run += Math.Sqrt((east - lastE) * (east - lastE) + (north - lastN) * (north - lastN));
                 lastE = east;
                 lastN = north;
                 if (run < SampleEveryM) return;
                 run = 0;
                 offsets.Add(offLineM);
-                if (offsets.Count > MaxSamples) offsets.RemoveAt(0);
+                runIds.Add(runId);
+                if (offsets.Count > MaxSamples)
+                {
+                    offsets.RemoveAt(0);
+                    runIds.RemoveAt(0);
+                }
             }
         }
 
@@ -215,19 +324,114 @@ namespace AgOpenGPS
             }
         }
 
-        /// <summary>The look-ahead hold distance to use (the same when nothing should change), within min..max.</summary>
+        /// <summary>
+        /// How the tractor comes back after it has been off the line: for each time it was off (beyond a band of half its
+        /// spread), the time off on the other side that follows soon after it came back, as a share of it (0 when it stayed
+        /// on the line); the median of them. Near 1: it swings across and back - a weave, however long its waves. Near 0:
+        /// it comes back without going past.
+        /// </summary>
+        public double OvershootRatio()
+        {
+            lock (sync) return Overshoot(offsets, runIds);
+        }
+
+        /// <param name="runs">which unbroken run each sample is from: an overshoot is within one (the next pass starting
+        /// on the other side is not one); null: all one run</param>
+        internal static double Overshoot(List<double> d, List<int> runs = null)
+        {
+            if (d.Count < 10) return 0;
+            double sq = 0;
+            foreach (double x in d) sq += x * x;
+            double band = Math.Max(CrossBandM, 0.5 * Math.Sqrt(sq / d.Count));
+
+            // the times off: side, peak, first and last sample beyond the band
+            var side = new List<int>();
+            var peak = new List<double>();
+            var from = new List<int>();
+            var to = new List<int>();
+            for (int i = 0; i < d.Count; i++)
+            {
+                int s = d[i] > band ? 1 : d[i] < -band ? -1 : 0;
+                if (s == 0) continue;
+                int last = side.Count - 1;
+                bool sameRun = runs == null || i == 0 || runs[i] == runs[i - 1];
+                if (last >= 0 && side[last] == s && to[last] == i - 1 && sameRun)
+                {
+                    to[last] = i;
+                    peak[last] = Math.Max(peak[last], Math.Abs(d[i]));
+                }
+                else
+                {
+                    side.Add(s);
+                    peak.Add(Math.Abs(d[i]));
+                    from.Add(i);
+                    to.Add(i);
+                }
+            }
+            if (side.Count < 3) return 0;
+            var ratios = new List<double>();
+            for (int k = 0; k + 1 < side.Count; k++)
+            {
+                int gap = from[k + 1] - to[k];
+                bool soon = gap <= Math.Max(4, 0.35 * (to[k] - from[k] + 1))
+                    && (runs == null || runs[from[k + 1]] == runs[to[k]]);   // through the line quickly, as when swinging across it
+                ratios.Add(side[k + 1] != side[k] && soon ? Math.Min(2, peak[k + 1] / peak[k]) : 0);
+            }
+            ratios.Sort();
+            return ratios[ratios.Count / 2];
+        }
+
+        /// <summary>
+        /// How much of the distance off the line is a steady pull to one side within each run (0 to 1): the share of the
+        /// mean square that the runs' own means make up. A slope pulls one way on one pass and the other way back.
+        /// </summary>
+        public double PullShare()
+        {
+            lock (sync)
+            {
+                double total = 0, within = 0;
+                int i = 0;
+                while (i < offsets.Count)
+                {
+                    int j = i;
+                    double sum = 0;
+                    while (j < offsets.Count && runIds[j] == runIds[i]) sum += offsets[j++];
+                    double mean = sum / (j - i);
+                    for (int k = i; k < j; k++)
+                    {
+                        total += offsets[k] * offsets[k];
+                        within += (offsets[k] - mean) * (offsets[k] - mean);
+                    }
+                    i = j;
+                }
+                return total > 0 ? 1 - within / total : 0;
+            }
+        }
+
+        public const double WeaveOvershoot = 0.5, CleanOvershoot = 0.3;
+        public const double LostM = 0.1;   // weaving wider than this: the line is being lost
+
+        /// <summary>
+        /// The look-ahead hold distance to use (the same when nothing should change), within min..max. Weaving: crossing the
+        /// line often, or swinging across it and back in long waves. Returning slowly: few crossings, off for long, coming
+        /// back without going past - and not a steady pull to one side (a slope, an offset): that is the integral's and the
+        /// side-hill compensation's, and a look-ahead shortened for it ends up weaving.
+        /// </summary>
         public TuneVerdict Recommend(double hold, double min, double max, out double newHold)
         {
             newHold = hold;
             if (Count < MinSamples) return TuneVerdict.Collecting;
             double rms, crossings;
             Measure(out rms, out crossings);
-            if (crossings > WeavePer10m && rms > WeaveRmsM)
+            double over = OvershootRatio();
+            if (rms > WeaveRmsM && (crossings > WeavePer10m || over > WeaveOvershoot))
             {
-                newHold = Math.Min(max, Math.Round(hold * 1.1, 1));
+                // a wide weave (the line being lost): a bigger step, every minute counts
+                newHold = Math.Min(max, Math.Round(hold * (rms > LostM ? 1.25 : 1.1), 1));
                 return TuneVerdict.Weaves;
             }
-            if (crossings < SlowPer10m && rms > SlowRmsM)
+            bool steadyPull = PullShare() > 0.5;
+            if (crossings < SlowPer10m && rms > SlowRmsM && !steadyPull && over < CleanOvershoot)
             {
                 newHold = Math.Max(min, Math.Round(hold * 0.9, 1));
                 return TuneVerdict.ReturnsSlowly;

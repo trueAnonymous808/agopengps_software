@@ -23,7 +23,7 @@ namespace AgOpenGPS
         public string LastTrialResult { get; private set; }
 
         // every fix: the steering gear and the distance off the line
-        private void FeedSteerMore(bool steering, double sentDeg, double offLineM, bool onLine)
+        private void FeedSteerMore(bool steering, double sentDeg, double offLineM, bool onLine, bool held)
         {
             bool module = steerModuleConnectedCounter <= 30;
             steerDynamics.AddSample(secondsSinceStart, SteerSentLastDeg(), mc.actualSteerAngleDegrees, steering && module && avgSpeed > 1);
@@ -32,7 +32,7 @@ namespace AgOpenGPS
                 dynamicsAnalyzedS = secondsSinceStart;
                 steerDynamics.Analyze();
             }
-            changeTrial.Feed(secondsSinceStart, offLineM, avgSpeed, Math.Abs(mc.actualSteerAngleDegrees) >= 5, onLine);
+            changeTrial.Feed(secondsSinceStart, offLineM, avgSpeed, Math.Abs(mc.actualSteerAngleDegrees) >= 5, held);
             pitGuard.FeedXte(secondsSinceStart, offLineM, onLine);
             FeedPasses(offLineM, onLine);
             LearnFromFix(offLineM, onLine);
@@ -72,6 +72,9 @@ namespace AgOpenGPS
                 SteerAutoStatus = TrA("Checking the last change") + " (" + changeTrial.Name + ")...";
                 return true;
             }
+            // it was losing the line before (weaving decimetres wide): a longer look-ahead is the cure, and the figures of a
+            // tractor swinging that wide change by chance from one pass to the next - not undone for them
+            if (v == ChangeVerdict.Worse && trialSteadies && beforeCm > LostLineCm) v = ChangeVerdict.Same;
             string name = changeTrial.Name;
             MethodSettingVerdict(v, name);   // a steering method's own setting on trial: put back or rested
             string figures = double.IsNaN(beforeCm) ? "" : " (" + beforeCm.ToString("0.0") + " → " + afterCm.ToString("0.0") + " cm)";
@@ -95,6 +98,8 @@ namespace AgOpenGPS
             SteerAutoStatus = text;
             return true;
         }
+
+        private const double LostLineCm = 15;
 
         private bool RecentlyUndone(string name) => undoneUntil.TryGetValue(name, out double until) && until > secondsSinceStart;
 

@@ -169,6 +169,7 @@ namespace AgOpenGPS
         private readonly CSteerMpc mpc = new CSteerMpc();
         private readonly List<double[]> steerAskedHistory = new List<double[]>();   // t, angle asked (degrees)
         private double mpcBiasDeg, mpcLastDeg, mpcLastS = -1e9, mpcLastHeading = double.NaN;
+        private double mpcSolvedS = -1e9;   // MPC's own last solve (in the hybrid it does not solve every fix)
 
         /// <summary>The offset MPC has learnt: the angle the tractor drives straight with (slope, sensor zero).</summary>
         public double MpcBiasDeg => mpcBiasDeg;
@@ -238,7 +239,8 @@ namespace AgOpenGPS
                 mpc.HorizonS = Math.Max(2, Math.Min(5, ts.setMpc_HorizonS));
 
                 bool fresh = t - mpcLastS > 1;
-                if (fresh) mpc.ForgetWarmStart();
+                // (the hybrid's LQR keeps mpcLastS fresh every fix: MPC's own last solve tells whether its last answer is stale)
+                if (fresh || t - mpcSolvedS > 1) mpc.ForgetWarmStart();
                 var st = new CSteerMpc.State
                 {
                     East = pivotAxlePos.easting,
@@ -267,6 +269,7 @@ namespace AgOpenGPS
                 else if (mpc.Quick && mpcSolveMs < 6) mpc.Quick = false;
                 mpcLastDeg = u;
                 mpcLastS = t;
+                mpcSolvedS = t;
                 return u;
             }
             catch (Exception ex)

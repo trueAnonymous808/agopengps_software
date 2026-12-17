@@ -646,6 +646,9 @@ namespace AgOpenGPS
             PanelUpdateRightAndBottom();
         }
 
+        // the field close is saving on a background thread (the autosave waits)
+        private bool isFieldCloseSaving;
+
         public async Task FileSaveEverythingBeforeClosingField()
         {
             // Easy Drive mode: skip all saves, just close
@@ -769,6 +772,8 @@ namespace AgOpenGPS
             // Save field data with individual exception handling for each operation.
             // A failed save leaves the field open so nothing is lost, and tells the person: callers
             // either do not await this or run in async void handlers, where the exception would be lost or fatal.
+            // the minute autosave appends the same pending lists to the same files: not while this runs
+            isFieldCloseSaving = true;
             try
             {
                 await Task.Run(() =>
@@ -799,6 +804,10 @@ namespace AgOpenGPS
                 Log.EventWriter("Field save failed, field left open: " + ex);
                 TimedMessageBox(6000, "Field NOT saved", "Saving the field failed, so it was left open. Check disk space and try again.");
                 return;
+            }
+            finally
+            {
+                isFieldCloseSaving = false;
             }
 
             if (Settings.Default.AgShareEnabled && Settings.Default.AgShareUploadActive)

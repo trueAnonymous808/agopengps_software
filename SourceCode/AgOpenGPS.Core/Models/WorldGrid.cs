@@ -100,6 +100,27 @@ namespace AgOpenGPS.Core
 
             GLW.SetLineWidth(1.0f);
             GLW.SetColor(worldGridColor);
+            // added: the lines are worked out again only when the grid moved or its step changed (it is drawn every
+            // frame, and the lines stay the same for as long as the tractor is in the same square)
+            if (gridLines == null || gridEastMin != eastingMin || gridEastMax != eastingMax || gridNorthMin != northingMin
+                || gridNorthMax != northingMax || gridStepUsed != GridStep)
+            {
+                gridEastMin = eastingMin;
+                gridEastMax = eastingMax;
+                gridNorthMin = northingMin;
+                gridNorthMax = northingMax;
+                gridStepUsed = GridStep;
+                gridLines = GridLines();
+            }
+            GLW.DrawLinesPrimitive(gridLines);
+            GLW.RotateZ(gridRotation);
+        }
+
+        private XyCoord[] gridLines;
+        private double gridEastMin, gridEastMax, gridNorthMin, gridNorthMax, gridStepUsed;
+
+        private XyCoord[] GridLines()
+        {
             List<XyCoord> vertices = new List<XyCoord>();
             for (double num = Math.Round(eastingMin / GridStep, MidpointRounding.AwayFromZero) * GridStep; num < eastingMax; num += GridStep)
             {
@@ -113,8 +134,7 @@ namespace AgOpenGPS.Core
                 vertices.Add(new XyCoord(eastingMax, num2));
                 vertices.Add(new XyCoord(eastingMin, num2));
             }
-            GLW.DrawLinesPrimitive(vertices.ToArray());
-            GLW.RotateZ(gridRotation);
+            return vertices.ToArray();
         }
 
         public void checkZoomWorldGrid(GeoCoord geoCoord)

@@ -122,6 +122,11 @@ namespace AgOpenGPS
         {
             Properties.Settings.Default.setSteerAuto_Enabled = on;
             steerAutoSeen = null;   // today's values are the start: nothing changed by hand yet
+            // a change on trial from an earlier spell of fully automatic is over: the values may have been tuned by
+            // hand since, and undoing it now would put its old values back over them
+            changeTrial.Forget();
+            trialBefore = null;
+            trialUndo = null;
             if (on)
             {
                 SaveSteerBaseline(CurrentSteerValues());
@@ -360,12 +365,20 @@ namespace AgOpenGPS
             {
                 SteerBaseline before = CurrentSteerValues();
                 trialUndo = null;
+                changeJudgedByItsTuner = false;
+                trialSteadies = false;
                 string done = TryAutoApply(b);
                 if (done == null) { SteerAutoStatus = TrA("Learning..."); return; }
                 steerAutoLastApplyS = secondsSinceStart;
-                // on trial: the distance off the line before and after decides whether it stays
-                trialBefore = before;
-                changeTrial.Begin(secondsSinceStart, lastAllowedName);
+                // on trial: the distance off the line before and after decides whether it stays. Not for a change whose
+                // effect is outside holding the line (coming onto it, the U-turn): that distance would judge it by chance;
+                // its own tuner, watching what it changed, goes back if it went too far.
+                if (changeJudgedByItsTuner) trialBefore = null;
+                else
+                {
+                    trialBefore = before;
+                    changeTrial.Begin(secondsSinceStart, lastAllowedName);
+                }
                 SteerAutoStatus = TrA("Last change") + ": " + done;
                 SteerAutoLog.Insert(0, DateTime.Now.ToString("HH:mm") + "  " + done);
                 if (SteerAutoLog.Count > 30) SteerAutoLog.RemoveAt(SteerAutoLog.Count - 1);
@@ -383,6 +396,12 @@ namespace AgOpenGPS
         // what each tuner would change but may not, because it is further from the starting values than the limits
         // allow: shown in the smart features window, so the driver can take today's values as the new start
         private readonly Dictionary<string, string> steerAutoHeld = new Dictionary<string, string>();
+
+        // the change just made is judged by its own tuner, not by the distance off the line while holding it
+        private bool changeJudgedByItsTuner;
+
+        // the change just made lengthens the look-ahead of a tractor that weaves: the cure for losing the line
+        private bool trialSteadies;
 
         /// <summary>The suggestions the limits hold back now, one line each.</summary>
         public IList<string> SteerAutoHeldBack => steerAutoHeld.Values.ToList();
@@ -591,6 +610,7 @@ namespace AgOpenGPS
                 WriteSteerValues(now);
                 lookAheadTune.Reset();
                 lookAheadSpeedTune.Reset();
+                trialSteadies = lv == TuneVerdict.Weaves;
                 return text + "  -  " + SteerVerdicts.Text(lv);
             }
 
@@ -604,6 +624,7 @@ namespace AgOpenGPS
                 WriteSteerValues(now);
                 lookAheadSpeedTune.Reset();
                 lookAheadTune.Reset();
+                trialSteadies = fv == TuneVerdict.Weaves;
                 return text + "  -  " + SteerVerdicts.Text(fv, true);
             }
 
@@ -616,6 +637,7 @@ namespace AgOpenGPS
                 now.AcquireFactor = acquire;
                 WriteSteerValues(now);
                 acquireTune.Reset();
+                changeJudgedByItsTuner = true;
                 return text + "  -  " + SteerVerdicts.Text(av);
             }
 
@@ -638,6 +660,7 @@ namespace AgOpenGPS
                 now.UTurnComp = uturn;
                 WriteSteerValues(now);
                 uTurnTune.Reset();
+                changeJudgedByItsTuner = true;
                 return text + "  -  " + SteerVerdicts.Text(uv);
             }
 

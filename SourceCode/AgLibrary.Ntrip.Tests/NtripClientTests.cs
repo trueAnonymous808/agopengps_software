@@ -265,6 +265,21 @@ namespace AgLibrary.Ntrip.Tests
         }
 
         [Test]
+        public void LoginRejected_AfterCorrectionsCame_KeepsTryingSlowly()
+        {
+            // the base or caster restarts mid-day and answers 401 for a while: not given up, slower and slower
+            using (var caster = new FakeCaster()
+                .Script(Accept(Ok2, Frames(1005), 100))
+                .Script(4, s => s.SendAsync("HTTP/1.1 401 Unauthorized\r\n\r\n")))
+            using (var h = new Harness(caster.Port).Start())
+            {
+                Assert.That(h.WaitForDelays(4), Is.True);
+                Assert.That(h.DelaySeconds().GetRange(0, 4), Is.EqualTo(new[] { 5.0, 5.0, 30.0, 60.0 }));
+                Assert.That(h.Client.Status.State, Is.Not.EqualTo(NtripState.GaveUp));
+            }
+        }
+
+        [Test]
         public void AttemptCounter_IsShownBeforeGivingUp()
         {
             using (var caster = new FakeCaster().Script(5, s => s.SendAsync("HTTP/1.1 401 Unauthorized\r\n\r\n")))

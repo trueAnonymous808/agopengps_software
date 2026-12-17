@@ -981,6 +981,24 @@ namespace AgOpenGPS
         }
 
         // Runs a loader with return value; logs + user message on failure.
+        // A field file that did not load is saved over with what is in memory (empty) on the next save: a copy of it is
+        // kept beside it first, so the lines or boundary in it are not lost for good and can be put right by hand.
+        private void KeepUnreadableCopy(string fileName)
+        {
+            try
+            {
+                string path = Path.Combine(GetFieldDir(), fileName);
+                if (!File.Exists(path)) return;
+                string copy = path + ".bad-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+                File.Copy(path, copy, true);
+                Log.EventWriter($"[Load:{fileName}] unreadable file kept as {Path.GetFileName(copy)}");
+            }
+            catch (Exception ex)
+            {
+                Log.EventWriter($"[Load:{fileName}] could not keep a copy: {ex.Message}");
+            }
+        }
+
         private bool TryLoad<T>(string fileLabel, LoadCriticality criticality, Func<T> loader, out T result)
         {
             try
@@ -988,9 +1006,10 @@ namespace AgOpenGPS
                 result = loader();
                 return true;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                Log.EventWriter($"[Load:{fileLabel}] failed");
+                Log.EventWriter($"[Load:{fileLabel}] failed: {ex.Message}");
+                KeepUnreadableCopy(fileLabel);
                 if (criticality == LoadCriticality.Required)
                 {
                     FormDialog.Show(gStr.gsFieldFileIsCorrupt, $"{fileLabel} is required and could not be loaded.", DialogSeverity.Error);

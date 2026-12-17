@@ -121,17 +121,29 @@ namespace AgLibrary.Gnss
 
         public static uint Crc24Q(byte[] data, int length)
         {
+            // a byte at a time from a table (the same result as bit by bit, about eight times quicker)
             uint crc = 0;
             for (int i = 0; i < length; i++)
+                crc = ((crc << 8) ^ Crc24QTable[((crc >> 16) ^ data[i]) & 0xFF]) & 0xFFFFFF;
+            return crc;
+        }
+
+        private static readonly uint[] Crc24QTable = MakeCrc24QTable();
+
+        private static uint[] MakeCrc24QTable()
+        {
+            var table = new uint[256];
+            for (uint n = 0; n < 256; n++)
             {
-                crc ^= (uint)data[i] << 16;
+                uint crc = n << 16;
                 for (int b = 0; b < 8; b++)
                 {
                     crc <<= 1;
                     if ((crc & 0x1000000) != 0) crc ^= 0x1864CFB;
                 }
+                table[n] = crc & 0xFFFFFF;
             }
-            return crc & 0xFFFFFF;
+            return table;
         }
 
         /// <summary>The UBX Fletcher checksum over class, id, length and payload.</summary>

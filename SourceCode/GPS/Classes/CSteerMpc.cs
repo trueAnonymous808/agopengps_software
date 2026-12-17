@@ -161,16 +161,9 @@ namespace AgOpenGPS
                 Search(st, lo, hi, coarse, lo, hi, coarse, ref best1, ref best2, ref bestCost);
                 sinceFull = 0;
             }
-            if (Quick)
-            {
-                Search(st, best1 - 5 * f, best1 + 5 * f, f, best2 - 5 * f, best2 + 5 * f, f, ref best1, ref best2, ref bestCost);
-                Search(st, best1 - f, best1 + f, 0.25 * f, best2 - f, best2 + f, 0.5 * f, ref best1, ref best2, ref bestCost);
-            }
-            else
-            {
-                Search(st, best1 - 3 * f, best1 + 3 * f, 0.5 * f, best2 - 3 * f, best2 + 3 * f, 0.5 * f, ref best1, ref best2, ref bestCost);
-                Search(st, best1 - 0.5 * f, best1 + 0.5 * f, 0.1 * f, best2 - 0.5 * f, best2 + 0.5 * f, 0.1 * f, ref best1, ref best2, ref bestCost);
-            }
+            // then finer around the best: a pattern search (8 directions, the step halved when none is better) instead
+            // of full grids - the same resolution with about a sixth of the cost evaluations
+            Refine(st, Quick ? QuickSteps : FineSteps, f, ref best1, ref best2, ref bestCost);
             warm1 = best1;
             warm2 = best2;
             return Math.Max(lo, Math.Min(hi, best1));
@@ -202,6 +195,35 @@ namespace AgOpenGPS
                 }
         }
 
+        // the pattern search's steps (times the range factor f): down to 0.1 degree, or 0.25 in the quick search
+        private static readonly double[] FineSteps = { 1, 0.5, 0.25, 0.1 };
+        private static readonly double[] QuickSteps = { 2, 1, 0.5, 0.25 };
+        private static readonly int[] Dir1 = { 1, -1, 0, 0, 1, 1, -1, -1 };
+        private static readonly int[] Dir2 = { 0, 0, 1, -1, 1, -1, 1, -1 };
+
+        // from the best so far: a step in each of 8 directions (u1, u2 and both together: they are linked), to the best
+        // of them while one is better, then the step smaller
+        private void Refine(State st, double[] steps, double f, ref double best1, ref double best2, ref double bestCost)
+        {
+            foreach (double s in steps)
+            {
+                double step = Math.Max(1e-3, s * f);
+                for (int round = 0; round < 40; round++)
+                {
+                    double from1 = best1, from2 = best2;
+                    for (int k = 0; k < Dir1.Length; k++)
+                    {
+                        double u1 = Math.Max(lo, Math.Min(hi, from1 + Dir1[k] * step));
+                        double u2 = Math.Max(lo, Math.Min(hi, from2 + Dir2[k] * step));
+                        if (u1 == from1 && u2 == from2) continue;   // at the range's edge
+                        double c = Cost(st, u1, u2, bestCost);
+                        if (c < bestCost) { bestCost = c; best1 = u1; best2 = u2; }
+                    }
+                    if (best1 == from1 && best2 == from2) break;   // none better: a smaller step
+                }
+            }
+        }
+
         /// <summary>The cost of asking u1 now and u2 after the first move (stops early once over the best so far).</summary>
         public double Cost(State st, double u1, double u2, double stopAbove = double.MaxValue)
         {
@@ -214,14 +236,29 @@ namespace AgOpenGPS
             double rateLeft = st.RateLeftDegS > 0 ? Math.Max(1, st.RateLeftDegS) * dt : rate;
             double cost = WeightMove * ((u1 - st.LastDeg) * (u1 - st.LastDeg) + (u2 - u1) * (u2 - u1));
             int seg = Nearest(x, y);
+            // the heading's sine and cosine turned on step by step (the same as working them out each step, a fraction of
+            // the cost); the turn a step only worked out again when the wheels' angle changed - mostly they hold it
+            double sinH = Math.Sin(h), cosH = Math.Cos(h);
+            double turnD = double.NaN, turn = 0, sinT = 0, cosT = 1;
+            double turnK = v / st.WheelbaseM * dt;
             for (int k = 0; k < steps; k++)
             {
                 double target = k < pending ? st.Pending[k] : ((k - pending) * dt < FirstMoveS ? u1 : u2);
                 double move = target - d;
                 d += move > rateRight ? rateRight : move < -rateLeft ? -rateLeft : move;
-                h += v * Math.Tan((d + st.BiasDeg) * Math.PI / 180) / st.WheelbaseM * dt;
-                x += (v * Math.Sin(h) + st.SlipMs * Math.Cos(h)) * dt;
-                y += (v * Math.Cos(h) - st.SlipMs * Math.Sin(h)) * dt;
+                if (d != turnD)
+                {
+                    turnD = d;
+                    turn = turnK * Math.Tan((d + st.BiasDeg) * Math.PI / 180);
+                    sinT = Math.Sin(turn);
+                    cosT = Math.Cos(turn);
+                }
+                h += turn;
+                double s = sinH * cosT + cosH * sinT;
+                cosH = cosH * cosT - sinH * sinT;
+                sinH = s;
+                x += (v * sinH + st.SlipMs * cosH) * dt;
+                y += (v * cosH - st.SlipMs * sinH) * dt;
 
                 // off the path: the segment beside the point (onwards only), its side distance and heading
                 while (seg < segCount - 1 && Along(seg, x, y) > segLen[seg]) seg++;

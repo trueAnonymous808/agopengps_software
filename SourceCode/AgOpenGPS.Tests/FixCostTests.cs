@@ -65,6 +65,9 @@ namespace AgOpenGPS.Tests
             var field = new CFieldLearning();
             var start = new CStartDirection();
             var lqr = new CSteerLqr();
+            var mpc = new CSteerMpc();
+            var mpc5 = new CSteerMpc { HorizonS = 5 };
+            var mpcQuick = new CSteerMpc { HorizonS = 5, Quick = true };
             var was = new List<double>();
             var wasBuf = new double[2001];
             int wasSince = 0;
@@ -147,6 +150,22 @@ namespace AgOpenGPS.Tests
                     sent[1] = sent[2];
                     sent[2] = steer * Math.PI / 180;
                     Time("LQR", () => lqr.Steer(off, 0.01, sent, v, 3, 0.0, 0.6));
+                    var st = new CSteerMpc.State
+                    {
+                        East = off,
+                        North = 0,
+                        HeadingRad = 0.01,
+                        SpeedMs = v,
+                        WheelbaseM = 3,
+                        WheelDeg = steer,
+                        MaxDeg = 35,
+                        RateDegS = 25,
+                        LastDeg = steer,
+                        Pending = new double[4]
+                    };
+                    Time("MPC (horizon 3 s)", () => mpc.Solve(st, path));
+                    Time("MPC (horizon 5 s)", () => mpc5.Solve(st, path));
+                    Time("MPC quick (horizon 5 s)", () => mpcQuick.Solve(st, path));
                 }
             }
 

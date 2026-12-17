@@ -58,7 +58,11 @@ namespace AgOpenGPS.IO
         private readonly string temp;
         private bool swapped;
 
-        private AtomicStreamWriter(string target, string temp) : base(temp, false)
+        // written through to the disk (not left in the write cache): a tractor is often switched off by the key
+        // seconds after a save, and the swap below must never put a file in place whose data is not yet on disk
+        private AtomicStreamWriter(string target, string temp)
+            : base(new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.Read, 4096, FileOptions.WriteThrough),
+                   new System.Text.UTF8Encoding(false))
         {
             this.target = target;
             this.temp = temp;
@@ -71,6 +75,11 @@ namespace AgOpenGPS.IO
 
         protected override void Dispose(bool disposing)
         {
+            if (disposing && !swapped)
+            {
+                Flush();
+                if (BaseStream is FileStream fs) fs.Flush(true);
+            }
             base.Dispose(disposing);
             if (!disposing || swapped) return;
             swapped = true;

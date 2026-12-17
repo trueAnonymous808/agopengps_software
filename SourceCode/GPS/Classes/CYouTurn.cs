@@ -1160,6 +1160,17 @@ namespace AgOpenGPS
 
         #region CreateTurn
 
+        // the line phase 0 found its turn point on: the indexes it kept belong to this list
+        private List<vec3> phaseCurveList;
+
+        // the line was rebuilt between the phases (another pass, a nudge): start the turn again on the new one
+        private bool RestartIfLineRebuilt()
+        {
+            if (ReferenceEquals(phaseCurveList, mf.curve.curList)) return false;
+            youTurnPhase = 0;
+            return true;
+        }
+
         private bool CreateCurveOmegaTurn()
         {
             //keep from making turns constantly - wait 1.5 seconds
@@ -1169,7 +1180,7 @@ namespace AgOpenGPS
                 return true;
             }
 
-            if (mf.trk.idx < 0 || mf.trk.gArr.Count < mf.trk.idx) return true;
+            if (mf.trk.idx < 0 || mf.trk.gArr.Count <= mf.trk.idx) return true;
             CTrk track = mf.trk.gArr[mf.trk.idx];
 
             //grab the vehicle widths and offsets
@@ -1223,6 +1234,12 @@ namespace AgOpenGPS
                         ytList.Clear();
 
                         curveIndex += count;
+                        // the crossing at an end of the line: no point before it to start from
+                        if (curveIndex < 1 || curveIndex > mf.curve.curList.Count - 1)
+                        {
+                            FailCreate();
+                            return false;
+                        }
 
                         vec3 currentPos = new vec3(mf.curve.curList[curveIndex]);
 
@@ -1302,11 +1319,13 @@ namespace AgOpenGPS
                         return false;
                     }
 
+                    phaseCurveList = mf.curve.curList;
                     youTurnPhase = 1;
                     break;
 
                 case 1:
                     //build the next line to add sequencelines
+                    if (RestartIfLineRebuilt()) return false;
                     double widthMinusOverlap = mf.tool.SwathWidth;
 
                     double distAway = widthMinusOverlap * (mf.curve.howManyPathsAway + ((isTurnLeft ^ mf.curve.isHeadingSameWay) ? rowSkipsWidth : -rowSkipsWidth)) + (mf.curve.isHeadingSameWay ? mf.tool.offset : -mf.tool.offset) + track.nudgeDistance;
@@ -1401,7 +1420,7 @@ namespace AgOpenGPS
                 return true;
             }
 
-            if (mf.trk.idx < 0 || mf.trk.gArr.Count < mf.trk.idx) return true;
+            if (mf.trk.idx < 0 || mf.trk.gArr.Count <= mf.trk.idx) return true;
             CTrk track = mf.trk.gArr[mf.trk.idx];
 
             //we are doing a wide turn
@@ -1473,6 +1492,7 @@ namespace AgOpenGPS
                                 FailCreate();
                                 return false;
                             }
+                            phaseCurveList = mf.curve.curList;
                             youTurnPhase = 1;
                             return true;
                         }
@@ -1501,6 +1521,7 @@ namespace AgOpenGPS
 
                 case 1:
                     //build the next line to add sequencelines
+                    if (RestartIfLineRebuilt()) return false;
                     double widthMinusOverlap = mf.tool.SwathWidth;
 
                     double distAway = widthMinusOverlap * (mf.curve.howManyPathsAway + ((isTurnLeft ^ mf.curve.isHeadingSameWay) ? rowSkipsWidth : -rowSkipsWidth)) + (mf.curve.isHeadingSameWay ? mf.tool.offset : -mf.tool.offset) + track.nudgeDistance;
@@ -2673,8 +2694,10 @@ namespace AgOpenGPS
             int turnLineIndex = inPt.turnLineIndex;
             int turnLineNum = inPt.turnLineNum;
             int stopTurnLineIndex = inPt.turnLineIndex - a;
-            if (stopTurnLineIndex < 0) stopTurnLineIndex = mf.bnd.bndList[turnLineNum].turnLine.Count - 3;
-            if (stopTurnLineIndex > mf.bnd.bndList[turnLineNum].turnLine.Count - 1) turnLineIndex = 3;
+            if (stopTurnLineIndex < 0) stopTurnLineIndex = Math.Max(0, mf.bnd.bndList[turnLineNum].turnLine.Count - 3);
+            // the loop below wraps its index into 0 .. Count-2: a stop past that is never reached (an endless loop
+            // when nothing crosses) - on the closed line Count-1 is segment 0
+            if (stopTurnLineIndex > mf.bnd.bndList[turnLineNum].turnLine.Count - 2) stopTurnLineIndex = 0;
 
 
             for (; turnLineIndex != stopTurnLineIndex; turnLineIndex += a)
@@ -2760,8 +2783,10 @@ namespace AgOpenGPS
             int turnLineIndex = inPt.turnLineIndex;
             int turnLineNum = inPt.turnLineNum;
             int stopTurnLineIndex = inPt.turnLineIndex - a;
-            if (stopTurnLineIndex < 0) stopTurnLineIndex = mf.bnd.bndList[turnLineNum].turnLine.Count - 3;
-            if (stopTurnLineIndex > mf.bnd.bndList[turnLineNum].turnLine.Count - 1) turnLineIndex = 3;
+            if (stopTurnLineIndex < 0) stopTurnLineIndex = Math.Max(0, mf.bnd.bndList[turnLineNum].turnLine.Count - 3);
+            // the loop below wraps its index into 0 .. Count-2: a stop past that is never reached (an endless loop
+            // when nothing crosses) - on the closed line Count-1 is segment 0
+            if (stopTurnLineIndex > mf.bnd.bndList[turnLineNum].turnLine.Count - 2) stopTurnLineIndex = 0;
 
 
             for (; turnLineIndex != stopTurnLineIndex; turnLineIndex += a)
@@ -2858,8 +2883,10 @@ namespace AgOpenGPS
             int turnLineIndex = refClosePt.turnLineIndex;
             int turnLineNum = refClosePt.turnLineNum;
             int stopTurnLineIndex = refClosePt.turnLineIndex - a;
-            if (stopTurnLineIndex < 0) stopTurnLineIndex = mf.bnd.bndList[turnLineNum].turnLine.Count - 3;
-            if (stopTurnLineIndex > mf.bnd.bndList[turnLineNum].turnLine.Count - 1) turnLineIndex = 3;
+            if (stopTurnLineIndex < 0) stopTurnLineIndex = Math.Max(0, mf.bnd.bndList[turnLineNum].turnLine.Count - 3);
+            // the loop below wraps its index into 0 .. Count-2: a stop past that is never reached (an endless loop
+            // when nothing crosses) - on the closed line Count-1 is segment 0
+            if (stopTurnLineIndex > mf.bnd.bndList[turnLineNum].turnLine.Count - 2) stopTurnLineIndex = 0;
 
 
             for (; turnLineIndex != stopTurnLineIndex; turnLineIndex += a)
@@ -2903,7 +2930,7 @@ namespace AgOpenGPS
 
             closestTurnPt = new CClose();
 
-            if (mf.trk.idx < 0 || mf.trk.gArr.Count < mf.trk.idx) return true;
+            if (mf.trk.idx < 0 || mf.trk.gArr.Count <= mf.trk.idx) return true;
             CTrk track = mf.trk.gArr[mf.trk.idx];
 
             bool loop = track.mode == TrackMode.bndCurve || track.mode == TrackMode.waterPivot;
@@ -2953,7 +2980,10 @@ namespace AgOpenGPS
                 return false;
             }
 
-            if (closestTurnPt.curveIndex == -1)
+            // both the point and the next one (a step along the heading) must be on the line: at an end of it the
+            // point before the crossing is past the end
+            if (closestTurnPt.curveIndex < 0 || closestTurnPt.curveIndex >= thisCurve.curList.Count
+                || closestTurnPt.curveIndex + Count < 0 || closestTurnPt.curveIndex + Count >= thisCurve.curList.Count)
             {
                 isTurnCreationNotCrossingError = true;
                 return false;
@@ -3141,6 +3171,12 @@ namespace AgOpenGPS
 
             for (int i = 0; i < lenny && i > -lenny; i += a)
             {
+                // the point found on an earlier fix: the line may have been rebuilt (another pass, a nudge) since
+                if (inClosestTurnPt.curveIndex < 0 || inClosestTurnPt.curveIndex >= mf.curve.curList.Count)
+                {
+                    FailCreate();
+                    return false;
+                }
                 ytList.Insert(0, new vec3(mf.curve.curList[inClosestTurnPt.curveIndex]));
                 inClosestTurnPt.curveIndex += a;
                 if (inClosestTurnPt.curveIndex < 2 || inClosestTurnPt.curveIndex > mf.curve.curList.Count - 3)
@@ -3154,9 +3190,14 @@ namespace AgOpenGPS
 
             for (int i = 0; i < lenny && i > -lenny; i += a)
             {
+                if (outClosestTurnPt.curveIndex < 0 || outClosestTurnPt.curveIndex >= nextCurve.Count)
+                {
+                    FailCreate();
+                    return false;
+                }
                 ytList.Add(new vec3(nextCurve[outClosestTurnPt.curveIndex]));
                 outClosestTurnPt.curveIndex += a;
-                if (outClosestTurnPt.curveIndex < 2 || outClosestTurnPt.curveIndex > mf.curve.curList.Count - 3)
+                if (outClosestTurnPt.curveIndex < 2 || outClosestTurnPt.curveIndex > nextCurve.Count - 3)   // the next line's own length (an inner offset on a bend is shorter)
                 {
                     FailCreate();
                     return false;
@@ -3598,10 +3639,27 @@ namespace AgOpenGPS
             }
 
             //generate the turn points
+            maxProgressIndexReached = 0;   // a new path from where the vehicle is: nothing of it driven yet
             ytList = dubYouTurnPath.GenerateDubins(start, goal);
 
             isTurnLeft = !isTurnRight;
             YouTurnTrigger();
+        }
+
+        /// <summary>
+        /// The segment followed, both ends on the path: in order, one apart at least, the last point the furthest. (A point
+        /// a kilometre off, or a path rebuilt shorter since the last fix, must not index past the list.)
+        /// </summary>
+        public static void KeepSegmentOnPath(ref int a, ref int b, int count)
+        {
+            if (a > b) (a, b) = (b, a);
+            if (a < 0) a = 0;
+            if (b <= a) b = a + 1;
+            if (b > count - 1)
+            {
+                b = count - 1;
+                a = Math.Max(0, b - 1);
+            }
         }
 
         public int onA;
@@ -3617,6 +3675,15 @@ namespace AgOpenGPS
             double minDistA = 1000000, minDistB = 1000000;
             int ptCount = ytList.Count;
 
+            // a path of one point has no segment to follow
+            if (ptCount == 1)
+            {
+                CompleteYouTurn();
+                return false;
+            }
+            // the path was rebuilt shorter during the turn: the progress made on the old one is past its end
+            if (maxProgressIndexReached > ptCount - 1) maxProgressIndexReached = ptCount - 1;
+
             if (ptCount > 0)
             {
                 if (mf.isStanleyUsed)
@@ -3626,7 +3693,8 @@ namespace AgOpenGPS
                     //find the closest 2 points to current fix
                     //Start search from max progress minus small lookback to prevent jumping back to start
                     //when start and end positions overlap
-                    int searchStartIndex = Math.Max(0, maxProgressIndexReached - 5);
+                    int searchStartIndex = Math.Min(Math.Max(0, maxProgressIndexReached - 5), ptCount - 2);
+                    A = B = -1;   // found afresh: the indexes of the last fix may belong to a path since rebuilt
                     for (int t = searchStartIndex; t < ptCount; t++)
                     {
                         double dist = ((pivot.easting - ytList[t].easting) * (pivot.easting - ytList[t].easting))
@@ -3696,6 +3764,8 @@ namespace AgOpenGPS
                         return true;
                     }
 
+                    KeepSegmentOnPath(ref A, ref B, ptCount);
+
                     //get the distance from currently active AB line, precalc the norm of line
                     double dx = ytList[B].easting - ytList[A].easting;
                     double dz = ytList[B].northing - ytList[A].northing;
@@ -3751,7 +3821,8 @@ namespace AgOpenGPS
                     //find the closest 2 points to current fix
                     //Start search from max progress minus small lookback to prevent jumping back to start
                     //when start and end positions overlap
-                    int searchStartIndex = Math.Max(0, maxProgressIndexReached - 5);
+                    int searchStartIndex = Math.Min(Math.Max(0, maxProgressIndexReached - 5), ptCount - 2);
+                    A = B = -1;   // found afresh: the indexes of the last fix may belong to a path since rebuilt
                     for (int t = searchStartIndex; t < ptCount; t++)
                     {
                         double dist = ((pivot.easting - ytList[t].easting) * (pivot.easting - ytList[t].easting))
@@ -3776,6 +3847,7 @@ namespace AgOpenGPS
                         (B, A) = (A, B);
                     }
 
+                    KeepSegmentOnPath(ref A, ref B, ptCount);
                     onA = A;
 
                     // Track maximum progress through the path

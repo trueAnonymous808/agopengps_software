@@ -19,10 +19,8 @@ namespace AgOpenGPS.IO
 
             using (var reader = new StreamReader(path))
             {
-                var header = reader.ReadLine();
-                if (header == null || !header.TrimStart().StartsWith("$", StringComparison.Ordinal))
-                    throw new InvalidDataException("Contour.txt missing header.");
-
+                // tolerant like Sections.txt: a power cut in the middle of the minute save leaves a broken tail (or an
+                // empty file), and throwing here lost every contour pass of the field on each later open
                 while (!reader.EndOfStream)
                 {
                     var countLine = reader.ReadLine();
@@ -30,8 +28,9 @@ namespace AgOpenGPS.IO
 
                     countLine = countLine.Trim();
                     if (countLine.Length == 0) continue; // skip blank lines
+                    if (countLine.StartsWith("$", StringComparison.Ordinal)) continue; // the header
 
-                    var count = int.Parse(countLine, NumberStyles.Integer, CultureInfo.InvariantCulture);
+                    if (!int.TryParse(countLine, NumberStyles.Integer, CultureInfo.InvariantCulture, out int count)) continue;
                     if (count <= 0) continue;
 
                     var patch = FileIoUtils.ReadVec3Block(reader, count);

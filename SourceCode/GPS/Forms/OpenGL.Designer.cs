@@ -153,7 +153,9 @@ namespace AgOpenGPS
 
                                 isDraw = false;
                                 int count2 = triList.Count;
-                                for (int i = 1; i < count2; i += 3)
+                                // (a patch wholly outside the view is left out at once by its box)
+                                int first = CPatchBounds.OutsideFrustum(triList, frustum) ? count2 : 1;
+                                for (int i = first; i < count2; i += 3)
                                 {
                                     //determine if point is in frustum or not, if < 0, its outside so abort, z always is 0                            
                                     if (frustum[0] * triList[i].easting + frustum[1] * triList[i].northing + frustum[3] <= 0)
@@ -752,7 +754,7 @@ namespace AgOpenGPS
                 try
                 {
                     //don't save if no gps, and never persist in Easy Drive mode
-                    if (isJobStarted && !isEasyDriveMode)
+                    if (isJobStarted && !isEasyDriveMode && !isFieldCloseSaving)
                     {
                         autoSaveStep = "origin check";
                         DistanceToFieldOriginCheck();
@@ -857,7 +859,9 @@ namespace AgOpenGPS
                     {
                         isDraw = false;
                         int count2 = triList.Count;
-                        for (int i = 1; i < count2; i += 3)
+                        // (a patch wholly outside the box is left out at once by its own box)
+                        int first = CPatchBounds.OutsideBox(triList, pivEminus, pivEplus, pivNminus, pivNplus) ? count2 : 1;
+                        for (int i = first; i < count2; i += 3)
                         {
                             //determine if point is in frustum or not
                             if (triList[i].easting > pivEplus)
@@ -2921,6 +2925,28 @@ namespace AgOpenGPS
         /// </summary>
         private bool UseLightIconBySampling(int x, int yTop, int w, int h)
         {
+            // added: reading pixels back mid-frame makes the CPU wait for the GPU to finish the whole scene; the
+            // background under the icon changes slowly, so it is sampled again only every tenth frame (about once a
+            // second) or when the icon moved or changed size
+            if (iconSampleSkip > 0 && x == iconSampleX && yTop == iconSampleY && w == iconSampleW && h == iconSampleH)
+            {
+                iconSampleSkip--;
+                return iconSampleLight;
+            }
+            iconSampleSkip = 9;
+            iconSampleX = x;
+            iconSampleY = yTop;
+            iconSampleW = w;
+            iconSampleH = h;
+            iconSampleLight = SampleLightIcon(x, yTop, w, h);
+            return iconSampleLight;
+        }
+
+        private int iconSampleSkip, iconSampleX, iconSampleY, iconSampleW, iconSampleH;
+        private bool iconSampleLight;
+
+        private bool SampleLightIcon(int x, int yTop, int w, int h)
+        {
             // Sample a tiny 8x8 block around the center of the icon
             const int sampleSize = 8;
             int centerX = x + w / 2;
@@ -2971,11 +2997,14 @@ namespace AgOpenGPS
             }
         }
 
+        // the matrices CalcFrustum works with, kept: it runs every frame
+        private readonly float[] frustumProj = new float[16], frustumModl = new float[16], frustumClip = new float[16];
+
         private void CalcFrustum()
         {
-            float[] proj = new float[16];							// For Grabbing The PROJECTION Matrix
-            float[] modl = new float[16];							// For Grabbing The MODELVIEW Matrix
-            float[] clip = new float[16];							// Result Of Concatenating PROJECTION and MODELVIEW
+            float[] proj = frustumProj;							// For Grabbing The PROJECTION Matrix
+            float[] modl = frustumModl;							// For Grabbing The MODELVIEW Matrix
+            float[] clip = frustumClip;							// Result Of Concatenating PROJECTION and MODELVIEW
 
             GL.GetFloat(GetPName.ProjectionMatrix, proj);	// Grab The Current PROJECTION Matrix
             GL.GetFloat(GetPName.ModelviewMatrix, modl);   // Grab The Current MODELVIEW Matrix  

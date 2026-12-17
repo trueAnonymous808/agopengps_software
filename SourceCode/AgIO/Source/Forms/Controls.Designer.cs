@@ -137,15 +137,7 @@ namespace AgIO
         #region labels
         private void lblIP_Click(object sender, EventArgs e)
         {
-            lblIP.Text = "";
-            foreach (IPAddress IPA in Dns.GetHostAddresses(Dns.GetHostName()))
-            {
-                if (IPA.AddressFamily == AddressFamily.InterNetwork)
-                {
-                    _ = IPA.ToString();
-                    lblIP.Text += IPA.ToString() + "\r\n";
-                }
-            }
+            lblIP.Text = LocalIPv4Text();
         }
 
         #endregion

@@ -51,6 +51,11 @@ namespace AgIO
         public bool wasIMUConnectedLastRun = false;
         public bool wasRtcmConnectedLastRun = false;
 
+        // the ports the user wants open (connected by hand, or open at the last run). A port that drops (USB hiccup, a
+        // device slow to show up at boot) stays wanted and is opened again by ReconnectSerialPorts; only the user's
+        // own disconnect clears it
+        public bool wantGPSPort, wantIMUPort, wantSteerPort, wantMachinePort;
+
         //serial port gps is connected to
         public SerialPort spGPS = new SerialPort(portNameGPS, baudRateGPS, Parity.None, 8, StopBits.One);
 
@@ -93,13 +98,13 @@ namespace AgIO
                 }
                 catch (Exception)
                 {
-                    CloseIMUPort();
+                    CloseIMUPort(false);
                 }
             }
         }
 
         //open the Arduino serial port
-        public void OpenIMUPort()
+        public void OpenIMUPort(bool quiet = false)
         {
             if (!spIMU.IsOpen)
             {
@@ -109,6 +114,7 @@ namespace AgIO
                 spIMU.DataReceived += sp_DataReceivedIMU;
                 spIMU.DtrEnable = true;
                 spIMU.RtsEnable = true;
+                spIMU.WriteTimeout = 500;   // a stalled device: the write fails (and the port is reopened) instead of hanging AgIO
             }
 
             try { spIMU.Open(); }
@@ -116,11 +122,11 @@ namespace AgIO
             {
                 Log.EventWriter("No Arduino Port, IMU Port Exc: " + ex.ToString());
 
-                AgLibrary.Localization.UiTranslator.Show(ex.Message + "\n\r" + "\n\r" + "Go to Settings -> COM Ports to Fix", "No Arduino Port Active");
+                if (!quiet)
+                    AgLibrary.Localization.UiTranslator.Show(ex.Message + "\n\r" + "\n\r" + "Go to Settings -> COM Ports to Fix", "No Arduino Port Active");
 
 
-                Properties.Settings.Default.setPort_wasIMUConnected = false;
-                Properties.Settings.Default.Save();
+                // (the port stays wanted: a device slow to show up at boot is opened when it comes)
                 wasIMUConnectedLastRun = false;
             }
 
@@ -136,13 +142,15 @@ namespace AgIO
                 Properties.Settings.Default.setPort_wasIMUConnected = true;
                 Properties.Settings.Default.Save();
                 wasIMUConnectedLastRun = true;
+                wantIMUPort = true;
                 lblIMUComm.Text = portNameIMU;
             }
         }
 
         //close the machine port
-        public void CloseIMUPort()
+        public void CloseIMUPort(bool byUser = true)
         {
+            if (byUser) wantIMUPort = false;
             if (spIMU.IsOpen)
             {
                 spIMU.DataReceived -= sp_DataReceivedIMU;
@@ -158,11 +166,14 @@ namespace AgIO
                 catch (Exception e)
                 {
                     Log.EventWriter("Closing Machine Serial Port" + e.ToString());
-                    AgLibrary.Localization.UiTranslator.Show(e.Message, "Connection already terminated??");
+                    if (byUser) AgLibrary.Localization.UiTranslator.Show(e.Message, "Connection already terminated??");
                 }
 
-                Properties.Settings.Default.setPort_wasIMUConnected = false;
-                Properties.Settings.Default.Save();
+                if (byUser)
+                {
+                    Properties.Settings.Default.setPort_wasIMUConnected = false;
+                    Properties.Settings.Default.Save();
+                }
 
                 spIMU.Dispose();
                 wasIMUConnectedLastRun = false;
@@ -272,7 +283,10 @@ namespace AgIO
                                             {
                                                 length++;
                                                 ByteList[ByteList[21]++] = (byte)CK_A;
-                                                BeginInvoke((MethodInvoker)(() => ReceiveIMUPort(ByteList.Take(length).ToArray())));
+                                                // copied here: the buffer takes the next frame before the UI thread gets to it
+                                                byte[] frame = new byte[length];
+                                                Array.Copy(ByteList, frame, length);
+                                                BeginInvoke((MethodInvoker)(() => ReceiveIMUPort(frame)));
                                             }
 
                                             //clear out the current pgn
@@ -314,13 +328,13 @@ namespace AgIO
                 catch (Exception ex)
                 {
                     Log.EventWriter("Catch - > Serial Steer module disconnect: " + ex.ToString());
-                    CloseSteerModulePort();
+                    CloseSteerModulePort(false);
                 }
             }
         }
 
         //open the Arduino serial port
-        public void OpenSteerModulePort()
+        public void OpenSteerModulePort(bool quiet = false)
         {
             if (!spSteerModule.IsOpen)
             {
@@ -330,6 +344,7 @@ namespace AgIO
                 spSteerModule.DataReceived += sp_DataReceivedSteerModule;
                 spSteerModule.DtrEnable = true;
                 spSteerModule.RtsEnable = true;
+                spSteerModule.WriteTimeout = 500;   // a stalled device: the write fails (and the port is reopened) instead of hanging AgIO
             }
 
             try
@@ -343,11 +358,11 @@ namespace AgIO
             {
                 Log.EventWriter("Opening Machine Port" + e.ToString());
 
-                AgLibrary.Localization.UiTranslator.Show(e.Message + "\n\r" + "\n\r" + "Go to Settings -> COM Ports to Fix", "No Arduino Port Active");
+                if (!quiet)
+                    AgLibrary.Localization.UiTranslator.Show(e.Message + "\n\r" + "\n\r" + "Go to Settings -> COM Ports to Fix", "No Arduino Port Active");
 
 
-                Properties.Settings.Default.setPort_wasSteerModuleConnected = false;
-                Properties.Settings.Default.Save();
+                // (the port stays wanted: a device slow to show up at boot is opened when it comes)
             }
 
             if (spSteerModule.IsOpen)
@@ -360,13 +375,16 @@ namespace AgIO
                 Properties.Settings.Default.Save();
 
                 wasSteerModuleConnectedLastRun = true;
+
+                wantSteerPort = true;
                 lblMod1Comm.Text = portNameSteerModule;
             }
         }
 
         //close the machine port
-        public void CloseSteerModulePort()
+        public void CloseSteerModulePort(bool byUser = true)
         {
+            if (byUser) wantSteerPort = false;
             if (spSteerModule.IsOpen)
             {
                 spSteerModule.DataReceived -= sp_DataReceivedSteerModule;
@@ -374,11 +392,14 @@ namespace AgIO
                 catch (Exception e)
                 {
                     Log.EventWriter("Closing Machine Serial Port" + e.ToString());
-                    AgLibrary.Localization.UiTranslator.Show(e.Message, "Connection already terminated??");
+                    if (byUser) AgLibrary.Localization.UiTranslator.Show(e.Message, "Connection already terminated??");
                 }
 
-                Properties.Settings.Default.setPort_wasSteerModuleConnected = false;
-                Properties.Settings.Default.Save();
+                if (byUser)
+                {
+                    Properties.Settings.Default.setPort_wasSteerModuleConnected = false;
+                    Properties.Settings.Default.Save();
+                }
 
                 spSteerModule.Dispose();
             }
@@ -478,7 +499,10 @@ namespace AgIO
                                             {
                                                 length++;
                                                 ByteList[ByteList[21]++] = (byte)CK_A;
-                                                BeginInvoke((MethodInvoker)(() => ReceiveSteerModulePort(ByteList.Take(length).ToArray())));
+                                                // copied here: the buffer takes the next frame before the UI thread gets to it
+                                                byte[] frame = new byte[length];
+                                                Array.Copy(ByteList, frame, length);
+                                                BeginInvoke((MethodInvoker)(() => ReceiveSteerModulePort(frame)));
                                             }
 
                                             //clear out the current pgn
@@ -527,13 +551,13 @@ namespace AgIO
                 catch (Exception ex)
                 {
                     Log.EventWriter("Catch - > Serial Machine module disconnect: " + ex.ToString());
-                    CloseMachineModulePort();
+                    CloseMachineModulePort(false);
                 }
             }
         }
 
         //open the Arduino serial port
-        public void OpenMachineModulePort()
+        public void OpenMachineModulePort(bool quiet = false)
         {
             if (!spMachineModule.IsOpen)
             {
@@ -543,6 +567,7 @@ namespace AgIO
                 spMachineModule.DataReceived += sp_DataReceivedMachineModule;
                 spMachineModule.DtrEnable = true;
                 spMachineModule.RtsEnable = true;
+                spMachineModule.WriteTimeout = 500;   // a stalled device: the write fails (and the port is reopened) instead of hanging AgIO
             }
 
             try
@@ -556,11 +581,11 @@ namespace AgIO
             {
                 Log.EventWriter("Opening Machine Port: " + e.ToString());
 
-                AgLibrary.Localization.UiTranslator.Show(e.Message + "\n\r" + "\n\r" + "Go to Settings -> COM Ports to Fix", "No Arduino Port Active");
+                if (!quiet)
+                    AgLibrary.Localization.UiTranslator.Show(e.Message + "\n\r" + "\n\r" + "Go to Settings -> COM Ports to Fix", "No Arduino Port Active");
 
 
-                Properties.Settings.Default.setPort_wasMachineModuleConnected = false;
-                Properties.Settings.Default.Save();
+                // (the port stays wanted: a device slow to show up at boot is opened when it comes)
             }
 
             if (spMachineModule.IsOpen)
@@ -573,13 +598,16 @@ namespace AgIO
                 Properties.Settings.Default.Save();
 
                 wasMachineModuleConnectedLastRun = true;
+
+                wantMachinePort = true;
                 lblMod2Comm.Text = portNameMachineModule;
             }
         }
 
         //close the machine port
-        public void CloseMachineModulePort()
+        public void CloseMachineModulePort(bool byUser = true)
         {
+            if (byUser) wantMachinePort = false;
             if (spMachineModule.IsOpen)
             {
                 spMachineModule.DataReceived -= sp_DataReceivedMachineModule;
@@ -587,11 +615,14 @@ namespace AgIO
                 catch (Exception e)
                 {
                     Log.EventWriter("Closing Machine Serial Port: " + e.ToString());
-                    AgLibrary.Localization.UiTranslator.Show(e.Message, "Connection already terminated??");
+                    if (byUser) AgLibrary.Localization.UiTranslator.Show(e.Message, "Connection already terminated??");
                 }
 
-                Properties.Settings.Default.setPort_wasMachineModuleConnected = false;
-                Properties.Settings.Default.Save();
+                if (byUser)
+                {
+                    Properties.Settings.Default.setPort_wasMachineModuleConnected = false;
+                    Properties.Settings.Default.Save();
+                }
 
                 spMachineModule.Dispose();
             }
@@ -691,7 +722,10 @@ namespace AgIO
                                             {
                                                 ByteList[ByteList[21]++] = (byte)CK_A;
                                                 length++;
-                                                BeginInvoke((MethodInvoker)(() => ReceiveMachineModulePort(ByteList.Take(length).ToArray())));
+                                                // copied here: the buffer takes the next frame before the UI thread gets to it
+                                                byte[] frame = new byte[length];
+                                                Array.Copy(ByteList, frame, length);
+                                                BeginInvoke((MethodInvoker)(() => ReceiveMachineModulePort(frame)));
                                             }
 
                                             //clear out the current pgn
@@ -765,7 +799,7 @@ namespace AgIO
             if (spGPS.IsOpen)
             {
                 //close it first
-                CloseGPSPort();
+                CloseGPSPort(false);
             }
 
 
@@ -796,15 +830,17 @@ namespace AgIO
                 Properties.Settings.Default.Save();
                 lblGPS1Comm.Text = portNameGPS;
                 wasGPSConnectedLastRun = true;
+                wantGPSPort = true;
             }
         }
-        public void CloseGPSPort()
+        public void CloseGPSPort(bool byUser = true)
         {
+            if (byUser) wantGPSPort = false;
             try { spGPS.Close(); }
             catch (Exception e)
             {
                 Log.EventWriter("Closing GPS Port" + e.ToString());
-                AgLibrary.Localization.UiTranslator.Show(e.Message, "Connection already terminated?");
+                if (byUser) AgLibrary.Localization.UiTranslator.Show(e.Message, "Connection already terminated?");
             }
 
             spGPS.Dispose();

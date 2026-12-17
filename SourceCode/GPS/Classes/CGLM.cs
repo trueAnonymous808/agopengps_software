@@ -25,86 +25,50 @@ namespace AgOpenGPS
             return 0 <= innerProduct && innerProduct <= dx * dx + dy * dy;
         }
 
-        public static bool IsPointInPolygon(this List<vec3> polygon, vec3 testPoint)
+        // Point in polygon by crossings. Each point is read from the list once (a List<vec3> indexer copies the
+        // struct on every read: the old loop read each point up to eight times); the arithmetic is the same.
+        public static bool IsPointInPolygon(this List<vec3> polygon, vec3 testPoint) => InPolygon(polygon, testPoint.easting, testPoint.northing);
+
+        public static bool IsPointInPolygon(this List<vec3> polygon, vec2 testPoint) => InPolygon(polygon, testPoint.easting, testPoint.northing);
+
+        public static bool IsPointInPolygon(this List<vec2> polygon, vec2 testPoint) => InPolygon(polygon, testPoint.easting, testPoint.northing);
+
+        public static bool IsPointInPolygon(this List<vec2> polygon, vec3 testPoint) => InPolygon(polygon, testPoint.easting, testPoint.northing);
+
+        private static bool InPolygon(List<vec3> polygon, double x, double y)
         {
             bool result = false;
-            int j = polygon.Count - 1;
-            for (int i = 0; i < polygon.Count; i++)
+            int n = polygon.Count;
+            if (n == 0) return false;
+            vec3 pj = polygon[n - 1];
+            for (int i = 0; i < n; i++)
             {
-                if ((polygon[i].easting < testPoint.easting && polygon[j].easting >= testPoint.easting)
-                    || (polygon[j].easting < testPoint.easting && polygon[i].easting >= testPoint.easting))
+                vec3 pi = polygon[i];
+                if ((pi.easting < x && pj.easting >= x) || (pj.easting < x && pi.easting >= x))
                 {
-                    if (polygon[i].northing + (testPoint.easting - polygon[i].easting)
-                        / (polygon[j].easting - polygon[i].easting) * (polygon[j].northing - polygon[i].northing)
-                        < testPoint.northing)
-                    {
+                    if (pi.northing + (x - pi.easting) / (pj.easting - pi.easting) * (pj.northing - pi.northing) < y)
                         result = !result;
-                    }
                 }
-                j = i;
+                pj = pi;
             }
             return result;
         }
 
-        public static bool IsPointInPolygon(this List<vec3> polygon, vec2 testPoint)
+        private static bool InPolygon(List<vec2> polygon, double x, double y)
         {
             bool result = false;
-            int j = polygon.Count - 1;
-            for (int i = 0; i < polygon.Count; i++)
+            int n = polygon.Count;
+            if (n == 0) return false;
+            vec2 pj = polygon[n - 1];
+            for (int i = 0; i < n; i++)
             {
-                if ((polygon[i].easting < testPoint.easting && polygon[j].easting >= testPoint.easting)
-                    || (polygon[j].easting < testPoint.easting && polygon[i].easting >= testPoint.easting))
+                vec2 pi = polygon[i];
+                if ((pi.easting < x && pj.easting >= x) || (pj.easting < x && pi.easting >= x))
                 {
-                    if (polygon[i].northing + (testPoint.easting - polygon[i].easting)
-                        / (polygon[j].easting - polygon[i].easting) * (polygon[j].northing - polygon[i].northing)
-                        < testPoint.northing)
-                    {
+                    if (pi.northing + (x - pi.easting) / (pj.easting - pi.easting) * (pj.northing - pi.northing) < y)
                         result = !result;
-                    }
                 }
-                j = i;
-            }
-            return result;
-        }
-
-        public static bool IsPointInPolygon(this List<vec2> polygon, vec2 testPoint)
-        {
-            bool result = false;
-            int j = polygon.Count - 1;
-            for (int i = 0; i < polygon.Count; i++)
-            {
-                if ((polygon[i].easting < testPoint.easting && polygon[j].easting >= testPoint.easting)
-                    || (polygon[j].easting < testPoint.easting && polygon[i].easting >= testPoint.easting))
-                {
-                    if (polygon[i].northing + (testPoint.easting - polygon[i].easting)
-                        / (polygon[j].easting - polygon[i].easting) * (polygon[j].northing - polygon[i].northing)
-                        < testPoint.northing)
-                    {
-                        result = !result;
-                    }
-                }
-                j = i;
-            }
-            return result;
-        }
-
-        public static bool IsPointInPolygon(this List<vec2> polygon, vec3 testPoint)
-        {
-            bool result = false;
-            int j = polygon.Count - 1;
-            for (int i = 0; i < polygon.Count; i++)
-            {
-                if ((polygon[i].easting < testPoint.easting && polygon[j].easting >= testPoint.easting)
-                    || (polygon[j].easting < testPoint.easting && polygon[i].easting >= testPoint.easting))
-                {
-                    if (polygon[i].northing + (testPoint.easting - polygon[i].easting)
-                        / (polygon[j].easting - polygon[i].easting) * (polygon[j].northing - polygon[i].northing)
-                        < testPoint.northing)
-                    {
-                        result = !result;
-                    }
-                }
-                j = i;
+                pj = pi;
             }
             return result;
         }
@@ -116,7 +80,8 @@ namespace AgOpenGPS
                 GL.Begin(PrimitiveType.LineStrip);
                 for (int i = 0; i < polygon.Count; i++)
                 {
-                    GL.Vertex3(polygon[i].easting, polygon[i].northing, 0);
+                    var p = polygon[i];   // one copy of the point, not two
+                    GL.Vertex3(p.easting, p.northing, 0);
                 }
                 GL.End();
             }
@@ -129,7 +94,8 @@ namespace AgOpenGPS
                 GL.Begin(PrimitiveType.LineLoop);
                 for (int i = 0; i < polygon.Count; i++)
                 {
-                    GL.Vertex3(polygon[i].easting, polygon[i].northing, 0);
+                    var p = polygon[i];   // one copy of the point, not two
+                    GL.Vertex3(p.easting, p.northing, 0);
                 }
                 GL.End();
             }

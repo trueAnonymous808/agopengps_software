@@ -16,6 +16,28 @@ namespace AgIO
 {
     public partial class FormLoop : Form
     {
+        // the process start, read once: Process.GetCurrentProcess() makes a new Process object and asks the OS each time
+        private static readonly DateTime processStartTime = Process.GetCurrentProcess().StartTime;
+
+        // this computer's IPv4 addresses, one a line: from the network adapters (no DNS lookup: with a slow or missing
+        // network Dns.GetHostAddresses could hold the UI thread, and every module's data with it, for seconds)
+        public static string LocalIPv4Text()
+        {
+            var sb = new StringBuilder();
+            try
+            {
+                foreach (var ni in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (ni.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
+                    if (ni.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Loopback) continue;
+                    foreach (var ua in ni.GetIPProperties().UnicastAddresses)
+                        if (ua.Address.AddressFamily == AddressFamily.InterNetwork) sb.Append(ua.Address).Append("\r\n");
+                }
+            }
+            catch (Exception) { }
+            return sb.ToString();
+        }
+
         [System.Runtime.InteropServices.DllImport("User32.dll")]
         private static extern bool SetForegroundWindow(IntPtr handle);
 
@@ -179,6 +201,7 @@ namespace AgIO
             baudRateGPS = Settings.Default.setPort_baudRateGPS;
             portNameGPS = Settings.Default.setPort_portNameGPS;
             wasGPSConnectedLastRun = Settings.Default.setPort_wasGPSConnected;
+            wantGPSPort = wasGPSConnectedLastRun;
             if (wasGPSConnectedLastRun)
             {
                 OpenGPSPort();
@@ -198,6 +221,7 @@ namespace AgIO
             //Open IMU
             portNameIMU = Settings.Default.setPort_portNameIMU;
             wasIMUConnectedLastRun = Settings.Default.setPort_wasIMUConnected;
+            wantIMUPort = wasIMUConnectedLastRun;
             if (wasIMUConnectedLastRun)
             {
                 OpenIMUPort();
@@ -207,6 +231,7 @@ namespace AgIO
             //same for SteerModule port
             portNameSteerModule = Settings.Default.setPort_portNameSteer;
             wasSteerModuleConnectedLastRun = Settings.Default.setPort_wasSteerModuleConnected;
+            wantSteerPort = wasSteerModuleConnectedLastRun;
             if (wasSteerModuleConnectedLastRun)
             {
                 OpenSteerModulePort();
@@ -216,11 +241,17 @@ namespace AgIO
             //same for MachineModule port
             portNameMachineModule = Settings.Default.setPort_portNameMachine;
             wasMachineModuleConnectedLastRun = Settings.Default.setPort_wasMachineModuleConnected;
+            wantMachinePort = wasMachineModuleConnectedLastRun;
             if (wasMachineModuleConnectedLastRun)
             {
                 OpenMachineModulePort();
                 if (spMachineModule.IsOpen) lblMod2Comm.Text = portNameMachineModule;
             }
+
+            // ports that dropped or were not there yet at start are opened again as soon as they show up
+            reconnectTimer = new Timer { Interval = 5000 };
+            reconnectTimer.Tick += (s, ev) => ReconnectSerialPorts();
+            reconnectTimer.Start();
 
             ConfigureNTRIP();
 
@@ -280,10 +311,11 @@ namespace AgIO
 
         private void FormLoop_FormClosing(object sender, FormClosingEventArgs e)
         {
-            Settings.Default.setPort_wasGPSConnected = wasGPSConnectedLastRun;
-            Settings.Default.setPort_wasIMUConnected = wasIMUConnectedLastRun;
-            Settings.Default.setPort_wasSteerModuleConnected = wasSteerModuleConnectedLastRun;
-            Settings.Default.setPort_wasMachineModuleConnected = wasMachineModuleConnectedLastRun;
+            reconnectTimer?.Stop();
+            Settings.Default.setPort_wasGPSConnected = wantGPSPort;   // wanted, even if it dropped just now
+            Settings.Default.setPort_wasIMUConnected = wantIMUPort;   // wanted, even if it dropped just now
+            Settings.Default.setPort_wasSteerModuleConnected = wantSteerPort;   // wanted, even if it dropped just now
+            Settings.Default.setPort_wasMachineModuleConnected = wantMachinePort;   // wanted, even if it dropped just now
             Settings.Default.setPort_wasRtcmConnected = wasRtcmConnectedLastRun;
 
             if (RegistrySettings.profileLoadResult == AgLibrary.Settings.LoadResult.Ok)
@@ -393,7 +425,7 @@ namespace AgIO
 
             //to check if new data for subnet
 
-            secondsSinceStart = (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds;
+            secondsSinceStart = (DateTime.Now - processStartTime).TotalSeconds;
 
             //in case a resize event was missed, e.g. when the window starts minimized
             SetUiActive(WindowState != FormWindowState.Minimized);
@@ -470,7 +502,7 @@ namespace AgIO
 
             if (isViewAdvanced && isUiActive)
             {
-                pingSecondsStart = (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds;
+                pingSecondsStart = (DateTime.Now - processStartTime).TotalSeconds;
                 lblPing.Text = lblPingMachine.Text = "*";
             }
 
@@ -491,6 +523,47 @@ namespace AgIO
             //else lblSkipCounter.Text = "On";
         }
 
+        private Timer reconnectTimer;
+
+        // Opens again, quietly, every port the user wants open that is closed but present (a USB device that dropped
+        // out for a moment, a cable that was jiggled, or one that came up after AgIO at boot).
+        private void ReconnectSerialPorts()
+        {
+            try
+            {
+                if (!(wantGPSPort && !spGPS.IsOpen) && !(wantIMUPort && !spIMU.IsOpen)
+                    && !(wantSteerPort && !spSteerModule.IsOpen) && !(wantMachinePort && !spMachineModule.IsOpen)) return;
+
+                string[] present = System.IO.Ports.SerialPort.GetPortNames();
+                bool Here(string name) => !string.IsNullOrEmpty(name) && present.Contains(name, StringComparer.OrdinalIgnoreCase);
+
+                if (wantGPSPort && !spGPS.IsOpen && Here(portNameGPS))
+                {
+                    Log.EventWriter("Serial: GPS port " + portNameGPS + " back, opening again");
+                    OpenGPSPort();
+                }
+                if (wantIMUPort && !spIMU.IsOpen && Here(portNameIMU))
+                {
+                    Log.EventWriter("Serial: IMU port " + portNameIMU + " back, opening again");
+                    OpenIMUPort(true);
+                }
+                if (wantSteerPort && !spSteerModule.IsOpen && Here(portNameSteerModule))
+                {
+                    Log.EventWriter("Serial: steer port " + portNameSteerModule + " back, opening again");
+                    OpenSteerModulePort(true);
+                }
+                if (wantMachinePort && !spMachineModule.IsOpen && Here(portNameMachineModule))
+                {
+                    Log.EventWriter("Serial: machine port " + portNameMachineModule + " back, opening again");
+                    OpenMachineModulePort(true);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.EventWriter("Serial reconnect: " + ex.Message);
+            }
+        }
+
         private void TenSecondLoop()
         {
             if (focusSkipCounter != 0 && WindowState == FormWindowState.Minimized)
@@ -504,15 +577,8 @@ namespace AgIO
                 //update connections (a DNS lookup, so only when somebody looks at it)
                 if (isUiActive)
                 {
-                    lblIP.Text = "";
-                    foreach (IPAddress IPA in Dns.GetHostAddresses(Dns.GetHostName()))
-                    {
-                        if (IPA.AddressFamily == AddressFamily.InterNetwork)
-                        {
-                            _ = IPA.ToString();
-                            lblIP.Text += IPA.ToString() + "\r\n";
-                        }
-                    }
+                    string ips = LocalIPv4Text();
+                    if (lblIP.Text != ips) lblIP.Text = ips;
                 }
 
                 #region Serial update

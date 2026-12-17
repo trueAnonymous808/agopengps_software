@@ -141,6 +141,8 @@ namespace AgOpenGPS
 
         public void UpdateFixPosition()
         {
+            secondsSinceStart = SecondsSinceStartNow();   // this fix's own time
+
             //Measure the frequency of the GPS updates
             timeSliceOfLastFix = (double)(swFrame.ElapsedTicks) / (double)System.Diagnostics.Stopwatch.Frequency;
 
@@ -1022,11 +1024,15 @@ namespace AgOpenGPS
                 askedDeg = PitSmooth(askedDeg, steeringForward);
                 // calm: small wobbles smoothed, never faster than the wheels turn
                 askedDeg = SteerSmooth(askedDeg, steeringForward);
+                // never past the steering limit: the guidance clamps its angle, but the lead, the handover and the play
+                // are added after it (the motor was driven into the stop on a full-lock headland turn)
+                double maxDeg = Math.Abs(vehicle.maxSteerAngle);
+                askedDeg = Math.Max(-maxDeg, Math.Min(maxDeg, askedDeg));
                 NoteSteerAsked(askedDeg);
                 short aimSteerAngle = (short)Math.Max(short.MinValue, Math.Min(short.MaxValue, Math.Round(SteerSentDeg(askedDeg) * 100)));
                 steerAimDeg = aimSteerAngle * 0.01;   // what the wheels should reach, for the tuners on the next fix
                 // the play made up for: half of it ahead in the direction the angle moves
-                short sentSteerAngle = (short)Math.Max(short.MinValue, Math.Min(short.MaxValue, Math.Round(SteerSentDeg(SteerPlay(askedDeg, steeringForward)) * 100)));
+                short sentSteerAngle = (short)Math.Max(short.MinValue, Math.Min(short.MaxValue, Math.Round(SteerSentDeg(Math.Max(-maxDeg, Math.Min(maxDeg, SteerPlay(askedDeg, steeringForward)))) * 100)));
                 steerSentLastDeg = sentSteerAngle * 0.01;
 
                 // delay on dead zone. (Smaller the faster: how far a held angle error carries the tractor sideways
@@ -1117,6 +1123,11 @@ namespace AgOpenGPS
                             {
                                 // a speed rebuild puts the slower turn back instead of losing it
                                 if (!yt.KeepSlowerTurn()) yt.ResetCreatedYouTurn();
+                            }
+                            else if (trk.idx < 0 || trk.idx >= trk.gArr.Count)
+                            {
+                                // no track (tracks switched off, the last one deleted) while U-turn is on: no turn to build
+                                yt.ResetCreatedYouTurn();
                             }
                             else
                             {

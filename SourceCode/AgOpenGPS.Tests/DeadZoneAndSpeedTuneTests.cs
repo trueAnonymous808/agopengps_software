@@ -92,7 +92,8 @@ namespace AgOpenGPS.Tests
         [Test]
         public void SpeedFactor_StayingOffOnlyWhenFastLowersIt()
         {
-            CLookAheadSpeedTune tune = Drive(Tight, s => 0.06 + 0.005 * Math.Sin(s));
+            // pushed off and coming back slowly when fast only (a steady offset would be the integral's, not the look-ahead's)
+            CLookAheadSpeedTune tune = Drive(Tight, s => SteerAutoTuneTests.Kicks(s - 300));
             Assert.That(tune.Recommend(2.0, 0.5, 6, out double factor), Is.EqualTo(TuneVerdict.ReturnsSlowly));
             Assert.That(factor, Is.EqualTo(1.8).Within(1e-9));
         }

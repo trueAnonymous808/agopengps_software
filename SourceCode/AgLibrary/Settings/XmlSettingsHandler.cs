@@ -244,7 +244,9 @@ namespace AgLibrary.Settings
                     Directory.CreateDirectory(dirName);
                 }
 
-                using (XmlTextWriter xml = new XmlTextWriter(filePath + ".tmp", Encoding.UTF8)
+                // written through to the disk: a tractor is often switched off by the key right after a save
+                using (FileStream tmpStream = new FileStream(filePath + ".tmp", FileMode.Create, FileAccess.Write, FileShare.Read, 4096, FileOptions.WriteThrough))
+                using (XmlTextWriter xml = new XmlTextWriter(tmpStream, Encoding.UTF8)
                 {
                     Formatting = Formatting.Indented,
                     Indentation = 4
@@ -316,13 +318,24 @@ namespace AgLibrary.Settings
                     // End the document
                     xml.WriteEndDocument();
                     xml.Flush();
+                    tmpStream.Flush(true);
                 }
 
-                if (File.Exists(filePath))
-                    File.Delete(filePath);
-
-                if (File.Exists(filePath + ".tmp"))
-                    File.Move(filePath + ".tmp", filePath);
+                // swapped in one step (deleting first left no file at all if the power went in between: every setting
+                // back to its default)
+                try
+                {
+                    if (File.Exists(filePath))
+                        File.Replace(filePath + ".tmp", filePath, null);
+                    else
+                        File.Move(filePath + ".tmp", filePath);
+                }
+                catch (IOException)
+                {
+                    // e.g. a virus scanner holding the file: fall back to a plain overwrite
+                    File.Copy(filePath + ".tmp", filePath, true);
+                    File.Delete(filePath + ".tmp");
+                }
             }
             catch (Exception ex)
             {

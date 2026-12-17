@@ -139,7 +139,8 @@ namespace AgOpenGPS.IO
 
                 foreach (CTrk track in tracks)
                 {
-                    writer.WriteLine(track.name ?? string.Empty);
+                    // a blank name line is skipped on loading, which would read the heading as the name and lose every track
+                    writer.WriteLine(string.IsNullOrWhiteSpace(track.name) ? "No Name" : track.name.Trim());
                     writer.WriteLine(track.heading.ToString(CultureInfo.InvariantCulture));
                     writer.WriteLine($"{FileIoUtils.FormatDouble(track.ptA.easting, 3)},{FileIoUtils.FormatDouble(track.ptA.northing, 3)}");
                     writer.WriteLine($"{FileIoUtils.FormatDouble(track.ptB.easting, 3)},{FileIoUtils.FormatDouble(track.ptB.northing, 3)}");

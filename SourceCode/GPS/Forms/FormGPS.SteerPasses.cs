@@ -24,7 +24,7 @@ namespace AgOpenGPS
         // every fix (with the auto-tune's data): the pass goes on, or has ended
         private void FeedPasses(double offLineM, bool counts)
         {
-            bool holding = isBtnAutoSteerOn && trk.idx > -1 && !ct.isContourBtnOn && !yt.isYouTurnTriggered && !isReverse && avgSpeed > 1;
+            bool holding = isBtnAutoSteerOn && trk.idx > -1 && trk.idx < trk.gArr.Count && !ct.isContourBtnOn && !yt.isYouTurnTriggered && !isReverse && avgSpeed > 1;
             string line = "";
             if (holding)
             {

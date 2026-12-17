@@ -92,7 +92,7 @@ namespace AgIO
             if (socket == null || data.Length == 0) return false;
             try
             {
-                socket.BeginSendTo(data, 0, data.Length, SocketFlags.None, ep, new AsyncCallback(SendDataUDPAsync), null);
+                socket.BeginSendTo(data, 0, data.Length, SocketFlags.None, ep, sendUdpCallback ?? (sendUdpCallback = SendDataUDPAsync), null);
                 return true;
             }
             catch (Exception)
