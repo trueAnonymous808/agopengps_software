@@ -70,6 +70,8 @@ namespace AgIO
         public static NtripProfileSet FromLooseSettings()
         {
             var s = Properties.Settings.Default;
+            // the old factory service (a base in America) was never anyone's choice: the new factory service instead
+            if (IsOldFactoryService(s)) s = new Properties.Settings();
             string host = !string.IsNullOrWhiteSpace(s.setNTRIP_casterURL) ? s.setNTRIP_casterURL : s.setNTRIP_casterIP;
             return new NtripProfileSet
             {
@@ -84,6 +86,20 @@ namespace AgIO
                     Version = s.setNTRIP_isHTTP10 ? NtripVersion.V1 : NtripVersion.Auto,
                     RawTcp = s.setNTRIP_isTCP,
                 },
+            };
+        }
+
+        /// <summary>The factory service (Centipede, mount NEAR) for a new profile.</summary>
+        public static ServiceDefinition FactoryMain()
+        {
+            var f = new Properties.Settings();
+            return new ServiceDefinition
+            {
+                Host = f.setNTRIP_casterURL,
+                Port = f.setNTRIP_casterPort,
+                Mount = f.setNTRIP_mount,
+                User = f.setNTRIP_userName,
+                Password = f.setNTRIP_userPassword,
             };
         }
 
@@ -120,9 +136,19 @@ namespace AgIO
 
         private static bool LooseSettingsWereChanged(Properties.Settings s)
         {
+            if (IsOldFactoryService(s)) return false;
             var factory = new Properties.Settings();
-            return s.setNTRIP_casterURL != factory.setNTRIP_casterURL || s.setNTRIP_casterIP != factory.setNTRIP_casterIP
-                || s.setNTRIP_mount != factory.setNTRIP_mount || !string.IsNullOrEmpty(s.setNTRIP_userName);
+            return s.setNTRIP_casterURL != factory.setNTRIP_casterURL || s.setNTRIP_mount != factory.setNTRIP_mount
+                || s.setNTRIP_userName != factory.setNTRIP_userName;
+        }
+
+        // The factory service before Centipede: NTRIP.itsware.net (69.75.31.235), mount SCSC, no account
+        private static bool IsOldFactoryService(Properties.Settings s)
+        {
+            return string.Equals(s.setNTRIP_mount, "SCSC", System.StringComparison.OrdinalIgnoreCase)
+                && string.IsNullOrEmpty(s.setNTRIP_userName)
+                && (string.Equals(s.setNTRIP_casterURL, "NTRIP.itsware.net", System.StringComparison.OrdinalIgnoreCase)
+                    || (string.IsNullOrWhiteSpace(s.setNTRIP_casterURL) && s.setNTRIP_casterIP == "69.75.31.235"));
         }
 
         private static void ClearLooseSettings(Properties.Settings s)

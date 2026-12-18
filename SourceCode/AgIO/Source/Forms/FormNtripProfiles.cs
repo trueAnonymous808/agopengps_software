@@ -208,7 +208,7 @@ namespace AgIO
             if (name == null) return;
 
             // Created here, saved when the settings are saved.
-            Chosen = new NtripProfileSet { Name = store.UniqueName(name) };
+            Chosen = new NtripProfileSet { Name = store.UniqueName(name), Main = NtripProfiles.FactoryMain() };
             Action = ProfileAction.Edit;
             DialogResult = DialogResult.OK;
             Close();

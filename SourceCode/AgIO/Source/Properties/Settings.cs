@@ -26,17 +26,18 @@ namespace AgIO.Properties
         public string setPort_portNameTool = "Tool**";
         public int setIP_thisPort = 9999;
         public int setIP_autoSteerPort = 8888;
-        public string setNTRIP_casterIP = "69.75.31.235";
+        // factory service: the free Centipede network, mount NEAR picks the closest base from the GGA AgIO sends
+        public string setNTRIP_casterIP = "";
         public int setNTRIP_casterPort = 2101;
-        public string setNTRIP_mount = "SCSC";
-        public string setNTRIP_userName = "";
-        public string setNTRIP_userPassword = "";
+        public string setNTRIP_mount = "NEAR";
+        public string setNTRIP_userName = "centipede";
+        public string setNTRIP_userPassword = "centipede";
         public bool setNTRIP_isOn = false;
         public int setNTRIP_sendGGAInterval = 10;
         public int setNTRIP_sendToUDPPort = 2233;
         public double setNTRIP_manualLat = 53;
         public double setNTRIP_manualLon = -111;
-        public string setNTRIP_casterURL = "NTRIP.itsware.net";
+        public string setNTRIP_casterURL = "caster.centipede.fr";
         public bool setNTRIP_isGGAManual = false;
         public bool setNTRIP_isTCP = false;
         public bool setNTRIP_isHTTP10 = false;
