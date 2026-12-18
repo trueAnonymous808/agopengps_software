@@ -77,6 +77,9 @@ namespace AgOpenGPS
             hsbarWasOffset.Value = FitBar(hsbarWasOffset, (int)(Properties.VehicleSettings.Default.setAS_wasOffset));
             hsbarCountsPerDegree.Value = FitBar(hsbarCountsPerDegree, (int)(Properties.VehicleSettings.Default.setAS_countsPerDegree));
 
+            wasZeroKnown = hsbarWasOffset.Value;   // from here a change of the zero shifts the hybrid offset
+            wasZeroReady = true;
+
             lblCountsPerDegree.Text = hsbarCountsPerDegree.Value.ToString();
             lblSteerAngleSensorZero.Text = (hsbarWasOffset.Value / (double)(hsbarCountsPerDegree.Value)).ToString("N2");
 
@@ -281,6 +284,7 @@ namespace AgOpenGPS
             Properties.VehicleSettings.Default.setIMU_invertRoll = mf.ahrs.isRollInvert;
 
             //save current vehicle and tool
+            mf.SaveHybridBiasForSwitch();   // a hand-moved zero shifted the offset: both are kept together
             Properties.VehicleSettings.Default.Save();
             Properties.ToolSettings.Default.Save();
             Properties.Settings.Default.Save();
@@ -997,8 +1001,15 @@ namespace AgOpenGPS
             }
         }
 
+        private int wasZeroKnown;      // the zero the bar showed before the last change
+        private bool wasZeroReady;     // the form is loaded: a change of the bar is the user's
+
         private void hsbarSteerAngleSensorZero_ValueChanged(object sender, EventArgs e)
         {
+            // a zero moved by hand (bar, zero button, defaults) moves the hybrid offset back by the same angle
+            int wasNow = hsbarWasOffset.Value;
+            if (wasZeroReady) mf.HandWasZeroChanged(wasZeroKnown, wasNow, unchecked((byte)hsbarCountsPerDegree.Value));
+            wasZeroKnown = wasNow;
             lblSteerAngleSensorZero.Text = (hsbarWasOffset.Value / (double)(hsbarCountsPerDegree.Value)).ToString("N2");
             if (isWizardStarted)
             {

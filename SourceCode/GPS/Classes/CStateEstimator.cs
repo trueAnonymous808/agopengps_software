@@ -44,8 +44,31 @@ namespace AgOpenGPS
         /// <summary>Learnt enough to be used: a while running, and the steer offset known to a third of a degree.</summary>
         public bool Ready => Started && updates > 300 && Sigma(SteerOff) < 0.33 * Math.PI / 180;
 
+        // what a re-seed keeps: the steer offset and the IMU offset with their uncertainty, and how long it has learnt
+        private double[] keptOffsets;
+        private int keptUpdates;
+        private bool keptHadImu;   // the IMU offset was really learnt (an offset of 0 from "no IMU" is not kept)
+
+        /// <summary>
+        /// The position and heading start again from the next fix (a new field, a jump of the GNSS), but what is learnt about
+        /// the vehicle - the steer angle sensor's offset and the IMU's - stays, with its uncertainty: it belongs to the
+        /// tractor, not to the field.
+        /// </summary>
+        public void ReseedPosition()
+        {
+            if (!Started) return;
+            keptOffsets = new[] { x[ImuOff], P[ImuOff, ImuOff], x[SteerOff], P[SteerOff, SteerOff], P[ImuOff, SteerOff] };
+            keptHadImu = hadImu;
+            keptUpdates = updates;
+            Started = false;
+            lastT = double.NaN;
+            innovationMs = double.NaN;
+            updates = 0;
+        }
+
         public void Reset()
         {
+            keptOffsets = null;
             Started = false;
             lastT = double.NaN;
             innovationMs = double.NaN;
@@ -58,7 +81,17 @@ namespace AgOpenGPS
         /// </summary>
         public void ForgetSteerOffset()
         {
-            if (!Started) return;
+            if (!Started)
+            {
+                // a re-seed is pending: the offset it would bring back is the old sensor's too
+                if (keptOffsets != null)
+                {
+                    keptOffsets[3] = Rad(3) * Rad(3);
+                    keptOffsets[4] = 0;
+                    keptUpdates = 0;
+                }
+                return;
+            }
             for (int i = 0; i < Count; i++) P[i, SteerOff] = P[SteerOff, i] = 0;
             P[SteerOff, SteerOff] = Rad(3) * Rad(3);
         }
@@ -109,7 +142,7 @@ namespace AgOpenGPS
             double dt = m.T - lastT;
             lastT = m.T;
             if (dt <= 0) return;
-            if (dt > 2) { Reset(); return; }   // a long gap: start again
+            if (dt > 2) { ReseedPosition(); return; }   // a long gap: start again, what was learnt about the vehicle stays
 
             Predict(dt, m);
 
@@ -117,7 +150,7 @@ namespace AgOpenGPS
             {
                 double de = m.East - x[E], dn = m.North - x[N];
                 // a jump far beyond what is expected (a new field origin, a fix gone wrong): start again
-                if (de * de + dn * dn > 25 + 100 * m.PositionSigmaM * m.PositionSigmaM) { Reset(); return; }
+                if (de * de + dn * dn > 25 + 100 * m.PositionSigmaM * m.PositionSigmaM) { ReseedPosition(); return; }
                 double d2 = (de * de + dn * dn) * 0.5;
                 innovationMs = double.IsNaN(innovationMs) ? d2 : innovationMs * 0.98 + d2 * 0.02;
                 // (the position is the anchor: never left out as an outlier)
@@ -204,6 +237,19 @@ namespace AgOpenGPS
             P[ImuOff, ImuOff] = Rad(10) * Rad(10);
             P[SteerOff, SteerOff] = Rad(3) * Rad(3);
             P[Slip, Slip] = 0.05 * 0.05;
+            if (keptOffsets != null)
+            {
+                if (keptHadImu && hadImu)
+                {
+                    x[ImuOff] = keptOffsets[0];
+                    P[ImuOff, ImuOff] = keptOffsets[1];
+                    P[ImuOff, SteerOff] = P[SteerOff, ImuOff] = keptOffsets[4];
+                }
+                x[SteerOff] = keptOffsets[2];
+                P[SteerOff, SteerOff] = keptOffsets[3];
+                updates = keptUpdates;
+                keptOffsets = null;
+            }
             lastT = m.T;
             Started = true;
         }

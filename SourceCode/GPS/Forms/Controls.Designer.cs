@@ -1729,6 +1729,7 @@ namespace AgOpenGPS
             isFirstFixPositionSet = false;
             isGPSPositionInitialized = false;
             ResetFixSmoothing();
+            ReseedStateEstimator();   // the simulated tractor is not the real one: the estimator starts again, keeping its learnt offsets
             isFirstHeadingSet = false;
             startCounter = 0;
 

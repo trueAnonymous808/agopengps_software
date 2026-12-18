@@ -79,8 +79,9 @@ namespace AgOpenGPS.Tdcp
             {
                 if (!before.TryGetValue(kv.Key, out PhaseObs p)) continue;
                 PhaseObs o = kv.Value;
-                // a break in tracking: the phase may have jumped whole wavelengths
-                if (o.LockMs <= 0 || o.LockMs < p.LockMs || o.HalfCycle != p.HalfCycle || o.HalfState != p.HalfState || o.Signal != p.Signal) { result.Slips++; continue; }
+                // a break in tracking: the phase may have jumped whole wavelengths. A lock younger than the epoch gap began
+                // after the previous epoch (the coarse MSM4 indicator can read the same before and after a re-lock)
+                if (o.LockMs <= 0 || o.LockMs < p.LockMs || o.LockMs < dt * 1000 || o.HalfCycle != p.HalfCycle || o.HalfState != p.HalfState || o.Signal != p.Signal) { result.Slips++; continue; }
                 if (!ephemerides.TryGetValue(kv.Key, out Ephemeris e) || !e.Healthy || !GnssOrbit.Usable(e, epoch.GpsTowS)) continue;
 
                 double rPrev = GnssOrbit.Range(e, tPrev, rx, out double clkPrev, out _);

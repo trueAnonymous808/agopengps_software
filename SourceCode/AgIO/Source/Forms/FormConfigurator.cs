@@ -447,21 +447,15 @@ namespace AgIO
             {
                 Name = Tr("u-blox F9P: TDCP raw data on"),
                 For = ReceiverKind.UbloxF9P,
-                Build = () => ReceiverConfig.ValSetFrames(new[]
-                {
-                    new KeyValuePair<uint, ulong>(ReceiverConfig.KeyRawxUart1, 1),
-                    new KeyValuePair<uint, ulong>(ReceiverConfig.KeySfrbxUart1, 1)
-                }, ReceiverConfig.LayerRam | ReceiverConfig.LayerBbr | ReceiverConfig.LayerFlash)
+                Build = () => ReceiverConfig.ValSetFrames(ReceiverConfig.F9pTdcpItems(true),
+                    ReceiverConfig.LayerRam | ReceiverConfig.LayerBbr | ReceiverConfig.LayerFlash)
             });
             cboPreset.Items.Add(new Preset
             {
                 Name = Tr("u-blox F9P: TDCP raw data off"),
                 For = ReceiverKind.UbloxF9P,
-                Build = () => ReceiverConfig.ValSetFrames(new[]
-                {
-                    new KeyValuePair<uint, ulong>(ReceiverConfig.KeyRawxUart1, 0),
-                    new KeyValuePair<uint, ulong>(ReceiverConfig.KeySfrbxUart1, 0)
-                }, ReceiverConfig.LayerRam | ReceiverConfig.LayerBbr | ReceiverConfig.LayerFlash)
+                Build = () => ReceiverConfig.ValSetFrames(ReceiverConfig.F9pTdcpItems(false),
+                    ReceiverConfig.LayerRam | ReceiverConfig.LayerBbr | ReceiverConfig.LayerFlash)
             });
             // Config-O-Matic's own receiver files, from the cache
             foreach (string name in FirmwareCatalog.ReceiverFiles())

@@ -92,7 +92,7 @@ namespace AgOpenGPS.Tests
                                 // Allowed: 0.03 m plus the planned decay of an earlier offset during this step.
                                 // 0.1 m/s of slack on the expected movement (the speed is only a measurement).
                                 double tol = 0.03 + 0.1 * dt + (rtk ? Math.Max(CFixStepSmoother.MinDecayMs, CFixStepSmoother.DecayPerS * prevO) * dt : 0);
-                                if (dt > 1.0) gaps++; else if (outDev >= tol) { failed++; TestContext.WriteLine($"  fail {pFix}->{r.Fix} dt={dt:F2} v={speed:F2} dev={outDev:F3} rawDev={rawDev:F3} O={s.OffsetM:F3}"); }
+                                if (dt > 1.0) gaps++; else if (outDev >= tol) { failed++; TestContext.Out.WriteLine($"  fail {pFix}->{r.Fix} dt={dt:F2} v={speed:F2} dev={outDev:F3} rawDev={rawDev:F3} O={s.OffsetM:F3}"); }
                             }
                         }
                     }
@@ -100,10 +100,10 @@ namespace AgOpenGPS.Tests
                 has = true; pT = r.T; pOE = oE; pON = oN; pRE = r.E; pRN = r.N; pFix = r.Fix;
             }
 
-            TestContext.WriteLine($"rows={rows.Count} qualityChanges={changes} tookJumpAtOnce={jumps} changesAfterGapOver1s(not judged)={gaps}");
-            TestContext.WriteLine($"smoothed: largest step minus expected at a change={worstOut:F3} m, steps >1 m={bigOut}, changes >= 0.03 m={failed}");
-            TestContext.WriteLine($"raw:      largest step minus expected at a change={worstRaw:F3} m, steps >1 m={bigRaw}");
-            TestContext.WriteLine($"p95 |O| on RTK fix={Pct(offRtk, 0.95):F3} m, max={Pct(offRtk, 1.0):F3} m");
+            TestContext.Out.WriteLine($"rows={rows.Count} qualityChanges={changes} tookJumpAtOnce={jumps} changesAfterGapOver1s(not judged)={gaps}");
+            TestContext.Out.WriteLine($"smoothed: largest step minus expected at a change={worstOut:F3} m, steps >1 m={bigOut}, changes >= 0.03 m={failed}");
+            TestContext.Out.WriteLine($"raw:      largest step minus expected at a change={worstRaw:F3} m, steps >1 m={bigRaw}");
+            TestContext.Out.WriteLine($"p95 |O| on RTK fix={Pct(offRtk, 0.95):F3} m, max={Pct(offRtk, 1.0):F3} m");
 
             Assert.That(failed, Is.EqualTo(0), "a quality change reached the output as a step of 0.03 m or more");
         }

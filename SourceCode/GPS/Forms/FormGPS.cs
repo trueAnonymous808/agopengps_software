@@ -582,7 +582,9 @@ namespace AgOpenGPS
             LoadSettings();
 
             // one-time simplification of advanced smart features on existing installs
-            if (CSimplifySettings.ApplyOnce(Properties.Settings.Default))
+            // (never saved over an environment file that could not be read: that would save defaults over the user's
+            // settings; one bad field value still counts as read)
+            if (CSimplifySettings.ApplyOnStart(Properties.Settings.Default, RegistrySettings.environmentLoadResult, RegistrySettings.environmentReadToEnd))
             {
                 Properties.Settings.Default.Save();
                 Log.EventWriter("Smart features simplified: advanced features switched off once");
@@ -774,9 +776,6 @@ namespace AgOpenGPS
                 SaveFieldLearning();
                 recorder.Stop();
                 SaveForward();
-                try { ApplyHeldUndoOnClose(); }   // a held sensor-zero undo first: the bias save below then follows it
-                catch (Exception ex) { Log.EventWriter("Held undo not applied on close: " + ex.Message); }
-                SaveHybridBias();
                 if (timerSim.Enabled && !isEasyDriveMode) sim.RememberPlace();
             }
             catch (Exception ex) { Log.EventWriter("Forward not saved: " + ex.Message); }
@@ -821,6 +820,13 @@ namespace AgOpenGPS
             {
                 btnSectionMasterAuto.PerformClick();
             }
+
+            // the close can no longer be cancelled and the steer windows are closed: a held sensor-zero undo goes into
+            // the profile now, then the hybrid offset is saved with it
+            try { ApplyHeldUndoOnClose(); }
+            catch (Exception ex) { Log.EventWriter("Held undo not applied on close: " + ex.Message); }
+            try { SaveHybridBias(); }
+            catch (Exception ex) { Log.EventWriter("Hybrid steer offset not saved on close: " + ex.Message); }
 
             // Execute shutdown with proper exception handling
             try
@@ -1248,7 +1254,9 @@ namespace AgOpenGPS
         //request a new job
         public void JobNew()
         {
-            ResetFixSmoothing();   // a new field: the smoother's offset belongs to the old coordinate frame
+            ResetFixSmoothingForField();   // a new field: the smoother's offset belongs to the old coordinate frame
+            ReseedStateEstimator();   // the new field's position frame; the offsets learnt about the vehicle stay
+            ResetRtkBridgeForField();   // the bridge's positions belong to the old frame; its learning stays
             //SendSteerSettingsOutAutoSteerPort();
 
             AppModel.Fields.OpenField();
@@ -1361,7 +1369,9 @@ namespace AgOpenGPS
         //close the current job
         public void JobClose()
         {
-            ResetFixSmoothing();
+            ResetFixSmoothingForField();
+            ResetKalmanBlend();   // the estimator keeps running and learning; only the blend starts from the raw position
+            ResetRtkBridgeForField();
             // the U-turn distance back to the implement's own setting for the next field
             yt.uturnDistanceFromBoundary = Properties.ToolSettings.Default.set_youTurnDistanceFromBoundary;
             recPath.resumeState = 0;

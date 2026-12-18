@@ -68,6 +68,7 @@ namespace AgOpenGPS
             abStartAdaptive = AdaptivePpOn;
             abStarted = DateTime.Now;
             abIndex = 0;
+            SettleHeldZeroUndo(false);   // a zero judged worse goes back (now or at the pass change), not dropped
             // a change on trial would be judged on driving with other methods: forgotten
             changeTrial.Forget();
             trialBefore = null;

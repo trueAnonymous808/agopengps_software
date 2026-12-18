@@ -39,6 +39,7 @@ namespace AgOpenGPS
         public void DefineLocalPlane(Wgs84 origin, bool setSim)
         {
             mf.AppModel.LocalPlane = new LocalPlane(origin, mf.AppModel.SharedFieldProperties);
+            mf.ResetRtkBridgeForField();   // east/north mean something else now: no position carried over
             if (setSim && mf.timerSim.Enabled)
             {
                 mf.AppModel.CurrentLatLon = origin;

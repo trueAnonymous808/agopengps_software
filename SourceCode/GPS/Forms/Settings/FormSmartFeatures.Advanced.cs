@@ -368,6 +368,15 @@ namespace AgOpenGPS
                     "\n" + Tr("Epochs") + ": " + engine.GoodEpochs + " / " + engine.Epochs + "   " + Tr("Last") + ": " + lastText;
                 tdcpStatus.ForeColor = engine.Alive && last != null && last.Ok ? Color.ForestGreen : Color.DarkOrange;
             }
+            bool examsOn = Properties.Settings.Default.setRtkBridge_Exams;
+            if (mode > 0 && (!bridgeOn || !examsOn))
+            {
+                // TDCP learns only through the bridge's exams and works only in the bridge: say which one is off
+                string missing = !bridgeOn ? Tr("RTK bridge") + ": " + Tr("Off") : "";
+                if (!examsOn) missing += (missing.Length > 0 ? "   " : "") + Tr("Exams") + ": " + Tr("Off");
+                tdcpStatus.Text = missing + "\n" + tdcpStatus.Text.Split('\n')[0];   // and what the receiver sends
+                tdcpStatus.ForeColor = Color.DarkOrange;
+            }
             int tdcpCount = mf.bridgeExams.Count(FormGPS.TdcpMethod);
             string tdcpLine = Tr("Exams") + ": " + tdcpCount;
             if (tdcpCount < CBridgeExams.MinExams) tdcpLine += " / " + CBridgeExams.MinExams;

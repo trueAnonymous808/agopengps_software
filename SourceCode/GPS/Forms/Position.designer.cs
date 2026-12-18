@@ -421,13 +421,17 @@ namespace AgOpenGPS
                             // Heading protection (single antenna with IMU only; the "Dual" and "VTG" paths are untouched):
                             // without good data (only once an RTK fix was seen) the reverse decision is debounced
                             // (10 contrary fixes) and the IMU carries the heading.
+                            bool reversePending = false;
                             if (ahrs.isReverseOn)
                             {
                                 ////what is angle between the last valid heading before stopping and one just now
                                 delta = Math.Abs(Math.PI - Math.Abs(Math.Abs(newGPSHeading - imuCorrected) - Math.PI));
 
                                 //ie change in direction
-                                if (reverseDebounce.Update(HeadingHeld, delta > 1.57, isReverse))
+                                bool reverseNow = reverseDebounce.Update(HeadingHeld, delta > 1.57, isReverse);
+                                // a contrary decision still being counted: the course is not trusted for the fusion on this fix
+                                reversePending = reverseDebounce.Pending;
+                                if (reverseNow)
                                 {
                                     isReverse = true;
                                     newGPSHeading += Math.PI;
@@ -487,7 +491,7 @@ namespace AgOpenGPS
                             // no good data: the IMU carries the heading and the offset is not updated; held longer than
                             // a minute (an IMU drifts), the offset follows again at a quarter of its weight
                             double holdScale = headingHoldScale;
-                            if (holdScale <= 0)
+                            if (holdScale <= 0 || reversePending)
                             {
                                 // held
                             }

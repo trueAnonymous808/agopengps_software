@@ -66,17 +66,15 @@ namespace AgOpenGPS
         private bool CheckChangeOnTrial()
         {
             // a sensor zero judged worse on the line: its undo waits for the pass change (CTunerGate), as the change did
-            if (undoHeld && trialBefore != null)
+            if (heldZeroUndo.Held)
             {
-                if (!UndoMayApplyNow(undoHeldName))
+                if (!UndoMayApplyNow(heldZeroUndo.Name))
                 {
                     SteerAutoStatus = TrA("Waiting for a pass change");
                     return true;
                 }
-                undoHeld = false;
-                return FinishTrial(ChangeVerdict.Worse, undoHeldName, undoHeldBeforeCm, undoHeldAfterCm, undoHeldTakeOvers);
+                if (ApplyHeldZeroUndo(true)) return true;
             }
-            undoHeld = false;
             if (!changeTrial.Active) return false;
             ChangeVerdict v = changeTrial.Evaluate(secondsSinceStart, out double beforeCm, out double afterCm);
             if (v == ChangeVerdict.Pending)
@@ -97,11 +95,8 @@ namespace AgOpenGPS
             if (v == ChangeVerdict.Worse && trialBefore != null && !UndoMayApplyNow(name))
             {
                 // the verdict is kept; the undo comes at the next pass change
-                undoHeld = true;
-                undoHeldName = name;
-                undoHeldBeforeCm = beforeCm;
-                undoHeldAfterCm = afterCm;
-                undoHeldTakeOvers = takeOversRose;
+                heldZeroUndo.Hold(name, name == TrA("Smart WAS"), trialBefore, CurrentSteerValues(), RegistrySettings.vehicleProfileName,
+                    beforeCm, afterCm, takeOversRose);
                 SteerAutoStatus = TrA("Waiting for a pass change");
                 Log.EventWriter("Steering auto-tune (automatic): " + name + " steered worse, undone at the next pass change");
                 return true;
@@ -110,9 +105,7 @@ namespace AgOpenGPS
         }
 
         // a held undo of a sensor zero (CTunerGate.UndoMayApply)
-        private bool undoHeld, undoHeldTakeOvers;
-        private string undoHeldName;
-        private double undoHeldBeforeCm, undoHeldAfterCm;
+        private readonly CHeldZeroUndo heldZeroUndo = new CHeldZeroUndo();
 
         private bool IsSensorZeroChange(string name) => name == TrA("Smart WAS") || name == TrA("Roll zero");
 
@@ -125,9 +118,44 @@ namespace AgOpenGPS
         /// </summary>
         private void ApplyHeldUndoOnClose()
         {
-            if (!undoHeld || trialBefore == null) return;
-            undoHeld = false;
-            FinishTrial(ChangeVerdict.Worse, undoHeldName, undoHeldBeforeCm, undoHeldAfterCm, undoHeldTakeOvers, false);
+            SettleHeldZeroUndo(true);
+        }
+
+        /// <summary>
+        /// A held sensor-zero undo is not dropped with its trial (fully automatic off, new starting values, another
+        /// implement, the A/B comparison, a profile switch, closing): it is carried out now when the pass-change gate is
+        /// open or force is set (nothing is steered then), else it waits for the next pass change.
+        /// </summary>
+        private void SettleHeldZeroUndo(bool force)
+        {
+            if (!heldZeroUndo.Held) return;
+            // the Steer Wizard writes its own zero bar back, and the simulator is not that tractor: wait (unless forced)
+            if (!force && (SteerWizardOpen || timerSim.Enabled)) return;
+            if (!force && !UndoMayApplyNow(heldZeroUndo.Name)) return;
+            ApplyHeldZeroUndo(false);
+        }
+
+        // the held undo carried out: only the zero goes back, and only into the vehicle profile it was judged on
+        private bool ApplyHeldZeroUndo(bool popup)
+        {
+            string name = heldZeroUndo.Name;
+            double beforeCm = heldZeroUndo.BeforeCm, afterCm = heldZeroUndo.AfterCm;
+            bool takeOvers = heldZeroUndo.TakeOvers;
+            SteerBaseline undo = heldZeroUndo.Take(RegistrySettings.vehicleProfileName, CurrentSteerValues());
+            if (undo == null)
+            {
+                Log.EventWriter("Steering auto-tune (automatic): the held undo of " + name + " no longer applies (other vehicle or zero moved since)");
+                return false;
+            }
+            var vs = Properties.VehicleSettings.Default;
+            if (timerSim.Enabled && undo.WasOffset != vs.setAS_wasOffset)
+            {
+                // forced in the simulator: the write moves only the simulated offset, the real tractor's kept one moves
+                // with its zero here (saved with the zero by WriteSteerValues)
+                vs.setAS_HybridBiasDeg = Math.Round(CHybridBias.AfterZeroChange(vs.setAS_HybridBiasDeg, vs.setAS_wasOffset, undo.WasOffset, undo.Cpd), 3);
+            }
+            trialBefore = undo;
+            return FinishTrial(ChangeVerdict.Worse, name, beforeCm, afterCm, takeOvers, popup);
         }
 
         // the verdict carried out: worse - the values before come back; else kept
@@ -141,7 +169,7 @@ namespace AgOpenGPS
                 WriteSteerValues(trialBefore);
                 // another tuner's change undone: the look-ahead keeps the passes where the line was being lost
                 bool lookAheadUndone = name == TrA("Look-ahead");
-                ResetAllTuners(keepLostLine: !lookAheadUndone);
+                ResetAllTuners(keepLostLine: !lookAheadUndone, keepLearnGate: true);
                 changeTrial.Forget();
                 undoneUntil[name] = secondsSinceStart + 1800;
                 text = (takeOversRose ? TrA("Undone, the driver took over more often") : TrA("Undone, it steered worse")) + ": " + name + figures;
@@ -223,13 +251,35 @@ namespace AgOpenGPS
 
         public bool PerToolTuning => Properties.Settings.Default.setSteerAuto_PerTool;
 
-        public int ToolTuneCount => ToolTunes.Read(Properties.VehicleSettings.Default.setSteerAuto_ToolTunes).Count;
+        public int ToolTuneCount => ToolTunes.Count(ToolTunes.Read(Properties.VehicleSettings.Default.setSteerAuto_ToolTunes));
 
         public void SetPerToolTuning(bool on)
         {
             Properties.Settings.Default.setSteerAuto_PerTool = on;
             Properties.Settings.Default.Save();
             steerToolProfile = null;   // the implement now in use starts the list
+            ownMarkDroppedFor = null;
+        }
+
+        // the vehicle profile whose "<own>" mark was already dropped while per-implement values are off
+        private string ownMarkDroppedFor;
+
+        /// <summary>
+        /// Per-implement values off: the loaded vehicle's values are tuned for whatever is attached, so its mark of the
+        /// implement they belong to no longer holds. It goes (once per profile), and the next load adopts the values as
+        /// they are instead of restoring an older snapshot over them.
+        /// </summary>
+        private void DropOwnToolMark()
+        {
+            string profile = RegistrySettings.vehicleProfileName ?? "";
+            if (ownMarkDroppedFor == profile) return;
+            ownMarkDroppedFor = profile;
+            var vs = Properties.VehicleSettings.Default;
+            Dictionary<string, string> map = ToolTunes.Read(vs.setSteerAuto_ToolTunes);
+            if (ToolTunes.OwnTool(map) == null) return;
+            ToolTunes.SetOwnTool(map, null);
+            vs.setSteerAuto_ToolTunes = ToolTunes.Write(map);
+            if (!isEasyDriveMode) vs.Save();
         }
 
         /// <summary>
@@ -238,7 +288,11 @@ namespace AgOpenGPS
         /// </summary>
         private void NoteToolProfile()
         {
-            if (!PerToolTuning) return;
+            if (!PerToolTuning)
+            {
+                DropOwnToolMark();
+                return;
+            }
             string tool = RegistrySettings.toolProfileName ?? "";
             if (steerToolProfile == null)
             {
@@ -247,6 +301,7 @@ namespace AgOpenGPS
             }
             if (tool == steerToolProfile) return;
 
+            SettleHeldZeroUndo(true);   // a held zero undo first: the zero is the vehicle's, whatever the implement
             var vs = Properties.VehicleSettings.Default;
             Dictionary<string, string> map = ToolTunes.Read(vs.setSteerAuto_ToolTunes);
             if (steerToolProfile.Length > 0) map[steerToolProfile] = CurrentSteerValues().Save();
@@ -255,11 +310,16 @@ namespace AgOpenGPS
             string text;
             if (map.TryGetValue(tool, out string kept) && SteerBaseline.Load(kept) is SteerBaseline values)
             {
+                // the sensor zeros belong to the vehicle: a later Smart WAS or roll zero correction stays
+                SteerBaseline now = CurrentSteerValues();
+                values.WasOffset = now.WasOffset;
+                values.RollZero = now.RollZero;
                 WriteSteerValues(values);
                 if (SteerAutoBaseline != null) SaveSteerBaseline(values);   // the limits go with the implement's values
                 text = TrA("Implement") + ": " + tool + " - " + TrA("its steering values are back");
             }
             else text = TrA("Implement") + ": " + tool + " - " + TrA("no steering values kept for it yet");
+            ToolTunes.SetOwnTool(map, tool);   // the profile's own values are this implement's now
             vs.setSteerAuto_ToolTunes = ToolTunes.Write(map);
             if (!isEasyDriveMode) vs.Save();
             ResetAllTuners();
@@ -269,6 +329,40 @@ namespace AgOpenGPS
             SteerAutoLog.Insert(0, DateTime.Now.ToString("HH:mm") + "  " + text);
             if (SteerAutoLog.Count > 30) SteerAutoLog.RemoveAt(SteerAutoLog.Count - 1);
             Log.EventWriter("Steering: implement '" + before + "' -> '" + tool + "': " + text);
+        }
+
+        /// <summary>
+        /// Called before another vehicle or implement profile is loaded, while the old one is still in the settings: a
+        /// held sensor-zero undo goes into the profile it was judged on, and the steering values used with the implement
+        /// are kept for it under this vehicle. After the switch they would be saved under the wrong vehicle or implement.
+        /// </summary>
+        public void BeforeProfileSwitch()
+        {
+            try
+            {
+                SettleHeldZeroUndo(true);
+                if (!PerToolTuning)
+                {
+                    DropOwnToolMark();   // also when no GPS ran the tick since the load
+                    return;
+                }
+                if (steerToolProfile == null) return;
+                if (steerToolProfile.Length > 0)
+                {
+                    var vs = Properties.VehicleSettings.Default;
+                    Dictionary<string, string> map = ToolTunes.Read(vs.setSteerAuto_ToolTunes);
+                    map[steerToolProfile] = CurrentSteerValues().Save();
+                    ToolTunes.SetOwnTool(map, steerToolProfile);   // the profile's own values, saved with it, are this implement's
+                    vs.setSteerAuto_ToolTunes = ToolTunes.Write(map);
+                    if (!isEasyDriveMode) vs.Save();
+                }
+                // kept: after the switch the new implement's values are loaded, nothing is saved under the old one again
+                steerToolProfile = "";
+            }
+            catch (Exception ex)
+            {
+                Log.EventWriter("Steering values not kept before the profile switch: " + ex.Message);
+            }
         }
     }
 }

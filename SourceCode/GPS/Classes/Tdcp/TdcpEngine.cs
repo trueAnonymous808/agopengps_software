@@ -22,7 +22,7 @@ namespace AgOpenGPS.Tdcp
         private double sumE, sumN;
         private int sumEpochs;
         private bool sumBroken, feedingCorrections;
-        private double lastFrameS = -1e9, lastEpochS = -1e9;
+        private double lastFrameS = -1e9, lastEpochS = -1e9, lastGoodEpochS = -1e9;
 
         public int Epochs { get; private set; }
         public int GoodEpochs { get; private set; }
@@ -50,8 +50,11 @@ namespace AgOpenGPS.Tdcp
         /// <summary>Satellites whose ephemeris came from the correction stream (not from the receiver).</summary>
         public int EphemerisFromCorrections { get { lock (sync) return fromCorrections.Count; } }
 
-        /// <summary>Raw data comes in and epochs are solved: what the window shows as "TDCP data alive".</summary>
-        public bool Alive => SinceEpochS < 2;
+        /// <summary>Seconds since the last epoch that gave a TDCP solution.</summary>
+        public double SinceGoodEpochS { get { lock (sync) return clock.Elapsed.TotalSeconds - lastGoodEpochS; } }
+
+        /// <summary>TDCP solutions come (not only raw epochs that all fail): what the window shows as "TDCP data alive".</summary>
+        public bool Alive => SinceGoodEpochS < 2;
 
         /// <summary>
         /// One loopback datagram: a tag (rover / corrections) and a frame, or an untagged frame (the rover's).
@@ -107,6 +110,7 @@ namespace AgOpenGPS.Tdcp
             if (r.Ok)
             {
                 GoodEpochs++;
+                lastGoodEpochS = lastEpochS;
                 sumE += r.East;
                 sumN += r.North;
                 sumEpochs++;
@@ -128,11 +132,24 @@ namespace AgOpenGPS.Tdcp
         /// </summary>
         public void Take(out double east, out double north, out bool valid)
         {
+            Take(out east, out north, out valid, out _);
+        }
+
+        /// <summary>
+        /// The movement summed since the last call, as above. waiting: no epoch came since the last call but the
+        /// chain is intact (the raw data comes slower than the fixes, or a little late): the next epoch's movement
+        /// covers this call's time too, so this is not a break.
+        /// </summary>
+        public void Take(out double east, out double north, out bool valid, out bool waiting)
+        {
             lock (sync)
             {
                 east = sumE;
                 north = sumN;
                 valid = sumEpochs > 0 && !sumBroken;
+                // (no arrival-time limit: data stalled on the way and then caught up is still one chain; only the solver's
+                // gap in GPS time breaks it, and the bridge stops trusting a long wait on its own)
+                waiting = sumEpochs == 0 && !sumBroken && Epochs > 0;
                 sumE = sumN = 0;
                 sumEpochs = 0;
                 sumBroken = false;

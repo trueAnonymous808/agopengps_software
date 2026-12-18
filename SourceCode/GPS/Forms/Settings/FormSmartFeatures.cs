@@ -64,6 +64,7 @@ namespace AgOpenGPS
         private string autoLogTop;
         private readonly Label heldLines;
         private readonly Label gearFigures, gearWarning, leadState;
+        private Label imuState;
         private readonly Button leadButton;
         private readonly Button newStart;
         private string heldShown;
@@ -318,6 +319,11 @@ namespace AgOpenGPS
             leadState.TextAlign = ContentAlignment.TopCenter;
             gear.Controls.AddRange(new Control[] { gearFigures, gearWarning, leadState, leadButton });
 
+            // the IMU as measured (its noise, the module's summary rate): next to the steering gear, which it belongs with
+            Panel imu = Card(pMeasure, 0, 108 + 6, colW, 64, SmartIcons.Fusion(), Tr("IMU noise"));
+            imuState = Lbl(10, 40, colW - 20, 20, 8.5f, false);
+            imu.Controls.Add(imuState);
+
 
             BuildDirectionsPage(pages[7], colW);
             BuildLearningPage(pages[8], colW);
@@ -429,6 +435,12 @@ namespace AgOpenGPS
             leadState.Text = Tr("Dead-time compensation") + ": " + (lead > 0 ? lead.ToString("0.00") + " s" : Tr("Off"));
             leadButton.Text = lead > 0 ? Tr("Turn off") : Tr("Turn on with the measured value");
             leadButton.Enabled = lead > 0 || d.Ready;
+
+            CStateEstimator k = mf.estimator;
+            imuState.Text = !k.Started ? "-"
+                : k.ImuNoiseDeg.ToString("0.00") + "\u00B0 (" + (k.ImuNoiseDeg < 0.2 ? Tr("quiet") : Tr("noisier")) + ")";
+            // a newer module firmware sums up all the IMU's readings between two fixes: how many a second
+            if (mf.imuSummary.Fresh(mf.secondsSinceStart)) imuState.Text += "   " + mf.imuSummary.RateHz.ToString("0") + " Hz";
         }
 
         // the smoothing switch and what is still being worked off
@@ -436,7 +448,7 @@ namespace AgOpenGPS
         {
             bool on = mf.FixSmoothOn;
             fixSmoothSwitch.Text = on ? Tr("On") : Tr("Off");
-            fixSmoothValue.Text = on ? Tr("Working off") + ": " + (Math.Abs(mf.FixSmoothOffsetM) * 100).ToString("0") + " cm" : "";
+            fixSmoothValue.Text = on ? Tr("Working off") + ": " + (Math.Abs(mf.FixSmoothOffsetM) * 100).ToString("0.0") + " cm" : "";
         }
 
         // an on / off switch as the others on this page

@@ -202,6 +202,7 @@ namespace AgOpenGPS
             if (t - lastT < StepS * 0.9) return;
             lastT = t;
             samples.Add(new[] { t, Bucket(speedKmh, curve), xteM * xteM });
+            passFed = true;
             double keepFrom = Active ? trialStart - WindowS : t - WindowS;
             int drop = 0;
             while (drop < samples.Count && samples[drop][0] < keepFrom) drop++;
@@ -219,14 +220,45 @@ namespace AgOpenGPS
         public const double AfterSlackS = 5;           // a change is made just after a pass began: that pass is after it
         private readonly List<double[]> passes = new List<double[]>();
 
-        /// <summary>A new pass begins (a U-turn ended, autosteer engaged on a new line).</summary>
+        private bool passFed;   // a sample of this pass went into the figures
+
+        /// <summary>
+        /// A new pass begins (a U-turn ended, autosteer engaged on a new line). Every real line is one pass, counted once:
+        /// taken over when the driver took over anywhere on it, else clean. A second start within AfterSlackS of the last
+        /// one, with nothing driven or taken over in between (the U-turn ended and autosteer came back on together), is
+        /// the same pass.
+        /// </summary>
         public void PassStart(double t)
         {
-            passStart = t;
             double keepFrom = (Active ? trialStart : t) - TakeOverHistoryS;
             passes.RemoveAll(p => p[0] < keepFrom);
-            passes.Add(new[] { t, 0.0 });
+            bool same = passes.Count > 0 && passes[passes.Count - 1][0] == passStart && passes[passes.Count - 1][1] == 0
+                && !passFed && t - passStart >= 0 && t - passStart < AfterSlackS;
+            if (same) passes[passes.Count - 1][0] = t;
+            else passes.Add(new[] { t, 0.0 });
+            passStart = t;
             passTakenOver = false;
+            passFed = false;
+        }
+
+        /// <summary>
+        /// Autosteer engaged again after the driver let it go outside a U-turn. Back on the same line (turned less than 90
+        /// degrees): that line was taken over. Turned round (a headland turn by hand) or not known: a new line.
+        /// </summary>
+        /// <param name="t">time (s)</param>
+        /// <param name="turnedRad">how far the heading turned since autosteer let go (radians); NaN: not known</param>
+        public void Reengaged(double t, double turnedRad)
+        {
+            if (!double.IsNaN(turnedRad) && turnedRad < Math.PI / 2) TakenOver(t);
+            else PassStart(t);
+        }
+
+        /// <summary>The passes kept for the take-over count, and how many of them were taken over.</summary>
+        public int CountPasses(out int takenOver)
+        {
+            takenOver = 0;
+            foreach (double[] p in passes) if (p[1] > 0) takenOver++;
+            return passes.Count;
         }
 
         /// <summary>
@@ -247,6 +279,9 @@ namespace AgOpenGPS
             trialStart = t;
             Name = name;
             TakeOversRose = false;
+            looks = 0;
+            lookKey = -1;
+            looksSpent = false;
         }
 
         /// <summary>Everything measured so far belongs to old settings (a revert, the tuners started again).</summary>
@@ -262,8 +297,17 @@ namespace AgOpenGPS
             if (!Active) return ChangeVerdict.None;
             // the passes the driver took over are not in the figures: the figures alone would keep a change that makes
             // the driver take over. Clearly more often (by chance under RoseChance): undone at once.
-            double takeOverChance = TakeOverChance();
-            if (takeOverChance < RoseChance) return TakeOversWorse();
+            // Each new count of passes (or take-overs) is another look at the same trial: the limit is shared between the
+            // looks (each gets RoseChance / MaxLooks), and after MaxLooks looks the take-overs are not looked at again, so
+            // the chance of an undo by luck stays under RoseChance however long the trial.
+            double takeOverChance = TakeOverChance(out int afterN, out int afterTo);
+            if (afterN >= 3 && afterTo >= 2 && lookKey != afterN * 1000 + afterTo)
+            {
+                lookKey = afterN * 1000 + afterTo;
+                if (looks < MaxLooks) looks++;
+                else looksSpent = true;
+            }
+            if (looks > 0 && !looksSpent && takeOverChance < RoseChance / MaxLooks) return TakeOversWorse();
             var nb = new int[6];
             var na = new int[6];
             var sb = new double[6];
@@ -300,6 +344,13 @@ namespace AgOpenGPS
         // the take-overs since the change against those before it: how likely that many by chance
         public const double RoseChance = 0.01;     // less likely than this by chance: the take-overs rose, undone at once
 
+        private int looks, lookKey = -1;   // the looks at this trial so far (a look: a new count of passes or take-overs)
+        private bool looksSpent;            // a look past MaxLooks came: the take-over rule is over for this trial
+        public const int MaxLooks = 5;   // the limit is shared over at most this many looks (it must not fall away on a long trial)
+
+        /// <summary>The looks at the take-overs of this trial so far (at most MaxLooks).</summary>
+        public int Looks => looks;
+
         private ChangeVerdict TakeOversWorse()
         {
             TakeOversRose = true;
@@ -312,9 +363,10 @@ namespace AgOpenGPS
         /// rise (fewer than 3 passes since the change, fewer than 2 taken over, or a share under twice the one before).
         /// The share before is counted with one pass of each kind added, so a short or clean history is not taken as never.
         /// </summary>
-        private double TakeOverChance()
+        private double TakeOverChance(out int afterN, out int afterTo)
         {
-            int beforeN = 0, beforeTo = 0, afterN = 0, afterTo = 0;
+            int beforeN = 0, beforeTo = 0;
+            afterN = afterTo = 0;
             foreach (double[] p in passes)
             {
                 if (p[0] >= trialStart - AfterSlackS) { afterN++; if (p[1] > 0) afterTo++; }
@@ -467,6 +519,27 @@ namespace AgOpenGPS
             }
             return map;
         }
+
+        // the entry naming the implement the profile's own steering values belong to ('<' and '>' are never in a file
+        // name, so no implement has this name)
+        private const string OwnKey = "<own>";
+
+        /// <summary>
+        /// The implement the vehicle profile's own steering values were saved with; null when not known (a profile saved
+        /// by older code, or per-implement values not used yet): then they are taken as they are, not restored over.
+        /// </summary>
+        public static string OwnTool(Dictionary<string, string> map) =>
+            map.TryGetValue(OwnKey, out string tool) && tool.Length > 0 ? tool : null;
+
+        /// <summary>Marks the implement the profile's own values belong to now ("" or null: none).</summary>
+        public static void SetOwnTool(Dictionary<string, string> map, string tool)
+        {
+            if (string.IsNullOrEmpty(tool) || tool.IndexOf(Entry) >= 0) map.Remove(OwnKey);
+            else map[OwnKey] = tool;
+        }
+
+        /// <summary>How many implements have values kept (the mark is not one).</summary>
+        public static int Count(Dictionary<string, string> map) => map.Count - (map.ContainsKey(OwnKey) ? 1 : 0);
 
         public static string Write(Dictionary<string, string> map) =>
             string.Join(Entry.ToString(), map.Where(kv => kv.Key.Length > 0 && kv.Key.IndexOf(Entry) < 0 && kv.Key.IndexOf(Pair) < 0)

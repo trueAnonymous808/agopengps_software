@@ -20,6 +20,14 @@ namespace AgLibrary.Settings
     {
         public static LoadResult LoadXMLFile(string filePath, object obj)
         {
+            return LoadXMLFile(filePath, obj, out _);
+        }
+
+        /// <param name="readToEnd">true when the whole file was read: a Failed result then means only some field
+        /// values did not parse (the rest loaded); false when the file could not be read (missing, cut off, locked)</param>
+        public static LoadResult LoadXMLFile(string filePath, object obj, out bool readToEnd)
+        {
+            readToEnd = false;
             bool Errors = false;
             // Last setting name seen, so a file-level failure can say where it stopped
             string lastField = "";
@@ -71,6 +79,9 @@ namespace AgLibrary.Settings
                                 break;
                         }
                     }
+                    // a parse error inside a value is caught as a field error and leaves the reader in the Error state,
+                    // whose next Read() just returns false: only a real end of file counts as read to the end
+                    readToEnd = reader.ReadState == ReadState.EndOfFile;
                     reader.Close();
                 }
             }

@@ -13,6 +13,12 @@ namespace AgOpenGPS
         public const double MinDecayMs = 0.02, DecayPerS = 0.2, MaxOffsetM = 1.0;
         private const double MaxDt = 2.0;
 
+        /// <summary>
+        /// The quality the smoother compares: an RTK bridge that carries the position counts as a quality of its own,
+        /// so the step when it ends is worked off like a fix-quality change.
+        /// </summary>
+        public static int QualityKey(int fixQuality, bool bridgeActive) => bridgeActive ? 100 + fixQuality : fixQuality;
+
         private bool _hasPrev;
         private double _prevT, _prevE, _prevN;
         private int _prevQuality;
@@ -34,8 +40,9 @@ namespace AgOpenGPS
 
         /// <param name="t">time in seconds</param>
         /// <param name="headingRad">bearing in radians, 0 north, clockwise</param>
+        /// <param name="slowTauS">without RTK: work the offset off with this time constant (s); 0 holds it</param>
         public void Step(double t, int fixQuality, bool rtkFix, double rawE, double rawN,
-            double speedMs, double headingRad, out double outE, out double outN)
+            double speedMs, double headingRad, out double outE, out double outN, double slowTauS = 0)
         {
             TookJumpAtOnce = false;
 
@@ -63,6 +70,14 @@ namespace AgOpenGPS
                     {
                         double shrink = Math.Max(MinDecayMs, DecayPerS * o) * dt;
                         double scale = shrink >= o ? 0 : (o - shrink) / o;
+                        _offE *= scale;
+                        _offN *= scale;
+                    }
+                    else if (!rtkFix && slowTauS > 0 && o > 0)
+                    {
+                        // without RTK (after an RTK bridge ran out): worked off slowly, at the bridge's own blend time,
+                        // so the line does not move sideways within a pass
+                        double scale = Math.Max(0, 1 - dt / slowTauS);
                         _offE *= scale;
                         _offN *= scale;
                     }

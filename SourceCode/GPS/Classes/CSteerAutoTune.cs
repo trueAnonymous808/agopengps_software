@@ -358,13 +358,26 @@ namespace AgOpenGPS
 
         public void Reset()
         {
-            lock (sync) { offsets.Clear(); runIds.Clear(); lastE = lastN = double.NaN; run = 0; }
+            lock (sync) { offsets.Clear(); runIds.Clear(); fromUndone.Clear(); lastE = lastN = double.NaN; run = 0; }
+        }
+
+        // every sample ever added is numbered: the samples from trialFromSeq on were taken while a change was on trial
+        private long addedSeq, trialFromSeq = long.MaxValue;
+
+        // beside each sample: kept from a trial that was undone (the mark stays through later undos)
+        private readonly List<bool> fromUndone = new List<bool>();
+
+        /// <summary>A change goes on trial now: what is measured from here on belongs to it (see ResetKeepingLostLine).</summary>
+        public void MarkTrialStart()
+        {
+            lock (sync) trialFromSeq = addedSeq;
         }
 
         /// <summary>
-        /// Another tuner's change undone: what was collected goes, except the runs where the line was being lost (also
-        /// those during the trial). Undoing some other change says nothing about those, and they are what a longer
-        /// look-ahead is for.
+        /// Another tuner's change undone: what was collected goes, except the runs where the line was being lost. Undoing
+        /// some other change says nothing about those, and they are what a longer look-ahead is for. A weave during the
+        /// undone trial may have been that change's own doing: those runs still count for the weave, but they alone do not
+        /// make a raise for a lost line that skips the simulated try-out and the change check (LosingLine).
         /// </summary>
         public void ResetKeepingLostLine()
         {
@@ -372,6 +385,7 @@ namespace AgOpenGPS
             {
                 var sq = new Dictionary<int, double>();
                 var n = new Dictionary<int, int>();
+                long firstSeq = addedSeq - offsets.Count;
                 // each run's own spread: weaving wider than LostM is losing the line
                 for (int i = 0; i < offsets.Count; i++)
                 {
@@ -381,16 +395,21 @@ namespace AgOpenGPS
                 }
                 var keptOffsets = new List<double>();
                 var keptRuns = new List<int>();
+                var keptUndone = new List<bool>();
                 for (int i = 0; i < offsets.Count; i++)
                 {
                     int id = runIds[i];
                     if (Math.Sqrt(sq[id] / n[id]) <= LostM) continue;
                     keptOffsets.Add(offsets[i]);
                     keptRuns.Add(id);
+                    // this trial's samples, and those an earlier undone trial left
+                    keptUndone.Add(fromUndone[i] || firstSeq + i >= trialFromSeq);
                 }
                 Reset();
                 offsets.AddRange(keptOffsets);
                 runIds.AddRange(keptRuns);
+                fromUndone.AddRange(keptUndone);
+                trialFromSeq = long.MaxValue;   // the trial is over with its undo
             }
         }
 
@@ -413,10 +432,13 @@ namespace AgOpenGPS
                 run = 0;
                 offsets.Add(offLineM);
                 runIds.Add(runId);
+                fromUndone.Add(false);
+                addedSeq++;
                 if (offsets.Count > MaxSamples)
                 {
                     offsets.RemoveAt(0);
                     runIds.RemoveAt(0);
+                    fromUndone.RemoveAt(0);
                 }
             }
         }
@@ -548,6 +570,23 @@ namespace AgOpenGPS
         /// back without going past - and not a steady pull to one side (a slope, an offset): that is the integral's and the
         /// side-hill compensation's, and a look-ahead shortened for it ends up weaving.
         /// </summary>
+        // the line lost also without the runs kept from an undone trial (those may be the undone change's own weave)
+        private bool LostWithoutUndoneTrial()
+        {
+            lock (sync)
+            {
+                double sum = 0;
+                int n = 0;
+                for (int i = 0; i < offsets.Count; i++)
+                {
+                    if (fromUndone[i]) continue;
+                    sum += offsets[i] * offsets[i];
+                    n++;
+                }
+                return n >= MinSamples && Math.Sqrt(sum / n) > LostM;
+            }
+        }
+
         public TuneVerdict Recommend(double hold, double min, double max, out double newHold)
         {
             newHold = hold;
@@ -560,7 +599,7 @@ namespace AgOpenGPS
             if (rms > WeaveRmsM && (crossings > WeavePer10m || over > WeaveOvershoot))
             {
                 // a wide weave (the line being lost): a bigger step, every minute counts
-                LosingLine = rms > LostM;
+                LosingLine = rms > LostM && LostWithoutUndoneTrial();
                 WeaveM = rms;
                 newHold = Math.Min(max, Math.Round(hold * (LosingLine ? 1.25 : 1.1), 1));
                 return TuneVerdict.Weaves;

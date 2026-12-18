@@ -71,6 +71,11 @@ namespace AgOpenGPS
             }
             if (profile == steerAutoProfile) return;
             steerAutoProfile = profile;
+            heldZeroUndo.Drop();   // judged on the other vehicle (BeforeProfileSwitch carried it out there)
+            // the values now are the new vehicle's own: they belong to the implement they were saved with (a kept snapshot
+            // for another one comes back over them). Not known (saved by older code, or a renamed profile before the mark):
+            // taken as they are for the implement in use, never an old snapshot restored over the newer values.
+            steerToolProfile = ToolTunes.OwnTool(ToolTunes.Read(Properties.VehicleSettings.Default.setSteerAuto_ToolTunes));
             ResetAllTuners();
             ForgetMotorLimits();
             steerDynamics.Reset();   // another tractor, another steering gear
@@ -128,6 +133,7 @@ namespace AgOpenGPS
         public void SetSteerAuto(bool on)
         {
             Properties.Settings.Default.setSteerAuto_Enabled = on;
+            SettleHeldZeroUndo(false);   // a zero judged worse goes back (now or at the pass change), not dropped
             steerAutoSeen = null;   // today's values are the start: nothing changed by hand yet
             // a change on trial from an earlier spell of fully automatic is over: the values may have been tuned by
             // hand since, and undoing it now would put its old values back over them
@@ -136,7 +142,8 @@ namespace AgOpenGPS
             trialUndo = null;
             if (on)
             {
-                SaveSteerBaseline(CurrentSteerValues());
+                // an undo still held (on the line): the baseline keeps the zero it puts back, not the one judged worse
+                SaveSteerBaseline(heldZeroUndo.WithOldZero(RegistrySettings.vehicleProfileName, CurrentSteerValues()));
                 smartWAS.Start();   // Smart WAS learns in the background too
                 steerAutoLastApplyS = secondsSinceStart;   // a minute of fresh data before the first change
             }
@@ -161,7 +168,7 @@ namespace AgOpenGPS
             return true;
         }
 
-        private void ResetAllTuners(bool keepLostLine = false)
+        private void ResetAllTuners(bool keepLostLine = false, bool keepLearnGate = false)
         {
             // a change on trial belongs to the values just replaced
             changeTrial.Forget();
@@ -182,7 +189,7 @@ namespace AgOpenGPS
             motorTuneFast.Reset();
             steerGeometryCal.Reset();
             smartWAS.Reset();
-            motorLearnGate.Reset();
+            if (!keepLearnGate) motorLearnGate.Reset();   // an undo keeps the line-loss wait: the weave is still there
         }
 
         // the Kp found swinging belongs to the values it swung with
@@ -327,7 +334,13 @@ namespace AgOpenGPS
             // the hybrid's learnt offset kept with the profile: here, after the profile check, never in the steering solve
             SaveHybridBiasMaybe(secondsSinceStart);
             NoteToolProfile();
-            if (!SteerAutoOn) { SteerAutoStatus = null; return; }
+            if (!SteerAutoOn)
+            {
+                // a held sensor-zero undo from before fully automatic went off still goes back at the pass change
+                SettleHeldZeroUndo(false);   // waits itself while the Steer Wizard is open or in the simulator
+                SteerAutoStatus = null;
+                return;
+            }
             if (secondsSinceStart - steerAutoLastCheckS < 5) return;
             double prevCheckS = steerAutoLastCheckS;
             steerAutoLastCheckS = secondsSinceStart;
@@ -352,7 +365,14 @@ namespace AgOpenGPS
             }
             // a change on trial is decided before any other comes
             if (CheckChangeOnTrial()) return;
-            if (secondsSinceStart - steerAutoLastApplyS < CSteerAutoGuard.CooldownS) { SteerAutoStatus = TrA("Learning..."); return; }
+            if (secondsSinceStart - steerAutoLastApplyS < CSteerAutoGuard.CooldownS)
+            {
+                // a cooldown that ends inside the pass-change window must not use up that window
+                if (!yt.isYouTurnTriggered && CTunerGate.CooldownEndsInWindow(CSteerAutoGuard.CooldownS - (secondsSinceStart - steerAutoLastApplyS), secondsSinceStart - uTurnEndedS))
+                    steerAutoLastCheckS = prevCheckS;
+                SteerAutoStatus = TrA("Learning...");
+                return;
+            }
             // a value changes only at a pass change (just after a U-turn) or with autosteer off, never while on the line;
             // in or just after a U-turn the check is not used up, so the short window after the turn is not missed;
             // elsewhere it keeps its 5 s cadence
@@ -413,6 +433,7 @@ namespace AgOpenGPS
                 {
                     trialBefore = before;
                     changeTrial.Begin(secondsSinceStart, lastAllowedName);
+                    lookAheadTune.MarkTrialStart();   // an undo knows which look-ahead data came from the trial
                 }
                 SteerAutoStatus = TrA("Last change") + ": " + done;
                 SteerAutoLog.Insert(0, DateTime.Now.ToString("HH:mm") + "  " + done);
@@ -490,7 +511,9 @@ namespace AgOpenGPS
         /// </summary>
         public void TakeSteerBaselineNow()
         {
-            SaveSteerBaseline(CurrentSteerValues());
+            SettleHeldZeroUndo(false);   // a zero judged worse goes back first (now or at the pass change)
+            // an undo still held (on the line): the baseline keeps the zero it puts back, not the one judged worse
+            SaveSteerBaseline(heldZeroUndo.WithOldZero(RegistrySettings.vehicleProfileName, CurrentSteerValues()));
             steerAutoHeld.Clear();
             ForgetMotorLimits();
             changeTrial.Forget();

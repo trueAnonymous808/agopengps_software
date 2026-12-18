@@ -148,6 +148,7 @@ namespace AgOpenGPS
             hsbarCountsPerDegree.ValueChanged -= hsbarCountsPerDegree_ValueChanged;
 
             hsbarWasOffset.Value = Clamp(hsbarWasOffset, Properties.VehicleSettings.Default.setAS_wasOffset);
+            wasZeroKnown = hsbarWasOffset.Value;
             hsbarCountsPerDegree.Value = Clamp(hsbarCountsPerDegree, Properties.VehicleSettings.Default.setAS_countsPerDegree);
 
             lblCountsPerDegree.Text = hsbarCountsPerDegree.Value.ToString();
@@ -397,6 +398,7 @@ namespace AgOpenGPS
             // Do not persist settings in Easy Drive mode
             if (!mf.isEasyDriveMode)
             {
+                mf.SaveHybridBiasForSwitch();   // a hand-moved zero shifted the offset: both are kept together
                 Properties.VehicleSettings.Default.Save();
                 Properties.ToolSettings.Default.Save();
                 Properties.Settings.Default.Save();
@@ -922,9 +924,23 @@ namespace AgOpenGPS
 
         private void hsbarSteerAngleSensorZero_ValueChanged(object sender, EventArgs e)
         {
+            // a zero moved by hand moves the hybrid offset back by the same angle (tuning that wrote it already did)
+            int wasNow = hsbarWasOffset.Value;
+            if (!wasZeroQuiet) mf.HandWasZeroChanged(wasZeroKnown, wasNow, unchecked((byte)hsbarCountsPerDegree.Value));
+            wasZeroKnown = wasNow;
             lblSteerAngleSensorZero.Text = (hsbarWasOffset.Value / (double)(hsbarCountsPerDegree.Value)).ToString("N2");
             toSend = true;
             counter = 0;
+        }
+
+        private int wasZeroKnown;      // the zero the bar showed before the last change
+        private bool wasZeroQuiet;     // the bar is set from values already handled (no hybrid offset shift)
+
+        private void SetWasBarQuietly(int counts)
+        {
+            wasZeroQuiet = true;
+            try { hsbarWasOffset.Value = Clamp(hsbarWasOffset, counts); }
+            finally { wasZeroQuiet = false; }
         }
 
         private void btnZeroWAS_Click(object sender, EventArgs e)
@@ -1334,6 +1350,11 @@ namespace AgOpenGPS
                 Properties.VehicleSettings.Default.setAS_isSteerInReverse = false;
                 mf.isSteerInReverse = false;
 
+                // the zero moved by the reset moves the hybrid offset with it, both are kept together
+                mf.HandWasZeroChanged(wasZeroKnown, Properties.VehicleSettings.Default.setAS_wasOffset, 110);
+                wasZeroKnown = Properties.VehicleSettings.Default.setAS_wasOffset;
+                mf.SaveHybridBiasForSwitch();
+
                 //save current vehicle and tool
                 Properties.VehicleSettings.Default.Save();
                 Properties.ToolSettings.Default.Save();
@@ -1462,7 +1483,7 @@ namespace AgOpenGPS
                     hsbarCountsPerDegree.Value = Clamp(hsbarCountsPerDegree, cpd);
                     hsbarAckerman.Value = Clamp(hsbarAckerman, ackermann);
                 },
-                SetWasOffset = wasOffset => hsbarWasOffset.Value = Clamp(hsbarWasOffset, wasOffset),
+                SetWasOffset = wasOffset => SetWasBarQuietly(wasOffset),
                 AcquireFactor = () => SteerBar.FromBar(hsbarAcquireFactor.Value, 100),
                 AcquireMin = hsbarAcquireFactor.Minimum * 0.01,
                 AcquireMax = hsbarAcquireFactor.Maximum * 0.01,
@@ -1490,7 +1511,7 @@ namespace AgOpenGPS
             hsbarMinPWM.Value = Clamp(hsbarMinPWM, v.MinPwm);
             hsbarCountsPerDegree.Value = Clamp(hsbarCountsPerDegree, v.Cpd);
             hsbarAckerman.Value = Clamp(hsbarAckerman, v.Ackermann);
-            hsbarWasOffset.Value = Clamp(hsbarWasOffset, v.WasOffset);
+            SetWasBarQuietly(v.WasOffset);
             hsbarHoldLookAhead.Value = Clamp(hsbarHoldLookAhead, (int)Math.Round(v.Hold * 10));
             hsbarLookAheadMult.Value = Clamp(hsbarLookAheadMult, (int)Math.Round(v.SpeedFactor * 10));
             hsbarSideHillComp.Value = Clamp(hsbarSideHillComp, (int)Math.Round(v.SideHill * 100));

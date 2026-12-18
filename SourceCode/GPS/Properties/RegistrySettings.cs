@@ -43,6 +43,8 @@ namespace AgOpenGPS
         public static string fieldsDirectory;
         public static string environmentDirectory;
 
+        public static LoadResult environmentLoadResult = LoadResult.MissingFile;
+        public static bool environmentReadToEnd = false;   // false: the environment file could not be read at all
         public static LoadResult vehicleProfileLoadResult = LoadResult.MissingFile;
         public static LoadResult toolProfileLoadResult = LoadResult.MissingFile;
         public static bool vehicleProfileLoadedFromBackup = false;
@@ -138,7 +140,7 @@ namespace AgOpenGPS
             Log.CheckLogSize(Path.Combine(logsDirectory, "AgOpenGPS_Events_Log.txt"));
 
             // Load Environment settings
-            Properties.Settings.Default.Load();
+            environmentLoadResult = Properties.Settings.Default.Load(out environmentReadToEnd);
 
             // Load Vehicle settings if vehicleProfileName is set
             if (!string.IsNullOrEmpty(vehicleProfileName))

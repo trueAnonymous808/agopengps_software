@@ -43,8 +43,11 @@ namespace AgOpenGPS
         /// <summary>0 off, 1 learn only, 2 automatic.</summary>
         public int TdcpMode => Math.Max(0, Math.Min(2, Properties.Settings.Default.setTdcp_Mode));
 
-        /// <summary>The real bridge uses TDCP right now (automatic mode, proven by its exams, data coming in).</summary>
-        public bool BridgeUsesTdcp => rtkBridge.Active && bridgeUsesTdcp;
+        /// <summary>The real bridge uses TDCP right now (automatic mode, proven by its exams, TDCP solutions coming in).</summary>
+        public bool BridgeUsesTdcp => rtkBridge.Active && bridgeUsesTdcp && tdcp.Alive;
+
+        /// <summary>A bridge or exam that had the measured movement on fewer steps than this is not a TDCP result.</summary>
+        public const double MinTdcpShare = 0.9;
 
         /// <summary>Whether automatic mode would use TDCP now: data alive, enough exams, and better than dead reckoning.</summary>
         public bool TdcpTrusted(string drMethod)
@@ -96,7 +99,7 @@ namespace AgOpenGPS
 
         // the TDCP exam: like the dead reckoning one, with the measured movement
         private void RunTdcpExam(double t, bool rtkGood, double rawE, double rawN, double speedMs, double sensorDeg, double steerDeg,
-            double tdcpE, double tdcpN, bool tdcpValid)
+            double tdcpE, double tdcpN, bool tdcpValid, bool tdcpWaiting)
         {
             if (!Properties.Settings.Default.setRtkBridge_Exams || TdcpMode == 0 || !tdcp.Alive)
             {
@@ -112,14 +115,20 @@ namespace AgOpenGPS
             if (tdcpExam == null)
             {
                 if (!rtkGood || rtkBridge.Active || avgSpeed < 2 || isReverse || t - lastTdcpExamEndS < ExamIntervalS) return;
+                // on a fix without a new epoch only from a known anchor (else the next fix starts it)
+                if (!CRtkBridge.CanStartTdcpExam(rtkBridge, tdcpWaiting)) return;
                 tdcpExam = new CRtkBridge { BlendGnss = false, MaxSeconds = 1e9, MaxErrorCm = 1e9, UseExternal = true };
                 tdcpExam.CopyLearningFrom(rtkBridge);
+                tdcpExam.SetExternalStep(tdcpE, tdcpN, tdcpValid, tdcpWaiting);
                 tdcpExam.Step(t, true, CGpsGuard.RtkFix, rawE, rawN, speedMs, fixHeading, sensorDeg, steerDeg, vehicle.VehicleConfig.Wheelbase, out _, out _);
+                // where the next movement counts from: on a fix without a new epoch that is the real bridge's last
+                // epoch fix (the real bridge steps this fix after the exam, so its anchor is still that one)
+                if (tdcpWaiting) tdcpExam.CopyAnchorFrom(rtkBridge);
                 tdcpExamStartS = t;
                 tdcpExamNextCheckpoint = 0;
                 return;
             }
-            tdcpExam.SetExternalStep(tdcpE, tdcpN, tdcpValid);
+            tdcpExam.SetExternalStep(tdcpE, tdcpN, tdcpValid, tdcpWaiting);
             tdcpExam.Step(t, false, 5, rawE, rawN, speedMs, fixHeading, sensorDeg, steerDeg, vehicle.VehicleConfig.Wheelbase, out double se, out double sn);
             if (!tdcpExam.Active)
             {
@@ -129,6 +138,13 @@ namespace AgOpenGPS
             }
             if (t - tdcpExamStartS >= CBridgeExams.Checkpoints[tdcpExamNextCheckpoint])
             {
+                if (tdcpExam.ExternalShare < MinTdcpShare)
+                {
+                    // mostly dead reckoning (TDCP failed on many steps): not a TDCP result, nothing is filed
+                    tdcpExam = null;
+                    lastTdcpExamEndS = t;
+                    return;
+                }
                 double errorCm = Math.Sqrt((se - rawE) * (se - rawE) + (sn - rawN) * (sn - rawN)) * 100;
                 bridgeExams.Add(TdcpMethod, tdcpExamNextCheckpoint, errorCm);
                 tdcpExamNextCheckpoint++;
@@ -144,7 +160,7 @@ namespace AgOpenGPS
         // ---- exams: virtual outages in the background, and what real outages showed ----
         public const double ExamIntervalS = 300;
         public readonly CBridgeExams bridgeExams = new CBridgeExams();
-        private bool examsLoaded;
+        private string examsProfile;        // the vehicle whose exams are loaded (null: none yet)
         private CRtkBridge exam;            // the shadow bridge of a virtual outage (never touches the real position)
         private string examMethod;
         private double examStartS, lastExamEndS = -1e9;
@@ -156,9 +172,10 @@ namespace AgOpenGPS
         /// <summary>A virtual outage is running in the background (nothing of it reaches the position or the steering).</summary>
         public bool ExamRunning => exam != null;
 
-        private static string ExamFile()
+        // the file of the vehicle whose exams are loaded (saved there even when the profile changed meanwhile)
+        private string ExamFile()
         {
-            string name = RegistrySettings.vehicleProfileName;
+            string name = examsProfile ?? RegistrySettings.vehicleProfileName ?? "";
             foreach (char c in System.IO.Path.GetInvalidFileNameChars()) name = name.Replace(c, '_');
             if (string.IsNullOrEmpty(name)) name = "default";
             return System.IO.Path.Combine(RegistrySettings.baseDirectory, "SmartFeatures", "BridgeExams_" + name + ".txt");
@@ -293,11 +310,29 @@ namespace AgOpenGPS
 
         // ---- RTK bridge ----
 
+        /// <summary>
+        /// The local coordinate frame changes (a field opens or closes): the positions the bridge and its exams keep
+        /// are in the old frame and are forgotten; what was learnt about the heading sensor and the exams' results stay.
+        /// </summary>
+        public void ResetRtkBridgeForField()
+        {
+            rtkBridge.ResetPosition();
+            exam = null;
+            tdcpExam = null;
+        }
+
         private void ApplyRtkBridge()
         {
             if (timerSim.Enabled || !Properties.Settings.Default.setRtkBridge_Enabled || bridgeFailed)
             {
                 if (rtkBridge.Now != CRtkBridge.Phase.Idle) rtkBridge.Reset();
+                if (!timerSim.Enabled && TdcpMode > 0)
+                {
+                    // the raw data is still read, so the TDCP card shows what really comes (not "no raw data")
+                    ListenForRawGnss();
+                    tdcp.SetPosition(AppModel.CurrentLatLon.Latitude, AppModel.CurrentLatLon.Longitude, pn.altitude);
+                    tdcp.Take(out _, out _, out _, out _);
+                }
                 return;
             }
             try
@@ -339,21 +374,28 @@ namespace AgOpenGPS
             // the method, for what the exams have measured of it
             string method = source.Length > 0 ? "DR-" + source : steerModule ? "DR-Steer" : "";
             if (!rtkBridge.Active) BridgeMethod = method;
-            if (!examsLoaded)
+            // the exams belong to the vehicle: another vehicle profile loads its own (and its own heading sensor)
+            string profileNow = RegistrySettings.vehicleProfileName ?? "";
+            // (a change while a bridge runs waits for its end: the bridge keeps the sensor learning it started with, and
+            // what it shows is filed to the vehicle it ran with)
+            if (examsProfile != profileNow && (examsProfile == null || !rtkBridge.Active))
             {
-                examsLoaded = true;
+                if (examsProfile != null) rtkBridge.ResetLearning();
+                examsProfile = profileNow;
                 bridgeExams.Load(ExamFile());
+                exam = null;
+                tdcpExam = null;
             }
             // TDCP: raw data in, the receiver's place for the satellite directions, the movement since the last fix
             if (TdcpMode > 0) ListenForRawGnss();
             tdcp.SetPosition(AppModel.CurrentLatLon.Latitude, AppModel.CurrentLatLon.Longitude, pn.altitude);
-            tdcp.Take(out double tdcpE, out double tdcpN, out bool tdcpValid);
+            tdcp.Take(out double tdcpE, out double tdcpN, out bool tdcpValid, out bool tdcpWaiting);
 
             // which method the real bridge takes: decided when it starts, kept while it runs
             if (!rtkBridge.Active) bridgeUsesTdcp = TdcpMode == 2 && TdcpTrusted(method);
             string usedMethod = bridgeUsesTdcp ? TdcpMethod : BridgeMethod;
             rtkBridge.UseExternal = bridgeUsesTdcp;
-            rtkBridge.SetExternalStep(tdcpE, tdcpN, tdcpValid);
+            rtkBridge.SetExternalStep(tdcpE, tdcpN, tdcpValid, tdcpWaiting);
             rtkBridge.LearnedRateCmPerS = usedMethod.Length > 0 ? bridgeExams.RateCmPerS(usedMethod) : double.NaN;
 
             rtkBridge.MaxSeconds = Properties.Settings.Default.setRtkBridge_MaxS;
@@ -362,7 +404,7 @@ namespace AgOpenGPS
             double speedMs = kmh / 3.6 * (isReverse ? -1 : 1);
             // virtual outages in the background (only while RTK is good; they never touch the position)
             RunExam(t, rtkGood, pn.fix.easting, pn.fix.northing, speedMs, sensorDeg, steerDeg, method);
-            RunTdcpExam(t, rtkGood, pn.fix.easting, pn.fix.northing, speedMs, sensorDeg, steerDeg, tdcpE, tdcpN, tdcpValid);
+            RunTdcpExam(t, rtkGood, pn.fix.easting, pn.fix.northing, speedMs, sensorDeg, steerDeg, tdcpE, tdcpN, tdcpValid, tdcpWaiting);
 
             bool wasActive = rtkBridge.Active;
             rtkBridge.Step(t, rtkGood, pn.fixQuality, pn.fix.easting, pn.fix.northing, speedMs, fixHeading,
@@ -380,8 +422,11 @@ namespace AgOpenGPS
                     Log.EventWriter("RTK bridge: RTK back after " + rtkBridge.LastBridgeS.ToString("0") + " s, bridge was off by " +
                         rtkBridge.LastErrorAtEndCm.ToString("0.0") + " cm");
                     // a real outage is the best exam of all: it counts too
+                    // (filed as TDCP only when TDCP carried it: a bridge that fell back to dead reckoning on many
+                    // steps says nothing about either method)
                     string realMethod = bridgeUsesTdcp ? TdcpMethod : BridgeMethod;
-                    if (realMethod.Length > 0 && rtkBridge.LastBridgeS >= CBridgeExams.Checkpoints[0])
+                    bool honest = !bridgeUsesTdcp || rtkBridge.ExternalShare >= MinTdcpShare;
+                    if (honest && realMethod.Length > 0 && rtkBridge.LastBridgeS >= CBridgeExams.Checkpoints[0])
                     {
                         bridgeExams.AddReal(realMethod, rtkBridge.LastBridgeS, rtkBridge.LastErrorAtEndCm);
                         SaveExams();

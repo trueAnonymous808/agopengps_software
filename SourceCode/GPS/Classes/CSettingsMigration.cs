@@ -417,7 +417,7 @@ namespace AgOpenGPS
                 return loadResult;
 
             // Copy environment settings from old to new
-            var envSettings = new Settings();
+            var envSettings = Settings.CreateFresh();   // a new file: the defaults are already simplified
             Settings.MigrateFromOldToTarget(oldSettings, envSettings);
 
             // Save as environment file with error handling

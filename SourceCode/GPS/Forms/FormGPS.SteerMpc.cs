@@ -62,6 +62,7 @@ namespace AgOpenGPS
             Properties.ToolSettings.Default.setVehicle_isStanleyUsed = isStanleyUsed;
             Properties.ToolSettings.Default.setVehicle_isMpcUsed = isMpcUsed;
             if (!isEasyDriveMode) Properties.ToolSettings.Default.Save();
+            SaveHybridBiasForSwitch();   // the offset learnt (or moved by hand) since its last save is kept, not reloaded over
             mpcBiasLearned = false;
             mpcBiasDeg = CHybridBias.Loaded(timerSim.Enabled, Properties.VehicleSettings.Default.setAS_HybridBiasDeg);   // the kept own offset stays (none in the simulator)
             btnFlag.Text = SteerModeLetter;
@@ -188,7 +189,7 @@ namespace AgOpenGPS
         /// Steering values changing (fully automatic, or by hand): the side-hill compensation's part of the offset moves
         /// with it at once; a new sensor zero, scale or roll zero is learnt again quickly for ten seconds.
         /// </summary>
-        private void MpcValuesChanging(SteerBaseline before, SteerBaseline after)
+        private void MpcValuesChanging(SteerBaseline before, SteerBaseline after, bool saveAtOnce = true)
         {
             if (Math.Abs(after.SideHill - before.SideHill) > 1e-9 && ahrs.imuRoll != 88888)
                 mpcBiasDeg = CHybridBias.Clamp(mpcBiasDeg + ahrs.imuRoll * -(after.SideHill - before.SideHill));
@@ -199,15 +200,50 @@ namespace AgOpenGPS
                 mpcBiasDeg = CHybridBias.AfterZeroChange(mpcBiasDeg, before.WasOffset, after.WasOffset, after.Cpd);
                 if (!timerSim.Enabled)
                 {
-                    mpcBiasLearned = true;
-                    try { SaveHybridBias(); }
-                    catch (Exception ex) { Log.EventWriter("Hybrid steer offset not saved: " + ex.Message); }
+                    mpcBiasLearned = true;   // a hand change is kept by the once-a-minute save and on close
+                    if (saveAtOnce)
+                    {
+                        try { SaveHybridBias(); }
+                        catch (Exception ex) { Log.EventWriter("Hybrid steer offset not saved: " + ex.Message); }
+                    }
                 }
             }
             bool sensor = after.WasOffset != before.WasOffset || after.Cpd != before.Cpd
                 || (after.HasExtras && Math.Abs(after.RollZero - before.RollZero) > 1e-9)
                 || (after.HasExtras2 && (Math.Abs(after.LinMiddle - before.LinMiddle) > 1e-9 || Math.Abs(after.LinBig - before.LinBig) > 1e-9));
             if (sensor) MpcLearnQuickly();
+        }
+
+        /// <summary>
+        /// The sensor zero was moved by hand in the steer settings (not through WriteSteerValues, which shifts the offset
+        /// itself): the hybrid offset moves back by the same angle. Not in the simulator (it is not that tractor).
+        /// </summary>
+        public void HandWasZeroChanged(int oldCounts, int newCounts, int cpd)
+        {
+            if (timerSim.Enabled || oldCounts == newCounts) return;
+            SteerBaseline before = CurrentSteerValues();
+            SteerBaseline after = CurrentSteerValues();
+            before.WasOffset = oldCounts;
+            after.WasOffset = newCounts;
+            before.Cpd = after.Cpd = cpd;
+            MpcValuesChanging(before, after, false);
+        }
+
+        /// <summary>The offset of the vehicle profile loaded now is read again (a fresh profile starts at zero).</summary>
+        public void ReloadHybridBias()
+        {
+            mpcBiasLearned = false;
+            mpcBiasDeg = CHybridBias.Loaded(timerSim.Enabled, Properties.VehicleSettings.Default.setAS_HybridBiasDeg);
+        }
+
+        /// <summary>
+        /// A vehicle profile switch is coming: the offset learnt since its last save goes into the profile it belongs to
+        /// (still the loaded one now). MaySave keeps it from landing in any other profile.
+        /// </summary>
+        public void SaveHybridBiasForSwitch()
+        {
+            try { SaveHybridBias(); }
+            catch (Exception ex) { Log.EventWriter("Hybrid steer offset not saved: " + ex.Message); }
         }
 
         /// <summary>The offset learnt again quickly for ten seconds (something it rests on changed).</summary>

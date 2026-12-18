@@ -19,9 +19,25 @@ namespace AgLibrary.Gnss
         public const byte LayerRam = 0x01, LayerBbr = 0x02, LayerFlash = 0x04;
         public const int MaxItemsPerValSet = 64;
 
-        // CFG-MSGOUT keys of the raw measurements on UART1 (for TDCP)
-        public const uint KeyRawxUart1 = 0x209102A5;
-        public const uint KeySfrbxUart1 = 0x20910232;
+        // CFG-MSGOUT keys of the raw measurements on UART1 and USB (for TDCP)
+        public const uint KeyRawxUart1 = 0x209102A5, KeyRawxUsb = 0x209102A7;
+        public const uint KeySfrbxUart1 = 0x20910232, KeySfrbxUsb = 0x20910234;
+
+        /// <summary>
+        /// The F9P's raw measurements for TDCP, once per navigation epoch, on UART1 (to a module) and USB (straight to
+        /// the PC): the receiver may be reached on either; output on a port nothing listens to costs nothing.
+        /// </summary>
+        public static IEnumerable<KeyValuePair<uint, ulong>> F9pTdcpItems(bool on)
+        {
+            ulong rate = on ? 1u : 0u;
+            return new[]
+            {
+                new KeyValuePair<uint, ulong>(KeyRawxUart1, rate),
+                new KeyValuePair<uint, ulong>(KeySfrbxUart1, rate),
+                new KeyValuePair<uint, ulong>(KeyRawxUsb, rate),
+                new KeyValuePair<uint, ulong>(KeySfrbxUsb, rate)
+            };
+        }
 
         public static byte[] UbxFrame(byte cls, byte id, byte[] payload)
         {

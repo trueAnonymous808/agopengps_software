@@ -28,19 +28,30 @@ namespace AgOpenGPS
         /// <param name="distM">distance of the estimate from the raw position (m)</param>
         /// <param name="headingDiffDeg">heading difference estimate - raw (deg, either sign)</param>
         /// <param name="ready">the estimator is switched on and has learnt enough</param>
-        public double Update(double t, double distM, double headingDiffDeg, bool ready)
+        public double Update(double t, double distM, double headingDiffDeg, bool ready) => Update(t, distM, headingDiffDeg, ready, ready);
+
+        /// <param name="stillValid">
+        /// the estimate is still usable (started, finite) although it is not Ready: the weight then ramps down at the
+        /// usual rate instead of snapping to 0
+        /// </param>
+        public double Update(double t, double distM, double headingDiffDeg, bool ready, bool stillValid)
         {
             double dt = double.IsNaN(lastT) ? 0 : Math.Max(0, Math.Min(t - lastT, 1));
             lastT = t;
             double dh = Math.Abs(headingDiffDeg);
-            if (!ready || double.IsNaN(distM) || double.IsNaN(dh))
+            if (!(ready || stillValid) || double.IsNaN(distM) || double.IsNaN(dh))
             {
                 Reset();
                 lastT = t;
                 return 0;
             }
 
-            if (distM > DropM || dh > DropDeg)
+            if (!ready)
+            {
+                wantFull = false;
+                calmSince = double.NaN;
+            }
+            else if (distM > DropM || dh > DropDeg)
             {
                 wantFull = false;
                 calmSince = double.NaN;

@@ -12,6 +12,9 @@ namespace AgOpenGPS
 
         public void Reset() { contrary = 0; }
 
+        /// <summary>A contrary decision is being counted: the state in use may already be wrong for the course.</summary>
+        public bool Pending => contrary > 0;
+
         /// <returns>the reverse state to use for this fix</returns>
         public bool Update(bool held, bool decided, bool current)
         {

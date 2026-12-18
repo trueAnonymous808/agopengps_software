@@ -1451,7 +1451,7 @@ namespace AgOpenGPS
                     ForwardResetByHand();
                     TimedMessageBox(2000, "Reset Direction", "Drive Forward > 1.5 kmh");
                     Log.EventWriter("Direction Reset, Drive Forward");
-                    RealignEstimatorHeading(fixHeading);   // the heading is set again on the next moves; until then the estimator is less sure of it
+                    ResetKalmanBlend();   // the heading is set again on the next moves (the estimator realigns with that fresh one, keeping its IMU offset until then)
 
                     return;
                 }

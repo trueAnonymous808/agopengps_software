@@ -167,6 +167,14 @@ namespace AgOpenGPS.Forms.Profiles
         {
             if (string.IsNullOrEmpty(_selectedVehicle)) return;
 
+            // the active profile is settled before its rename (a held zero undo is written): not while a field is open,
+            // as for loading another profile
+            if (_selectedVehicle == RegistrySettings.vehicleProfileName && _formGPS.isJobStarted)
+            {
+                _formGPS.TimedMessageBox(2000, gStr.gsFieldIsOpen, gStr.gsCloseFieldFirst);
+                return;
+            }
+
             string oldName = _selectedVehicle;
             string newName = PromptForName(gStr.gsRenameVehicle, gStr.gsEnterNewVehicleName, oldName);
             if (string.IsNullOrEmpty(newName) || newName == oldName) return;
@@ -179,6 +187,16 @@ namespace AgOpenGPS.Forms.Profiles
             {
                 FormDialog.Show(gStr.gsExists, gStr.gsVehicleExists + " '" + newName + "'", DialogSeverity.Error);
                 return;
+            }
+
+            if (oldName == RegistrySettings.vehicleProfileName)
+            {
+                // the active profile is renamed: what is kept with it (held zero undo, values for the implement, the
+                // hybrid offset) goes into the file first, so nothing is lost or restored from an older snapshot; the steer
+                // windows save their bars into it before that
+                CloseSteerForms();
+                _formGPS.BeforeProfileSwitch();
+                _formGPS.SaveHybridBiasForSwitch();
             }
 
             File.Move(oldPath, newPath);
@@ -399,11 +417,15 @@ namespace AgOpenGPS.Forms.Profiles
             bool toolChanged = _selectedTool != null && _selectedTool != RegistrySettings.toolProfileName;
 
             if (vehicleChanged || toolChanged) CloseSteerForms();
+            // the steering values settled into the profiles still loaded (held zero undo, per-implement values)
+            if (vehicleChanged || toolChanged) _formGPS.BeforeProfileSwitch();
 
             string oldVehicle = RegistrySettings.vehicleProfileName;
             string oldTool = RegistrySettings.toolProfileName;
 
             // Save current profiles before switching so unsaved changes are not lost
+            // the hybrid offset learnt since its last save goes into the OLD profile first (it checks the profile name)
+            if (vehicleChanged) _formGPS.SaveHybridBiasForSwitch();
             if (vehicleChanged) VehicleSettings.Default.Save();
             if (toolChanged) ToolSettings.Default.Save();
 
@@ -524,6 +546,10 @@ namespace AgOpenGPS.Forms.Profiles
                 if (overwrite != DialogResult.OK) return;
             }
 
+            _formGPS.BeforeProfileSwitch();   // the steering values settled into the profiles still loaded
+            // the old vehicle keeps its offset and settings, the reset profile starts without them
+            _formGPS.SaveHybridBiasForSwitch();
+            VehicleSettings.Default.Save();
             var fresh = new VehicleSettings();
             XmlSettingsHandler.SaveXMLFile(path, fresh);
             Log.EventWriter($"Default vehicle profile created: {defaultName}");
@@ -545,6 +571,7 @@ namespace AgOpenGPS.Forms.Profiles
 
             _formGPS.vehicle = new CVehicle(_formGPS);
             _formGPS.LoadSettings();
+            _formGPS.ReloadHybridBias();   // the fresh profile's offset (zero), also when its name is the one that was loaded
             _formGPS.SetVehicleTextures();
             _formGPS.SendSettings();
 
@@ -570,6 +597,7 @@ namespace AgOpenGPS.Forms.Profiles
                 if (overwrite != DialogResult.OK) return;
             }
 
+            _formGPS.BeforeProfileSwitch();   // the steering values settled into the profiles still loaded
             var fresh = new ToolSettings();
             XmlSettingsHandler.SaveXMLFile(path, fresh);
             Log.EventWriter($"Default tool profile created: {defaultName}");

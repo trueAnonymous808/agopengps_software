@@ -116,6 +116,7 @@ namespace AgOpenGPS.Tests
             var raises = new CLostLineRaises();
             double uTurnEndedAt = double.NaN;
             double lastApply = 60 - CSteerAutoGuard.CooldownS, lastCheck = -1e9, lastDyn = -1e9;
+            string lastName = "";   // per run: two runs never share it
 
             var result = new Result { Name = sc.Name };
             var history = new Dictionary<string, List<int>>();   // each value's change directions, for the reversals
@@ -442,6 +443,7 @@ namespace AgOpenGPS.Tests
                 {
                     trialBefore = before;
                     trial.Begin(t, lastName);
+                    look.MarkTrialStart();   // as the program: an undo knows which look-ahead data came from the trial
                 }
                 result.Changes++;
                 if (t > endS - 3600) result.LateChanges++;
@@ -564,8 +566,6 @@ namespace AgOpenGPS.Tests
                     dyn.BacklashDeg, 35, out _, out _);
             }
         }
-
-        private static string lastName = "";
 
         // ---- the situations ----
 

@@ -49,6 +49,14 @@ namespace AgOpenGPS
             headingHold.Reset();
         }
 
+        /// <summary>A field opened or closed: the smoother starts again, but "RTK was seen" is a fact of the session, not of the field.</summary>
+        public void ResetFixSmoothingForField()
+        {
+            bool seen = rtkSeenThisSession;
+            ResetFixSmoothing();
+            rtkSeenThisSession = seen;
+        }
+
         private void ApplyFixSmoothing()
         {
             bool sim = timerSim.Enabled;
@@ -82,7 +90,11 @@ namespace AgOpenGPS
                 double e = pn.fix.easting, n = pn.fix.northing;
                 if (IsFinite(speed) && IsFinite(gpsHeading) && IsFinite(e) && IsFinite(n))
                 {
-                    fixSmoother.Step(t, pn.fixQuality, rtkFix, e, n, speed, gpsHeading, out double oe, out double on);
+                    // (the bridge carrying the position counts as a quality of its own: its end is a step the smoother works off;
+                    // after a bridge that ran out the offset goes slowly, at the bridge's own blend time, to the raw position)
+                    double slowTau = rtkBridge.Now != CRtkBridge.Phase.Expired ? 0
+                        : pn.fixQuality == 5 ? CRtkBridge.FloatBlendS : CRtkBridge.OtherBlendS;
+                    fixSmoother.Step(t, CFixStepSmoother.QualityKey(pn.fixQuality, rtkBridge.Active), rtkFix, e, n, speed, gpsHeading, out double oe, out double on, slowTau);
                     pn.fix.easting = oe;
                     pn.fix.northing = on;
                     if (fixSmoother.TookJumpAtOnce) Log.EventWriter("Fix smoothing: step over 1 m taken at once");

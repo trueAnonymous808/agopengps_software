@@ -33,15 +33,70 @@ namespace AgOpenGPS
         /// </summary>
         public bool UseExternal;
         private double extE, extN;
-        private bool extValid;
+        private bool extValid, extWaiting;
+        // TDCP epochs may come slower than the fixes: a fix without a new epoch is dead-reckoned, and that part is
+        // kept as 'pending' so the next measured movement (which covers the same time) replaces it, never adds to it
+        private double pendE, pendN;
+        // the anchor: the position at the last fix an epoch (or a break) came at, which the next TDCP movement counts
+        // from. Kept on every such fix whose position is known (an RTK fix, a bridged fix); unknown after construction,
+        // a reset (new frame) and an expired bridge. anchorT: when it was set (or, while unknown, when a position was
+        // last known), for how long a wait is still fresh.
+        private double anchorE, anchorN, anchorT = double.NegativeInfinity;
+        private bool anchorKnown;
+        // waiting longer than this (no TDCP movement since) cannot carry the heading or count as TDCP; the pending is still
+        // kept: only the solver (a gap in GPS time = a break) decides whether the next movement covers it
+        public const double StaleWaitS = 1.5;
+        private int steps, extSteps;
 
-        /// <summary>The movement (east, north metres) since the previous fix from TDCP, before Step.</summary>
-        public void SetExternalStep(double east, double north, bool valid)
+        /// <summary>
+        /// The movement (east, north metres) since the previous fix from TDCP, before Step. waiting: no new epoch came
+        /// since the previous fix but the chain is intact (the next movement will cover this fix's time too).
+        /// </summary>
+        public void SetExternalStep(double east, double north, bool valid, bool waiting = false)
         {
             bool ok = valid && !double.IsNaN(east) && !double.IsNaN(north) && Math.Abs(east) < 50 && Math.Abs(north) < 50;
             extE = ok ? east : 0;
             extN = ok ? north : 0;
             extValid = ok;
+            extWaiting = !valid && waiting;
+        }
+
+        /// <summary>The share of this bridge's steps that had the measured movement (or waited for it), 0..1.</summary>
+        public double ExternalShare => steps > 0 ? (double)extSteps / steps : 0;
+
+        /// <summary>Whether the position the next TDCP movement counts from is known.</summary>
+        public bool AnchorKnown => anchorKnown;
+
+        /// <summary>
+        /// A TDCP exam may start on this fix: on a fix with a new epoch (or a break) always; on a fix without one only
+        /// when the real bridge knows where the next movement counts from (it gives the exam that anchor).
+        /// </summary>
+        public static bool CanStartTdcpExam(CRtkBridge real, bool waiting) => !waiting || (real != null && real.anchorKnown);
+
+        /// <summary>Where the measured movement counts from, taken from the real bridge (for an exam that starts on a fix
+        /// without a new epoch: its own first fix is not where the next movement starts). Only a known anchor is taken.</summary>
+        public void CopyAnchorFrom(CRtkBridge other)
+        {
+            if (other == null || !other.anchorKnown) return;
+            anchorE = other.anchorE;
+            anchorN = other.anchorN;
+            anchorT = other.anchorT;
+            anchorKnown = true;
+        }
+
+        private void SetAnchor(double e, double n, double t)
+        {
+            anchorE = e;
+            anchorN = n;
+            anchorT = t;
+            anchorKnown = true;
+        }
+
+        private void Expire()
+        {
+            Now = Phase.Expired;
+            LastBridgeS = Seconds;
+            anchorKnown = false;   // the bridged positions are no longer followed
         }
 
         public Phase Now { get; private set; } = Phase.Idle;
@@ -145,6 +200,13 @@ namespace AgOpenGPS
                     drN += speedMs * dtEnd * Math.Cos(heading);
                     LastErrorAtEndCm = Math.Sqrt((rawE - drE) * (rawE - drE) + (rawN - drN) * (rawN - drN)) * 100;
                     LastBridgeS = Seconds;
+                    // back on a fix without a new epoch: the anchor kept is a bridged position, with the bridge's end
+                    // error in it; moved by that error onto RTK, so nothing after starts from the old error
+                    if (extWaiting && anchorKnown)
+                    {
+                        anchorE += rawE - drE;
+                        anchorN += rawN - drN;
+                    }
                 }
                 Now = Phase.Idle;
                 hadGood = true;
@@ -152,14 +214,28 @@ namespace AgOpenGPS
                 lastE = rawE;
                 lastN = rawN;
                 lastHeading = gpsHeading;
+                // where the measured movement counts from: this fix, when an epoch (or a break) came with it. On a fix
+                // without one the anchor stays where it was (an RTK or bridged epoch fix) - or unknown: the next epoch
+                // fix sets it (a wait from here counts as fresh)
+                if (!extWaiting) SetAnchor(rawE, rawN, t);
+                else if (!anchorKnown) anchorT = t;
+                extValid = extWaiting = false;
                 return;
             }
-            if (!hadGood || Now == Phase.Expired) return;
-            bool canFollowHeading = !double.IsNaN(imuHeadingDeg) || (!double.IsNaN(steerDeg) && wheelbase > 0.5) || (UseExternal && extValid);
+            if (!hadGood || Now == Phase.Expired)
+            {
+                extValid = extWaiting = false;
+                anchorKnown = false;   // a position nobody follows: no anchor
+                return;
+            }
+            bool waitingFresh = extWaiting && t - anchorT <= StaleWaitS;
+            bool canFollowHeading = !double.IsNaN(imuHeadingDeg) || (!double.IsNaN(steerDeg) && wheelbase > 0.5) || (UseExternal && (extValid || waitingFresh));
             if (double.IsNaN(rawE) || double.IsNaN(rawN) || double.IsNaN(speedMs) || double.IsInfinity(speedMs)) canFollowHeading = false;
             if (!canFollowHeading)
             {
-                if (Now == Phase.Bridging) { Now = Phase.Expired; LastBridgeS = Seconds; }
+                if (Now == Phase.Bridging) Expire();
+                extValid = extWaiting = false;
+                anchorKnown = false;   // no bridge carries the position: no anchor
                 return;
             }
 
@@ -176,6 +252,11 @@ namespace AgOpenGPS
                 offSum = offE = offN = 0;
                 offCount = 0;
                 startQuality = fixQuality;
+                steps = extSteps = 0;
+                // the movement from the last epoch to the last good fix is in the start position already (with no known
+                // anchor nothing is pending: the first measured movement is not used, it sets the anchor)
+                pendE = anchorKnown ? lastE - anchorE : 0;
+                pendN = anchorKnown ? lastN - anchorN : 0;
                 Learnt(out imuOffset, out imuDrift, out bool ready);
                 UsesImu = !double.IsNaN(imuHeadingDeg) && ready;
                 if (!UsesImu) imuDrift = 0;
@@ -191,19 +272,41 @@ namespace AgOpenGPS
             else if (wheelbase > 0.5 && !double.IsNaN(steerDeg))
                 heading += speedMs * dt * Math.Tan(Math.Max(-60, Math.Min(60, steerDeg)) * Math.PI / 180) / wheelbase;
 
+            steps++;
+            if (UseExternal && (extValid || waitingFresh)) extSteps++;
+            bool epochFix = false;   // a fix the next measured movement counts from
+            double sE = speedMs * dt * Math.Sin(heading), sN = speedMs * dt * Math.Cos(heading);
             if (UseExternal && extValid)
             {
-                // the measured movement; its direction also keeps the heading for a step without it
-                drE += extE;
-                drN += extN;
+                // the measured movement: it covers the fixes dead-reckoned since the last epoch, so it replaces them.
+                // From an unknown anchor its start is not known: dead reckoning this once, the anchor from here.
+                if (anchorKnown)
+                {
+                    drE += extE - pendE;
+                    drN += extN - pendN;
+                }
+                else
+                {
+                    drE += sE;
+                    drN += sN;
+                }
+                pendE = pendN = 0;
+                epochFix = true;
+                // its direction also keeps the heading for a step without it
                 if (Math.Sqrt(extE * extE + extN * extN) > 0.05 && speedMs > 0) heading = Math.Atan2(extE, extN);
             }
             else
             {
-                drE += speedMs * dt * Math.Sin(heading);
-                drN += speedMs * dt * Math.Cos(heading);
+                drE += sE;
+                drN += sN;
+                if (UseExternal && extWaiting) { pendE += sE; pendN += sN; }   // the next epoch's movement replaces it
+                else
+                {
+                    pendE = pendN = 0;   // no measured movement will cover this: the dead reckoning stands
+                    epochFix = !extWaiting;
+                }
             }
-            extValid = false;
+            extValid = extWaiting = false;
 
             // the degraded position's offset, measured early, then blended in slowly
             if (Seconds <= OffsetWindowS)
@@ -225,16 +328,17 @@ namespace AgOpenGPS
                 : EstimateCm(Seconds, startQuality == 5, UsesImu);
             if (double.IsNaN(drE) || double.IsNaN(drN) || double.IsInfinity(drE) || double.IsInfinity(drN))
             {
-                Now = Phase.Expired;   // something went wrong in the sums: the raw position again
-                LastBridgeS = Seconds;
+                Expire();   // something went wrong in the sums: the raw position again
                 return;
             }
             if (Seconds > MaxSeconds || ErrorCm > MaxErrorCm)
             {
-                Now = Phase.Expired;
-                LastBridgeS = Seconds;
+                Expire();
                 return;   // from here the raw position again (the guard takes over)
             }
+            // the bridged position at an epoch fix: where the next movement counts from (also if RTK comes back on a
+            // fix without a new epoch)
+            if (epochFix) SetAnchor(drE, drN, t);
             outE = drE;
             outN = drN;
         }
@@ -250,13 +354,27 @@ namespace AgOpenGPS
             return 1 + perS * seconds;
         }
 
-        /// <summary>Back to waiting (a new field or the bridge switched off).</summary>
+        /// <summary>Back to waiting (the bridge switched off): the position and the learning are forgotten.</summary>
         public void Reset()
         {
-            Now = Phase.Idle;
-            hadGood = false;
+            ResetPosition();
             learnT.Clear();
             learnDiff.Clear();
+        }
+
+        /// <summary>
+        /// The local coordinate frame changed (a field opened or closed): every position kept is in the old frame, so
+        /// it is forgotten (a running bridge stops; the next one starts from the next RTK fix). The heading sensor's
+        /// learnt offset and drift stay: they do not depend on the frame.
+        /// </summary>
+        public void ResetPosition()
+        {
+            if (Now == Phase.Bridging) LastBridgeS = Seconds;
+            Now = Phase.Idle;
+            hadGood = false;
+            pendE = pendN = 0;
+            extValid = extWaiting = false;
+            anchorKnown = false;   // the old frame's anchor means nothing now
         }
 
         private static double Wrap(double deg)

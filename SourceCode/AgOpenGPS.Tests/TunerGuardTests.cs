@@ -252,9 +252,9 @@ namespace AgOpenGPS.Tests
             double t = 0;
             for (int i = 0; i < 6; i++) t = Pass(v, t, s => 0.02 * System.Math.Sin(s));
             v.Begin(t, "Look-ahead");
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < 5; i++)
                 t = Pass(v, t, s => i != 1 && s >= 25 ? 0.5 : 0.02 * System.Math.Sin(s), takeOver: i != 1);
-            // 3 of 4 passes taken over (none of 6 before): under 1 % by chance, undone at once
+            // 4 of 5 passes taken over (none of 6 before): 0.11 % by chance, under 1 % / 5 - undone at once
             Assert.That(v.Evaluate(t, out _, out _), Is.EqualTo(ChangeVerdict.Worse));
             Assert.That(v.TakeOversRose, Is.True);
         }

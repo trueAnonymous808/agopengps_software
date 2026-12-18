@@ -75,8 +75,8 @@ namespace AgOpenGPS
             {
                 double turned = double.IsNaN(letGoHeading) ? double.NaN
                     : System.Math.Abs(System.Math.IEEERemainder(fixHeading - letGoHeading, 2 * System.Math.PI));
-                if (!double.IsNaN(turned) && turned < System.Math.PI / 2) changeTrial.TakenOver(secondsSinceStart);
-                else changeTrial.PassStart(secondsSinceStart);
+                // every real line counted once: a take-over marks this line, a hand turn starts the next one
+                changeTrial.Reengaged(secondsSinceStart, turned);
                 letGoHeading = double.NaN;
             }
             autoSteerWasOn = steerOn;

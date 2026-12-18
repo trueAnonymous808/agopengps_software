@@ -366,6 +366,7 @@ namespace AgOpenGPS
             isFirstFixPositionSet = false;
             isGPSPositionInitialized = false;
             ResetFixSmoothing();
+            ReseedStateEstimator();   // the estimator starts again when the simulator is switched off
             isFirstHeadingSet = false;
             startCounter = 0;
             panelSim.Visible = false;

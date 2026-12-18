@@ -185,21 +185,25 @@ namespace AgOpenGPS.Properties
         // ===== UDP SETTINGS =====
         public int SetGPS_udpWatchMsec = 50;
 
-        public LoadResult Load()
+        public LoadResult Load() => Load(out _);
+
+        /// <param name="readToEnd">false when the file could not be read (a Failed result with true: only some fields)</param>
+        public LoadResult Load(out bool readToEnd)
         {
             string envPath = Path.Combine(RegistrySettings.environmentDirectory, "environment.xml");
             string defaultPath = Path.Combine(RegistrySettings.environmentDirectory, "DefaultEnvironment.xml");
+            readToEnd = true;
 
             // Try environment.xml first (created by migration)
             if (File.Exists(envPath))
             {
-                return XmlSettingsHandler.LoadXMLFile(envPath, this);
+                return XmlSettingsHandler.LoadXMLFile(envPath, this, out readToEnd);
             }
 
             // Fallback to DefaultEnvironment.xml
             if (File.Exists(defaultPath))
             {
-                return XmlSettingsHandler.LoadXMLFile(defaultPath, this);
+                return XmlSettingsHandler.LoadXMLFile(defaultPath, this, out readToEnd);
             }
 
             // Neither exists - create DefaultEnvironment.xml with defaults

@@ -65,16 +65,18 @@ namespace AgOpenGPS
             {
                 StepEstimator();
                 bool ready = KalmanPositionOn && estimator.Ready;
+                // started but not Ready (the steer offset forgotten, a long stop): the weight ramps down, no snap
+                bool valid = KalmanPositionOn && estimator.Started;
                 double e = estimator[CStateEstimator.E], n = estimator[CStateEstimator.N], h = estimator[CStateEstimator.H];
-                if (ready && (double.IsNaN(e + n + h) || double.IsInfinity(e + n + h)))
+                if (valid && (double.IsNaN(e + n + h) || double.IsInfinity(e + n + h)))
                 {
                     kalmanBlend.Reset();
                     return;
                 }
-                double de = ready ? e - pivotAxlePos.easting : 0, dn = ready ? n - pivotAxlePos.northing : 0;
-                double dhRad = ready ? CStateEstimator.Wrap(h - fixHeading) : 0;
+                double de = valid ? e - pivotAxlePos.easting : 0, dn = valid ? n - pivotAxlePos.northing : 0;
+                double dhRad = valid ? CStateEstimator.Wrap(h - fixHeading) : 0;
                 double dist = Math.Sqrt(de * de + dn * dn);
-                double w = kalmanBlend.Update(secondsSinceStart, dist, glm.toDegrees(dhRad), ready);
+                double w = kalmanBlend.Update(secondsSinceStart, dist, glm.toDegrees(dhRad), ready, valid);
                 if (ready && w <= 0 && (dist > CKalmanBlend.DropM || Math.Abs(dhRad) > glm.toRadians(CKalmanBlend.DropDeg)) &&
                     secondsSinceStart - kalmanFarLoggedS > 60)
                 {
@@ -110,8 +112,22 @@ namespace AgOpenGPS
         /// <summary>A direction reset: the estimator takes the new heading (and the IMU's) and keeps what it learnt.</summary>
         public void RealignEstimatorHeading(double headingRad)
         {
-            double imu = ahrs.imuHeading != 99999 ? glm.toRadians(ahrs.imuHeading) : double.NaN;
+            // the same IMU rule as StepEstimator: a dual antenna used as the IMU is no IMU of its own
+            double imu = ahrs.imuHeading != 99999 && !ahrs.isDualAsIMU ? glm.toRadians(ahrs.imuHeading) : double.NaN;
             estimator.RealignHeading(headingRad, imu);
+            kalmanBlend.Reset();
+        }
+
+        /// <summary>
+        /// The blend starts again from the raw position (the estimator is kept: it keeps what it learnt). For a direction
+        /// reset by hand, where the heading in use is still the old one and the new one comes with the next moves.
+        /// </summary>
+        public void ResetKalmanBlend() => kalmanBlend.Reset();
+
+        /// <summary>A field opened: position and heading start again in the new frame, what was learnt about the vehicle stays; the blend starts from the raw position.</summary>
+        public void ReseedStateEstimator()
+        {
+            estimator.ReseedPosition();
             kalmanBlend.Reset();
         }
 
