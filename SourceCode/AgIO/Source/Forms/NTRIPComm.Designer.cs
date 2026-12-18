@@ -58,6 +58,12 @@ namespace AgIO
         public bool isSerialPass_RequiredOn = false;
         internal SerialPort spRadio = new SerialPort("Radio", 9600, Parity.None, 8, StopBits.One);
 
+        // the radio / serial pass-through bytes to the GPS module as the internet corrections go: in order, in
+        // datagrams of at most 256 bytes, paced (a whole serial read in one datagram could be over the 512 bytes the
+        // AiO firmware takes, and overran the buffer of older ones)
+        private readonly RtcmQueue radioQueue = new RtcmQueue();
+        private Timer radioPumpTimer;
+
         private long lastNtripBytesReceived;
 
         //every second: the NTRIP client status on the labels, radio / serial pass-through connect logic
@@ -728,8 +734,21 @@ namespace AgIO
             // ephemerides for TDCP in AgOpenGPS
             TapCorrections(data, data.Length);
 
-            //send it
-            SendNTRIP(data);
+            //send it: queued, the pump sends it in small paced datagrams
+            radioQueue.Enqueue(RtcmQueue.Opaque, data);
+            if (radioPumpTimer == null)
+            {
+                radioPumpTimer = new Timer { Interval = 10 };
+                radioPumpTimer.Tick += RadioPumpTimer_Tick;
+            }
+            radioPumpTimer.Enabled = true;
+            RadioPumpTimer_Tick(null, EventArgs.Empty);
+        }
+
+        private void RadioPumpTimer_Tick(object sender, EventArgs e)
+        {
+            while (radioQueue.TryDequeue(out byte[] chunk)) SendNTRIP(chunk);
+            if (radioQueue.Count == 0 && radioPumpTimer != null) radioPumpTimer.Enabled = false;
         }
 
         public void SendNTRIP(byte[] data)
@@ -740,22 +759,19 @@ namespace AgIO
                 SendGPSPort(data);
             }
 
-            //send out UDP Port
+            //send out UDP Port (as the internet corrections: a receiver command never inside a frame)
             if (isSendToUDP)
             {
-                SendUDPMessage(data, epNtrip);
+                SendNtripDatagram(data);
             }
         }
 
         private void NtripPort_DataReceived(object sender, SerialDataReceivedEventArgs e)
         {
-            // Check if we got any data
+            // Check if we got any data (all of it: a tail held back for more came a whole epoch late)
             try
             {
                 SerialPort comport = (SerialPort)sender;
-                if (comport.BytesToRead < 32)
-                    return;
-
                 int nBytesRec = comport.BytesToRead;
 
                 if (nBytesRec > 0)
@@ -786,6 +802,8 @@ namespace AgIO
                 spRadio.Close();
                 spRadio.Dispose();
                 spRadio = null;
+                radioQueue.Clear();
+                CorrectionStreamCut();
 
                 ReconnectRequest();
 

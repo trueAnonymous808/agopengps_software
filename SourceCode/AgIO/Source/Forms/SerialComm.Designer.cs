@@ -870,6 +870,9 @@ namespace AgIO
         // The receiver's binary data that comes over UDP (a GPS module passing the serial stream on)
         private readonly AgLibrary.Gnss.Rtcm3Frames udpGpsFrames = new AgLibrary.Gnss.Rtcm3Frames();
 
+        // what goes on as NMEA from that stream: whole printable lines only, never the bytes of a broken frame
+        private readonly AgLibrary.Gnss.NmeaLineFilter udpGpsText = new AgLibrary.Gnss.NmeaLineFilter();
+
         /// <summary>UDP data from the GPS module with binary frames in it: the frames out, the NMEA on as before.</summary>
         private void ReceiveGpsBinaryUdp(byte[] data)
         {
@@ -882,7 +885,9 @@ namespace AgIO
             RaiseGnssReplies(replies);
             traffic.cntrGPSOut += data.Length;
             if (text.Count == 0) return;
-            rawBuffer += System.Text.Encoding.ASCII.GetString(text.ToArray());
+            string lines = udpGpsText.Take(text);
+            if (lines.Length == 0) return;
+            rawBuffer += lines;
             ParseNMEA(ref rawBuffer);
         }
 

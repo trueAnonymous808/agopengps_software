@@ -8237,4 +8237,10 @@ Sicherung: {1}</value>
   <data name="UiS_2242" xml:space="preserve">
     <value>Rückgängig, der Fahrer hat öfter übernommen</value>
   </data>
+  <data name="UiS_2243" xml:space="preserve">
+    <value>Das Modul läuft mit der neuen Firmware</value>
+  </data>
+  <data name="UiS_2244" xml:space="preserve">
+    <value>Das Modul läuft mit einer anderen Firmware als der gesendeten - das Update wurde nicht übernommen</value>
+  </data>
 </root>

@@ -8237,4 +8237,10 @@ Biztonsági mentés: {1}</value>
   <data name="UiS_2242" xml:space="preserve">
     <value>Visszavonva, a vezető gyakrabban vette át az irányítást</value>
   </data>
+  <data name="UiS_2243" xml:space="preserve">
+    <value>A modul az új firmware-rel fut</value>
+  </data>
+  <data name="UiS_2244" xml:space="preserve">
+    <value>A modul más firmware-rel fut, mint amit elküldtünk - a frissítés nem sikerült</value>
+  </data>
 </root>

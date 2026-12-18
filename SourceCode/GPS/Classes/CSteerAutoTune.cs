@@ -156,9 +156,14 @@ namespace AgOpenGPS
             return bestShift;
         }
 
-        /// <summary>What to change: the new Kp and minimum PWM (the same values when nothing should change).</summary>
-        public TuneVerdict Recommend(int kp, int minPwm, out int newKp, out int newMinPwm)
+        /// <summary>
+        /// What to change: the new Kp and minimum PWM (the same values when nothing should change). highPwm: the
+        /// minimum PWM is raised only while 1.2 x it stays within it - the firmware drives small errors with 1.2 x the
+        /// minimum, above the high PWM it drove small errors harder than big ones.
+        /// </summary>
+        public TuneVerdict Recommend(int kp, int minPwm, out int newKp, out int newMinPwm, int highPwm = 255)
         {
+            int minPwmTop = Math.Min(100, CSteerAutoGuard.MinPwmCap(highPwm));
             newKp = kp;
             newMinPwm = minPwm;
             double delay, swingPerS, swingRms, shortfall;
@@ -177,9 +182,9 @@ namespace AgOpenGPS
             // Late and standing still at half of that: the motor waits for the error to grow before it starts.
             double stuck = StuckDegrees(), stuckLimit = Math.Max(StuckDeg, 1.5 * DeadZoneDeg);
             bool late = !double.IsNaN(delay) && delay > SlowS;
-            if ((shortfall > ShortDeg || stuck > stuckLimit || (late && stuck > stuckLimit * 0.5)) && minPwm < 100)
+            if ((shortfall > ShortDeg || stuck > stuckLimit || (late && stuck > stuckLimit * 0.5)) && minPwm < minPwmTop)
             {
-                newMinPwm = Math.Min(100, minPwm + 5);
+                newMinPwm = Math.Min(minPwmTop, minPwm + 5);
                 return TuneVerdict.DeadBand;
             }
             if (!double.IsNaN(delay) && delay > SlowS)

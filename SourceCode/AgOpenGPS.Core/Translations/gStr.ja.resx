@@ -8224,4 +8224,10 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_2242" xml:space="preserve">
     <value>元に戻しました（運転者の介入が増加）</value>
   </data>
+  <data name="UiS_2243" xml:space="preserve">
+    <value>モジュールは新しいファームウェアで動作しています</value>
+  </data>
+  <data name="UiS_2244" xml:space="preserve">
+    <value>モジュールは送信したものとは別のファームウェアで動作しています - 更新は反映されませんでした</value>
+  </data>
 </root>

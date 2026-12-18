@@ -60,6 +60,17 @@ namespace AgOpenGPS
             return Clamp(biasDeg - (newCounts - oldCounts) / (double)cpd);
         }
 
+        /// <summary>
+        /// The same with the firmware's whole formula (CWasZeroMath): straight ahead the module reads -offset; that
+        /// reading moves as the module moves it (Ackermann on the left side, the Fendt CANBUS offset scale), and the
+        /// offset follows it.
+        /// </summary>
+        public static double AfterZeroChange(double biasDeg, int oldCounts, int newCounts, int cpd, int ackPercent, int scale)
+        {
+            if (cpd <= 0 || newCounts == oldCounts) return biasDeg;
+            return Clamp(-CWasZeroMath.ReadingAfter(-biasDeg, oldCounts, newCounts, cpd, ackPercent, scale));
+        }
+
         /// <summary>The offset to start from: the vehicle's kept one, but none in the simulator (it is not that tractor).</summary>
         public static double Loaded(bool simulator, double keptDeg) => simulator ? 0 : Clamp(keptDeg);
 

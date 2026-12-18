@@ -137,6 +137,7 @@ namespace AgIO
             ReconnectRequest();
             ntripMeterTimer.Enabled = false;
             rawTrip.Clear();
+            mf.CorrectionStreamCut();
             Log.EventWriter("NTRIP - Old client stopped");
         }
 
@@ -540,7 +541,7 @@ namespace AgIO
             }
 
             //Can't keep up as internet dumped a shit load so clear
-            if (rawTrip.Count > 10000) rawTrip.Clear();
+            if (rawTrip.Count > 10000) { rawTrip.Clear(); mf.CorrectionStreamCut(); }
         }
 
         private void SendGGA()

@@ -267,6 +267,7 @@ namespace AgOpenGPS
                             if (data.Length != 14)
                                 break;
                             mc.sensorData = data[5];
+                            mc.SetWasOffsetScale(data[6], secondsSinceStart);
                             break;
                         }
 

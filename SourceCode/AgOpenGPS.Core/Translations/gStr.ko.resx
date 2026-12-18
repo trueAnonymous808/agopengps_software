@@ -8230,4 +8230,10 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_2242" xml:space="preserve">
     <value>취소됨, 운전자가 더 자주 개입함</value>
   </data>
+  <data name="UiS_2243" xml:space="preserve">
+    <value>모듈이 새 펌웨어로 실행 중입니다</value>
+  </data>
+  <data name="UiS_2244" xml:space="preserve">
+    <value>모듈이 보낸 것과 다른 펌웨어로 실행 중입니다 - 업데이트가 적용되지 않았습니다</value>
+  </data>
 </root>

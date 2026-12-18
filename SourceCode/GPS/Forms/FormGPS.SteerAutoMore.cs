@@ -152,7 +152,7 @@ namespace AgOpenGPS
             {
                 // forced in the simulator: the write moves only the simulated offset, the real tractor's kept one moves
                 // with its zero here (saved with the zero by WriteSteerValues)
-                vs.setAS_HybridBiasDeg = Math.Round(CHybridBias.AfterZeroChange(vs.setAS_HybridBiasDeg, vs.setAS_wasOffset, undo.WasOffset, undo.Cpd), 3);
+                vs.setAS_HybridBiasDeg = Math.Round(CHybridBias.AfterZeroChange(vs.setAS_HybridBiasDeg, vs.setAS_wasOffset, undo.WasOffset, undo.Cpd, undo.Ackermann, WasOffsetScale), 3);
             }
             trialBefore = undo;
             return FinishTrial(ChangeVerdict.Worse, name, beforeCm, afterCm, takeOvers, popup);

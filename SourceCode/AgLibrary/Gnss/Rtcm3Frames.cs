@@ -25,6 +25,17 @@ namespace AgLibrary.Gnss
 
         private readonly List<byte> buffer = new List<byte>();
 
+        /// <summary>
+        /// The start of a frame is here and its rest is waited for. A module sends a frame longer than one datagram
+        /// (2048 bytes) in parts one after another: the parts after the first start anywhere in the frame, so they
+        /// must come here too, not be taken for NMEA or thrown away.
+        /// </summary>
+        public bool Waiting => buffer.Count > 0;
+
+        /// <summary>A whole AgOpenGPS PGN datagram: 0x80 0x81, source, number, length and that many bytes and a CRC.</summary>
+        public static bool IsWholePgn(byte[] data) =>
+            data != null && data.Length >= 6 && data[0] == 0x80 && data[1] == 0x81 && data.Length == data[4] + 6;
+
         /// <summary>The frames found and the bytes that are not part of one (to go on as NMEA text).</summary>
         public void Feed(byte[] data, int count, List<byte[]> frames, List<byte> text)
         {

@@ -253,6 +253,12 @@ namespace AgIO
             reconnectTimer.Tick += (s, ev) => ReconnectSerialPorts();
             reconnectTimer.Start();
 
+            // receiver commands held for a correction frame that never ended (the stream stopped inside it) go within
+            // CorrectionCommandGate.MaxHoldMs + 100 ms: the configurator waits 1500 ms for the answer
+            commandGateTimer = new Timer { Interval = 100 };
+            commandGateTimer.Tick += (s, ev) => gps1CommandGate.Poll();
+            commandGateTimer.Start();
+
             ConfigureNTRIP();
 
             isConnectedIMU = cboxIsIMUModule.Checked = Properties.Settings.Default.setMod_isIMUConnected;
@@ -312,6 +318,7 @@ namespace AgIO
         private void FormLoop_FormClosing(object sender, FormClosingEventArgs e)
         {
             reconnectTimer?.Stop();
+            commandGateTimer?.Stop();
             Settings.Default.setPort_wasGPSConnected = wantGPSPort;   // wanted, even if it dropped just now
             Settings.Default.setPort_wasIMUConnected = wantIMUPort;   // wanted, even if it dropped just now
             Settings.Default.setPort_wasSteerModuleConnected = wantSteerPort;   // wanted, even if it dropped just now
@@ -523,7 +530,7 @@ namespace AgIO
             //else lblSkipCounter.Text = "On";
         }
 
-        private Timer reconnectTimer;
+        private Timer reconnectTimer, commandGateTimer;
 
         // Opens again, quietly, every port the user wants open that is closed but present (a USB device that dropped
         // out for a moment, a cable that was jiggled, or one that came up after AgIO at boot).

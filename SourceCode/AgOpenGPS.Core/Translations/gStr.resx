@@ -8234,4 +8234,10 @@ Backup: {}</value>
   <data name="UiS_2242" xml:space="preserve">
     <value>Undone, the driver took over more often</value>
   </data>
+  <data name="UiS_2243" xml:space="preserve">
+    <value>The module runs the new firmware</value>
+  </data>
+  <data name="UiS_2244" xml:space="preserve">
+    <value>The module runs another firmware than the one sent - the update did not take</value>
+  </data>
 </root>

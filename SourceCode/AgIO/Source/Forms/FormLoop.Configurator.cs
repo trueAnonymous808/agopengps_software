@@ -24,6 +24,13 @@ namespace AgIO
         // who sent the datagram being handled now (set on the UI thread just before it is handled)
         private IPAddress udpFrom;
 
+        // the corrections and the position receiver's commands share the module's port 2233: never a command inside a
+        // correction frame that goes out in several datagrams (SendNtripDatagram, SendToReceiver)
+        private readonly AgLibrary.Ntrip.CorrectionCommandGate gps1CommandGate = new AgLibrary.Ntrip.CorrectionCommandGate();
+
+        // a correction queue was cleared or its client stopped: a frame partly sent will not end, held commands go now
+        public void CorrectionStreamCut() => gps1CommandGate.Reset();
+
         // A receiver on this computer's GPS serial port, or a module passing the raw stream on over UDP, answers in
         // that stream (not in PGN 0xB0): its answers are picked out there. One each, as each keeps a partial line.
         private readonly AgLibrary.Gnss.ReceiverReplies gpsReplies = new AgLibrary.Gnss.ReceiverReplies();
@@ -68,7 +75,8 @@ namespace AgIO
                     Properties.Settings.Default.etIP_SubnetOne + "." +
                     Properties.Settings.Default.etIP_SubnetTwo + "." +
                     Properties.Settings.Default.etIP_SubnetThree + ".255"), port == 2 ? PortGps2Commands : PortGps1Commands);
-                sent = SendQuiet(data, ep);
+                // port 2233 carries the corrections too: a command waits for the end of a correction frame being sent
+                sent = port == 2 ? SendQuiet(data, ep) : gps1CommandGate.Command(() => SendQuiet(data, ep));
             }
             if (port == 1 && WriteGpsPortQuiet(data)) sent = true;
             return sent;

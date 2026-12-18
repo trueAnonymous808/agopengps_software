@@ -394,6 +394,8 @@ namespace AgIO
                     + Tr("The tractor must stand, autosteer off. While it installs (about 30 seconds at the end) do not switch the module off: then it can only be programmed over USB again."),
                     Text, MessageBoxButtons.OKCancel, MessageBoxIcon.Warning) != DialogResult.OK) return;
                 IntelHex hex = IntelHex.Load(fw.LocalPath);
+                string sentName = NetFirmwareUpdater.EmbeddedName(hex);
+                System.Net.IPAddress module = netUpdater.Module;
                 await Task.Run(() => netUpdater.Update(hex, (p, msg) => BeginInvoke((Action)(() =>
                 {
                     progress.Maximum = 1000;
@@ -402,19 +404,26 @@ namespace AgIO
                 })), work.Token));
                 AddLog(Tr("Sent and checked; the module installs it and restarts") + ": " + fw);
                 Log.EventWriter("Configurator: firmware sent over the network " + fw);
-                // back with the new one?
+                // back with the new one? (the same module asked: another module on the subnet must not answer for it)
                 string after = await Task.Run(() =>
                 {
                     Thread.Sleep(15000);
                     for (int i = 0; i < 30; i++)
                     {
-                        string n = netUpdater.Query(1000);
+                        string n = netUpdater.Query(1000, module);
                         if (n != null) return n;
                     }
                     return null;
                 });
-                AddLog(after != null ? Tr("The module is back") + ": " + after
-                    : Tr("The module has not answered yet - if it stays silent, program it over USB"));
+                if (after == null)
+                    AddLog(Tr("The module has not answered yet - if it stays silent, program it over USB"));
+                else if (sentName == null)
+                    AddLog(Tr("The module is back") + ": " + after);
+                else if (NetFirmwareUpdater.RunsSentFirmware(after, sentName))
+                    AddLog(Tr("The module runs the new firmware") + ": " + after);
+                else
+                    AddLog(Tr("The module runs another firmware than the one sent - the update did not take") + ": " + after);
+                Log.EventWriter("Configurator: module after the update: " + (after ?? "no answer") + ", sent: " + (sentName ?? "?"));
             }
             catch (Exception ex)
             {

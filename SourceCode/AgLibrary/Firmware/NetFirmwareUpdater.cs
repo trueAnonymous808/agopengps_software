@@ -1,17 +1,17 @@
-using AgLibrary.Firmware;
 using System;
 using System.IO;
 using System.Net;
 using System.Text;
 using System.Threading;
 
-namespace AgIO.Configurator
+namespace AgLibrary.Firmware
 {
     /// <summary>
     /// Firmware update over Ethernet, for the firmwares with AogNetUpdate (UDP port 2235 on the module): the image
     /// goes over in 1 KB pieces, each confirmed; the module keeps it apart from its running program and installs it
     /// only when all of it is there and its CRC-32 is right. Answers come back in PGN 0xB1. The query goes to the
     /// whole subnet; the update only to the module that answered it, so no other module with this firmware takes it.
+    /// The module refuses to erase or install (Busy) while it steers or the tractor moves.
     /// </summary>
     public sealed class NetFirmwareUpdater
     {
@@ -19,6 +19,12 @@ namespace AgIO.Configurator
         public const uint FlashBase = 0x60000000;
         public const uint MaxImage = 0x00400000;
         private const int Piece = 1024;
+
+        /// <summary>The update protocol this side speaks (the module tells its own in the answer to the query).</summary>
+        public const byte ProtocolVersion = 1;
+
+        /// <summary>The module refuses: it steers or the tractor moves (AogNetUpdate::Busy).</summary>
+        public const byte StatusBusy = 7;
 
         private readonly Func<byte[], IPAddress, bool> send;
         private readonly object sync = new object();
@@ -126,17 +132,29 @@ namespace AgIO.Configurator
             return null;
         }
 
-        /// <summary>The firmware's name ("AIO v4 + TDCP, Nov 26 2026"), or null when no module answers (no update support).</summary>
-        public string Query(int timeoutMs = 1500)
+        /// <summary>The update protocol of the module the last query found (its answer's version byte).</summary>
+        public int ModuleProtocol { get; private set; }
+
+        /// <summary>
+        /// The firmware's name ("AIO v4 (OTA &amp; RawGNSS), Dec 18 2026 10:11:12"), or null when no module answers (no
+        /// update support). module: ask that module only (after an update: is it the one that comes back); null: the
+        /// whole subnet.
+        /// </summary>
+        public string Query(int timeoutMs = 1500, IPAddress module = null)
         {
-            lock (sync) target = null;   // asked on the whole subnet
+            lock (sync) target = module;
             byte[] a = Ask('Q', null, timeoutMs);
             if (a == null || a[1] != 0 || a.Length < 4) return null;
-            lock (sync) target = answerFrom;
+            lock (sync)
+            {
+                target = answerFrom ?? module;
+                ModuleProtocol = a[2];
+            }
             return Encoding.ASCII.GetString(a, 4, a.Length - 4);
         }
 
-        private static string Status(byte s)
+        /// <summary>The text of a status byte of the module's answer.</summary>
+        public static string Status(byte s)
         {
             switch (s)
             {
@@ -146,14 +164,52 @@ namespace AgIO.Configurator
                 case 4: return "piece out of order";
                 case 5: return "CRC does not match - nothing was installed";
                 case 6: return "not a Teensy 4 firmware - nothing was installed";
+                case StatusBusy: return "autosteer is on or the tractor is moving - stop and switch autosteer off first (nothing was changed)";
                 default: return "error " + s;
             }
+        }
+
+        /// <summary>
+        /// The firmware's own name in its image, as the module will report it after the update ("&lt;board&gt; (OTA
+        /// &amp; RawGNSS), &lt;date&gt;[ &lt;time&gt;]"); null when the image has none (a firmware without the network update).
+        /// </summary>
+        public static string EmbeddedName(IntelHex hex)
+        {
+            return hex == null ? null : EmbeddedName(hex.Image(FlashBase, MaxImage));
+        }
+
+        public static string EmbeddedName(byte[] image)
+        {
+            if (image == null) return null;
+            byte[] marker = Encoding.ASCII.GetBytes(" (OTA & RawGNSS), ");
+            for (int at = 0; at + marker.Length <= image.Length; at++)
+            {
+                int k = 0;
+                while (k < marker.Length && image[at + k] == marker[k]) k++;
+                if (k < marker.Length) continue;
+                // the whole C string around it: printable bytes back to the start, on to the terminating 0
+                int start = at;
+                while (start > 0 && image[start - 1] >= 0x20 && image[start - 1] <= 0x7E) start--;
+                int end = at + marker.Length;
+                while (end < image.Length && image[end] >= 0x20 && image[end] <= 0x7E) end++;
+                if (end < image.Length && image[end] == 0 && end > at + marker.Length && start < at)
+                    return Encoding.ASCII.GetString(image, start, end - start);
+            }
+            return null;
+        }
+
+        /// <summary>The module answers with the name of the firmware that was sent: the new one runs.</summary>
+        public static bool RunsSentFirmware(string running, string sent)
+        {
+            return !string.IsNullOrEmpty(running) && !string.IsNullOrEmpty(sent) && string.Equals(running.Trim(), sent.Trim(), StringComparison.Ordinal);
         }
 
         /// <summary>Sends and installs the firmware. progress: 0..1 and a line to show.</summary>
         public void Update(IntelHex hex, Action<double, string> progress, CancellationToken cancel)
         {
             if (Module == null) throw new IOException("No module found: ask it first");
+            if (ModuleProtocol != ProtocolVersion)
+                throw new IOException("The module speaks update protocol " + ModuleProtocol + ", this AgIO " + ProtocolVersion + ": update AgIO, or program the module over USB");
             byte[] image = hex.Image(FlashBase, MaxImage);
             uint crc = IntelHex.Crc32(image);
 

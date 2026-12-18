@@ -128,10 +128,15 @@ namespace AgOpenGPS
             if (Math.Abs(mf.guidanceLineDistanceOff) > MAX_DIST_OFF_MM) return;
             if (Math.Abs(steerAngleDegrees) > MAX_ANGLE_DEG) return;
 
-            // Normalize for WAS inversion: inverted WAS flips the required correction direction
-            bool wasInverted = (Properties.VehicleSettings.Default.setArdSteer_setting0 & 1) != 0;
-            if (wasInverted) steerAngleDegrees = -steerAngleDegrees;
+            // changed: no flip for Invert WAS. The module inverts the reading before it leaves it and adds the offset
+            // the same way in both mountings (a step of n counts moves the reading by +n/cpd), so the flip made the
+            // zero step go the wrong way with Invert WAS on: the error doubled with every apply.
+            Record(steerAngleDegrees);
+        }
 
+        /// <summary>A sample that passed the collection conditions (the steer angle the module reports straight ahead).</summary>
+        public void Record(double steerAngleDegrees)
+        {
             lock (dataLock)
             {
                 steerAngleHistory.Add(steerAngleDegrees);

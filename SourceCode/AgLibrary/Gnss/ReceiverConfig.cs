@@ -19,6 +19,12 @@ namespace AgLibrary.Gnss
         public const byte LayerRam = 0x01, LayerBbr = 0x02, LayerFlash = 0x04;
         public const int MaxItemsPerValSet = 64;
 
+        /// <summary>
+        /// The largest CFG-VALSET payload sent: the frame (payload + 8) must fit in one datagram the AiO firmwares take
+        /// (512 bytes; more is cut off or, in older firmwares, overruns their buffer).
+        /// </summary>
+        public const int MaxValSetPayload = 480;
+
         // CFG-MSGOUT keys of the raw measurements on UART1 and USB (for TDCP)
         public const uint KeyRawxUart1 = 0x209102A5, KeyRawxUsb = 0x209102A7;
         public const uint KeySfrbxUart1 = 0x20910232, KeySfrbxUsb = 0x20910234;
@@ -77,23 +83,34 @@ namespace AgLibrary.Gnss
             }
         }
 
-        /// <summary>CFG-VALSET frames (at most 64 items each) writing the items to the given layers.</summary>
+        /// <summary>
+        /// CFG-VALSET frames writing the items to the given layers: at most 64 items and <see cref="MaxValSetPayload"/>
+        /// payload bytes each.
+        /// </summary>
         public static List<byte[]> ValSetFrames(IEnumerable<KeyValuePair<uint, ulong>> items, byte layers)
         {
             var frames = new List<byte[]>();
-            var list = items.ToList();
-            for (int start = 0; start < list.Count; start += MaxItemsPerValSet)
+            List<byte> payload = null;
+            int count = 0;
+            foreach (KeyValuePair<uint, ulong> kv in items)
             {
-                var payload = new List<byte> { 0x00, layers, 0x00, 0x00 };
-                foreach (KeyValuePair<uint, ulong> kv in list.Skip(start).Take(MaxItemsPerValSet))
+                int size = ValueSize(kv.Key);
+                if (payload != null && (count == MaxItemsPerValSet || payload.Count + 4 + size > MaxValSetPayload))
                 {
-                    payload.AddRange(BitConverter.GetBytes(kv.Key));
-                    int size = ValueSize(kv.Key);
-                    byte[] v = BitConverter.GetBytes(kv.Value);
-                    for (int i = 0; i < size; i++) payload.Add(v[i]);
+                    frames.Add(UbxFrame(0x06, 0x8A, payload.ToArray()));
+                    payload = null;
                 }
-                frames.Add(UbxFrame(0x06, 0x8A, payload.ToArray()));
+                if (payload == null)
+                {
+                    payload = new List<byte> { 0x00, layers, 0x00, 0x00 };
+                    count = 0;
+                }
+                payload.AddRange(BitConverter.GetBytes(kv.Key));
+                byte[] v = BitConverter.GetBytes(kv.Value);
+                for (int i = 0; i < size; i++) payload.Add(v[i]);
+                count++;
             }
+            if (payload != null) frames.Add(UbxFrame(0x06, 0x8A, payload.ToArray()));
             return frames;
         }
 

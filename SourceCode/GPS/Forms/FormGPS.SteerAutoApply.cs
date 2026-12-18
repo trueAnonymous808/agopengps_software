@@ -99,6 +99,9 @@ namespace AgOpenGPS
 
         private static string TrA(string english) => AgLibrary.Localization.UiTranslator.TrText(english);
 
+        /// <summary>How many times finer the steer module's WAS offset counts are (10: CANBUS firmware on a Fendt).</summary>
+        public int WasOffsetScale => mc.WasOffsetScale(secondsSinceStart);
+
         /// <summary>The steering values now.</summary>
         public SteerBaseline CurrentSteerValues()
         {
@@ -532,8 +535,10 @@ namespace AgOpenGPS
             {
                 bool wasWants = smartWAS.HasValidCalibration && Math.Abs(smartWAS.RecommendedOffset) >= CSteerAutoGuard.MinWasStepDeg;
                 double offsetDeg = wasWants ? smartWAS.RecommendedOffset : 0;
-                int counts = (int)Math.Round(offsetDeg * now.Cpd);
-                if (Allowed(TrA("Smart WAS"), wasWants, CSteerAutoGuard.WasOffsetOk(b, now.WasOffset + counts, now.Cpd),
+                // the step that brings the straight-ahead reading (-offset) to 0 the way the module applies it: Ackermann
+                // on the left side, the Fendt CANBUS counts 10 times finer
+                int counts = CWasZeroMath.CountsToMove(-offsetDeg, 0, now.Cpd, now.Ackermann, WasOffsetScale);
+                if (Allowed(TrA("Smart WAS"), wasWants, CSteerAutoGuard.WasOffsetOk(b, now.WasOffset + counts, CWasZeroMath.CountsPerDegree(now.Cpd, WasOffsetScale)),
                     b.WasOffset.ToString(), (now.WasOffset + counts).ToString()))
                 {
                     int old = now.WasOffset;
@@ -544,7 +549,7 @@ namespace AgOpenGPS
                     string wasText = TrA("Smart WAS") + ": " + offsetDeg.ToString("+0.0;-0.0") + "° (" + old + " → " + now.WasOffset + ")";
                     // a big correction, or a zero that has wandered far since the last warning (from its start before any),
                     // is usually a loose or moved sensor; not again for every later small step
-                    if (CSteerAutoGuard.WasMountWarning(offsetDeg, now.WasOffset, wasWarnedOffset ?? b.WasOffset, now.Cpd))
+                    if (CSteerAutoGuard.WasMountWarning(offsetDeg, now.WasOffset, wasWarnedOffset ?? b.WasOffset, CWasZeroMath.CountsPerDegree(now.Cpd, WasOffsetScale)))
                     {
                         wasWarnedOffset = now.WasOffset;
                         autoChangeNote = TrA("Check the steer angle sensor mounting: a move this big is usually mechanical.");
@@ -628,7 +633,7 @@ namespace AgOpenGPS
                 return text + "  -  " + SteerVerdicts.Text(linv);
             }
 
-            TuneVerdict mv = motorTune.Recommend(now.Kp, now.MinPwm, out int kp, out int pwm);
+            TuneVerdict mv = motorTune.Recommend(now.Kp, now.MinPwm, out int kp, out int pwm, Properties.VehicleSettings.Default.setAS_highSteerPWM);
             if (Allowed("Kp / " + TrA("Minimum PWM"), mv != TuneVerdict.Collecting && mv != TuneVerdict.Good && (kp != now.Kp || pwm != now.MinPwm),
                 CSteerAutoGuard.KpOk(b, kp) && CSteerAutoGuard.MinPwmOk(b, pwm), b.Kp + " / " + b.MinPwm, kp + " / " + pwm))
             {

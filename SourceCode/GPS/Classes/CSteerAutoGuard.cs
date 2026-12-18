@@ -86,6 +86,9 @@ namespace AgOpenGPS
 
         public static bool KpOk(SteerBaseline b, int kp) => kp >= Math.Max(1, b.Kp * LowFactor) && kp <= b.Kp * HighFactor + 1;
         public static bool MinPwmOk(SteerBaseline b, int pwm) => Math.Abs(pwm - b.MinPwm) <= 40;
+
+        /// <summary>The largest minimum PWM whose 1.2 times (the firmware's low PWM) is within the high PWM.</summary>
+        public static int MinPwmCap(int highPwm) => Math.Max(0, highPwm) * 10 / 12;
         public static bool CpdOk(SteerBaseline b, int cpd) => Math.Abs(cpd - b.Cpd) <= b.Cpd * 0.5 + 1;
         public static bool AckermannOk(SteerBaseline b, int ackermann) => Math.Abs(ackermann - b.Ackermann) <= 50;
         /// <summary>
@@ -97,7 +100,12 @@ namespace AgOpenGPS
         public static bool WasMountWarning(double stepDeg, int nowCounts, int lastWarnCounts, int cpd)
             => Math.Abs(stepDeg) > WasMountWarnDeg || Math.Abs(nowCounts - lastWarnCounts) / (double)Math.Max(1, cpd) > WasMountWarnDeg;
 
-        public static bool WasOffsetOk(SteerBaseline b, int offset, int cpd) => Math.Abs(offset - b.WasOffset) <= 10 * Math.Max(1, cpd);   // 10°
+        /// <summary>The WAS offset setting's range (the steer settings' scrollbar): a value beyond it would be clamped
+        /// there, silently moving the zero.</summary>
+        public const int MaxWasOffsetCounts = 4000;
+
+        public static bool WasOffsetOk(SteerBaseline b, int offset, int cpd)
+            => Math.Abs(offset - b.WasOffset) <= 10 * Math.Max(1, cpd) && Math.Abs(offset) <= MaxWasOffsetCounts;   // 10°, in range
         public static bool DeadZoneOk(SteerBaseline b, int headingCentiDeg) => headingCentiDeg <= Math.Max(100, 3 * b.DeadZoneHeading);
         public static bool DelayOk(SteerBaseline b, int delay) => Math.Abs(delay - b.DeadZoneDelay) <= 4;
         public static bool HoldOk(SteerBaseline b, double hold) => hold >= b.Hold * LowFactor - 1e-9 && hold <= b.Hold * HighFactor + 1e-9;

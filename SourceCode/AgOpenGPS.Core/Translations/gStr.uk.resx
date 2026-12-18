@@ -8232,4 +8232,10 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2242" xml:space="preserve">
     <value>Скасовано, водій втручався частіше</value>
   </data>
+  <data name="UiS_2243" xml:space="preserve">
+    <value>Модуль працює з новою прошивкою</value>
+  </data>
+  <data name="UiS_2244" xml:space="preserve">
+    <value>Модуль працює з іншою прошивкою, ніж надіслана - оновлення не застосовано</value>
+  </data>
 </root>

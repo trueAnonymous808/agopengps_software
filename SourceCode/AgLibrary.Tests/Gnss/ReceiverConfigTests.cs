@@ -51,6 +51,24 @@ namespace AgLibrary.Tests.Gnss
             Assert.That(ReceiverConfig.ValSetFrames(items, ReceiverConfig.LayerRam).Count, Is.EqualTo(3));
         }
 
+        // 64 items of 8 bytes would be a 772 byte payload: the AiO firmware takes at most 512 bytes per datagram
+        [Test]
+        public void ValSet_CapsTheFrameInBytesToo()
+        {
+            var items = Enumerable.Range(0, 100).Select(i => new KeyValuePair<uint, ulong>(0x50110000u + (uint)i, (ulong)i)).ToList();
+            List<byte[]> frames = ReceiverConfig.ValSetFrames(items, ReceiverConfig.LayerRam);
+            int sent = 0;
+            foreach (byte[] f in frames)
+            {
+                int len = f[4] | (f[5] << 8);
+                Assert.That(len, Is.LessThanOrEqualTo(ReceiverConfig.MaxValSetPayload));
+                Assert.That(f.Length, Is.LessThanOrEqualTo(512));
+                sent += (len - 4) / 12;
+            }
+            Assert.That(sent, Is.EqualTo(items.Count));
+            Assert.That(frames.Count, Is.EqualTo(3));   // 39 + 39 + 22 items
+        }
+
         [Test]
         public void UcenterDump_ReadsKeysAndValues()
         {

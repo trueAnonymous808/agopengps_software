@@ -8237,4 +8237,10 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_2242" xml:space="preserve">
     <value>Annulé, le conducteur a repris la main plus souvent</value>
   </data>
+  <data name="UiS_2243" xml:space="preserve">
+    <value>Le module exécute le nouveau firmware</value>
+  </data>
+  <data name="UiS_2244" xml:space="preserve">
+    <value>Le module exécute un autre firmware que celui envoyé - la mise à jour n'a pas pris</value>
+  </data>
 </root>

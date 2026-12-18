@@ -309,6 +309,13 @@ namespace AgIO
         // never touches the UI-thread-only monitor log, so it is safe to call from there.
         public void SendNtripDatagram(byte[] data)
         {
+            if (data.Length == 0) return;
+            // a configurator command for the position receiver waits for the end of a frame sent in parts
+            gps1CommandGate.Corrections(data, SendNtripDatagramNow);
+        }
+
+        private void SendNtripDatagramNow(byte[] data)
+        {
             IPEndPoint endPoint = epNtrip;
             Socket socket = UDPSocket;
             if (!isUDPNetworkConnected || endPoint == null || socket == null || data.Length == 0) return;
@@ -419,6 +426,13 @@ namespace AgIO
         {
             try
             {
+                // the next part of a raw frame longer than one datagram: it starts anywhere inside the frame
+                if (udpGpsFrames.Waiting && !AgLibrary.Gnss.Rtcm3Frames.IsWholePgn(data))
+                {
+                    ReceiveGpsBinaryUdp(data);
+                    return;
+                }
+
                 if (data[0] == 0x80 && data[1] == 0x81)
                 {
                     // a GNSS receiver's answer for the configurator: not for AgOpenGPS

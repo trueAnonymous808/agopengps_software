@@ -654,7 +654,7 @@ namespace AgOpenGPS
 
             // motor
             int kp = values.Kp(), pwm = values.MinPwm();
-            TuneVerdict mv = mf.motorTune.Recommend(kp, pwm, out newKp, out newMinPwm);
+            TuneVerdict mv = mf.motorTune.Recommend(kp, pwm, out newKp, out newMinPwm, Properties.VehicleSettings.Default.setAS_highSteerPWM);
             mf.motorTune.Measure(out double delay, out double swing, out _, out double shortfall, out int held);
             Show(motor, mv,
                 Tr("Delay") + ": " + (double.IsNaN(delay) ? "-" : delay.ToString("0.0") + " s") + "   " +

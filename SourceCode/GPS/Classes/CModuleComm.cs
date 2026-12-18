@@ -31,6 +31,19 @@ namespace AgOpenGPS
         public double actualSteerAngleDegrees = 0;
         public int actualSteerAngleChart = 0, sensorData = -1;
 
+        // how many times finer the steer module's WAS offset counts are than counts per degree (PGN 250 byte 6: 10 from
+        // the CANBUS firmware for Fendt, 0 from every other board); forgotten 30 s after the last PGN 250
+        private int wasOffsetScale = 1;
+        private double wasOffsetScaleSeenS = -1e9;
+
+        public void SetWasOffsetScale(byte pgn250Byte6, double nowS)
+        {
+            wasOffsetScale = CWasZeroMath.ScaleFromPgn250(pgn250Byte6);
+            wasOffsetScaleSeenS = nowS;
+        }
+
+        public int WasOffsetScale(double nowS) => nowS - wasOffsetScaleSeenS < 30 ? wasOffsetScale : 1;
+
         //for the workswitch
         public bool isWorkSwitchActiveLow, isRemoteWorkSystemOn, isWorkSwitchEnabled,
             isWorkSwitchManualSections, isSteerWorkSwitchManualSections, isSteerWorkSwitchEnabled;

@@ -197,7 +197,7 @@ namespace AgOpenGPS
             // wheels' real straight ahead stays (and is kept at once: the zero is saved with the profile now too)
             if (after.WasOffset != before.WasOffset)
             {
-                mpcBiasDeg = CHybridBias.AfterZeroChange(mpcBiasDeg, before.WasOffset, after.WasOffset, after.Cpd);
+                mpcBiasDeg = CHybridBias.AfterZeroChange(mpcBiasDeg, before.WasOffset, after.WasOffset, after.Cpd, after.Ackermann, WasOffsetScale);
                 if (!timerSim.Enabled)
                 {
                     mpcBiasLearned = true;   // a hand change is kept by the once-a-minute save and on close

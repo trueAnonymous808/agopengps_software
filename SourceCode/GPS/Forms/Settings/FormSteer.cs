@@ -1561,10 +1561,15 @@ namespace AgOpenGPS
             }
 
             double recommendedOffset = mf.smartWAS.RecommendedOffset;
-            int offsetCounts = (int)Math.Round(recommendedOffset * hsbarCountsPerDegree.Value);
+            // the step that brings the straight-ahead reading to 0 the way the module applies it (Ackermann on the left
+            // side, the Fendt CANBUS counts 10 times finer)
+            int scale = mf.WasOffsetScale;
+            int offsetCounts = CWasZeroMath.CountsToMove(-recommendedOffset, 0, hsbarCountsPerDegree.Value, hsbarAckerman.Value, scale);
 
-            // Safety check - limit maximum offset
-            if (Math.Abs(offsetCounts) > 50)
+            // Safety check - limit maximum offset; also refused when the new zero would leave the scrollbar's range
+            // (setting Value there threw, and a clamped zero is not the one wanted)
+            int newOffset = hsbarWasOffset.Value + offsetCounts;
+            if (Math.Abs(offsetCounts) > 50 * scale || Clamp(hsbarWasOffset, newOffset) != newOffset)
             {
                 mf.TimedMessageBox(3000, "Exceeded Range", "Offset too large - cannot apply");
                 Log.EventWriter($"Smart WAS: Offset {offsetCounts} too large, rejected");
@@ -1572,7 +1577,7 @@ namespace AgOpenGPS
             }
 
             // Apply the offset
-            hsbarWasOffset.Value += offsetCounts;
+            hsbarWasOffset.Value = newOffset;
 
             // Apply correction to collected data to prevent double-correction
             mf.smartWAS.ApplyOffsetCorrection(recommendedOffset);

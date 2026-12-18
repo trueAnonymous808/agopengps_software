@@ -306,6 +306,7 @@ namespace AgIO
             Thread p = pump;
             if (p != null) p.Join(1000);
             pump = null;
+            mf.CorrectionStreamCut();   // the queue is not sent on: a frame partly sent will not end
 
             CorrectionSourceManager old = manager;
             if (old != null)
@@ -391,7 +392,10 @@ namespace AgIO
         {
             // Corrections of the source that was left must not be sent after the switch.
             if (kind == NoticeKind.SwitchedToFallback || kind == NoticeKind.SwitchedToMain)
+            {
                 queue?.Clear();
+                mf.CorrectionStreamCut();   // a frame partly sent will not end
+            }
 
             Action<NoticeKind, string, string> handler = Notice;
             if (handler != null) handler(kind, title, message);

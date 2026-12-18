@@ -8232,4 +8232,10 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2242" xml:space="preserve">
     <value>已撤销，驾驶员接管更频繁</value>
   </data>
+  <data name="UiS_2243" xml:space="preserve">
+    <value>模块正在运行新固件</value>
+  </data>
+  <data name="UiS_2244" xml:space="preserve">
+    <value>模块运行的固件与发送的不同 - 更新未生效</value>
+  </data>
 </root>

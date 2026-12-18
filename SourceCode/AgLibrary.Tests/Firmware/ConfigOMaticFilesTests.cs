@@ -112,13 +112,14 @@ namespace AgLibrary.Tests.Firmware
 
             byte layers = ReceiverConfig.LayerRam | ReceiverConfig.LayerBbr | ReceiverConfig.LayerFlash;
             List<byte[]> frames = ReceiverConfig.ValSetFrames(items, layers);
-            Assert.That(frames.Count, Is.EqualTo((items.Count + ReceiverConfig.MaxItemsPerValSet - 1) / ReceiverConfig.MaxItemsPerValSet));
+            Assert.That(frames.Count, Is.GreaterThanOrEqualTo((items.Count + ReceiverConfig.MaxItemsPerValSet - 1) / ReceiverConfig.MaxItemsPerValSet));
             int sent = 0;
             foreach (byte[] f in frames)
             {
                 Assert.That(f[0] == 0xB5 && f[1] == 0x62 && f[2] == 0x06 && f[3] == 0x8A, Is.True, "not a CFG-VALSET");
                 int len = f[4] | (f[5] << 8);
                 Assert.That(f.Length, Is.EqualTo(8 + len), "length");
+                Assert.That(f.Length, Is.LessThanOrEqualTo(512), "more than the AiO firmware takes in one datagram");
                 Assert.That(f[7], Is.EqualTo(layers), "layers");
                 byte a = 0, c = 0;
                 for (int i = 2; i < 6 + len; i++) { a += f[i]; c += a; }
