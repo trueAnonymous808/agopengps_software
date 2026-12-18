@@ -5,6 +5,8 @@ namespace AgOpenGPS
     public partial class FormGPS
     {
         public readonly CMotorTune motorTune = new CMotorTune();
+        private readonly CMotorLearnGate motorLearnGate = new CMotorLearnGate();
+        private bool motorMayLearnNow;
         public readonly CLookAheadTune lookAheadTune = new CLookAheadTune();
         private readonly CLineSettle lineSettle = new CLineSettle();
         public readonly CSideHillTune sideHillTune = new CSideHillTune();
@@ -32,7 +34,7 @@ namespace AgOpenGPS
 
         // Smart WAS learns the sensor's zero only while the tractor really drives straight
         private readonly CStraightPath smartWasPath = new CStraightPath();
-        private bool SmartWasMayLearn => !autoTuneFailed && smartWasPath.Straight;
+        private bool SmartWasMayLearn => !autoTuneFailed && smartWasPath.Straight && FixDataGood;
 
         // the angle last sent to the module (degrees); NaN until the first one
         private double steerAimDeg = double.NaN;
@@ -40,12 +42,69 @@ namespace AgOpenGPS
         /// <summary>The angle the module aims at now: the last one sent, or the guidance's before any was sent.</summary>
         public double SteerAimDeg() => double.IsNaN(steerAimDeg) ? SteerSentDeg(guidanceLineSteerAngle * 0.01) : steerAimDeg;
 
+        // when the last U-turn ended (s since start): changes are made at a pass change only (CTunerGate)
+        private double uTurnEndedS = double.NaN;
+        private bool uTurnWasOn;
+
+        // every fix, so no short U-turn is missed: the true -> false edge of the U-turn flag
+        private void NoteUTurnEdge()
+        {
+            bool on = yt.isYouTurnTriggered;
+            if (uTurnWasOn && !on)
+            {
+                uTurnEndedS = secondsSinceStart;
+                changeTrial.PassStart(secondsSinceStart);   // a new pass for the change check
+                letGoHeading = double.NaN;
+            }
+            uTurnWasOn = on;
+            NoteTakeOver(on);
+        }
+
+        // autosteer let go outside a U-turn: the heading then (radians), NaN while steering or after a new pass began
+        private double letGoHeading = double.NaN;
+        private bool autoSteerWasOn;
+
+        // A pass the driver took over says nothing about a change on trial (CChangeVerifier.TakenOver). Autosteer let
+        // go and taken back on the same line (heading within 90 degrees): taken over. Taken back after turning round
+        // (a headland turn by hand): a new pass.
+        private void NoteTakeOver(bool inUTurn)
+        {
+            bool steerOn = isBtnAutoSteerOn;
+            if (autoSteerWasOn && !steerOn && !inUTurn) letGoHeading = fixHeading;
+            else if (!autoSteerWasOn && steerOn)
+            {
+                double turned = double.IsNaN(letGoHeading) ? double.NaN
+                    : System.Math.Abs(System.Math.IEEERemainder(fixHeading - letGoHeading, 2 * System.Math.PI));
+                if (!double.IsNaN(turned) && turned < System.Math.PI / 2) changeTrial.TakenOver(secondsSinceStart);
+                else changeTrial.PassStart(secondsSinceStart);
+                letGoHeading = double.NaN;
+            }
+            autoSteerWasOn = steerOn;
+        }
+
         // the tuners run in the position path: an error in them must never stop the position
         private void FeedSteerAutoTune()
         {
+            try
+            {
+                NoteUTurnEdge();
+            }
+            catch (System.Exception ex)
+            {
+                AgLibrary.Logging.Log.EventWriter("U-turn edge error: " + ex.Message);
+            }
             if (autoTuneFailed)
             {
                 SteerSafetyNow();   // the tuners are off after an error, the RTK-loss guard is not
+                try
+                {
+                    NoteVehicleProfile();   // a vehicle switch still reloads the kept hybrid offset
+                    SaveHybridBiasMaybe(secondsSinceStart);
+                }
+                catch (System.Exception ex)
+                {
+                    AgLibrary.Logging.Log.EventWriter("Vehicle profile check error: " + ex.Message);
+                }
                 return;
             }
             // the simulator teaches nothing: its tractor is not the real one (no tuner, no gear, no passes, no
@@ -89,19 +148,32 @@ namespace AgOpenGPS
             // with a separate fast Kp, the plain Kp is tuned only on the slow side
             // (only where the slow Kp alone is sent: between the two speeds it is a blend of both)
             bool slowSide = Properties.VehicleSettings.Default.setAS_KpFast <= 0 || avgSpeed <= CSpeedGain.SlowKmh;
-            // the wheels may stand off a held angle by as much as the dead zone, by design
-            motorTune.DeadZoneDeg = vehicle.deadZoneHeading * 0.01;
-            motorTune.AddSample(secondsSinceStart, sentDeg, mc.actualSteerAngleDegrees, avgSpeed, steering && slowSide);
-            deadZoneTune.AddSample(secondsSinceStart, sentDeg, mc.actualSteerAngleDegrees, vehicle.isInDeadZone, avgSpeed, steering);
-
             // holding an AB line or curve: not on a contour, not in a U-turn, at working speed
             bool hasOffset = guidanceLineDistanceOff != 32000 && guidanceLineDistanceOff != 32020;
             bool rtkFix = timerSim.Enabled || (pn.fixQuality == CGpsGuard.RtkFix && pn.age <= CGpsGuard.OldCorrectionS);
+            // learn only from good data, and from the raw (smoothed) position steering, not the Kalman blend
+            rtkFix = CFixDataGate.TunersMayLearn(rtkFix, FixDataGood, KalmanPositionInUse);
             bool onLine = steering && isBtnAutoSteerOn && trk.idx > -1 && !ct.isContourBtnOn && !yt.isYouTurnTriggered
                 && avgSpeed > 3 && hasOffset && rtkFix;
             double offLineM = hasOffset ? guidanceLineDistanceOff * 0.001 : 0;
             // holding the line, not coming onto it (that is the acquire tuner's): what the line tuners and the change check judge
             bool held = lineSettle.Update(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, onLine);
+
+            // the steering motor and the dead zone: only while the line is held, never while it is being lost (the wheels
+            // slamming from stop to stop look like a motor fault). Held is on the line, so never in the U-turn either.
+            // The wheels may stand off a held angle by as much as the dead zone, by design.
+            motorTune.DeadZoneDeg = vehicle.deadZoneHeading * 0.01;
+            bool motorMayLearn = motorLearnGate.MayLearn(secondsSinceStart, held, offLineM);
+            motorMayLearnNow = motorMayLearn;   // the fast Kp's tuner (FeedSteerExtras) goes by it too
+            if (motorLearnGate.LossBegan)
+            {
+                // the growing weave before it was what the tuners had been collecting
+                motorTune.Reset();
+                deadZoneTune.Reset();
+                motorTuneFast.Reset();
+            }
+            motorTune.AddSample(secondsSinceStart, sentDeg, mc.actualSteerAngleDegrees, avgSpeed, motorMayLearn && slowSide);
+            deadZoneTune.AddSample(secondsSinceStart, sentDeg, mc.actualSteerAngleDegrees, vehicle.isInDeadZone, avgSpeed, motorMayLearn);
             // the look-ahead only matters to pure pursuit
             lookAheadTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, held && PurePursuitSteers);
             lookAheadSpeedTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, held && PurePursuitSteers, avgSpeed);
@@ -112,7 +184,8 @@ namespace AgOpenGPS
             rollZeroTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, fixHeading, ahrs.imuRoll, straightOnLine && System.Math.Abs(offLineM) < 0.1);
             integralTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, straightOnLine && held && PurePursuitSteers);
             acquireTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, onLine && PurePursuitSteers);
-            uTurnTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, yt.isYouTurnTriggered, onLine);
+            // a turn with bad data in it or in the watch after it is not counted (the good-data rule)
+            uTurnTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, yt.isYouTurnTriggered, onLine, FixDataGood);
 
             // GPS guard, IMU fusion, fast Kp
             FeedSteerExtras(steering, straightOnLine);

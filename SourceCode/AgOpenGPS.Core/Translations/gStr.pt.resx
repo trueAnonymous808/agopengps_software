@@ -8210,4 +8210,28 @@ Backup: {1}</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>lado de início</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>Avançado</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>Desligado de propósito: cada uma altera a direção por si só. Ligue uma apenas para experimentar.</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>Mudanças de fix suaves</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>Quando o fix RTK aparece e desaparece, a posição não salta: o salto é absorvido ao longo de alguns segundos.</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>A absorver</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>Verifique a montagem do sensor do ângulo de direção: um desvio tão grande costuma ser mecânico.</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>À espera de uma mudança de passagem</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>Anulado, o condutor interveio com mais frequência</value>
+  </data>
 </root>

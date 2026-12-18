@@ -100,6 +100,7 @@ namespace AgOpenGPS.Tests
             // the program's tuners
             var motor = new CMotorTune();
             var dead = new CDeadZoneTune();
+            var motorGate = new CMotorLearnGate();
             var look = new CLookAheadTune();
             var lookSpeed = new CLookAheadSpeedTune();
             var hill = new CSideHillTune();
@@ -111,7 +112,9 @@ namespace AgOpenGPS.Tests
             var settle = new CLineSettle();
             var undoneUntil = new Dictionary<string, double>();
             Values trialBefore = null;
-            bool steadies = false;
+            bool steadies = false, losingLine = false;
+            var raises = new CLostLineRaises();
+            double uTurnEndedAt = double.NaN;
             double lastApply = 60 - CSteerAutoGuard.CooldownS, lastCheck = -1e9, lastDyn = -1e9;
 
             var result = new Result { Name = sc.Name };
@@ -123,9 +126,11 @@ namespace AgOpenGPS.Tests
                 look.Reset();
                 lookSpeed.Reset();
             }
-            void ResetAll()
+            void ResetAll(bool keepLostLine = false)
             {
-                motor.Reset(); dead.Reset(); look.Reset(); lookSpeed.Reset(); hill.Reset(); integral.Reset(); acquire.Reset(); uturn.Reset();
+                motor.Reset(); dead.Reset(); lookSpeed.Reset(); hill.Reset(); integral.Reset(); acquire.Reset(); uturn.Reset();
+                if (keepLostLine) look.ResetKeepingLostLine(); else look.Reset();
+                motorGate.Reset();
             }
 
             // plant state
@@ -163,6 +168,7 @@ namespace AgOpenGPS.Tests
             void StartPass(bool afterTurn)
             {
                 pass++;
+                trial.PassStart(t);   // as the program: a new pass for the change check
                 dir = -dir;
                 speedKmh = sc.SpeedsKmh[rnd.Next(sc.SpeedsKmh.Length)];
                 along = 0;
@@ -214,6 +220,7 @@ namespace AgOpenGPS.Tests
                     double rollRead = rollTrue + Gauss(rnd) * 0.1;
 
                     bool byHand = takeOver && along >= takeOverFrom && along < takeOverTo;
+                    if (byHand) trial.TakenOver(t);   // as the program: a pass the driver took over is not judged
                     bool autosteer = !turning && !byHand;
                     bool steering = autosteer || turning;   // the U-turn is steered by autosteer too
                     bool rtkFix = !floatNow;
@@ -273,11 +280,14 @@ namespace AgOpenGPS.Tests
                     // ---- the tuners, as FeedSteerAutoTuneNow feeds them ----
                     double kmh = speedKmh;
                     double north = alongTotal + along, east = y;
-                    motor.AddSample(t, aimDeg, was, kmh, steering);
-                    dead.AddSample(t, aimDeg, was, inDz, kmh, steering);
                     bool onLine = autosteer && kmh > 3 && rtkFix;
                     double off = yGps;
                     bool held = settle.Update(east, north, off, onLine);
+                    // as the program: the motor and dead zone learn only while the line is held, never while it is being lost
+                    bool motorMayLearn = motorGate.MayLearn(t, held, off);
+                    if (motorGate.LossBegan) { motor.Reset(); dead.Reset(); }   // the growing weave before it too
+                    motor.AddSample(t, aimDeg, was, kmh, motorMayLearn);
+                    dead.AddSample(t, aimDeg, was, inDz, kmh, motorMayLearn);
                     look.AddSample(east, north, off, held);
                     lookSpeed.AddSample(east, north, off, held, kmh);
                     hill.AddSample(east, north, rollRead, was, off, onLine);
@@ -292,8 +302,9 @@ namespace AgOpenGPS.Tests
                     // ---- the automatic changes, as SteerAutoTick has them ----
                     if (t - lastCheck >= 5)
                     {
+                        double prevCheck = lastCheck;
                         lastCheck = t;
-                        Tick();
+                        Tick(prevCheck, autosteer);
                     }
                 }
 
@@ -354,6 +365,7 @@ namespace AgOpenGPS.Tests
                     if (turnLeft <= 0)
                     {
                         turning = false;
+                        uTurnEndedAt = t;
                         alongTotal += passLen + 20;
                         StartPass(true);
                     }
@@ -385,17 +397,22 @@ namespace AgOpenGPS.Tests
             return result;
 
             // ---- SteerAutoTick / TryAutoApply / CheckChangeOnTrial ----
-            void Tick()
+            void Tick(double prevCheck, bool autosteerOn)
             {
+                // as the program: nothing in a U-turn, and the check is not used up there
+                if (turning) { lastCheck = prevCheck; return; }
                 if (trial.Active)
                 {
                     ChangeVerdict cv = trial.Evaluate(t, out double bcm, out double acm);
                     if (cv == ChangeVerdict.Pending) return;
-                    if (cv == ChangeVerdict.Worse && steadies && bcm > 15) cv = ChangeVerdict.Same;   // as the program
+                    if (cv == ChangeVerdict.Worse && !trial.TakeOversRose && steadies && (bcm > CLostLineRaises.LostLineCm || losingLine)
+                        && CLostLineRaises.KeepDespiteWorse(bcm, acm)) cv = ChangeVerdict.Same;   // as the program
                     if (cv == ChangeVerdict.Worse && trialBefore != null)
                     {
                         v = trialBefore;
-                        ResetAll();
+                        bool lookAheadUndone = (trial.Name ?? lastName) == "Look-ahead";
+                        ResetAll(keepLostLine: !lookAheadUndone);   // as the program: the look-ahead keeps the lost-line passes
+                        raises.Undone(lookAheadUndone);
                         trial.Forget();
                         undoneUntil[trial.Name ?? lastName] = t + 1800;
                         result.Undone++;
@@ -407,8 +424,16 @@ namespace AgOpenGPS.Tests
                 }
                 if (sc.NoTuning) return;
                 if (t - lastApply < CSteerAutoGuard.CooldownS) return;
+                // as the program (CTunerGate): a change only at a pass change or with autosteer off; just after a U-turn
+                // the check is not used up, so the window after the turn is not missed
+                double sinceTurn = t - uTurnEndedAt;
+                if (!CTunerGate.MayApply(autosteerOn, turning, sinceTurn))
+                {
+                    if (sinceTurn >= 0 && sinceTurn <= CTunerGate.AfterTurnS) lastCheck = prevCheck;
+                    return;
+                }
                 Values before = v.Copy();
-                steadies = false;
+                steadies = losingLine = false;
                 string done = TryApply();
                 if (done == null) return;
                 lastApply = t;
@@ -466,12 +491,14 @@ namespace AgOpenGPS.Tests
                 }
                 TuneVerdict lv = look.Recommend(v.Hold, 1, 7, out double hold);
                 if (Allowed("Look-ahead", lv != TuneVerdict.Collecting && lv != TuneVerdict.Good && Math.Abs(hold - v.Hold) > 1e-9, CSteerAutoGuard.HoldOk(baseline, hold))
-                    && SimAccepts(hold, v.Mult, v.Acquire))
+                    && (LostBypass() || SimAccepts(hold, v.Mult, v.Acquire)))   // as the program: losing the line outranks the model, a few times
                 {
                     string s = $"hold {v.Hold:0.0}->{hold:0.0} ({lv})";
                     Note("Hold", v.Hold, hold);
                     v = v.Copy(); v.Hold = hold;
                     steadies = lv == TuneVerdict.Weaves;
+                    losingLine = LostBypass();
+                    raises.HoldChanged(look.LosingLine, losingLine, look.WeaveM);   // as the program
                     look.Reset(); lookSpeed.Reset();
                     return s;
                 }
@@ -526,6 +553,8 @@ namespace AgOpenGPS.Tests
                 }
                 return null;
             }
+
+            bool LostBypass() => look.LosingLine && raises.MayBypass(look.WeaveM);
 
             bool SimAccepts(double hold, double mult, double acq)
             {

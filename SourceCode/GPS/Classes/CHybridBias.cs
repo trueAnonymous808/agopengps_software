@@ -1,0 +1,133 @@
+using System;
+
+namespace AgOpenGPS
+{
+    /// <summary>
+    /// The hybrid method's own steering offset (a slope, a sensor zero a little off): learnt slowly
+    /// from the offset the wheels needed, held within a limit.
+    /// </summary>
+    public static class CHybridBias
+    {
+        /// <summary>Largest own offset in either direction (degrees).</summary>
+        public const double MaxDeg = 10;
+
+        /// <summary>Wheels within this of straight ahead (as the own offset corrects them) count as driving straight.</summary>
+        public const double StraightDeg = 4;
+
+        /// <summary>One learning step towards the measured offset; the step is dt/tau of the way, at most all of it.</summary>
+        public static double Learn(double biasDeg, double offsetDeg, double dt, double tau)
+        {
+            return biasDeg + (offsetDeg - biasDeg) * Math.Min(1, dt / tau);
+        }
+
+        public static double Clamp(double deg)
+        {
+            if (double.IsNaN(deg)) return 0;
+            return Math.Max(-MaxDeg, Math.Min(MaxDeg, deg));
+        }
+
+        /// <summary>Roll within this counts as level ground (degrees).</summary>
+        public const double LevelRollDeg = 2;
+
+        /// <summary>
+        /// Whether a sample may teach the offset. Narrow branch: the wheels straight ahead as the offset corrects
+        /// them (the real angle is reading + offset). Wide branch: a reading still within the range the offset may
+        /// grow into (a zero 7 degrees off reads -7 to drive straight, the narrow branch alone could never start
+        /// learning it) - but only on nearly level ground (on a slope the wheels sit crabbed uphill, and that flips
+        /// on the pass back) and with the wheels steady (not a steering transient). rollDeg: 88888 or NaN, no sensor.
+        /// </summary>
+        public static bool CanLearn(double wheelsDeg, double biasDeg, double rollDeg, bool wheelsSteady, out bool wide)
+        {
+            wide = false;
+            if (double.IsNaN(wheelsDeg)) return false;
+            if (Math.Abs(wheelsDeg + biasDeg) < StraightDeg) return true;
+            bool level = double.IsNaN(rollDeg) || rollDeg == 88888 || Math.Abs(rollDeg) < LevelRollDeg;
+            wide = Math.Abs(wheelsDeg) < MaxDeg + 2 && level && wheelsSteady;
+            return wide;
+        }
+
+        /// <summary>The learning time constant (s): quick (1 s) after a sensor change, but never on the wide branch.</summary>
+        public static double Tau(bool quickWindow, bool wide) => quickWindow && !wide ? 1.0 : 5.0;
+
+        /// <summary>
+        /// The offset after the sensor zero (wasOffset, counts) changed: the module's reading moves by
+        /// (new - old) / counts per degree at the same wheel position (both firmware branches add wasOffset / cpd),
+        /// so the offset moves the other way and the wheels' real straight ahead stays where it was.
+        /// </summary>
+        public static double AfterZeroChange(double biasDeg, int oldCounts, int newCounts, int cpd)
+        {
+            if (cpd <= 0 || newCounts == oldCounts) return biasDeg;
+            return Clamp(biasDeg - (newCounts - oldCounts) / (double)cpd);
+        }
+
+        /// <summary>The offset to start from: the vehicle's kept one, but none in the simulator (it is not that tractor).</summary>
+        public static double Loaded(bool simulator, double keptDeg) => simulator ? 0 : Clamp(keptDeg);
+
+        /// <summary>
+        /// Whether the offset may be written into the vehicle profile loaded now: not in the simulator, only once
+        /// something was learnt (or moved with the zero), only into the profile it belongs to, and only a real change.
+        /// </summary>
+        public static bool MaySave(bool simulator, bool learnt, string learntOn, string loadedNow, double keptDeg, double biasDeg)
+        {
+            if (simulator || !learnt) return false;
+            if (learntOn == null || (learntOn != (loadedNow ?? ""))) return false;
+            return Math.Abs(keptDeg - Math.Round(biasDeg, 3)) >= 0.05;
+        }
+
+        /// <summary>
+        /// Runs the save at most once every everyS seconds. The time is taken before it runs, so a save that fails is
+        /// not tried again on every fix; a failure is logged, never thrown.
+        /// </summary>
+        public static bool SaveEvery(ref double lastS, double t, double everyS, Action save, Action<string> log)
+        {
+            if (t - lastS < everyS) return false;
+            lastS = t;
+            try
+            {
+                save();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                log?.Invoke("Hybrid steer offset not saved: " + ex.Message);
+                return false;
+            }
+        }
+    }
+}
+
+namespace AgOpenGPS
+{
+    /// <summary>
+    /// A short history of the wheel angle: steady when the reading is within 0.5 degrees of the one 1 s earlier.
+    /// </summary>
+    public sealed class CWheelSteady
+    {
+        public const double BackS = 1, MaxMoveDeg = 0.5;
+
+        private readonly System.Collections.Generic.List<double[]> history = new System.Collections.Generic.List<double[]>();
+
+        public void Reset() => history.Clear();
+
+        public void Add(double t, double wheelsDeg)
+        {
+            if (double.IsNaN(wheelsDeg)) return;
+            if (history.Count > 0 && t < history[history.Count - 1][0]) history.Clear();   // the clock went back
+            history.Add(new[] { t, wheelsDeg });
+            while (history.Count > 2 && t - history[1][0] >= BackS) history.RemoveAt(0);
+            while (history.Count > 0 && t - history[0][0] > 3 * BackS) history.RemoveAt(0);   // a gap: nothing old
+        }
+
+        public bool IsSteady(double t, double wheelsDeg)
+        {
+            // the latest reading at least 1 s back (not more than 1.5 s: across a gap it says nothing)
+            for (int i = history.Count - 1; i >= 0; i--)
+            {
+                double age = t - history[i][0];
+                if (age < BackS - 1e-6) continue;
+                return age <= 1.5 * BackS && Math.Abs(wheelsDeg - history[i][1]) <= MaxMoveDeg;
+            }
+            return false;
+        }
+    }
+}

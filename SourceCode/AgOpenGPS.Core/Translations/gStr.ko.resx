@@ -8206,4 +8206,28 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>시작 변</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>고급</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>의도적으로 꺼 두었습니다. 각 항목은 조향을 스스로 바꿉니다. 시험해 볼 때만 켜세요.</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>fix 전환 부드럽게</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>RTK fix가 들어오고 나가도 위치가 튀지 않습니다. 차이는 몇 초에 걸쳐 해소됩니다.</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>해소 중</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>조향각 센서 장착 상태를 확인하세요. 이 정도로 큰 변화는 대개 기계적인 문제입니다.</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>패스 전환 대기 중</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>취소됨, 운전자가 더 자주 개입함</value>
+  </data>
 </root>

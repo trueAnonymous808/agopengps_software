@@ -191,13 +191,14 @@ namespace AgOpenGPS
 
         public string Name { get; private set; }
         public bool Active => !double.IsNaN(trialStart);
+        public bool TakeOversRose { get; private set; }
         public double TrialSeconds(double t) => Active ? t - trialStart : 0;
 
         public static int Bucket(double speedKmh, bool curve) => (speedKmh < 6 ? 0 : speedKmh < 10 ? 1 : 2) + (curve ? 3 : 0);
 
         public void Feed(double t, double xteM, double speedKmh, bool curve, bool onLine)
         {
-            if (!onLine || double.IsNaN(xteM) || Math.Abs(xteM) > 2) return;
+            if (!onLine || passTakenOver || double.IsNaN(xteM) || Math.Abs(xteM) > 2) return;
             if (t - lastT < StepS * 0.9) return;
             lastT = t;
             samples.Add(new[] { t, Bucket(speedKmh, curve), xteM * xteM });
@@ -207,10 +208,45 @@ namespace AgOpenGPS
             if (drop > 0) samples.RemoveRange(0, drop);
         }
 
+        // the pass now (from its start): one the driver took over (or steered by hand) says nothing about a change -
+        // its samples are left out, before and after the change, and what is left of it is not fed
+        private double passStart = double.NegativeInfinity;
+        private bool passTakenOver;
+
+        // the passes (start, taken over 0/1): a change after which the driver takes over clearly more often is undone,
+        // though those passes are left out of the figures
+        public const double TakeOverHistoryS = 1800;   // the passes before the change counted from this far back
+        public const double AfterSlackS = 5;           // a change is made just after a pass began: that pass is after it
+        private readonly List<double[]> passes = new List<double[]>();
+
+        /// <summary>A new pass begins (a U-turn ended, autosteer engaged on a new line).</summary>
+        public void PassStart(double t)
+        {
+            passStart = t;
+            double keepFrom = (Active ? trialStart : t) - TakeOverHistoryS;
+            passes.RemoveAll(p => p[0] < keepFrom);
+            passes.Add(new[] { t, 0.0 });
+            passTakenOver = false;
+        }
+
+        /// <summary>
+        /// The driver took over in this pass: all of it is left out (also the second before autosteer let go, when the
+        /// module still drove against the driver). A trial short of comparable driving after this waits for more passes.
+        /// </summary>
+        public void TakenOver(double t)
+        {
+            passTakenOver = true;
+            if (passes.Count > 0 && passes[passes.Count - 1][0] == passStart) passes[passes.Count - 1][1] = 1;
+            else passes.Add(new[] { passStart, 1.0 });
+            double from = passStart;
+            samples.RemoveAll(x => x[0] >= from);
+        }
+
         public void Begin(double t, string name)
         {
             trialStart = t;
             Name = name;
+            TakeOversRose = false;
         }
 
         /// <summary>Everything measured so far belongs to old settings (a revert, the tuners started again).</summary>
@@ -224,6 +260,10 @@ namespace AgOpenGPS
         {
             beforeCm = afterCm = double.NaN;
             if (!Active) return ChangeVerdict.None;
+            // the passes the driver took over are not in the figures: the figures alone would keep a change that makes
+            // the driver take over. Clearly more often (by chance under RoseChance): undone at once.
+            double takeOverChance = TakeOverChance();
+            if (takeOverChance < RoseChance) return TakeOversWorse();
             var nb = new int[6];
             var na = new int[6];
             var sb = new double[6];
@@ -255,6 +295,46 @@ namespace AgOpenGPS
             if (ra > rb * 1.15 && ra - rb > 0.005) return ChangeVerdict.Worse;
             if (ra < rb * 0.95) return ChangeVerdict.Better;
             return ChangeVerdict.Same;
+        }
+
+        // the take-overs since the change against those before it: how likely that many by chance
+        public const double RoseChance = 0.01;     // less likely than this by chance: the take-overs rose, undone at once
+
+        private ChangeVerdict TakeOversWorse()
+        {
+            TakeOversRose = true;
+            Finish();
+            return ChangeVerdict.Worse;
+        }
+
+        /// <summary>
+        /// How likely as many take-overs since the change (or more) would be at the share before it: 1 when they did not
+        /// rise (fewer than 3 passes since the change, fewer than 2 taken over, or a share under twice the one before).
+        /// The share before is counted with one pass of each kind added, so a short or clean history is not taken as never.
+        /// </summary>
+        private double TakeOverChance()
+        {
+            int beforeN = 0, beforeTo = 0, afterN = 0, afterTo = 0;
+            foreach (double[] p in passes)
+            {
+                if (p[0] >= trialStart - AfterSlackS) { afterN++; if (p[1] > 0) afterTo++; }
+                else if (p[0] >= trialStart - TakeOverHistoryS) { beforeN++; if (p[1] > 0) beforeTo++; }
+            }
+            if (afterN < 3 || afterTo < 2) return 1;
+            double beforeShare = (beforeTo + 1.0) / (beforeN + 2.0);
+            if ((double)afterTo / afterN < 2 * (beforeN > 0 ? (double)beforeTo / beforeN : 0)) return 1;
+            // the binomial tail: afterTo or more of afterN at beforeShare
+            double chance = 0;
+            for (int k = afterTo; k <= afterN; k++)
+                chance += Choose(afterN, k) * Math.Pow(beforeShare, k) * Math.Pow(1 - beforeShare, afterN - k);
+            return chance;
+        }
+
+        private static double Choose(int n, int k)
+        {
+            double c = 1;
+            for (int i = 1; i <= k; i++) c = c * (n - k + i) / i;
+            return c;
         }
 
         // the driving after the change is the history of the settings now in use

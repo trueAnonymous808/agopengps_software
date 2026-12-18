@@ -22,9 +22,12 @@ namespace AgOpenGPS
         public double RouteOffCm = double.NaN, RouteToChangeM = double.NaN, ToolEast = double.NaN, ToolNorth = double.NaN;
         public int RouteIndex = -1;
         public string RouteWork = "", Sections = "";
+        public double SmoothCm = double.NaN;   // the fix smoother's offset (cm)
+        public double SmoothEastCm = double.NaN, SmoothNorthCm = double.NaN;   // its east and north parts (cm)
+        public int Good = -1, Held = -1;   // the good-data flag and the heading hold: 1 / 0 (-1: older recording)
 
         public const string Header = "t;east;north;fix;age;kmh;reverse;gpsHeading;imuHeading;imuRoll;dualHeading;wheel;aim;sent;offLineCm;steering;method;wheelbase;imuYawRate"
-            + ";routeOffCm;routeIndex;routeWork;routeToChangeM;toolEast;toolNorth;sections";
+            + ";routeOffCm;routeIndex;routeWork;routeToChangeM;toolEast;toolNorth;sections;smoothCm;smoothEastCm;smoothNorthCm;good;held";
 
         public string ToLine()
         {
@@ -34,7 +37,8 @@ namespace AgOpenGPS
                 Reverse ? "1" : "0", F(GpsHeadingDeg, "0.000"), F(ImuHeadingDeg, "0.00"), F(ImuRollDeg, "0.00"), F(DualHeadingDeg, "0.000"),
                 F(WheelDeg, "0.00"), F(AimDeg, "0.00"), F(SentDeg, "0.00"), F(OffLineCm, "0.0"), Steering ? "1" : "0", Method, F(WheelbaseM, "0.00"), F(ImuYawRateDegS, "0.00"),
                 F(RouteOffCm, "0.0"), RouteIndex >= 0 ? RouteIndex.ToString(c) : "", RouteWork, F(RouteToChangeM, "0.00"),
-                F(ToolEast, "0.000"), F(ToolNorth, "0.000"), Sections);
+                F(ToolEast, "0.000"), F(ToolNorth, "0.000"), Sections, F(SmoothCm, "0.0"),
+                F(SmoothEastCm, "0.0"), F(SmoothNorthCm, "0.0"), Good >= 0 ? Good.ToString(c) : "", Held >= 0 ? Held.ToString(c) : "");
         }
 
         public static DriveRecord Parse(string line)
@@ -70,7 +74,12 @@ namespace AgOpenGPS
                 RouteToChangeM = p.Length > 22 ? D(p[22]) : double.NaN,
                 ToolEast = p.Length > 23 ? D(p[23]) : double.NaN,
                 ToolNorth = p.Length > 24 ? D(p[24]) : double.NaN,
-                Sections = p.Length > 25 ? p[25] : ""
+                Sections = p.Length > 25 ? p[25] : "",
+                SmoothCm = p.Length > 26 ? D(p[26]) : double.NaN,
+                SmoothEastCm = p.Length > 27 ? D(p[27]) : double.NaN,
+                SmoothNorthCm = p.Length > 28 ? D(p[28]) : double.NaN,
+                Good = p.Length > 29 && p[29].Length > 0 ? int.Parse(p[29], c) : -1,
+                Held = p.Length > 30 && p[30].Length > 0 ? int.Parse(p[30], c) : -1
             };
         }
     }

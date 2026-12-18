@@ -62,7 +62,8 @@ namespace AgOpenGPS
             Properties.ToolSettings.Default.setVehicle_isStanleyUsed = isStanleyUsed;
             Properties.ToolSettings.Default.setVehicle_isMpcUsed = isMpcUsed;
             if (!isEasyDriveMode) Properties.ToolSettings.Default.Save();
-            mpcBiasDeg = 0;
+            mpcBiasLearned = false;
+            mpcBiasDeg = CHybridBias.Loaded(timerSim.Enabled, Properties.VehicleSettings.Default.setAS_HybridBiasDeg);   // the kept own offset stays (none in the simulator)
             btnFlag.Text = SteerModeLetter;
             ShowSteerModeInSettings();
             Log.EventWriter("Steer mode: " + SteerModeName);
@@ -190,7 +191,19 @@ namespace AgOpenGPS
         private void MpcValuesChanging(SteerBaseline before, SteerBaseline after)
         {
             if (Math.Abs(after.SideHill - before.SideHill) > 1e-9 && ahrs.imuRoll != 88888)
-                mpcBiasDeg = Math.Max(-4, Math.Min(4, mpcBiasDeg + ahrs.imuRoll * -(after.SideHill - before.SideHill)));
+                mpcBiasDeg = CHybridBias.Clamp(mpcBiasDeg + ahrs.imuRoll * -(after.SideHill - before.SideHill));
+            // a new sensor zero moves the reading at the same wheel position: the own offset moves back by as much, so the
+            // wheels' real straight ahead stays (and is kept at once: the zero is saved with the profile now too)
+            if (after.WasOffset != before.WasOffset)
+            {
+                mpcBiasDeg = CHybridBias.AfterZeroChange(mpcBiasDeg, before.WasOffset, after.WasOffset, after.Cpd);
+                if (!timerSim.Enabled)
+                {
+                    mpcBiasLearned = true;
+                    try { SaveHybridBias(); }
+                    catch (Exception ex) { Log.EventWriter("Hybrid steer offset not saved: " + ex.Message); }
+                }
+            }
             bool sensor = after.WasOffset != before.WasOffset || after.Cpd != before.Cpd
                 || (after.HasExtras && Math.Abs(after.RollZero - before.RollZero) > 1e-9)
                 || (after.HasExtras2 && (Math.Abs(after.LinMiddle - before.LinMiddle) > 1e-9 || Math.Abs(after.LinBig - before.LinBig) > 1e-9));
@@ -300,22 +313,53 @@ namespace AgOpenGPS
         // (a slope, a sensor zero a little off); learnt slowly, only while the steering is quiet
         // (its own clock: the solve may fail after this, and the hybrid calls it from LQR and MPC on the same fix)
         private double mpcBiasLastS = -1e9;
+        private double mpcBiasSavedS = -1e9;
+        private bool mpcBiasLearned;
+
+        /// <summary>
+        /// Keeps the learnt own offset with the vehicle profile: at most once a minute (from the auto-tune tick, never
+        /// inside the steering solve), and on close. The time is taken before the save, so a failing save is not tried
+        /// on every fix; a failure is logged, never thrown.
+        /// </summary>
+        private void SaveHybridBiasMaybe(double t)
+        {
+            CHybridBias.SaveEvery(ref mpcBiasSavedS, t, 60, SaveHybridBias, Log.EventWriter);
+        }
+
+        private void SaveHybridBias()
+        {
+            var vs = Properties.VehicleSettings.Default;
+            // never overwrite the kept value with an unlearnt 0, nor another vehicle's offset into this profile
+            if (!CHybridBias.MaySave(timerSim.Enabled, mpcBiasLearned, steerAutoProfile, RegistrySettings.vehicleProfileName,
+                vs.setAS_HybridBiasDeg, mpcBiasDeg)) return;
+            vs.setAS_HybridBiasDeg = Math.Round(mpcBiasDeg, 3);
+            if (!isEasyDriveMode) vs.Save();
+        }
+
+        // the wheel angle over the last second: the wide learning branch wants the wheels steady
+        private readonly CWheelSteady mpcWheelSteady = new CWheelSteady();
 
         private void LearnMpcBias(double t, double v, double wheelbase, double wheels)
         {
             double dt = t - mpcBiasLastS;
             if (double.IsNaN(rawFixHeading) || double.IsNaN(wheels)) { mpcLastHeading = double.NaN; return; }
-            if (!double.IsNaN(mpcLastHeading) && dt > 0.04 && dt < 0.5 && v > 1 && Math.Abs(wheels) < 4
+            bool steady = mpcWheelSteady.IsSteady(t, wheels);
+            mpcWheelSteady.Add(t, wheels);
+            // straight ahead as the own offset corrects it, or - on level ground with the wheels steady - within the
+            // range it may grow into: a zero far off still gets learnt, a side-hill crab or a transient does not
+            bool wide = false;
+            if (!double.IsNaN(mpcLastHeading) && dt > 0.04 && dt < 0.5 && v > 1
+                && CHybridBias.CanLearn(wheels, mpcBiasDeg, ahrs.imuRoll, steady, out wide)
                 && steerModuleConnectedCounter <= 30)
             {
                 double turn = CPathAhead.Wrap(rawFixHeading - mpcLastHeading) / dt;
-                if (Math.Abs(turn) < 0.03)
+                if (Math.Abs(turn) < 0.03 && FixDataGood)   // learn only from good data
                 {
                     double needed = Math.Atan(turn * wheelbase / v) * 180 / Math.PI;
                     double offset = needed - wheels;
-                    double tau = t < mpcFastLearnUntil ? 1.0 : 5.0;
-                    mpcBiasDeg += (offset - mpcBiasDeg) * Math.Min(1, dt / tau);
-                    mpcBiasDeg = Math.Max(-4, Math.Min(4, mpcBiasDeg));
+                    double tau = CHybridBias.Tau(t < mpcFastLearnUntil, wide);   // never quick on the wide branch
+                    mpcBiasDeg = CHybridBias.Clamp(CHybridBias.Learn(mpcBiasDeg, offset, dt, tau));
+                    mpcBiasLearned = true;   // kept by SaveHybridBiasMaybe from the auto-tune tick
                 }
             }
             mpcLastHeading = rawFixHeading;

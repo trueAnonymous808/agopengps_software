@@ -1728,6 +1728,7 @@ namespace AgOpenGPS
             timerSim.Enabled = panelSim.Visible = simulatorOnToolStripMenuItem.Checked;
             isFirstFixPositionSet = false;
             isGPSPositionInitialized = false;
+            ResetFixSmoothing();
             isFirstHeadingSet = false;
             startCounter = 0;
 

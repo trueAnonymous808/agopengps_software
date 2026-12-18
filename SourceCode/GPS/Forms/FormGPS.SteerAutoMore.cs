@@ -65,6 +65,18 @@ namespace AgOpenGPS
         /// </summary>
         private bool CheckChangeOnTrial()
         {
+            // a sensor zero judged worse on the line: its undo waits for the pass change (CTunerGate), as the change did
+            if (undoHeld && trialBefore != null)
+            {
+                if (!UndoMayApplyNow(undoHeldName))
+                {
+                    SteerAutoStatus = TrA("Waiting for a pass change");
+                    return true;
+                }
+                undoHeld = false;
+                return FinishTrial(ChangeVerdict.Worse, undoHeldName, undoHeldBeforeCm, undoHeldAfterCm, undoHeldTakeOvers);
+            }
+            undoHeld = false;
             if (!changeTrial.Active) return false;
             ChangeVerdict v = changeTrial.Evaluate(secondsSinceStart, out double beforeCm, out double afterCm);
             if (v == ChangeVerdict.Pending)
@@ -73,19 +85,69 @@ namespace AgOpenGPS
                 return true;
             }
             // it was losing the line before (weaving decimetres wide): a longer look-ahead is the cure, and the figures of a
-            // tractor swinging that wide change by chance from one pass to the next - not undone for them
-            if (v == ChangeVerdict.Worse && trialSteadies && beforeCm > LostLineCm) v = ChangeVerdict.Same;
+            // tractor swinging that wide change by chance from one pass to the next - not undone for them. The look-ahead
+            // tuner's own figure counts too: the check's figures leave out the passes where the line was lost (they are
+            // not holding it), so they can look calm when it was not. Kept only while not much worse: more than twice as
+            // far off (and over LostLineCm) is undone as any other change
+            // More take-overs since the change are not chance: undone whatever the figures say.
+            bool takeOversRose = changeTrial.TakeOversRose;
+            if (v == ChangeVerdict.Worse && !takeOversRose && trialSteadies && (beforeCm > CLostLineRaises.LostLineCm || trialLosingLine)
+                && CLostLineRaises.KeepDespiteWorse(beforeCm, afterCm)) v = ChangeVerdict.Same;
             string name = changeTrial.Name;
+            if (v == ChangeVerdict.Worse && trialBefore != null && !UndoMayApplyNow(name))
+            {
+                // the verdict is kept; the undo comes at the next pass change
+                undoHeld = true;
+                undoHeldName = name;
+                undoHeldBeforeCm = beforeCm;
+                undoHeldAfterCm = afterCm;
+                undoHeldTakeOvers = takeOversRose;
+                SteerAutoStatus = TrA("Waiting for a pass change");
+                Log.EventWriter("Steering auto-tune (automatic): " + name + " steered worse, undone at the next pass change");
+                return true;
+            }
+            return FinishTrial(v, name, beforeCm, afterCm, takeOversRose);
+        }
+
+        // a held undo of a sensor zero (CTunerGate.UndoMayApply)
+        private bool undoHeld, undoHeldTakeOvers;
+        private string undoHeldName;
+        private double undoHeldBeforeCm, undoHeldAfterCm;
+
+        private bool IsSensorZeroChange(string name) => name == TrA("Smart WAS") || name == TrA("Roll zero");
+
+        private bool UndoMayApplyNow(string name)
+            => CTunerGate.UndoMayApply(IsSensorZeroChange(name), isBtnAutoSteerOn, yt.isYouTurnTriggered, secondsSinceStart - uTurnEndedS);
+
+        /// <summary>
+        /// On close a held sensor-zero undo is carried out (autosteer is off there, so the gate is open): the zero kept
+        /// with the profile is the one from before the change that steered worse. No popup while closing.
+        /// </summary>
+        private void ApplyHeldUndoOnClose()
+        {
+            if (!undoHeld || trialBefore == null) return;
+            undoHeld = false;
+            FinishTrial(ChangeVerdict.Worse, undoHeldName, undoHeldBeforeCm, undoHeldAfterCm, undoHeldTakeOvers, false);
+        }
+
+        // the verdict carried out: worse - the values before come back; else kept
+        private bool FinishTrial(ChangeVerdict v, string name, double beforeCm, double afterCm, bool takeOversRose, bool popup = true)
+        {
             MethodSettingVerdict(v, name);   // a steering method's own setting on trial: put back or rested
             string figures = double.IsNaN(beforeCm) ? "" : " (" + beforeCm.ToString("0.0") + " → " + afterCm.ToString("0.0") + " cm)";
             string text;
             if (v == ChangeVerdict.Worse && trialBefore != null)
             {
                 WriteSteerValues(trialBefore);
-                ResetAllTuners();
+                // another tuner's change undone: the look-ahead keeps the passes where the line was being lost
+                bool lookAheadUndone = name == TrA("Look-ahead");
+                ResetAllTuners(keepLostLine: !lookAheadUndone);
                 changeTrial.Forget();
                 undoneUntil[name] = secondsSinceStart + 1800;
-                text = TrA("Undone, it steered worse") + ": " + name + figures;
+                text = (takeOversRose ? TrA("Undone, the driver took over more often") : TrA("Undone, it steered worse")) + ": " + name + figures;
+                lostLineRaises.Undone(lookAheadUndone);   // another tuner's undo does not end the row
+                // an undone change is shown as each applied one is (not blocking)
+                if (popup) TimedMessageBox(4000, TrA("Steering auto-tune"), text);
             }
             else if (v == ChangeVerdict.Unclear) text = TrA("Kept, too little comparable driving to check") + ": " + name;
             else text = TrA("Checked, kept") + ": " + name + figures;
@@ -99,7 +161,6 @@ namespace AgOpenGPS
             return true;
         }
 
-        private const double LostLineCm = 15;
 
         private bool RecentlyUndone(string name) => undoneUntil.TryGetValue(name, out double until) && until > secondsSinceStart;
 

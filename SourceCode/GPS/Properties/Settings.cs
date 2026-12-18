@@ -60,23 +60,25 @@ namespace AgOpenGPS.Properties
         public double setNavSteer_TrackOffset = 0;             // the same on field tracks
         public bool setGpsGuard_Enabled = true;                // warn, mark and stop autosteer when the RTK fix is lost
         public double setGpsGuard_OffAfterS = 10;              // autosteer off after this long without RTK (0: never)
-        public bool setRtkBridge_Enabled = true;               // carry the position on by dead reckoning when RTK is lost
+        public bool setRtkBridge_Enabled = false;               // carry the position on by dead reckoning when RTK is lost
         public double setRtkBridge_MaxS = 120;                 // the longest bridge
         public double setRtkBridge_MaxCm = 10;                 // the bridge ends when its estimated error passes this
-        public bool setRtkBridge_Exams = true;                 // virtual outages in the background while RTK is good
-        public int setTdcp_Mode = 1;                           // TDCP: 0 off, 1 learn only (never steers), 2 automatic
+        public bool setRtkBridge_Exams = false;                 // virtual outages in the background while RTK is good
+        public int setTdcp_Mode = 0;                           // TDCP: 0 off, 1 learn only (never steers), 2 automatic
         public bool setSteerAuto_Enabled = false;              // fully automatic steering tuning (off until switched on)
         public string setSteerAuto_Baseline = "";              // old: one baseline for all vehicles; moved to VehicleSettings on first use
         public bool setSteerAuto_PerTool = false;              // steering values kept and brought back for each implement
-        public bool setPitGuard_Enabled = true;                // pit mode: hold the steering a moment after an unexplained rock
+        public bool setPitGuard_Enabled = false;                // pit mode: hold the steering a moment after an unexplained rock
         public bool setSteer_AdaptivePP = true;                // adaptive pure pursuit: the look-ahead set on every fix (curves, dead time, weaving) and the curve preview
-        public bool setSteer_Smooth = true;                    // calm steering: small wobbles smoothed, never faster than the wheels turn
+        public bool setSteer_Smooth = false;                    // calm steering: small wobbles smoothed, never faster than the wheels turn
         public bool setRecorder_On = true;                     // the drive recorder (Documents\AgOpenGPS\Recordings, 200 MB at most)
         public bool setFieldLearn_On = false;                  // learning on the field: repeating errors steered against in advance
         public bool setImplementKeep_On = false;               // a trailed implement kept on the line (the tractor runs beside it)
+        public bool setFixSmooth_On = true;                    // an RTK fix-quality position step worked off smoothly (off: raw)
         public bool setKalman_Position = false;                // guidance steers from the state estimator's position and heading (off: the raw fix)
-        public bool setKalman_Mpc = true;                      // MPC takes the state estimator's steer offset and slip once it is ready
-        public bool setSteer_PlayComp = true;                  // the measured play of the steering made up for
+        public bool setKalman_Mpc = false;                     // MPC takes the state estimator's steer offset and slip once it is ready
+        public bool setSteer_PlayComp = false;                  // the measured play of the steering made up for
+        public bool setSmart_SimplifiedV1 = false;             // the one-time switch-off of advanced smart features has run
         public bool setDisplay_isSectionLinesOn = true;
         public bool setDisplay_isLineSmooth = false;
         public bool setDisplay_isTermsAccepted = false;
@@ -201,6 +203,7 @@ namespace AgOpenGPS.Properties
             }
 
             // Neither exists - create DefaultEnvironment.xml with defaults
+            setSmart_SimplifiedV1 = true;   // a brand-new file starts simplified
             Log.EventWriter("Creating DefaultEnvironment.xml with default values");
             XmlSettingsHandler.SaveXMLFile(defaultPath, this);
             return LoadResult.Ok;
@@ -380,9 +383,17 @@ namespace AgOpenGPS.Properties
             dest.SetGPS_udpWatchMsec = source.SetGPS_udpWatchMsec;
         }
 
+        // A new in-memory settings object for a brand-new file: marked as already simplified.
+        public static Settings CreateFresh()
+        {
+            var s = new Settings();
+            s.setSmart_SimplifiedV1 = true;
+            return s;
+        }
+
         public void Reset()
         {
-            settings_ = new Settings();
+            settings_ = CreateFresh();
             settings_.Save();
         }
     }

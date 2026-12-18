@@ -250,6 +250,94 @@ namespace AgOpenGPS
     }
 
     /// <summary>
+    /// When the motor and dead-zone tuners may learn: only while the line is held (as the look-ahead tuner: on the
+    /// line with good fix data, see CLineSettle), and never while it is being lost. Losing the line, the wheels slam
+    /// from stop to stop and the angle asked runs ahead of them: that looks like a motor that does not start (a minimum
+    /// PWM raise) or one that hunts, while the cause is the guidance. A held fix farther off than LosingM marks the
+    /// line as being lost; learning waits until it has been held for QuietS after that. The weave grows before it
+    /// gets that wide: when a loss begins (LossBegan) the two tuners drop what they have collected.
+    /// </summary>
+    public sealed class CMotorLearnGate
+    {
+        public const double LosingM = 0.3;
+        public const double QuietS = 20;
+
+        private double lostAtS = double.NegativeInfinity;
+
+        public void Reset() => lostAtS = double.NegativeInfinity;
+
+        /// <summary>The last fix began losing the line.</summary>
+        public bool LossBegan { get; private set; }
+
+        /// <summary>One fix: whether its wheel angle may go to the motor and dead-zone tuners.</summary>
+        public bool MayLearn(double timeS, bool held, double offLineM)
+        {
+            LossBegan = false;
+            if (!held || double.IsNaN(offLineM)) return false;
+            if (Math.Abs(offLineM) > LosingM)
+            {
+                // the weave grew to this from within LosingM: what was learnt just before is part of it
+                LossBegan = timeS - lostAtS > QuietS;
+                lostAtS = timeS;
+            }
+            return timeS - lostAtS > QuietS;
+        }
+    }
+
+    /// <summary>
+    /// A longer hold for a line being lost skips the simulated try-out and is kept by the change check (see
+    /// CLookAheadTune.LosingLine). Not for ever: a weave with another cause (Kp, the motor's dead time, play, swinging
+    /// back after a correction drop) would drive the hold up to its limit and leave it there. So at most MaxInRow such
+    /// raises in a row, more only while the weave keeps shrinking; and one is kept only while it is not much worse.
+    /// </summary>
+    public sealed class CLostLineRaises
+    {
+        public const int MaxInRow = 2;
+        public const double Shrank = 0.9;          // the weave narrower than this share of the last raise's: the raises help
+        public const double LostLineCm = 15;       // weaving wider than this, the figures change by chance
+
+        private int inRow;
+        private double lastWeaveM = double.NaN;
+
+        /// <summary>Whether a raise for a lost line, with the weave now (m), may skip the simulation and the check.</summary>
+        public bool MayBypass(double weaveM) =>
+            inRow < MaxInRow || (!double.IsNaN(lastWeaveM) && weaveM < lastWeaveM * Shrank);
+
+        /// <summary>Such a raise was made.</summary>
+        public void Bypassed(double weaveM)
+        {
+            inRow++;
+            lastWeaveM = weaveM;
+        }
+
+        /// <summary>Values changed by hand, a plain hold change or the look-ahead's change undone: the row starts again.</summary>
+        public void Reset()
+        {
+            inRow = 0;
+            lastWeaveM = double.NaN;
+        }
+
+        /// <summary>
+        /// A hold change made: a raise that skipped the checks for a lost line counts in the row; a raise for a lost line
+        /// the simulation accepted leaves the row as it is; any other hold change ends it.
+        /// </summary>
+        public void HoldChanged(bool losingLine, bool bypassed, double weaveM)
+        {
+            if (bypassed) Bypassed(weaveM);
+            else if (!losingLine) Reset();
+        }
+
+        /// <summary>A change undone: only the look-ahead's own ends the row (another tuner's says nothing about it).</summary>
+        public void Undone(bool lookAhead)
+        {
+            if (lookAhead) Reset();
+        }
+
+        /// <summary>A raise for a lost line that the check found worse stays only while it is not much worse.</summary>
+        public static bool KeepDespiteWorse(double beforeCm, double afterCm) => afterCm <= Math.Max(LostLineCm, 2 * beforeCm);
+    }
+
+    /// <summary>
     /// Look-ahead tuning from the distance off a straight or curved line while autosteer holds it:
     /// crossing the line often (a weave) wants a longer look-ahead, staying off it for long a shorter one.
     /// </summary>
@@ -271,6 +359,39 @@ namespace AgOpenGPS
         public void Reset()
         {
             lock (sync) { offsets.Clear(); runIds.Clear(); lastE = lastN = double.NaN; run = 0; }
+        }
+
+        /// <summary>
+        /// Another tuner's change undone: what was collected goes, except the runs where the line was being lost (also
+        /// those during the trial). Undoing some other change says nothing about those, and they are what a longer
+        /// look-ahead is for.
+        /// </summary>
+        public void ResetKeepingLostLine()
+        {
+            lock (sync)
+            {
+                var sq = new Dictionary<int, double>();
+                var n = new Dictionary<int, int>();
+                // each run's own spread: weaving wider than LostM is losing the line
+                for (int i = 0; i < offsets.Count; i++)
+                {
+                    int id = runIds[i];
+                    sq[id] = (sq.TryGetValue(id, out double s) ? s : 0) + offsets[i] * offsets[i];
+                    n[id] = (n.TryGetValue(id, out int c) ? c : 0) + 1;
+                }
+                var keptOffsets = new List<double>();
+                var keptRuns = new List<int>();
+                for (int i = 0; i < offsets.Count; i++)
+                {
+                    int id = runIds[i];
+                    if (Math.Sqrt(sq[id] / n[id]) <= LostM) continue;
+                    keptOffsets.Add(offsets[i]);
+                    keptRuns.Add(id);
+                }
+                Reset();
+                offsets.AddRange(keptOffsets);
+                runIds.AddRange(keptRuns);
+            }
         }
 
         // which unbroken run (a pass, mostly) each sample is from: a pull to one side is steady within a pass, but turns
@@ -412,6 +533,16 @@ namespace AgOpenGPS
         public const double LostM = 0.1;   // weaving wider than this: the line is being lost
 
         /// <summary>
+        /// The last recommendation is a longer hold because the line is being lost (weaving wider than LostM). That is
+        /// measured on the tractor: the simulated try-out must not hold it back, and the change check must not undo it
+        /// for a few centimetres on calm passes (its figures leave out the passes where the line was lost).
+        /// </summary>
+        public bool LosingLine { get; private set; }
+
+        /// <summary>The weave (rms distance off the line, m) the last recommendation was made from (0 while collecting).</summary>
+        public double WeaveM { get; private set; }
+
+        /// <summary>
         /// The look-ahead hold distance to use (the same when nothing should change), within min..max. Weaving: crossing the
         /// line often, or swinging across it and back in long waves. Returning slowly: few crossings, off for long, coming
         /// back without going past - and not a steady pull to one side (a slope, an offset): that is the integral's and the
@@ -420,6 +551,8 @@ namespace AgOpenGPS
         public TuneVerdict Recommend(double hold, double min, double max, out double newHold)
         {
             newHold = hold;
+            LosingLine = false;
+            WeaveM = 0;
             if (Count < MinSamples) return TuneVerdict.Collecting;
             double rms, crossings;
             Measure(out rms, out crossings);
@@ -427,7 +560,9 @@ namespace AgOpenGPS
             if (rms > WeaveRmsM && (crossings > WeavePer10m || over > WeaveOvershoot))
             {
                 // a wide weave (the line being lost): a bigger step, every minute counts
-                newHold = Math.Min(max, Math.Round(hold * (rms > LostM ? 1.25 : 1.1), 1));
+                LosingLine = rms > LostM;
+                WeaveM = rms;
+                newHold = Math.Min(max, Math.Round(hold * (LosingLine ? 1.25 : 1.1), 1));
                 return TuneVerdict.Weaves;
             }
             bool steadyPull = PullShare() > 0.5;

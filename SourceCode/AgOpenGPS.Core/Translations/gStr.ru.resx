@@ -8208,4 +8208,28 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>начальная сторона</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>Расширенные</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>Намеренно выключено: каждая функция сама меняет руление. Включайте только для проверки.</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>Плавная смена fix</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>Когда RTK fix появляется и пропадает, позиция не скачет: скачок сглаживается за несколько секунд.</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>Сглаживание</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>Проверьте крепление датчика угла поворота: такое большое смещение обычно связано с механикой.</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>Ожидание смены прохода</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>Отменено, водитель вмешивался чаще</value>
+  </data>
 </root>

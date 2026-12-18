@@ -8208,4 +8208,28 @@ Načtěte z panelu Nastavení a z nabídky vlevo nahoře.</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>počáteční strana</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>Rozšířené</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>Záměrně vypnuto: každá z těchto funkcí mění řízení sama od sebe. Zapněte ji jen pro vyzkoušení.</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>Plynulé změny fixu</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>Když RTK fix přijde nebo zmizí, poloha neskočí: skok se vyrovná během několika sekund.</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>Vyrovnává se</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>Zkontrolujte uchycení snímače úhlu natočení: takto velký posun je obvykle mechanický.</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>Čekání na změnu přejezdu</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>Vráceno, řidič zasahoval častěji</value>
+  </data>
 </root>

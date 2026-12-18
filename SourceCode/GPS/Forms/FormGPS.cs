@@ -581,6 +581,13 @@ namespace AgOpenGPS
             // load all the gui elements in gui.designer.cs
             LoadSettings();
 
+            // one-time simplification of advanced smart features on existing installs
+            if (CSimplifySettings.ApplyOnce(Properties.Settings.Default))
+            {
+                Properties.Settings.Default.Save();
+                Log.EventWriter("Smart features simplified: advanced features switched off once");
+            }
+
             //for field data and overlap
             oglZoom.Width = 400;
             oglZoom.Height = 400;
@@ -767,6 +774,9 @@ namespace AgOpenGPS
                 SaveFieldLearning();
                 recorder.Stop();
                 SaveForward();
+                try { ApplyHeldUndoOnClose(); }   // a held sensor-zero undo first: the bias save below then follows it
+                catch (Exception ex) { Log.EventWriter("Held undo not applied on close: " + ex.Message); }
+                SaveHybridBias();
                 if (timerSim.Enabled && !isEasyDriveMode) sim.RememberPlace();
             }
             catch (Exception ex) { Log.EventWriter("Forward not saved: " + ex.Message); }
@@ -1238,6 +1248,7 @@ namespace AgOpenGPS
         //request a new job
         public void JobNew()
         {
+            ResetFixSmoothing();   // a new field: the smoother's offset belongs to the old coordinate frame
             //SendSteerSettingsOutAutoSteerPort();
 
             AppModel.Fields.OpenField();
@@ -1350,6 +1361,7 @@ namespace AgOpenGPS
         //close the current job
         public void JobClose()
         {
+            ResetFixSmoothing();
             // the U-turn distance back to the implement's own setting for the next field
             yt.uturnDistanceFromBoundary = Properties.ToolSettings.Default.set_youTurnDistanceFromBoundary;
             recPath.resumeState = 0;

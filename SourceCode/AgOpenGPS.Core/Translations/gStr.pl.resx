@@ -8208,4 +8208,28 @@ Kopia zapasowa: {1}</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>strona startowa</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>Zaawansowane</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>Celowo wyłączone: każda z tych funkcji sama zmienia sterowanie. Włączaj ją tylko, żeby wypróbować.</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>Płynne zmiany fixa</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>Gdy RTK fix pojawia się i znika, pozycja nie skacze: skok jest wygładzany przez kilka sekund.</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>Wygładzanie</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>Sprawdź mocowanie czujnika kąta skrętu: tak duże przesunięcie jest zwykle mechaniczne.</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>Oczekiwanie na zmianę przejazdu</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>Cofnięto, kierowca częściej przejmował kierowanie</value>
+  </data>
 </root>

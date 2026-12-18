@@ -8210,4 +8210,28 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>начална страна</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>Разширени</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>Изключено нарочно: всяка настройка променя управлението сама. Включвайте я само за изпробване.</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>Плавни промени на fix</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>Когато RTK fix се появи или изчезне, позицията не скача: скокът се изравнява за няколко секунди.</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>Изравняване</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>Проверете монтажа на датчика за ъгъла на завиване: толкова голямо отместване обикновено е механично.</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>Изчакване на смяна на преминаването</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>Отменено, водачът поемаше управлението по-често</value>
+  </data>
 </root>

@@ -63,15 +63,8 @@ namespace AgOpenGPS
         private int autoLogShown = -1;
         private string autoLogTop;
         private readonly Label heldLines;
-        private readonly Label gearFigures, gearWarning, leadState, toolState;
+        private readonly Label gearFigures, gearWarning, leadState;
         private readonly Button leadButton;
-        private readonly CheckBox toolSwitch;
-        private readonly Label rollFigures, rollSuggestion, pitFigures, pitSuggestion;
-        private readonly Button rollApply, pitApply;
-        private readonly CheckBox pitSwitch;
-        private readonly CheckBox smoothSwitch, playSwitch;
-        private readonly Label smoothState, playState;
-        private double rollNewShift, rollNewGain, pitNewRate;
         private readonly Button newStart;
         private string heldShown;
         private bool settingSwitch;
@@ -86,17 +79,13 @@ namespace AgOpenGPS
         private readonly Tuner motor, deadZone, lookAhead, speedFactor, sideHill, rollZero, acquire, integral, uTurn, linearity, fusion, fastKp;
         private int newKp, newMinPwm, newDelay, newKpFast;
         private double newHold, newSideHill, newZone, newFactor, newRollZero, newAcquire, newIntegral, newUTurn, newLinMiddle, newLinBig, newFusion;
-        private readonly Label gpsStatus, gpsStats, gpsOffAfter, bridgeStatus, bridgeStats, bridgeMax, examLine;
-        private readonly CheckBox gpsSwitch, bridgeSwitch, examSwitch;
-        private readonly Label tdcpStatus, tdcpExams;
-        private readonly Button tdcpMode;
+        private readonly Label gpsStatus, gpsStats, gpsOffAfter, fixSmoothText, fixSmoothValue;
+        private readonly CheckBox gpsSwitch, fixSmoothSwitch;
         private readonly Panel[] pages;
         private readonly Button[] menu;
         private readonly string[] menuNames;
         private Tuner[][] pageTuners;
         private static int lastPage;
-        private const int BridgeExtra = 46;   // the bridge card is taller: its exams
-        private const int TdcpExtra = BridgeExtra + 34;   // the TDCP card: its receiver hint and longer messages
 
         private static string Tr(string english) => AgLibrary.Localization.UiTranslator.TrText(english);
 
@@ -119,11 +108,11 @@ namespace AgOpenGPS
             ClientSize = new Size(W, Gap + PageH + BottomBar);
 
             // ---- the menu on the left, a page for each ----
-            menuNames = new[] { Tr("Automatic"), Tr("Calibration"), Tr("Sensors"), Tr("Steer motor"), Tr("Line following"), Tr("GPS and RTK"), Tr("Measurements"), Tr("Directions"), Tr("Comparison"), Tr("Learning"), Tr("Status"), Tr("U-Turn"), Tr("Sections"), Tr("Headland") };
+            menuNames = new[] { Tr("Automatic"), Tr("Calibration"), Tr("Sensors"), Tr("Steer motor"), Tr("Line following"), Tr("GPS and RTK"), Tr("Measurements"), Tr("Directions"), Tr("Learning"), Tr("Status"), Tr("U-Turn"), Tr("Sections"), Tr("Headland"), Tr("Advanced") };
             Image[] icons =
             {
                 Properties.Resources.ST_SmartFeatures, SmartIcons.SmartWas(), SmartIcons.Linearity(), SmartIcons.Motor(), SmartIcons.LookAhead(), SmartIcons.Gps(),
-                SmartIcons.Geometry(), SmartIcons.Directions(), SmartIcons.Speed(), SmartIcons.Integral(), SmartIcons.Gps(), SmartIcons.UTurn(), SmartIcons.Boundary(), SmartIcons.Headland()
+                SmartIcons.Geometry(), SmartIcons.Directions(), SmartIcons.Integral(), SmartIcons.Gps(), SmartIcons.UTurn(), SmartIcons.Boundary(), SmartIcons.Headland(), SmartIcons.Integral()
             };
 
             // the menu as big tiles in two columns (touch): the icon above the name
@@ -300,81 +289,24 @@ namespace AgOpenGPS
             gpsMore.Click += (s, e) => StepGpsOffAfter(5);
             gps.Controls.AddRange(new Control[] { gpsStatus, gpsStats, gpsSwitch, gpsLess, gpsOffAfter, gpsMore });
 
-            // the RTK bridge under the guard
-            Panel bridge = Card(pGps, 0, TunerStep, colW, TunerH + BridgeExtra, SmartIcons.Bridge(), Tr("RTK bridge"));
-            bridgeStatus = Lbl(10, 36, colW - 304, 40, 10f, true);
-            bridgeStats = Lbl(10, 80, colW - 20, 28, 9f, false);
-            bridgeSwitch = new CheckBox
+            // the position step of an RTK fix change worked off smoothly
+            Panel smooth = Card(pGps, 0, TunerStep, colW, TunerH, SmartIcons.Gps(), Tr("Smooth fix changes"));
+            fixSmoothText = Lbl(10, 36, colW - SwitchW - 28, 40, 9f, false);
+            fixSmoothText.Text = Tr("When the RTK fix comes and goes, the position does not jump: the step is worked off over a few seconds.");
+            fixSmoothText.ForeColor = Color.Gray;
+            fixSmoothValue = Lbl(10, 80, colW - SwitchW - 28, 26, 10f, true);
+            fixSmoothSwitch = HelperSwitch(colW - SwitchW - 10, 34, Properties.Settings.Default.setFixSmooth_On, on =>
             {
-                Appearance = Appearance.Button,
-                Location = new Point(colW - SwitchW - 10, 34),
-                Size = new Size(SwitchW, SwitchH),
-                FlatStyle = FlatStyle.Flat,
-                TextAlign = ContentAlignment.MiddleCenter,
-                BackColor = Color.FromArgb(246, 248, 251),
-                UseVisualStyleBackColor = false,
-                Font = new Font("Segoe UI Semibold", 10.5f),
-                Checked = Properties.Settings.Default.setRtkBridge_Enabled
-            };
-            bridgeSwitch.FlatAppearance.CheckedBackColor = Color.FromArgb(104, 159, 56);
-            bridgeSwitch.CheckedChanged += (s, e) =>
-            {
-                Properties.Settings.Default.setRtkBridge_Enabled = bridgeSwitch.Checked;
+                Properties.Settings.Default.setFixSmooth_On = on;
                 Properties.Settings.Default.Save();
                 ShowState();
-            };
-            Button bridgeLess = Tile("-", colW - 290, 34, 44, SwitchH, 14f);
-            bridgeMax = Lbl(colW - 246, 34, 64, SwitchH, 9.5f, true);
-            bridgeMax.TextAlign = ContentAlignment.MiddleCenter;
-            Button bridgeMore = Tile("+", colW - 182, 34, 44, SwitchH, 14f);
-            bridgeLess.Click += (s, e) => StepBridgeMax(-30);
-            bridgeMore.Click += (s, e) => StepBridgeMax(30);
-            // the exams: virtual outages in the background, what they and the real outages have shown
-            examLine = Lbl(10, 108, colW - SwitchW - 28, 46, 9f, false);
-            examSwitch = new CheckBox
-            {
-                Appearance = Appearance.Button,
-                Location = new Point(colW - SwitchW - 10, 108),
-                Size = new Size(SwitchW, SwitchH),
-                FlatStyle = FlatStyle.Flat,
-                TextAlign = ContentAlignment.MiddleCenter,
-                BackColor = Color.FromArgb(246, 248, 251),
-                UseVisualStyleBackColor = false,
-                Font = new Font("Segoe UI Semibold", 9.5f),
-                Checked = Properties.Settings.Default.setRtkBridge_Exams
-            };
-            examSwitch.FlatAppearance.CheckedBackColor = Color.FromArgb(104, 159, 56);
-            examSwitch.CheckedChanged += (s, e) =>
-            {
-                Properties.Settings.Default.setRtkBridge_Exams = examSwitch.Checked;
-                Properties.Settings.Default.Save();
-                ShowState();
-            };
-            bridge.Controls.AddRange(new Control[] { bridgeStatus, bridgeStats, bridgeSwitch, bridgeLess, bridgeMax, bridgeMore, examLine, examSwitch });
-
-            // TDCP under the bridge: off, learn only, automatic
-            Panel tdcpCard = Card(pGps, 0, 2 * TunerStep + BridgeExtra, colW, TunerH + TdcpExtra, SmartIcons.Tdcp(), Tr("TDCP (carrier phase)"));
-            // any receiver with raw carrier phase: RTCM 3 (most makes) or u-blox UBX
-            var tdcpHint = Lbl(10, 32, colW - 20, 32, 8.5f, false);
-            tdcpHint.Text = Tr("Receiver, GPS port, 5-10 Hz: RTCM 3 MSM + ephemerides (1019/1020/1042/1046), or u-blox RXM-RAWX + RXM-SFRBX");
-            tdcpHint.ForeColor = Color.Gray;
-            tdcpStatus = Lbl(10, 68, colW - SwitchW - 28, 54, 9f, true);
-            tdcpExams = Lbl(10, 126, colW - 20, 40, 9f, false);
-            tdcpMode = Tile("", colW - SwitchW - 10, 70, SwitchW, 48, 10f);
-            tdcpMode.Click += (s, e) =>
-            {
-                Properties.Settings.Default.setTdcp_Mode = (mf.TdcpMode + 1) % 3;
-                Properties.Settings.Default.Save();
-                ShowState();
-            };
-            tdcpCard.Controls.AddRange(new Control[] { tdcpHint, tdcpStatus, tdcpExams, tdcpMode });
+            });
+            smooth.Controls.AddRange(new Control[] { fixSmoothText, fixSmoothValue, fixSmoothSwitch });
 
             // ---- measurements: the steering gear, values per implement, rough ground, the helpers on the angle sent ----
             // (all on one screen: cards a little tighter, buttons on the right; the steering method is in the steer settings)
             Panel pMeasure = pages[6];
             pMeasure.AutoScroll = false;
-            const int MGap = 6, BtnW = SwitchW;
-            int textW = colW - BtnW - 28;
 
             Panel gear = Card(pMeasure, 0, 0, colW, 108, SmartIcons.Motor(), Tr("Steering gear"));
             gearFigures = Lbl(10, 32, colW - 218, 38, 9f, true);
@@ -386,66 +318,14 @@ namespace AgOpenGPS
             leadState.TextAlign = ContentAlignment.TopCenter;
             gear.Controls.AddRange(new Control[] { gearFigures, gearWarning, leadState, leadButton });
 
-            int y = 108 + MGap;
-            Panel tools = Card(pMeasure, 0, y, colW, 82, SmartIcons.FastGain(), Tr("Steering values per implement"));
-            toolState = Lbl(10, 36, textW, 28, 9f, false);
-            toolSwitch = HelperSwitch(colW - BtnW - 10, 34, mf.PerToolTuning, on => { mf.SetPerToolTuning(on); ShowState(); });
-            tools.Controls.AddRange(new Control[] { toolState, toolSwitch });
-
-            // rough ground: the roll compensation's timing and height, and pit mode
-            y += 82 + MGap;
-            const int RoughH = 94;
-            Panel rollCard = Card(pMeasure, 0, y, colW, RoughH, SmartIcons.RollZero(), Tr("Roll compensation on rough ground"));
-            rollFigures = Lbl(10, 32, textW, 42, 8.5f, false);
-            rollSuggestion = Lbl(10, 72, textW, 20, 9.5f, true);
-            rollApply = Tile(Tr("Apply"), colW - BtnW - 10, 36, BtnW, 50, 11f);
-            rollApply.Click += (s, e) => { mf.ApplyRollTune(rollNewShift, rollNewGain); ShowState(); };
-            rollCard.Controls.AddRange(new Control[] { rollFigures, rollSuggestion, rollApply });
-
-            y += RoughH + MGap;
-            Panel pitCard = Card(pMeasure, 0, y, colW, RoughH, SmartIcons.SideHill(), Tr("Pit mode"));
-            // the switch and Apply side by side (both big enough to touch)
-            int pitTextW = colW - 2 * BtnW - 36;
-            pitFigures = Lbl(10, 32, pitTextW, 42, 8.5f, false);
-            pitSuggestion = Lbl(10, 72, pitTextW, 20, 9.5f, true);
-            pitSwitch = HelperSwitch(colW - BtnW - 10, 38, mf.PitGuardOn, on => { mf.SetPitGuard(on); ShowState(); });
-            pitApply = Tile(Tr("Apply"), colW - 2 * BtnW - 18, 38, BtnW, SwitchH, 10.5f);
-            pitApply.Click += (s, e) => { mf.ApplyPitRate(pitNewRate); ShowState(); };
-            pitCard.Controls.AddRange(new Control[] { pitFigures, pitSuggestion, pitSwitch, pitApply });
-
-            // the helpers on the angle sent: a name and one short line each
-            y += RoughH + MGap;
-            Panel helpers = Card(pMeasure, 0, y, colW, PageH - y - 2, SmartIcons.Motor(), Tr("Steering helpers"));
-            Label HelperName(int top, string name)
-            {
-                Label l = Lbl(10, top, textW, 19, 9.5f, true);
-                l.Text = name;
-                l.AutoEllipsis = true;
-                helpers.Controls.Add(l);
-                return l;
-            }
-            Label HelperLine(int top)
-            {
-                Label l = Lbl(10, top + 18, textW, 18, 8.5f, false);
-                l.AutoEllipsis = true;
-                helpers.Controls.Add(l);
-                return l;
-            }
-            HelperName(36, Tr("Calm steering"));
-            smoothState = HelperLine(36);
-            smoothSwitch = HelperSwitch(colW - BtnW - 10, 34, mf.SteerSmoothOn, on => mf.SetSteerSmooth(on));
-            HelperName(86, Tr("Play compensation"));
-            playState = HelperLine(86);
-            playSwitch = HelperSwitch(colW - BtnW - 10, 84, mf.PlayCompOn, on => mf.SetPlayComp(on));
-            helpers.Controls.AddRange(new Control[] { smoothSwitch, playSwitch });
 
             BuildDirectionsPage(pages[7], colW);
-            BuildComparePage(pages[8], colW);
-            BuildLearningPage(pages[9], colW);
-            BuildStatusPage(pages[10], colW);
-            BuildUTurnsPage(pages[11], colW);
-            BuildSectionsPage(pages[12], colW);
-            BuildHeadlandPage(pages[13], colW);
+            BuildLearningPage(pages[8], colW);
+            BuildStatusPage(pages[9], colW);
+            BuildUTurnsPage(pages[10], colW);
+            BuildSectionsPage(pages[11], colW);
+            BuildHeadlandPage(pages[12], colW);
+            BuildAdvancedPage(pages[13], colW);
 
             linearity.Apply.Click += (s, e) => ApplyLinearity();
             fusion.Apply.Click += (s, e) => ApplyFusion();
@@ -549,58 +429,14 @@ namespace AgOpenGPS
             leadState.Text = Tr("Dead-time compensation") + ": " + (lead > 0 ? lead.ToString("0.00") + " s" : Tr("Off"));
             leadButton.Text = lead > 0 ? Tr("Turn off") : Tr("Turn on with the measured value");
             leadButton.Enabled = lead > 0 || d.Ready;
+        }
 
-            // roll compensation
-            CRollTune rt = mf.rollTune;
-            SteerBaseline cur = mf.CurrentSteerValues();
-            string inUse = Tr("In use") + ": " + cur.RollShift.ToString("0.00") + " s, " + Tr("height") + " × " + cur.RollGain.ToString("0.00");
-            if (!rt.Ready)
-            {
-                rollFigures.Text = Tr("Learns from rocking on straight lines") + ": " + Math.Min(rt.Rocking, CRollTune.MinRocking) + " / " + CRollTune.MinRocking +
-                    "\n" + inUse;
-            }
-            else
-            {
-                rollFigures.Text = Tr("Roll delay") + ": " + rt.ShiftS.ToString("0.00") + " s   " + Tr("Real height") + ": " + rt.HeightM.ToString("0.00") + " m" +
-                    "   (" + (rt.Fit * 100).ToString("0") + " %)\n" + inUse;
-            }
-            TuneVerdict rv = mf.RollTuneRecommend(cur, out rollNewShift, out rollNewGain);
-            rollSuggestion.Text = rv == TuneVerdict.Recommend ? "→ " + rollNewShift.ToString("0.00") + " s, × " + rollNewGain.ToString("0.00")
-                : rv == TuneVerdict.Good ? Tr("Nothing to change") : "";
-            rollSuggestion.ForeColor = rv == TuneVerdict.Recommend ? Color.DarkOrange : Color.ForestGreen;
-            rollApply.Enabled = rv == TuneVerdict.Recommend;
-
-            // pit mode
-            CPitGuard pg = mf.pitGuard;
-            pitSwitch.Text = mf.PitGuardOn ? Tr("On") : Tr("Off");
-            pitFigures.Text = Tr("Rocks the compensation did not take out") + ": " + pg.Events + "\n" +
-                Tr("Trying") + " " + mf.PitRateDegS.ToString("0.0") + " / " + pg.OtherRate(mf.PitRateDegS).ToString("0.0") + " °/s: " +
-                pg.EventsNow + " / " + pg.EventsOther + " (" + CPitGuard.MinEvents + ")";
-            pitSuggestion.Text = "";
-            pitApply.Enabled = false;
-            if (pg.EventsNow >= CPitGuard.MinEvents && pg.EventsOther >= CPitGuard.MinEvents)
-            {
-                // (asked only when both have enough: the answer moves the try-out on)
-                TuneVerdict pv = pg.Recommend(mf.PitRateDegS, out pitNewRate, out double nowCm, out double otherCm);
-                if (pv == TuneVerdict.Recommend)
-                {
-                    pitSuggestion.Text = "→ " + pitNewRate.ToString("0.0") + " °/s (" + nowCm.ToString("0.0") + " → " + otherCm.ToString("0.0") + " cm)";
-                    pitSuggestion.ForeColor = Color.DarkOrange;
-                    pitApply.Enabled = true;
-                }
-            }
-
-            toolSwitch.Text = mf.PerToolTuning ? Tr("On") : Tr("Off");
-            toolState.Text = mf.PerToolTuning ? Tr("Kept for implements") + ": " + mf.ToolTuneCount : Tr("One set of values for every implement");
-
-            // the helpers
-            smoothSwitch.Text = mf.SteerSmoothOn ? Tr("On") : Tr("Off");
-            smoothState.Text = Tr("Small wobbles smoothed") +
-                (double.IsNaN(d.MaxRateDegS) ? "" : ", max " + (d.MaxRateDegS * 1.2).ToString("0") + " °/s");
-            playSwitch.Text = mf.PlayCompOn ? Tr("On") : Tr("Off");
-            playState.Text = double.IsNaN(d.BacklashDeg) ? Tr("The play is not measured yet")
-                : d.BacklashDeg < CPlayComp.MinPlayDeg ? Tr("Too little play") + " (" + d.BacklashDeg.ToString("0.0") + "°)"
-                : Tr("Ahead by") + " " + (Math.Min(CPlayComp.MaxPlayDeg, d.BacklashDeg) / 2).ToString("0.00") + "°";
+        // the smoothing switch and what is still being worked off
+        private void ShowFixSmoothing()
+        {
+            bool on = mf.FixSmoothOn;
+            fixSmoothSwitch.Text = on ? Tr("On") : Tr("Off");
+            fixSmoothValue.Text = on ? Tr("Working off") + ": " + (Math.Abs(mf.FixSmoothOffsetM) * 100).ToString("0") + " cm" : "";
         }
 
         // an on / off switch as the others on this page
@@ -727,15 +563,16 @@ namespace AgOpenGPS
         {
             UpdateMenu();
             // added: only the page on screen is worked out (each one rebuilds its texts; hidden, nobody reads them).
-            // Pages 0-5 share the code below; a page is shown fresh at once when it is opened (ShowPage).
+            // Pages 0-5 share the code below (the GPS page also shows its smoothing line); a page is shown fresh at once when it is opened (ShowPage).
             if (pages[6].Visible) ShowMeasurements();
             if (pages[7].Visible) ShowDirections();
-            if (pages[8].Visible) ShowCompare();
-            if (pages[9].Visible) ShowLearning();
-            if (pages[10].Visible) ShowStatus();
-            if (pages[11].Visible) ShowUTurns();
-            if (pages[12].Visible) ShowSections();
-            if (pages[13].Visible) ShowHeadland();
+            if (pages[8].Visible) ShowLearning();
+            if (pages[9].Visible) ShowStatus();
+            if (pages[10].Visible) ShowUTurns();
+            if (pages[11].Visible) ShowSections();
+            if (pages[12].Visible) ShowHeadland();
+            if (pages[13].Visible) ShowAdvanced();
+            if (pages[5].Visible) ShowFixSmoothing();
             if (IsDisposed) return;
 
             // fully automatic
@@ -859,102 +696,6 @@ namespace AgOpenGPS
 
             gpsStats.Text = Tr("Drop-outs") + ": " + guard.Events + " (" + Tr("corrections") + " " + mf.GpsLinkDrops + ", " + Tr("receiver") + " " + mf.GpsSkyDrops + ")   " +
                 Tr("Marked") + ": " + mf.GpsGuardMarkedM.ToString("0") + " m\n" + Tr("Autosteer off after") + ":";
-
-            // RTK bridge
-            bool bridgeOn = Properties.Settings.Default.setRtkBridge_Enabled;
-            bridgeSwitch.Text = bridgeOn ? Tr("On") : Tr("Off");
-            bridgeMax.Text = Properties.Settings.Default.setRtkBridge_MaxS.ToString("0") + " s";
-            CRtkBridge rb = mf.rtkBridge;
-            rb.Learnt(out _, out double imuDrift, out bool learnt);
-            if (!bridgeOn) { bridgeStatus.Text = Tr("Off"); bridgeStatus.ForeColor = Color.Gray; }
-            else if (rb.Active)
-            {
-                bridgeStatus.Text = Tr("Bridging") + " " + ((int)rb.Seconds / 60) + ":" + ((int)rb.Seconds % 60).ToString("00") + "  ±" + rb.ErrorCm.ToString("0") + " cm\n" +
-                    (rb.UsesImu ? "IMU" : Tr("steer angle"));
-                bridgeStatus.ForeColor = Color.DarkOrange;
-            }
-            else
-            {
-                bridgeStatus.Text = Tr("Ready") + "\n" + (learnt ? "IMU " + Tr("drift") + ": " + (imuDrift * 60).ToString("0.00") + "°/min" : Tr("IMU learning (RTK, driving)"));
-                bridgeStatus.ForeColor = Color.ForestGreen;
-            }
-            bridgeStats.Text = Tr("Bridges") + ": " + rb.Bridges +
-                (double.IsNaN(rb.LastErrorAtEndCm) ? "" : "   " + Tr("Last") + ": " + rb.LastBridgeS.ToString("0") + " s, " + Tr("off by") + " " + rb.LastErrorAtEndCm.ToString("0.0") + " cm") +
-                "\n" + Tr("Longest bridge") + ":";
-
-            // the bridge's exams
-            examSwitch.Text = Tr("Exams") + ": " + (Properties.Settings.Default.setRtkBridge_Exams ? Tr("On") : Tr("Off"));
-            string method = mf.BridgeMethod;
-            if (method.Length == 0) examLine.Text = Tr("Exams") + ": " + Tr("no heading source (IMU, dual antenna or steer module)");
-            else
-            {
-                CBridgeExams ex = mf.bridgeExams;
-                int count = ex.Count(method);
-                string name = method == "DR-Dual" ? Tr("dual antenna") : method == "DR-IMU" ? "IMU" : Tr("steer angle");
-                string line = Tr("Exams") + " (" + name + "): " + count;
-                if (count < CBridgeExams.MinExams)
-                    line += " / " + CBridgeExams.MinExams + " - " + Tr("the built-in estimate is used until then");
-                else
-                {
-                    double p60 = ex.P95(method, 1), p120 = ex.P95(method, 2);
-                    line += "   60 s: " + (double.IsNaN(p60) ? "-" : p60.ToString("0.0") + " cm") + "   120 s: " + (double.IsNaN(p120) ? "-" : p120.ToString("0.0") + " cm") + " (95%)" +
-                        "\n" + Tr("Trusted for") + ": " + ex.TrustedSeconds(method, Properties.Settings.Default.setRtkBridge_MaxCm) + " s";
-                }
-                if (mf.ExamRunning) line += "\n" + Tr("An exam is running in the background");
-                examLine.Text = line;
-            }
-
-            // TDCP
-            int mode = mf.TdcpMode;
-            tdcpMode.Text = mode == 0 ? Tr("Off") : mode == 1 ? Tr("Learn only") : Tr("Automatic");
-            // strong colours with their own text colour: readable in the day and the night theme alike
-            tdcpMode.BackColor = mode == 2 ? Color.FromArgb(67, 140, 45) : mode == 1 ? Color.FromArgb(240, 170, 40) : Color.FromArgb(110, 116, 125);
-            tdcpMode.ForeColor = mode == 1 ? Color.FromArgb(25, 25, 25) : Color.White;
-            tdcpMode.FlatAppearance.BorderColor = tdcpMode.BackColor;
-            var engine = mf.tdcp;
-            if (mode == 0) { tdcpStatus.Text = Tr("Off"); tdcpStatus.ForeColor = Color.Gray; }
-            else if (engine.SinceFrameS > 5)
-            {
-                tdcpStatus.Text = Tr("No raw data from the receiver") + "\n" + Tr("Set the receiver as above; nothing else changes meanwhile");
-                tdcpStatus.ForeColor = Color.DarkOrange;
-            }
-            else if (engine.SinceEpochS > 5)
-            {
-                // frames come, but none with carrier phase (only ephemerides, or other messages)
-                tdcpStatus.Text = engine.Format + ": " + Tr("Raw data comes, but no carrier phase") + "\n" + Tr("Turn on MSM (RTCM) or RXM-RAWX (u-blox)");
-                tdcpStatus.ForeColor = Color.DarkOrange;
-            }
-            else if (engine.EphemerisCount == 0)
-            {
-                tdcpStatus.Text = engine.Format + ": " + Tr("Carrier phase comes, but no ephemerides yet") + "\n" +
-                    Tr("Turn on the ephemeris messages or RXM-SFRBX, or use an NTRIP caster that sends them");
-                tdcpStatus.ForeColor = Color.DarkOrange;
-            }
-            else
-            {
-                var last = engine.Last;
-                string lastText = last == null ? Tr("waiting for observations")
-                    : last.Ok ? last.Sats + " " + Tr("satellites") + ", ±" + (last.RmsM * 1000).ToString("0.0") + " mm"
-                    : last.Reason;
-                int viaNtrip = engine.EphemerisFromCorrections;
-                tdcpStatus.Text = engine.Format + "   " + Tr("Ephemerides") + ": " + engine.EphemerisCount +
-                    (viaNtrip > 0 ? " (" + viaNtrip + " " + Tr("from NTRIP") + ")" : "") +
-                    "\n" + Tr("Epochs") + ": " + engine.GoodEpochs + " / " + engine.Epochs + "   " + Tr("Last") + ": " + lastText;
-                tdcpStatus.ForeColor = engine.Alive && last != null && last.Ok ? Color.ForestGreen : Color.DarkOrange;
-            }
-            int tdcpCount = mf.bridgeExams.Count(FormGPS.TdcpMethod);
-            string tdcpLine = Tr("Exams") + ": " + tdcpCount;
-            if (tdcpCount < CBridgeExams.MinExams) tdcpLine += " / " + CBridgeExams.MinExams;
-            else
-            {
-                double t60 = mf.bridgeExams.P95(FormGPS.TdcpMethod, 1), t120 = mf.bridgeExams.P95(FormGPS.TdcpMethod, 2);
-                tdcpLine += "   60 s: " + (double.IsNaN(t60) ? "-" : t60.ToString("0.0") + " cm") + "   120 s: " + (double.IsNaN(t120) ? "-" : t120.ToString("0.0") + " cm") + " (95%)";
-            }
-            bool trusted = mf.TdcpTrusted(mf.BridgeMethod);
-            tdcpLine += "\n" + (mode == 2
-                ? (mf.BridgeUsesTdcp ? Tr("In use now") : trusted ? Tr("Takes over at the next RTK loss") : Tr("Not proven better than dead reckoning yet"))
-                : mode == 1 ? Tr("Learns only, never steers") : "");
-            tdcpExams.Text = tdcpLine;
 
             // sensor linearity
             var vsx = Properties.VehicleSettings.Default;

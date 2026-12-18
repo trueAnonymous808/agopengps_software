@@ -8200,4 +8200,28 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>開始辺</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>意図的にオフにしてあります。どれも操舵を自動的に変えます。試すときだけオンにしてください。</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>FIX切替のスムージング</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>RTK FIX が入ったり外れたりしても位置は飛びません。ずれは数秒かけて解消されます。</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>解消中</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>操舵角センサーの取り付けを確認してください。これほど大きな変化は、たいてい機械的な原因です。</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>パス切替待ち</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>元に戻しました（運転者の介入が増加）</value>
+  </data>
 </root>

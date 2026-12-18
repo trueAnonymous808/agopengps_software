@@ -57,12 +57,16 @@ namespace AgOpenGPS
         // fully automatic needs one).
         private string steerAutoProfile;
 
+        // where the sensor zero was at the last "check the mounting" warning (null: none yet, the start values count)
+        private int? wasWarnedOffset;
+
         private void NoteVehicleProfile()
         {
             string profile = RegistrySettings.vehicleProfileName ?? "";
             if (steerAutoProfile == null)
             {
                 steerAutoProfile = profile;
+                mpcBiasDeg = CHybridBias.Loaded(timerSim.Enabled, Properties.VehicleSettings.Default.setAS_HybridBiasDeg);
                 return;
             }
             if (profile == steerAutoProfile) return;
@@ -71,7 +75,9 @@ namespace AgOpenGPS
             ForgetMotorLimits();
             steerDynamics.Reset();   // another tractor, another steering gear
             estimator.Reset();       // and another steer angle sensor and IMU to learn
-            mpcBiasDeg = 0;          // and another offset
+            mpcBiasLearned = false;
+            mpcBiasDeg = CHybridBias.Loaded(timerSim.Enabled, Properties.VehicleSettings.Default.setAS_HybridBiasDeg);   // and its own kept offset (none in the simulator)
+            wasWarnedOffset = null;   // the mounting warning starts from the new vehicle's start values
             rollTune.Reset();        // and another antenna and IMU
             steerAutoLastApplyS = secondsSinceStart;   // a minute of the new vehicle's data before any change
             SteerAutoLog.Insert(0, DateTime.Now.ToString("HH:mm") + "  " + TrA("Vehicle") + ": " + profile);
@@ -155,7 +161,7 @@ namespace AgOpenGPS
             return true;
         }
 
-        private void ResetAllTuners()
+        private void ResetAllTuners(bool keepLostLine = false)
         {
             // a change on trial belongs to the values just replaced
             changeTrial.Forget();
@@ -163,7 +169,9 @@ namespace AgOpenGPS
             trialUndo = null;
             motorTune.Reset();
             deadZoneTune.Reset();
-            lookAheadTune.Reset();
+            // an undo of another tuner's change says nothing about the passes where the line was lost
+            if (keepLostLine) lookAheadTune.ResetKeepingLostLine();
+            else lookAheadTune.Reset();
             lookAheadSpeedTune.Reset();
             sideHillTune.Reset();
             rollZeroTune.Reset();
@@ -174,6 +182,7 @@ namespace AgOpenGPS
             motorTuneFast.Reset();
             steerGeometryCal.Reset();
             smartWAS.Reset();
+            motorLearnGate.Reset();
         }
 
         // the Kp found swinging belongs to the values it swung with
@@ -181,6 +190,7 @@ namespace AgOpenGPS
         {
             motorTune.ForgetKpLimit();
             motorTuneFast.ForgetKpLimit();
+            lostLineRaises.Reset();   // and the row of look-ahead raises for a lost line
         }
 
         private static bool SteerSettingsOpen()
@@ -314,9 +324,12 @@ namespace AgOpenGPS
         private void SteerAutoTick()
         {
             NoteVehicleProfile();
+            // the hybrid's learnt offset kept with the profile: here, after the profile check, never in the steering solve
+            SaveHybridBiasMaybe(secondsSinceStart);
             NoteToolProfile();
             if (!SteerAutoOn) { SteerAutoStatus = null; return; }
             if (secondsSinceStart - steerAutoLastCheckS < 5) return;
+            double prevCheckS = steerAutoLastCheckS;
             steerAutoLastCheckS = secondsSinceStart;
 
             if (SteerWizardOpen) { SteerAutoStatus = TrA("Paused while the Steer Wizard is open"); return; }
@@ -330,10 +343,26 @@ namespace AgOpenGPS
             if (routeSteerActive) { SteerAutoStatus = TrA("Paused while route autosteer steers"); return; }
             // no value changes in a U-turn (a sensor zero or Kp moving under a full lock) nor while RTK is lost
             // (what was measured then is the GPS, not the steering): it waits for the next line
-            if (yt.isYouTurnTriggered || gpsGuard.Now == CGpsGuard.State.Degraded) { SteerAutoStatus = TrA("Learning..."); return; }
+            if (yt.isYouTurnTriggered || gpsGuard.Now == CGpsGuard.State.Degraded)
+            {
+                // in the U-turn the check is not used up: the short window after it (CTunerGate) must not be missed
+                if (yt.isYouTurnTriggered) steerAutoLastCheckS = prevCheckS;
+                SteerAutoStatus = TrA("Learning...");
+                return;
+            }
             // a change on trial is decided before any other comes
             if (CheckChangeOnTrial()) return;
             if (secondsSinceStart - steerAutoLastApplyS < CSteerAutoGuard.CooldownS) { SteerAutoStatus = TrA("Learning..."); return; }
+            // a value changes only at a pass change (just after a U-turn) or with autosteer off, never while on the line;
+            // in or just after a U-turn the check is not used up, so the short window after the turn is not missed;
+            // elsewhere it keeps its 5 s cadence
+            double sinceTurnS = secondsSinceStart - uTurnEndedS;
+            if (!CTunerGate.MayApply(isBtnAutoSteerOn, yt.isYouTurnTriggered, sinceTurnS))
+            {
+                if (yt.isYouTurnTriggered || (sinceTurnS >= 0 && sinceTurnS <= CTunerGate.AfterTurnS)) steerAutoLastCheckS = prevCheckS;
+                SteerAutoStatus = TrA("Waiting for a pass change");
+                return;
+            }
             SteerBaseline b = SteerAutoBaseline;
             if (b == null) { SetSteerAuto(true); return; }
             if (!b.HasExtras2)
@@ -371,7 +400,8 @@ namespace AgOpenGPS
                 SteerBaseline before = CurrentSteerValues();
                 trialUndo = null;
                 changeJudgedByItsTuner = false;
-                trialSteadies = false;
+                trialSteadies = trialLosingLine = false;
+                autoChangeNote = null;
                 string done = TryAutoApply(b);
                 if (done == null) { SteerAutoStatus = TrA("Learning..."); return; }
                 steerAutoLastApplyS = secondsSinceStart;
@@ -387,8 +417,11 @@ namespace AgOpenGPS
                 SteerAutoStatus = TrA("Last change") + ": " + done;
                 SteerAutoLog.Insert(0, DateTime.Now.ToString("HH:mm") + "  " + done);
                 if (SteerAutoLog.Count > 30) SteerAutoLog.RemoveAt(SteerAutoLog.Count - 1);
-                // no pop-up while driving: the change is shown in the smart features window (status and log) and logged
+                // shown in the smart features window (status and log), logged, and popped up below
                 Log.EventWriter("Steering auto-tune (automatic): " + done);
+                // every applied change is shown for a few seconds (not blocking)
+                // the popup puts a warning on its own line (the status and the logs keep one line)
+                TimedMessageBox(4000, TrA("Steering auto-tune"), autoChangeNote == null ? done : done.Replace(" - " + autoChangeNote, "\n" + autoChangeNote));
             }
             catch (Exception ex)
             {
@@ -407,6 +440,18 @@ namespace AgOpenGPS
 
         // the change just made lengthens the look-ahead of a tractor that weaves: the cure for losing the line
         private bool trialSteadies;
+
+        // ... because the look-ahead tuner saw the line being lost (weaving wider than CLookAheadTune.LostM): not undone
+        private bool trialLosingLine;
+
+        // how many such raises in a row skipped the simulation and the check: not a one-way ratchet
+        private readonly CLostLineRaises lostLineRaises = new CLostLineRaises();
+
+        // a raise for a lost line that may skip the simulated try-out now
+        private bool LostLineBypass() => lookAheadTune.LosingLine && lostLineRaises.MayBypass(lookAheadTune.WeaveM);
+
+        // a warning that goes with the change just made (on its own line in the popup)
+        private string autoChangeNote;
 
         /// <summary>The suggestions the limits hold back now, one line each.</summary>
         public IList<string> SteerAutoHeldBack => steerAutoHeld.Values.ToList();
@@ -465,7 +510,7 @@ namespace AgOpenGPS
                 bool wasWants = smartWAS.HasValidCalibration && Math.Abs(smartWAS.RecommendedOffset) >= CSteerAutoGuard.MinWasStepDeg;
                 double offsetDeg = wasWants ? smartWAS.RecommendedOffset : 0;
                 int counts = (int)Math.Round(offsetDeg * now.Cpd);
-                if (Allowed(TrA("Smart WAS"), wasWants, Math.Abs(counts) <= 50 && CSteerAutoGuard.WasOffsetOk(b, now.WasOffset + counts, now.Cpd),
+                if (Allowed(TrA("Smart WAS"), wasWants, CSteerAutoGuard.WasOffsetOk(b, now.WasOffset + counts, now.Cpd),
                     b.WasOffset.ToString(), (now.WasOffset + counts).ToString()))
                 {
                     int old = now.WasOffset;
@@ -473,7 +518,16 @@ namespace AgOpenGPS
                     WriteSteerValues(now);
                     smartWAS.ApplyOffsetCorrection(offsetDeg);
                     ResetLineTuners();
-                    return TrA("Smart WAS") + ": " + offsetDeg.ToString("+0.0;-0.0") + "° (" + old + " → " + now.WasOffset + ")";
+                    string wasText = TrA("Smart WAS") + ": " + offsetDeg.ToString("+0.0;-0.0") + "° (" + old + " → " + now.WasOffset + ")";
+                    // a big correction, or a zero that has wandered far since the last warning (from its start before any),
+                    // is usually a loose or moved sensor; not again for every later small step
+                    if (CSteerAutoGuard.WasMountWarning(offsetDeg, now.WasOffset, wasWarnedOffset ?? b.WasOffset, now.Cpd))
+                    {
+                        wasWarnedOffset = now.WasOffset;
+                        autoChangeNote = TrA("Check the steer angle sensor mounting: a move this big is usually mechanical.");
+                        wasText += " - " + autoChangeNote;
+                    }
+                    return wasText;
                 }
             }
 
@@ -606,16 +660,21 @@ namespace AgOpenGPS
             }
 
             TuneVerdict lv = lookAheadTune.Recommend(now.Hold, 1, 7, out double hold);
+            // the line being lost on the tractor outranks the simulation (which does not see what lost it), a few times
+            // in a row at most unless the weave keeps shrinking
             if (Allowed(TrA("Look-ahead"), lv != TuneVerdict.Collecting && lv != TuneVerdict.Good && Math.Abs(hold - now.Hold) > 1e-9,
                 CSteerAutoGuard.HoldOk(b, hold), b.Hold.ToString("0.0"), hold.ToString("0.0"))
-                && SimulationAccepts(TrA("Look-ahead"), now, hold, now.SpeedFactor, now.AcquireFactor))
+                && (LostLineBypass() || SimulationAccepts(TrA("Look-ahead"), now, hold, now.SpeedFactor, now.AcquireFactor)))
             {
                 string text = TrA("Look-ahead") + " " + now.Hold.ToString("0.0") + " → " + hold.ToString("0.0");
+                trialSteadies = lv == TuneVerdict.Weaves;
+                trialLosingLine = LostLineBypass();
+                // the row of raises for a lost line goes on through a raise the simulation accepted; a plain hold change ends it
+                lostLineRaises.HoldChanged(lookAheadTune.LosingLine, trialLosingLine, lookAheadTune.WeaveM);
                 now.Hold = hold;
                 WriteSteerValues(now);
                 lookAheadTune.Reset();
                 lookAheadSpeedTune.Reset();
-                trialSteadies = lv == TuneVerdict.Weaves;
                 return text + "  -  " + SteerVerdicts.Text(lv);
             }
 

@@ -43,26 +43,26 @@ namespace AgOpenGPS.Tests
         {
             SteerBaseline b = Start();
             Assert.That(CSteerAutoGuard.KpOk(b, 30), Is.True);
-            Assert.That(CSteerAutoGuard.KpOk(b, 45), Is.False);    // more than double
-            Assert.That(CSteerAutoGuard.KpOk(b, 9), Is.False);     // less than half
+            Assert.That(CSteerAutoGuard.KpOk(b, 61), Is.True);    // three times (+1)
+            Assert.That(CSteerAutoGuard.KpOk(b, 6), Is.False);     // less than a third
             Assert.That(CSteerAutoGuard.CpdOk(b, 125), Is.True);
-            Assert.That(CSteerAutoGuard.CpdOk(b, 140), Is.False);
+            Assert.That(CSteerAutoGuard.CpdOk(b, 152), Is.False);
             Assert.That(CSteerAutoGuard.AckermannOk(b, 75), Is.True);
-            Assert.That(CSteerAutoGuard.AckermannOk(b, 65), Is.False);
-            Assert.That(CSteerAutoGuard.WasOffsetOk(b, 250, 100), Is.True);   // 2.5°
-            Assert.That(CSteerAutoGuard.WasOffsetOk(b, 350, 100), Is.False);  // 3.5°
-            Assert.That(CSteerAutoGuard.HoldOk(b, 6), Is.True);
-            Assert.That(CSteerAutoGuard.HoldOk(b, 6.5), Is.False);
-            Assert.That(CSteerAutoGuard.SpeedFactorOk(b, 1.0), Is.True);
-            Assert.That(CSteerAutoGuard.SpeedFactorOk(b, 0.9), Is.False);
+            Assert.That(CSteerAutoGuard.AckermannOk(b, 49), Is.False);
+            Assert.That(CSteerAutoGuard.WasOffsetOk(b, 950, 100), Is.True);   // 9.5°
+            Assert.That(CSteerAutoGuard.WasOffsetOk(b, 1050, 100), Is.False);  // 10.5°
+            Assert.That(CSteerAutoGuard.HoldOk(b, 12), Is.True);
+            Assert.That(CSteerAutoGuard.HoldOk(b, 12.1), Is.False);
+            Assert.That(CSteerAutoGuard.SpeedFactorOk(b, 0.66), Is.True);
+            Assert.That(CSteerAutoGuard.SpeedFactorOk(b, 0.6), Is.False);
             Assert.That(CSteerAutoGuard.SideHillOk(b, 0.7), Is.True);
             Assert.That(CSteerAutoGuard.SideHillOk(b, 0.8), Is.False);
             Assert.That(CSteerAutoGuard.DeadZoneOk(b, 100), Is.True);
             Assert.That(CSteerAutoGuard.DeadZoneOk(b, 120), Is.False);
             Assert.That(CSteerAutoGuard.DelayOk(b, 9), Is.True);
             Assert.That(CSteerAutoGuard.DelayOk(b, 10), Is.False);
-            Assert.That(CSteerAutoGuard.MinPwmOk(b, 45), Is.True);
-            Assert.That(CSteerAutoGuard.MinPwmOk(b, 46), Is.False);
+            Assert.That(CSteerAutoGuard.MinPwmOk(b, 65), Is.True);
+            Assert.That(CSteerAutoGuard.MinPwmOk(b, 66), Is.False);
         }
     }
 }

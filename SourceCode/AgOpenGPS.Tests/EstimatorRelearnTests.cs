@@ -53,5 +53,33 @@ namespace AgOpenGPS.Tests
             Assert.That(f.SteerOffsetDeg, Is.EqualTo(0).Within(0.3));
             Assert.That(f.Ready, Is.True);
         }
+
+        [Test]
+        public void RealignKeepsSteerOffset()
+        {
+            var f = new CStateEstimator();
+            var rnd = new Random(11);
+            double t = 0, e = 0, n = 0, h = 0.3;
+            Drive(f, ref t, 240, 1.5, ref e, ref n, ref h, rnd);
+            double offset = f.SteerOffsetDeg;
+            double sigmaH = f.Sigma(CStateEstimator.H);
+
+            f.RealignHeading(2.0, double.NaN);
+
+            Assert.That(f.SteerOffsetDeg, Is.EqualTo(offset));
+            Assert.That(f[CStateEstimator.H], Is.EqualTo(2.0).Within(1e-12));
+            Assert.That(f.Sigma(CStateEstimator.H), Is.GreaterThan(sigmaH), "the heading is less sure now");
+        }
+
+        [Test]
+        public void RealignWithImuSetsTheImuOffset()
+        {
+            var f = new CStateEstimator();
+            var rnd = new Random(12);
+            double t = 0, e = 0, n = 0, h = 0.3;
+            Drive(f, ref t, 30, 0, ref e, ref n, ref h, rnd);
+            f.RealignHeading(1.0, 1.25);
+            Assert.That(f[CStateEstimator.ImuOff], Is.EqualTo(0.25).Within(1e-12));
+        }
     }
 }

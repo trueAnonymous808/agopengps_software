@@ -8213,4 +8213,28 @@ Biztonsági mentés: {1}</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>kezdő oldal</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>Haladó</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>Szándékosan kikapcsolva: mindegyik magától módosítja a kormányzást. Csak kipróbálásra kapcsold be.</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>Fix-váltások simítása</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>Amikor az RTK fix megjön vagy elmegy, a pozíció nem ugrik: a lépést néhány másodperc alatt dolgozza le.</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>Kiegyenlítés</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>Ellenőrizd a kormányszög-érzékelő rögzítését: ekkora elmozdulás általában mechanikai hiba.</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>Várakozás menetváltásra</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>Visszavonva, a vezető gyakrabban vette át az irányítást</value>
+  </data>
 </root>

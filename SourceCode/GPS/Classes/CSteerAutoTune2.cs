@@ -291,7 +291,7 @@ namespace AgOpenGPS
 
         public enum Outcome { Fine, Over, Wide }
 
-        private bool turning, watching, crossed;
+        private bool turning, watching, crossed, spoiled;
         private int startSide;
         private double firstOff, peak, run, offRun, lastE = double.NaN, lastN;
         private readonly List<Outcome> outcomes = new List<Outcome>();
@@ -299,14 +299,33 @@ namespace AgOpenGPS
 
         public int Turns { get { lock (sync) return outcomes.Count; } }
 
-        public void Reset() { lock (sync) { outcomes.Clear(); turning = watching = false; lastE = double.NaN; } }
+        public void Reset() { lock (sync) { outcomes.Clear(); turning = watching = spoiled = false; lastE = double.NaN; } }
 
-        /// <summary>One fix: inTurn while the U-turn is driven, onLine while autosteer holds the line after it.</summary>
-        public void AddSample(double east, double north, double offLineM, bool inTurn, bool onLine)
+        /// <summary>
+        /// One fix: inTurn while the U-turn is driven, onLine while autosteer holds the line after it. goodData false
+        /// (the good-data rule, CFixDataGate) anywhere in the turn or in the watch after it: that turn is not counted.
+        /// </summary>
+        public void AddSample(double east, double north, double offLineM, bool inTurn, bool onLine, bool goodData = true)
         {
             lock (sync)
             {
-                if (inTurn) { turning = true; watching = false; lastE = double.NaN; offRun = 0; return; }
+                if (inTurn)
+                {
+                    if (!turning) spoiled = false;   // a new turn
+                    if (!goodData) spoiled = true;
+                    turning = true;
+                    watching = false;
+                    lastE = double.NaN;
+                    offRun = 0;
+                    return;
+                }
+                if (!goodData)
+                {
+                    // the turn or its watch saw bad data: what follows says nothing reliable of the turn
+                    if (turning) spoiled = true;
+                    watching = false;
+                    return;
+                }
                 if (turning && !onLine)
                 {
                     // the turn is over but autosteer does not hold the next line (yet): a fix or two is the line being
@@ -319,6 +338,11 @@ namespace AgOpenGPS
                 }
                 if (turning && onLine)
                 {
+                    if (spoiled)
+                    {
+                        turning = false;
+                        return;
+                    }
                     // the turn has just ended: watch the next 20 m
                     turning = false;
                     watching = true;

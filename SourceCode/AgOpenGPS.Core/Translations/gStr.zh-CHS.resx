@@ -8208,4 +8208,28 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>起始边</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>高级</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>有意关闭：每一项都会自行改变转向。仅在想试用时再打开。</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>平滑固定解切换</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>RTK 固定解出现或丢失时，位置不会跳变：偏差会在几秒内逐步消除。</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>消除中</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>请检查转向角传感器的安装：变化这么大通常是机械原因。</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>等待换行</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>已撤销，驾驶员接管更频繁</value>
+  </data>
 </root>

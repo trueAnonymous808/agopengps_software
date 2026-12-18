@@ -8208,4 +8208,28 @@ Carga en nube: descarga siempre lo último de AgShare al abrir</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>lado de inicio</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>Avanzado</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>Desactivado a propósito: cada una cambia la dirección por sí sola. Actívala solo para probarla.</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>Cambios de fix suaves</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>Cuando el fix RTK aparece y desaparece, la posición no salta: el salto se absorbe en unos segundos.</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>Absorbiendo</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>Revisa el montaje del sensor del ángulo de dirección: un cambio tan grande suele ser mecánico.</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>Esperando un cambio de pasada</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>Deshecho, el conductor tomó el control más a menudo</value>
+  </data>
 </root>

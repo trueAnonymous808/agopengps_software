@@ -365,6 +365,7 @@ namespace AgOpenGPS
         {
             isFirstFixPositionSet = false;
             isGPSPositionInitialized = false;
+            ResetFixSmoothing();
             isFirstHeadingSet = false;
             startCounter = 0;
             panelSim.Visible = false;

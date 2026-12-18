@@ -81,27 +81,38 @@ namespace AgOpenGPS
     {
         public const double CooldownS = 60;          // at most one automatic change a minute, over all tuners
         public const double MinWasStepDeg = 0.2;     // smaller zero corrections are noise, not worth a change
+        public const double LowFactor = 0.33;        // factor-type values (Kp, hold, speed factor, acquire, fusion, pit rate) may go
+        public const double HighFactor = 3.0;        // from a third to three times the starting value
 
-        public static bool KpOk(SteerBaseline b, int kp) => kp >= Math.Max(1, b.Kp * 0.5) && kp <= b.Kp * 2.0 + 1;
-        public static bool MinPwmOk(SteerBaseline b, int pwm) => Math.Abs(pwm - b.MinPwm) <= 20;
-        public static bool CpdOk(SteerBaseline b, int cpd) => Math.Abs(cpd - b.Cpd) <= b.Cpd * 0.3 + 1;
-        public static bool AckermannOk(SteerBaseline b, int ackermann) => Math.Abs(ackermann - b.Ackermann) <= 30;
-        public static bool WasOffsetOk(SteerBaseline b, int offset, int cpd) => Math.Abs(offset - b.WasOffset) <= 3 * Math.Max(1, cpd);   // 3°
+        public static bool KpOk(SteerBaseline b, int kp) => kp >= Math.Max(1, b.Kp * LowFactor) && kp <= b.Kp * HighFactor + 1;
+        public static bool MinPwmOk(SteerBaseline b, int pwm) => Math.Abs(pwm - b.MinPwm) <= 40;
+        public static bool CpdOk(SteerBaseline b, int cpd) => Math.Abs(cpd - b.Cpd) <= b.Cpd * 0.5 + 1;
+        public static bool AckermannOk(SteerBaseline b, int ackermann) => Math.Abs(ackermann - b.Ackermann) <= 50;
+        /// <summary>
+        /// The "check the sensor mounting" warning: one correction over 2 degrees, or the zero moved over 2 degrees since
+        /// the last warning (or since the start values, before any) - not again for every later small step.
+        /// </summary>
+        public const double WasMountWarnDeg = 2;
+
+        public static bool WasMountWarning(double stepDeg, int nowCounts, int lastWarnCounts, int cpd)
+            => Math.Abs(stepDeg) > WasMountWarnDeg || Math.Abs(nowCounts - lastWarnCounts) / (double)Math.Max(1, cpd) > WasMountWarnDeg;
+
+        public static bool WasOffsetOk(SteerBaseline b, int offset, int cpd) => Math.Abs(offset - b.WasOffset) <= 10 * Math.Max(1, cpd);   // 10°
         public static bool DeadZoneOk(SteerBaseline b, int headingCentiDeg) => headingCentiDeg <= Math.Max(100, 3 * b.DeadZoneHeading);
         public static bool DelayOk(SteerBaseline b, int delay) => Math.Abs(delay - b.DeadZoneDelay) <= 4;
-        public static bool HoldOk(SteerBaseline b, double hold) => hold >= b.Hold * 0.5 - 1e-9 && hold <= b.Hold * 1.5 + 1e-9;
-        public static bool SpeedFactorOk(SteerBaseline b, double factor) => factor >= b.SpeedFactor * 0.5 - 1e-9 && factor <= b.SpeedFactor * 1.5 + 1e-9;
+        public static bool HoldOk(SteerBaseline b, double hold) => hold >= b.Hold * LowFactor - 1e-9 && hold <= b.Hold * HighFactor + 1e-9;
+        public static bool SpeedFactorOk(SteerBaseline b, double factor) => factor >= b.SpeedFactor * LowFactor - 1e-9 && factor <= b.SpeedFactor * HighFactor + 1e-9;
         public static bool SideHillOk(SteerBaseline b, double comp) => Math.Abs(comp - b.SideHill) <= 0.5 + 1e-9;
         public static bool RollZeroOk(SteerBaseline b, double zero) => Math.Abs(zero - b.RollZero) <= 3 + 1e-9;
-        public static bool AcquireOk(SteerBaseline b, double factor) => factor >= b.AcquireFactor * 0.5 - 1e-9 && factor <= b.AcquireFactor * 1.5 + 1e-9;
+        public static bool AcquireOk(SteerBaseline b, double factor) => factor >= b.AcquireFactor * LowFactor - 1e-9 && factor <= b.AcquireFactor * HighFactor + 1e-9;
         public static bool IntegralOk(SteerBaseline b, double gain) => gain >= 0 && gain <= b.Integral + 0.5 + 1e-9;
         public static bool UTurnOk(SteerBaseline b, double comp) => Math.Abs(comp - b.UTurnComp) <= 0.5 + 1e-9;
-        public static bool FusionOk(SteerBaseline b, double weight) => weight >= b.FusionWeight * 0.5 - 1e-9 && weight <= b.FusionWeight * 2 + 1e-9;
+        public static bool FusionOk(SteerBaseline b, double weight) => weight >= b.FusionWeight * LowFactor - 1e-9 && weight <= b.FusionWeight * HighFactor + 1e-9;
         public static bool RollShiftOk(SteerBaseline b, double shift) => Math.Abs(shift - b.RollShift) <= 0.3 + 1e-9;
         public static bool RollGainOk(SteerBaseline b, double gain) => gain >= b.RollGain * 0.7 - 1e-9 && gain <= b.RollGain * 1.3 + 1e-9;
-        public static bool PitRateOk(SteerBaseline b, double rate) => rate >= b.PitRate * 0.5 - 1e-9 && rate <= b.PitRate * 2 + 1e-9;
+        public static bool PitRateOk(SteerBaseline b, double rate) => rate >= b.PitRate * LowFactor - 1e-9 && rate <= b.PitRate * HighFactor + 1e-9;
         // each linearity factor (1 = linear) at most 0.1 from its starting value (the whole range is 0.85-1.18)
         public static bool LinearityOk(SteerBaseline b, double middle, double big) => Math.Abs(middle - b.LinMiddle) <= 0.1 + 1e-9 && Math.Abs(big - b.LinBig) <= 0.1 + 1e-9;
-        public static bool KpFastOk(SteerBaseline b, int kpFast) => kpFast >= Math.Max(1, b.Kp * 0.5) && kpFast <= b.Kp * 2.0 + 1;
+        public static bool KpFastOk(SteerBaseline b, int kpFast) => kpFast >= Math.Max(1, b.Kp * LowFactor) && kpFast <= b.Kp * HighFactor + 1;
     }
 }

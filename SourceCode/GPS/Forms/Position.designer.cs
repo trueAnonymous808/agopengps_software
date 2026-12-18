@@ -168,6 +168,8 @@ namespace AgOpenGPS
 
             // RTK lost: the bridge carries the antenna position on from the last RTK position (dead reckoning)
             ApplyRtkBridge();
+            // an RTK fix-quality step worked off smoothly; also sets FixDataGood for the rest of this fix
+            ApplyFixSmoothing();
             // Detect re-initialization of heading
             if (!isFirstHeadingSet && hasBeenFirstHeadingSet)
             {
@@ -347,6 +349,7 @@ namespace AgOpenGPS
                                 hasBeenFirstHeadingSet = true;
                                 TimedMessageBox(2000, "Direction Reset", "Forward is Set");
                                 Log.EventWriter("Forward Is Set");
+                                RealignEstimatorHeading(gpsHeading);
 
                                 lastGPS = pn.fix;
 
@@ -415,13 +418,16 @@ namespace AgOpenGPS
                         {
                             isChangingDirection = false;
 
+                            // Heading protection (single antenna with IMU only; the "Dual" and "VTG" paths are untouched):
+                            // without good data (only once an RTK fix was seen) the reverse decision is debounced
+                            // (10 contrary fixes) and the IMU carries the heading.
                             if (ahrs.isReverseOn)
                             {
                                 ////what is angle between the last valid heading before stopping and one just now
                                 delta = Math.Abs(Math.PI - Math.Abs(Math.Abs(newGPSHeading - imuCorrected) - Math.PI));
 
                                 //ie change in direction
-                                if (delta > 1.57) //
+                                if (reverseDebounce.Update(HeadingHeld, delta > 1.57, isReverse))
                                 {
                                     isReverse = true;
                                     newGPSHeading += Math.PI;
@@ -478,10 +484,17 @@ namespace AgOpenGPS
                             else if (gyroDelta < -glm.twoPI) gyroDelta += glm.twoPI;
 
                             //moe the offset to line up imu with gps
-                            if (!isReverseWithIMU)
-                                imuGPS_Offset += (gyroDelta * (ahrs.fusionWeight));
+                            // no good data: the IMU carries the heading and the offset is not updated; held longer than
+                            // a minute (an IMU drifts), the offset follows again at a quarter of its weight
+                            double holdScale = headingHoldScale;
+                            if (holdScale <= 0)
+                            {
+                                // held
+                            }
+                            else if (!isReverseWithIMU)
+                                imuGPS_Offset += (gyroDelta * (ahrs.fusionWeight) * holdScale);
                             else
-                                imuGPS_Offset += (gyroDelta * (0.02));
+                                imuGPS_Offset += (gyroDelta * (0.02) * holdScale);
 
                             if (imuGPS_Offset > glm.twoPI) imuGPS_Offset -= glm.twoPI;
                             else if (imuGPS_Offset < 0) imuGPS_Offset += glm.twoPI;

@@ -8210,4 +8210,28 @@ Backup: {}</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>start side</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>Advanced</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>Switched off on purpose: each one changes the steering on its own. Switch one on only to try it.</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>Smooth fix changes</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>When the RTK fix comes and goes, the position does not jump: the step is worked off over a few seconds.</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>Working off</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>Check the steer angle sensor mounting: a move this big is usually mechanical.</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>Waiting for a pass change</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>Undone, the driver took over more often</value>
+  </data>
 </root>

@@ -8213,4 +8213,28 @@ Sicherung: {1}</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>Startseite</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>Erweitert</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>Absichtlich ausgeschaltet: Jede dieser Funktionen verändert die Lenkung von selbst. Nur zum Ausprobieren einschalten.</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>Weiche Fix-Wechsel</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>Wenn der RTK-Fix kommt und geht, springt die Position nicht: Der Sprung wird über einige Sekunden abgebaut.</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>Abbau</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>Montage des Lenkwinkelsensors prüfen: Eine so große Verschiebung ist meist mechanisch bedingt.</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>Warte auf Durchgangswechsel</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>Rückgängig, der Fahrer hat öfter übernommen</value>
+  </data>
 </root>

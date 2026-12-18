@@ -8208,4 +8208,28 @@ Varmuuskopio: {1}</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>aloitussivu</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>Lisäasetukset</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>Tarkoituksella pois päältä: jokainen muuttaa ohjausta omatoimisesti. Kytke päälle vain kokeilua varten.</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>Pehmeät fix-muutokset</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>Kun RTK-fix tulee ja menee, sijainti ei hyppää: askel tasataan muutamassa sekunnissa.</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>Tasataan</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>Tarkista ohjauskulma-anturin kiinnitys: näin suuri siirtymä johtuu yleensä mekaniikasta.</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>Odotetaan ajokerran vaihtoa</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>Peruttu, kuljettaja otti ohjauksen useammin</value>
+  </data>
 </root>

@@ -8213,4 +8213,28 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>côté de départ</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>Avancé</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>Désactivé volontairement : chacune modifie la direction d'elle-même. Ne l'activez que pour l'essayer.</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>Changements de fix en douceur</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>Quand le fix RTK arrive ou disparaît, la position ne saute pas : l'écart est résorbé en quelques secondes.</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>Résorption</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>Vérifiez la fixation du capteur d'angle de braquage : un décalage aussi grand est généralement mécanique.</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>En attente d'un changement de passe</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>Annulé, le conducteur a repris la main plus souvent</value>
+  </data>
 </root>

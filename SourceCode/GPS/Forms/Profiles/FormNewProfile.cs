@@ -140,6 +140,7 @@ namespace AgOpenGPS.Forms.Profiles
             RegistrySettings.Save(RegKeys.environmentFileName, profileName);
 
             Settings.Default.Reset();
+            Settings.Default.setSmart_SimplifiedV1 = true;
 
             // Save the XML file immediately so it exists on disk
             XmlSettingsHandler.SaveXMLFile(profilePath, Settings.Default);

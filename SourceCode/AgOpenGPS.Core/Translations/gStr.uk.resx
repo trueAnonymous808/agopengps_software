@@ -8208,4 +8208,28 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>початкова сторона</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>Розширені</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>Навмисно вимкнено: кожна функція сама змінює кермування. Вмикайте лише для випробування.</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>Плавна зміна fix</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>Коли RTK fix з'являється і зникає, позиція не стрибає: стрибок згладжується за кілька секунд.</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>Згладжування</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>Перевірте кріплення датчика кута повороту: таке велике зміщення зазвичай має механічну причину.</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>Очікування зміни проходу</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>Скасовано, водій втручався частіше</value>
+  </data>
 </root>

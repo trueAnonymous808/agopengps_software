@@ -8210,4 +8210,28 @@ Caricale dal pannello Config e dal menu in alto a sinistra.</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>lato di partenza</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>Avanzate</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>Disattivate di proposito: ognuna cambia lo sterzo da sola. Attivane una solo per provarla.</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>Cambi di fix morbidi</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>Quando il fix RTK arriva e se ne va, la posizione non salta: lo scarto viene assorbito in pochi secondi.</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>Assorbimento</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>Controlla il montaggio del sensore dell'angolo di sterzata: uno spostamento così grande è di solito meccanico.</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>In attesa del cambio di passata</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>Annullato, il conducente è intervenuto più spesso</value>
+  </data>
 </root>

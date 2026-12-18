@@ -77,7 +77,12 @@ namespace AgOpenGPS
                     Steering = isBtnAutoSteerOn,
                     Method = PassMethodName,
                     WheelbaseM = ModelWheelbaseM,
-                    ImuYawRateDegS = imuSummary.Fresh(secondsSinceStart) ? imuSummary.YawRateDegS : double.NaN
+                    ImuYawRateDegS = imuSummary.Fresh(secondsSinceStart) ? imuSummary.YawRateDegS : double.NaN,
+                    SmoothCm = FixSmoothOffsetM * 100,
+                    SmoothEastCm = FixSmoothOffsetEastM * 100,
+                    SmoothNorthCm = FixSmoothOffsetNorthM * 100,
+                    Good = FixDataGood ? 1 : 0,
+                    Held = HeadingHeld ? 1 : 0
                 };
                 RecordTool(rec);
                 recorder.Write(rec);

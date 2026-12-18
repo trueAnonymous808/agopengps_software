@@ -162,5 +162,25 @@ namespace AgOpenGPS.Tests
             CUTurnTune tune = Turns(d => 0.3 * Math.Exp(-d / 15), 3);
             Assert.That(tune.Recommend(1.0, 0.2, 2, out _), Is.EqualTo(TuneVerdict.Collecting));
         }
+
+        [Test]
+        public void UTurn_ATurnWithBadDataIsNotCounted()
+        {
+            var tune = new CUTurnTune();
+            double s = 0;
+            // a turn with one fix of bad data in it, then a clean watch after it
+            for (int k = 0; k < 10; k++) tune.AddSample(0, s, 0, true, false, k != 5);
+            for (double d = 0; d <= 25; d += 0.5) tune.AddSample(0, s += 0.5, 0.3, false, true, true);
+            Assert.That(tune.Turns, Is.EqualTo(0));
+            // a clean turn after it is counted
+            for (int k = 0; k < 10; k++) tune.AddSample(0, s, 0, true, false, true);
+            for (double d = 0; d <= 25; d += 0.5) tune.AddSample(0, s += 0.5, 0.3, false, true, true);
+            Assert.That(tune.Turns, Is.EqualTo(1));
+            // bad data in the watch after the turn: not counted
+            for (int k = 0; k < 10; k++) tune.AddSample(0, s, 0, true, false, true);
+            double n = 0;
+            for (double d = 0; d <= 25; d += 0.5) tune.AddSample(0, s += 0.5, 0.3, false, true, n++ != 10);
+            Assert.That(tune.Turns, Is.EqualTo(1));
+        }
     }
 }

@@ -288,7 +288,7 @@ namespace AgOpenGPS
 
             motorTuneFast.DeadZoneDeg = vehicle.deadZoneHeading * 0.01;
             motorTuneFast.AddSample(secondsSinceStart, SteerAimDeg(), mc.actualSteerAngleDegrees,
-                avgSpeed, steering && avgSpeed >= 11);   // as the window says (from 11 km/h the fast Kp is most of what is sent)
+                avgSpeed, motorMayLearnNow && avgSpeed >= 11);   // as the window says (from 11 km/h the fast Kp is most of what is sent); held, not losing the line
         }
 
         // ---- RTK bridge ----

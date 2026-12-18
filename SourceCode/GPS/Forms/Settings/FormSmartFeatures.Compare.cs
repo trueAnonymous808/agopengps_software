@@ -5,14 +5,12 @@ using System.Windows.Forms;
 
 namespace AgOpenGPS
 {
-    // The comparison page: every pass's distance off the line, and the A/B comparison of the steering methods.
+    // The comparison (now the lower part of the Advanced page): every pass's distance off the line, and the A/B comparison of the steering methods.
     public partial class FormSmartFeatures
     {
         private Button abButton, abBestButton;
         private Label abState, abMethods;
         private ListBox passList;
-        private Label kalmanFigures, kalmanState;
-        private CheckBox kalmanSwitch, kalmanPosSwitch;
 
         // a method's name in the window's language (the Kalman ending kept)
         private string MethodText(string method)
@@ -21,6 +19,7 @@ namespace AgOpenGPS
             return Tr(b) + (b.Length < method.Length ? FormGPS.KalmanSuffix : "");
         }
         private int passListShown = -1;
+        private const int CompareH = 420;   // the height of the comparison block
 
         private void BuildComparePage(Panel page, int colW)
         {
@@ -43,25 +42,11 @@ namespace AgOpenGPS
             abMethods = Lbl(10, 144, colW - 20, 52, 9f, false);
             ab.Controls.AddRange(new Control[] { abText, abButton, abBestButton, abState, abMethods });
 
-            // the Kalman state estimator: in shadow mode, what it has found
-            Panel kalman = Card(page, 0, 206, colW, 160, SmartIcons.Gps(), Tr("State estimator (Kalman)"));
-            kalmanFigures = Lbl(10, 32, colW - SwitchW - 28, 70, 8.5f, false);
-            kalmanState = Lbl(10, 110, colW - SwitchW - 28, 44, 8.5f, true);
-            Label kalmanText = Lbl(colW - SwitchW - 10, 30, SwitchW, 16, 8f, false);
-            kalmanText.Text = Tr("Model steering");
-            kalmanText.TextAlign = ContentAlignment.MiddleCenter;
-            kalmanSwitch = HelperSwitch(colW - SwitchW - 10, 47, mf.KalmanForMpc, on => { mf.SetKalmanForMpc(on); ShowState(); });
-            Label kalmanPosText = Lbl(colW - SwitchW - 10, 95, SwitchW, 16, 8f, false);
-            kalmanPosText.Text = Tr("Steering uses it");
-            kalmanPosText.TextAlign = ContentAlignment.MiddleCenter;
-            kalmanPosSwitch = HelperSwitch(colW - SwitchW - 10, 112, mf.KalmanPositionOn, on => { mf.SetKalmanPosition(on); ShowState(); });
-            kalman.Controls.AddRange(new Control[] { kalmanFigures, kalmanState, kalmanText, kalmanSwitch, kalmanPosText, kalmanPosSwitch });
-
-            Panel last = Card(page, 0, 372, colW, PageH - 374, SmartIcons.Integral(), Tr("Last passes"));
+            Panel last = Card(page, 0, 206, colW, CompareH - 206, SmartIcons.Integral(), Tr("Last passes"));
             passList = new ListBox
             {
                 Location = new Point(10, 36),
-                Size = new Size(colW - 20, PageH - 374 - 46),
+                Size = new Size(colW - 20, CompareH - 206 - 46),
                 Font = new Font("Segoe UI", 9f),
                 BorderStyle = BorderStyle.None,
                 IntegralHeight = false
@@ -72,26 +57,6 @@ namespace AgOpenGPS
         private void ShowCompare()
         {
             if (abButton == null) return;
-
-            CStateEstimator k = mf.estimator;
-            kalmanSwitch.Text = mf.KalmanForMpc ? Tr("On") : Tr("Off");
-            kalmanPosSwitch.Text = mf.KalmanPositionOn ? Tr("On") : Tr("Off");
-            if (!k.Started)
-            {
-                kalmanFigures.Text = Tr("Not started (needs a fix and a heading)");
-                kalmanState.Text = "";
-            }
-            else
-            {
-                kalmanFigures.Text = Tr("Steer angle offset") + ": " + k.SteerOffsetDeg.ToString("+0.00;-0.00;0.00") + "° (± " +
-                    (k.Sigma(CStateEstimator.SteerOff) * 180 / Math.PI).ToString("0.00") + ")   " + Tr("IMU offset") + ": " + k.ImuOffsetDeg.ToString("0.0") + "°\n" +
-                    Tr("Slip") + ": " + (mf.headingFromSource == "Dual" ? (k.SlipMs * 100).ToString("0.0") + " cm/s" : Tr("only with a dual antenna")) + "\n" +
-                    Tr("Off the GNSS") + ": " + k.PositionInnovationCm.ToString("0.0") + " cm";
-                kalmanState.Text = !k.Ready ? Tr("Learning...")
-                    : (mf.KalmanPositionInUse ? Tr("Ready, steering uses the filtered position") : mf.MpcUsesKalman && mf.ModelSteers ? Tr("Ready, model steering (MPC, LQR, hybrid) uses it") : Tr("Ready"))
-                      + (mf.KalmanPositionOn && !mf.KalmanPositionInUse ? "\n" + Tr("Too far from the raw position: the raw one is used") : "");
-                kalmanState.ForeColor = k.Ready ? Color.ForestGreen : Color.DarkOrange;
-            }
 
             abButton.Text = mf.AbActive ? Tr("Stop (back as before)") : Tr("Start");
             string best = mf.AbActive ? mf.AbBest() : null;

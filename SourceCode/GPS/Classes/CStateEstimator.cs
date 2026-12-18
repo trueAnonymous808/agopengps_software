@@ -63,6 +63,25 @@ namespace AgOpenGPS
             P[SteerOff, SteerOff] = Rad(3) * Rad(3);
         }
 
+        /// <summary>
+        /// The heading was set again (a direction reset): take it at once, less sure of it. The steer offset, position
+        /// and the rest stay. With an IMU heading, the IMU offset follows from it.
+        /// </summary>
+        public void RealignHeading(double headingRad, double imuHeadingRad)
+        {
+            if (!Started || double.IsNaN(headingRad) || double.IsInfinity(headingRad)) return;
+            x[H] = Wrap(headingRad);
+            for (int i = 0; i < Count; i++) P[i, H] = P[H, i] = 0;
+            P[H, H] = Rad(5) * Rad(5);
+            if (!double.IsNaN(imuHeadingRad))
+            {
+                x[ImuOff] = Wrap(imuHeadingRad - x[H]);
+                for (int i = 0; i < Count; i++) P[i, ImuOff] = P[ImuOff, i] = 0;
+                P[ImuOff, ImuOff] = Rad(10) * Rad(10);
+                hadImu = true;
+            }
+        }
+
         public struct Inputs
         {
             public double T;                // time (s)

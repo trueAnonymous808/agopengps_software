@@ -8208,4 +8208,28 @@ Učitajte ih iz Config panela i izbornika gore lijevo.</value>
   <data name="UiS_2234" xml:space="preserve">
     <value>početna strana</value>
   </data>
+  <data name="UiS_2235" xml:space="preserve">
+    <value>Napredno</value>
+  </data>
+  <data name="UiS_2236" xml:space="preserve">
+    <value>Namjerno isključeno: svaka od njih sama mijenja upravljanje. Uključite je samo za isprobavanje.</value>
+  </data>
+  <data name="UiS_2237" xml:space="preserve">
+    <value>Glatke promjene fixa</value>
+  </data>
+  <data name="UiS_2238" xml:space="preserve">
+    <value>Kad RTK fix dođe ili nestane, položaj ne skače: skok se izgladi tijekom nekoliko sekundi.</value>
+  </data>
+  <data name="UiS_2239" xml:space="preserve">
+    <value>Izglađivanje</value>
+  </data>
+  <data name="UiS_2240" xml:space="preserve">
+    <value>Provjerite pričvršćenje senzora kuta zakreta: ovako veliki pomak obično je mehanički.</value>
+  </data>
+  <data name="UiS_2241" xml:space="preserve">
+    <value>Čekanje na promjenu prolaza</value>
+  </data>
+  <data name="UiS_2242" xml:space="preserve">
+    <value>Poništeno, vozač je češće preuzimao upravljanje</value>
+  </data>
 </root>

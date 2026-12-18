@@ -50,9 +50,11 @@ namespace AgOpenGPS
         public bool KalmanPositionInUse { get; private set; }
 
         private double kalmanFarLoggedS = -1e9;
+        private readonly CKalmanBlend kalmanBlend = new CKalmanBlend();
 
-        // every fix, before the guidance: the estimator steps on the raw position; switched on, ready and close to the
-        // raw position (else the raw one stays - never a jump), the pivot, steer axle and heading become its own
+        // every fix, before the guidance: the estimator steps on the raw position; switched on and ready, the pivot, steer
+        // axle and heading become a blend of the raw and the estimator's (the weight moves slowly, drops to 0 when they
+        // disagree and comes back after a calm spell - never a jump)
         private void ApplyStateEstimator()
         {
             KalmanPositionInUse = false;
@@ -62,39 +64,55 @@ namespace AgOpenGPS
             try
             {
                 StepEstimator();
-                if (!KalmanPositionOn || !estimator.Ready) return;
+                bool ready = KalmanPositionOn && estimator.Ready;
                 double e = estimator[CStateEstimator.E], n = estimator[CStateEstimator.N], h = estimator[CStateEstimator.H];
-                if (double.IsNaN(e + n + h) || double.IsInfinity(e + n + h)) return;   // (NaN passes every "too far" test below)
-                double de = e - pivotAxlePos.easting, dn = n - pivotAxlePos.northing;
-                double dh = Math.Abs(CStateEstimator.Wrap(h - fixHeading));
-                if (de * de + dn * dn > 0.3 * 0.3 || dh > glm.toRadians(3) || estimator.PositionInnovationCm > 10)
+                if (ready && (double.IsNaN(e + n + h) || double.IsInfinity(e + n + h)))
                 {
-                    if (secondsSinceStart - kalmanFarLoggedS > 60)
-                    {
-                        kalmanFarLoggedS = secondsSinceStart;
-                        Log.EventWriter("State estimator too far from the raw position (" + (Math.Sqrt(de * de + dn * dn) * 100).ToString("0") +
-                            " cm, " + glm.toDegrees(dh).ToString("0.0") + " deg): the raw position is used");
-                    }
+                    kalmanBlend.Reset();
                     return;
                 }
+                double de = ready ? e - pivotAxlePos.easting : 0, dn = ready ? n - pivotAxlePos.northing : 0;
+                double dhRad = ready ? CStateEstimator.Wrap(h - fixHeading) : 0;
+                double dist = Math.Sqrt(de * de + dn * dn);
+                double w = kalmanBlend.Update(secondsSinceStart, dist, glm.toDegrees(dhRad), ready);
+                if (ready && w <= 0 && (dist > CKalmanBlend.DropM || Math.Abs(dhRad) > glm.toRadians(CKalmanBlend.DropDeg)) &&
+                    secondsSinceStart - kalmanFarLoggedS > 60)
+                {
+                    kalmanFarLoggedS = secondsSinceStart;
+                    Log.EventWriter("State estimator too far from the raw position (" + (dist * 100).ToString("0") +
+                        " cm, " + glm.toDegrees(Math.Abs(dhRad)).ToString("0.0") + " deg), weight " + w.ToString("0.00") + ": the raw position is used");
+                }
+                if (w <= 0) return;
 
-                if (h < 0) h += glm.twoPI;
-                fixHeading = h;
-                pivotAxlePos.easting = e;
-                pivotAxlePos.northing = n;
-                pivotAxlePos.heading = h;
+                double pe = pivotAxlePos.easting + w * de, pn_ = pivotAxlePos.northing + w * dn;
+                double hb = fixHeading + w * dhRad;
+                hb = CStateEstimator.Wrap(hb);
+                if (hb < 0) hb += glm.twoPI;
+                fixHeading = hb;
+                pivotAxlePos.easting = pe;
+                pivotAxlePos.northing = pn_;
+                pivotAxlePos.heading = hb;
                 double L = vehicle.VehicleConfig.Wheelbase;
-                steerAxlePos.easting = e + Math.Sin(h) * L;
-                steerAxlePos.northing = n + Math.Cos(h) * L;
-                steerAxlePos.heading = h;
+                steerAxlePos.easting = pe + Math.Sin(hb) * L;
+                steerAxlePos.northing = pn_ + Math.Cos(hb) * L;
+                steerAxlePos.heading = hb;
                 KalmanPositionInUse = true;
             }
             catch (Exception ex)
             {
                 // the raw position stays; the estimator starts again
                 estimator.Reset();
+                kalmanBlend.Reset();
                 Log.EventWriter("State estimator error, the raw position is used: " + ex.Message);
             }
+        }
+
+        /// <summary>A direction reset: the estimator takes the new heading (and the IMU's) and keeps what it learnt.</summary>
+        public void RealignEstimatorHeading(double headingRad)
+        {
+            double imu = ahrs.imuHeading != 99999 ? glm.toRadians(ahrs.imuHeading) : double.NaN;
+            estimator.RealignHeading(headingRad, imu);
+            kalmanBlend.Reset();
         }
 
         // the GNSS position's trust by its fix quality (m); NaN: no position to take
@@ -145,7 +163,7 @@ namespace AgOpenGPS
                 PositionSigmaM = FixSigmaM(),
                 SpeedMs = avgSpeed / 3.6 * (isReverse ? -1 : 1),
                 // (the single antenna's heading is its course; reversing it is turned round - not taken then)
-                CourseRad = !dual && !isReverse ? gpsHeading : double.NaN,
+                CourseRad = !dual && !isReverse && FixDataGood ? gpsHeading : double.NaN,
                 ImuHeadingRad = imu ? glm.toRadians(ahrs.imuHeading) : double.NaN,
                 DualHeadingRad = dual ? glm.toRadians(pn.headingTrueDual) : double.NaN,
                 SteerRad = module ? glm.toRadians(steerDeg) : double.NaN,
