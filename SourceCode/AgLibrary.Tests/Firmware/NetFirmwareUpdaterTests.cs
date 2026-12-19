@@ -161,6 +161,28 @@ namespace AgLibrary.Tests.Firmware
             Assert.That(NetFirmwareUpdater.RunsSentFirmware(null, sent), Is.False);
         }
 
+        [Test]
+        public void EmbeddedName_OtaOnlyImageIsFoundToo()
+        {
+            // the OTA-only firmwares (the original code plus the network update) name themselves "<board> (OTA), <date>"
+            string name = "CANBUS CommonRail (OTA), Dec 18 2026 10:11:12";
+            Assert.That(NetFirmwareUpdater.EmbeddedName(Hex(name)), Is.EqualTo(name));
+            Assert.That(NetFirmwareUpdater.EmbeddedName(Hex("AIO v4 (OTA), Dec 18 2026")), Is.EqualTo("AIO v4 (OTA), Dec 18 2026"));
+            Assert.That(NetFirmwareUpdater.EmbeddedName(Hex("AIO v4 (OTA), ")), Is.Null);   // nothing after the marker: not a name
+            Assert.That(NetFirmwareUpdater.EmbeddedName(Hex("AIO v4 (OTA) without comma")), Is.Null);
+        }
+
+        [TestCase("AIO v4 (OTA), Dec 18 2026 10:11:12", "AIO v4 (OTA & RawGNSS), Nov 26 2026", true)]
+        [TestCase("AIO v4 (OTA & RawGNSS), Dec 18 2026", "AIO v4 (OTA), Nov 26 2026", true)]
+        [TestCase("CANBUS All-In-One (OTA), Dec 18 2026", "CANBUS All-In-One (OTA & RawGNSS), Nov 26 2026", true)]
+        [TestCase("CANBUS All-In-One (OTA), Dec 18 2026", "CANBUS CommonRail (OTA), Nov 26 2026", false)]
+        [TestCase("AIO v4 (OTA), Dec 18 2026", "AIO v2.5 (OTA), Dec 18 2026", false)]
+        [TestCase("Keya (OTA), Dec 18 2026", "AIO v4 (OTA), Dec 18 2026", false)]
+        public void SameBoard_OtaOnlyAndRawGnssFirmwaresOfOneBoardAreTheSame(string running, string firmware, bool same)
+        {
+            Assert.That(NetFirmwareUpdater.SameBoard(running, firmware), Is.EqualTo(same));
+        }
+
         [TestCase("AIO v4 (OTA & RawGNSS), Dec 18 2026 10:11:12", "AIO v4 (OTA & RawGNSS), Nov 26 2026", true)]
         [TestCase("AIO v4 (OTA & RawGNSS), Dec 18 2026", "CANBUS All-In-One (OTA & RawGNSS), Dec 18 2026", false)]
         [TestCase("Keya (OTA & RawGNSS), Dec 18 2026", "AIO v2.5 (OTA & RawGNSS), Dec 18 2026", false)]

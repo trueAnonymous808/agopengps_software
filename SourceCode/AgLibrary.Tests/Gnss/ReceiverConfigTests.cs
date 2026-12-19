@@ -15,6 +15,16 @@ namespace AgLibrary.Tests.Gnss
         }
 
         [Test]
+        public void F9pTdcpItems_RawOutputEveryOtherEpochSoTheReceiverKeepsUpWithRtk()
+        {
+            // every epoch at 10 Hz x 4 GNSS overloaded the F9P in the field: RTK epochs skipped, fix lost 4 -> 2
+            var on = ReceiverConfig.F9pTdcpItems(true).ToList();
+            Assert.That(on.Select(kv => kv.Value), Is.All.EqualTo(ReceiverConfig.F9pTdcpRawRate));
+            Assert.That(ReceiverConfig.F9pTdcpRawRate, Is.GreaterThanOrEqualTo(2UL));
+            Assert.That(ReceiverConfig.F9pTdcpItems(false).Select(kv => kv.Value), Is.All.EqualTo(0UL));
+        }
+
+        [Test]
         public void ValueSize_FromTheKey()
         {
             Assert.That(ReceiverConfig.ValueSize(0x10110013), Is.EqualTo(1));   // L (bit)

@@ -675,10 +675,10 @@ namespace AgOpenGPS.Tests
         public void F9pPreset_RawDataOnUart1AndUsb()
         {
             var on = ReceiverConfig.F9pTdcpItems(true).ToDictionary(kv => kv.Key, kv => kv.Value);
-            Assert.That(on[0x209102A5], Is.EqualTo(1));   // RXM-RAWX UART1
-            Assert.That(on[0x209102A7], Is.EqualTo(1));   // RXM-RAWX USB
-            Assert.That(on[0x20910232], Is.EqualTo(1));   // RXM-SFRBX UART1
-            Assert.That(on[0x20910234], Is.EqualTo(1));   // RXM-SFRBX USB
+            Assert.That(on[0x209102A5], Is.EqualTo(ReceiverConfig.F9pTdcpRawRate));   // RXM-RAWX UART1
+            Assert.That(on[0x209102A7], Is.EqualTo(ReceiverConfig.F9pTdcpRawRate));   // RXM-RAWX USB
+            Assert.That(on[0x20910232], Is.EqualTo(ReceiverConfig.F9pTdcpRawRate));   // RXM-SFRBX UART1
+            Assert.That(on[0x20910234], Is.EqualTo(ReceiverConfig.F9pTdcpRawRate));   // RXM-SFRBX USB
             Assert.That(on.Count, Is.EqualTo(4));
             Assert.That(ReceiverConfig.F9pTdcpItems(false).All(kv => kv.Value == 0), Is.True);
             Assert.That(ReceiverConfig.F9pTdcpItems(false).Count(), Is.EqualTo(4));

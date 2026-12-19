@@ -30,12 +30,19 @@ namespace AgLibrary.Gnss
         public const uint KeySfrbxUart1 = 0x20910232, KeySfrbxUsb = 0x20910234;
 
         /// <summary>
-        /// The F9P's raw measurements for TDCP, once per navigation epoch, on UART1 (to a module) and USB (straight to
-        /// the PC): the receiver may be reached on either; output on a port nothing listens to costs nothing.
+        /// The F9P's raw measurements for TDCP, every F9pTdcpRawRate-th navigation epoch, on UART1 (to a module) and USB
+        /// (straight to the PC): the receiver may be reached on either.
         /// </summary>
+        /// <summary>
+        /// Raw output on every 2nd epoch (5 Hz at 10 Hz). Every epoch at 10 Hz with 4 GNSS in RTK overloaded the F9P in
+        /// the field: it skipped RTK epochs (6-7 Hz instead of 10) and dropped the fix straight to DGPS. TDCP takes raw
+        /// data slower than the fixes (TdcpEngine "waiting"), as with the UM982's 5 Hz.
+        /// </summary>
+        public const ulong F9pTdcpRawRate = 2;
+
         public static IEnumerable<KeyValuePair<uint, ulong>> F9pTdcpItems(bool on)
         {
-            ulong rate = on ? 1u : 0u;
+            ulong rate = on ? F9pTdcpRawRate : 0u;
             return new[]
             {
                 new KeyValuePair<uint, ulong>(KeyRawxUart1, rate),

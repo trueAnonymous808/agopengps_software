@@ -99,5 +99,25 @@ namespace AgLibrary.Tests.Firmware
                 Assert.That(hex.Count, Is.GreaterThan(100000), f);
             }
         }
+
+        [TestCase("All-In-One/AIO v4 (OTA).hex", "AIO v4")]
+        [TestCase("All-In-One/AIO v2.5 (OTA).hex", "AIO v2.5")]
+        [TestCase("CANBUS/CANBUS All-In-One (OTA).hex", "CANBUS All-In-One")]
+        [TestCase("CANBUS/CANBUS CommonRail (OTA).hex", "CANBUS CommonRail")]
+        [TestCase("Keya/Keya (OTA).hex", "Keya")]
+        public void TheOtaOnlyFirmwaresFitATeensy41AndNameThemselves(string file, string board)
+        {
+            // the original code plus the network update only: Firmwares/AgOpenGPS-OTA, built by FirmwareSource/build.ps1
+            string dir = Path.GetFullPath(Path.Combine(TestContext.CurrentContext.TestDirectory, "..", "..", "..", "..", "..", "..", "..", "AOGConfigOMatic", "Firmwares", "AgOpenGPS-OTA"));
+            if (!Directory.Exists(dir)) Assert.Ignore("No built firmwares at " + dir);
+            IntelHex hex = IntelHex.Load(Path.Combine(dir, file.Replace('/', Path.DirectorySeparatorChar)));
+            Assert.That(hex.Blocks(0x60000000, 1024, 8126464)[0], Is.Not.Null, file);
+            Assert.That(hex.Count, Is.GreaterThan(50000), file);
+            string name = NetFirmwareUpdater.EmbeddedName(hex);
+            Assert.That(name, Does.StartWith(board + " (OTA), "), file);
+            Assert.That(name, Does.Not.Contain("RawGNSS"), file);
+            // it is the same board as the RawGNSS one of that name, so the board check lets one replace the other
+            Assert.That(NetFirmwareUpdater.SameBoard(board + " (OTA & RawGNSS), Dec 1 2026", name), Is.True, file);
+        }
     }
 }

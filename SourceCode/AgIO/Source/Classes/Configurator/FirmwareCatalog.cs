@@ -23,8 +23,9 @@ namespace AgIO.Configurator
 
     /// <summary>
     /// The firmwares the configurator can put on a Teensy, from two places:
-    ///  - the modified ones (raw GNSS for TDCP, receiver commands, network update, UM982 HPR) from the AgOpenGPS
-    ///    fork of Config-O-Matic, its Firmwares/AgOpenGPS-OTA-RawGNSS folder;
+    ///  - the modified ones from the AgOpenGPS fork of Config-O-Matic, two folders: Firmwares/AgOpenGPS-OTA-RawGNSS
+    ///    (raw GNSS for TDCP, receiver commands, network update, UM982 HPR) and Firmwares/AgOpenGPS-OTA (the original
+    ///    code plus the network update only);
     ///  - everything else Config-O-Matic offers, from its original repository, unchanged.
     /// Downloads are kept in a cache, so they are there without internet later. Config-O-Matic's receiver
     /// configuration files come with the original.
@@ -33,6 +34,9 @@ namespace AgIO.Configurator
     {
         public const string Branch = "main";
         public const string ModifiedFolder = "Firmwares/AgOpenGPS-OTA-RawGNSS/";
+        public const string OtaOnlyFolder = "Firmwares/AgOpenGPS-OTA/";
+        // both of the fork's folders: firmwares with the network update
+        private static readonly string[] ModifiedFolders = { ModifiedFolder, OtaOnlyFolder };
         private const string UserAgent = "AgIO-Configurator";
 
         private sealed class Source
@@ -55,6 +59,15 @@ namespace AgIO.Configurator
                 Modified = true,
                 Wanted = p => p.StartsWith(ModifiedFolder, StringComparison.Ordinal) && p.EndsWith(".hex", StringComparison.OrdinalIgnoreCase)
             },
+            // the original code plus the network update only: the other folder of the fork
+            new Source
+            {
+                Repo = "trueAnonymous808/AOGConfigOMatic",
+                CacheName = "AgOpenGPS-OTA",
+                Group = "AgOpenGPS (OTA)",
+                Modified = true,
+                Wanted = p => p.StartsWith(OtaOnlyFolder, StringComparison.Ordinal) && p.EndsWith(".hex", StringComparison.OrdinalIgnoreCase)
+            },
             // the original Config-O-Matic: all its firmwares and receiver files
             new Source
             {
@@ -62,7 +75,7 @@ namespace AgIO.Configurator
                 CacheName = "ConfigOMatic",
                 Group = "Config-O-Matic",
                 Modified = false,
-                Wanted = p => (p.StartsWith("Firmwares/", StringComparison.Ordinal) && !p.StartsWith(ModifiedFolder, StringComparison.Ordinal)
+                Wanted = p => (p.StartsWith("Firmwares/", StringComparison.Ordinal) && !IsModifiedPath(p)
                                   && p.EndsWith(".hex", StringComparison.OrdinalIgnoreCase))
                               || (p.StartsWith("AOGConfigOMatic/", StringComparison.Ordinal) && p.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
             }
@@ -87,9 +100,23 @@ namespace AgIO.Configurator
             }
         }
 
+        private static bool IsModifiedPath(string path) => ModifiedFolders.Any(f => path.StartsWith(f, StringComparison.Ordinal));
+
+        /// <summary>
+        /// The firmwares a repository's file list (paths as GitHub lists them) gives, without any download: each .hex a
+        /// source wants is one entry of that source. For tests.
+        /// </summary>
+        public static IEnumerable<FirmwareEntry> ListFromPaths(string repo, IEnumerable<string> paths)
+        {
+            foreach (Source s in Sources.Where(x => x.Repo == repo))
+                foreach (string p in paths)
+                    if (s.Wanted(p) && p.EndsWith(".hex", StringComparison.OrdinalIgnoreCase)) yield return Entry(s, p);
+        }
+
         private static FirmwareEntry Entry(Source s, string path)
         {
-            string rel = path.StartsWith(ModifiedFolder, StringComparison.Ordinal) ? path.Substring(ModifiedFolder.Length)
+            string modifiedFolder = ModifiedFolders.FirstOrDefault(f => path.StartsWith(f, StringComparison.Ordinal));
+            string rel = modifiedFolder != null ? path.Substring(modifiedFolder.Length)
                 : path.StartsWith("Firmwares/", StringComparison.Ordinal) ? path.Substring("Firmwares/".Length) : path;
             string dir = Path.GetDirectoryName(rel.Replace('/', Path.DirectorySeparatorChar)) ?? "";
             return new FirmwareEntry

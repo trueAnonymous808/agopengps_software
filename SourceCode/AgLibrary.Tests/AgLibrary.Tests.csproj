@@ -17,6 +17,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\AgLibrary\AgLibrary.csproj" />
+    <!-- AgIO is an exe: its firmware catalog (plain .NET, nothing of AgIO in it) is compiled in to be tested -->
+    <Compile Include="..\AgIO\Source\Classes\Configurator\FirmwareCatalog.cs" Link="Linked\FirmwareCatalog.cs" />
   </ItemGroup>
 
   <ItemGroup>

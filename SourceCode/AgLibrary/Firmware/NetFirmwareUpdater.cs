@@ -42,7 +42,7 @@ namespace AgLibrary.Firmware
         }
 
         /// <summary>
-        /// The board a firmware is for, from its name: "AIO v4 (OTA & RawGNSS), Nov 26 2026" -> "aio v4". Firmwares of
+        /// The board a firmware is for, from its name: "AIO v4 (OTA & RawGNSS), Nov 26 2026" or "AIO v4 (OTA), Nov 26 2026" -> "aio v4". Firmwares of
         /// different boards drive their pins differently (the steering motor on another pin).
         /// </summary>
         public static string BoardFamily(string name)
@@ -169,9 +169,18 @@ namespace AgLibrary.Firmware
             }
         }
 
+        // what follows the board name in a firmware with the network update: the one with raw GNSS too, and the one
+        // with the update only (the original code plus the update)
+        private static readonly byte[][] NameMarkers =
+        {
+            Encoding.ASCII.GetBytes(" (OTA & RawGNSS), "),
+            Encoding.ASCII.GetBytes(" (OTA), ")
+        };
+
         /// <summary>
         /// The firmware's own name in its image, as the module will report it after the update ("&lt;board&gt; (OTA
-        /// &amp; RawGNSS), &lt;date&gt;[ &lt;time&gt;]"); null when the image has none (a firmware without the network update).
+        /// &amp; RawGNSS), &lt;date&gt;[ &lt;time&gt;]" or "&lt;board&gt; (OTA), &lt;date&gt;[ &lt;time&gt;]"); null when
+        /// the image has none (a firmware without the network update).
         /// </summary>
         public static string EmbeddedName(IntelHex hex)
         {
@@ -181,19 +190,22 @@ namespace AgLibrary.Firmware
         public static string EmbeddedName(byte[] image)
         {
             if (image == null) return null;
-            byte[] marker = Encoding.ASCII.GetBytes(" (OTA & RawGNSS), ");
-            for (int at = 0; at + marker.Length <= image.Length; at++)
+            for (int at = 0; at < image.Length; at++)
             {
-                int k = 0;
-                while (k < marker.Length && image[at + k] == marker[k]) k++;
-                if (k < marker.Length) continue;
-                // the whole C string around it: printable bytes back to the start, on to the terminating 0
-                int start = at;
-                while (start > 0 && image[start - 1] >= 0x20 && image[start - 1] <= 0x7E) start--;
-                int end = at + marker.Length;
-                while (end < image.Length && image[end] >= 0x20 && image[end] <= 0x7E) end++;
-                if (end < image.Length && image[end] == 0 && end > at + marker.Length && start < at)
-                    return Encoding.ASCII.GetString(image, start, end - start);
+                foreach (byte[] marker in NameMarkers)
+                {
+                    if (at + marker.Length > image.Length) continue;
+                    int k = 0;
+                    while (k < marker.Length && image[at + k] == marker[k]) k++;
+                    if (k < marker.Length) continue;
+                    // the whole C string around it: printable bytes back to the start, on to the terminating 0
+                    int start = at;
+                    while (start > 0 && image[start - 1] >= 0x20 && image[start - 1] <= 0x7E) start--;
+                    int end = at + marker.Length;
+                    while (end < image.Length && image[end] >= 0x20 && image[end] <= 0x7E) end++;
+                    if (end < image.Length && image[end] == 0 && end > at + marker.Length && start < at)
+                        return Encoding.ASCII.GetString(image, start, end - start);
+                }
             }
             return null;
         }
