@@ -137,28 +137,38 @@ namespace AgOpenGPS
                 }
             }
 
-            if (numTriangles > 61)
-            {
-                numTriangles = 0;
+            if (numTriangles > 61) StartNextPatch(j);
+        }
 
-                //save the cutoff patch to be saved later
-                mf.patchSaveList.Add(triangleList);
+        /// <summary>The minute save: what is painted so far goes to the file too, the painting goes on in a new patch.</summary>
+        public void CutForSaving(int j)
+        {
+            if (isDrawing && numTriangles >= MinTrianglesToCut) StartNextPatch(j);
+        }
 
-                triangleList = new List<vec3>(64);
+        private const int MinTrianglesToCut = 8;   // fewer: standing or creeping, not worth a patch of its own
 
-                patchList.Add(triangleList);
+        private void StartNextPatch(int j)
+        {
+            numTriangles = 0;
 
-                //Add Patch colour
-                // secColors only has 16 entries: zones (up to 64 patches) use the single colour
-                if (!mf.tool.isMultiColoredSections || !mf.tool.isSectionsNotZones || j >= mf.tool.secColors.Length)
-                    triangleList.Add(new vec3(mf.sectionColorDay.R, mf.sectionColorDay.G, mf.sectionColorDay.B));
-                else
-                    triangleList.Add(new vec3(mf.tool.secColors[j].R, mf.tool.secColors[j].G, mf.tool.secColors[j].B));
+            //save the cutoff patch to be saved later
+            mf.patchSaveList.Add(triangleList);
 
-                //add the points to List, yes its more points, but breaks up patches for culling
-                triangleList.Add(new vec3(leftPoint.easting, leftPoint.northing, 0));
-                triangleList.Add(new vec3(rightPoint.easting, rightPoint.northing, 0));
-            }
+            triangleList = new List<vec3>(64);
+
+            patchList.Add(triangleList);
+
+            //Add Patch colour
+            // secColors only has 16 entries: zones (up to 64 patches) use the single colour
+            if (!mf.tool.isMultiColoredSections || !mf.tool.isSectionsNotZones || j >= mf.tool.secColors.Length)
+                triangleList.Add(new vec3(mf.sectionColorDay.R, mf.sectionColorDay.G, mf.sectionColorDay.B));
+            else
+                triangleList.Add(new vec3(mf.tool.secColors[j].R, mf.tool.secColors[j].G, mf.tool.secColors[j].B));
+
+            //add the points to List, yes its more points, but breaks up patches for culling
+            triangleList.Add(new vec3(leftPoint.easting, leftPoint.northing, 0));
+            triangleList.Add(new vec3(rightPoint.easting, rightPoint.northing, 0));
         }
     }
 }

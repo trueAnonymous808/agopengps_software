@@ -8325,4 +8325,25 @@ Varmuuskopio: {1}</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>Hybridi ohjaa takaisin aiemmin jo muutaman sentin poikkeamasta ja liikuttaa rattia enemmän. Pois: kuten ennen.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Toinen RTK-tukiasema</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Ilmoittaa, kun korjaukset tulevat eri tukiasemalta kuin viimeksi tällä lohkolla: linjat voivat silloin olla työstettyjen rivien vieressä. Pois: kuten ennen.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Tätä lohkoa työstettiin viimeksi toisella tukiasemalla. Tarkista linja työstettyihin riveihin nähden ja siirrä sitä tarvittaessa.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Tämän lohkon rajan tallennus keskeytyi. Jatketaanko? Aja eteenpäin sen lopusta.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Ei vakaata RTK-fixiä</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Nyt asetettu piste voi olla kaukana oikeasta, ja samoin jokainen siitä tehty ajokerta. Odota RTK-fixiä ja aseta se uudelleen.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Nyt tallennettava osa voi olla kaukana oikeasta. Keskeytä tallennus ja pysähdy, kunnes RTK-fix palaa.</value>
+  </data>
 </root>

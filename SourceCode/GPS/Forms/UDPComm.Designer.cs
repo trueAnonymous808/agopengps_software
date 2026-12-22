@@ -253,6 +253,10 @@ namespace AgOpenGPS
                             break;
                         }
 
+                    case 0xD5: // the place of the RTK base (AgIO)
+                        if (data.Length >= 22) NoteRtkBase(BitConverter.ToDouble(data, 5), BitConverter.ToDouble(data, 13));
+                        break;
+
                     case 0xF0: // ISOBUS heartbeat
                         {
                             int length = data[4];

@@ -8324,4 +8324,25 @@ Učitavanje iz oblaka: pri otvaranju uvek preuzima najnoviju verziju sa AgShare<
   <data name="UiS_2273" xml:space="preserve">
     <value>Hibridno se vraća ranije već kod nekoliko centimetara odstupanja, pa se volan više pomera. Isključeno: kao dosad.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Друга RTK база</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Јавља када корекције долазе са друге базе него прошли пут на овом пољу: линије тада могу бити поред обрађених редова. Искључено: као досад.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Ово поље је последњи пут обрађено са другом базом. Проверите линију према обрађеним редовима и по потреби је померите.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Снимање границе овог поља је прекинуто. Наставити? Возите даље од њеног краја.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Нема стабилног RTK fix-а</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Сада постављена тачка може бити далеко од правог места, а са њом и сваки пролаз направљен од ње. Сачекајте RTK fix и поставите је поново.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Део који се сада снима може бити далеко од правог места. Паузирајте снимање и станите док се RTK fix не врати.</value>
+  </data>
 </root>

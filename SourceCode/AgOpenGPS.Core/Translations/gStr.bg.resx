@@ -8327,4 +8327,25 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>Хибридът връща кормилото по-рано още при няколко сантиметра отклонение и мърда волана повече. Изключено: както досега.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Друга RTK база</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Съобщава, когато корекциите идват от друга база спрямо последния път на това поле: линиите тогава може да са встрани от обработените редове. Изключено: както досега.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Това поле последно е обработвано с друга база. Проверете линията спрямо обработените редове и я преместете при нужда.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Записът на границата на това поле беше прекъснат. Да продължи ли? Карайте нататък от края му.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Няма стабилен RTK fix</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Поставената сега точка може да е далеч от истинското място, а с нея и всеки проход, направен от нея. Изчакайте RTK fix и я поставете отново.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Записваната сега част може да е далеч от истинското място. Поставете записа на пауза и спрете, докато RTK fix се върне.</value>
+  </data>
 </root>

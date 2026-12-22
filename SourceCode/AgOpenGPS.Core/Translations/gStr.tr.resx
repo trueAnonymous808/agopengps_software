@@ -8323,4 +8323,25 @@ Buluttan Yükle: açarken her zaman AgShare'deki en son sürümü indirir</value
   <data name="UiS_2273" xml:space="preserve">
     <value>Hibrit, birkaç santimlik sapmada bile daha erken geri döner ve direksiyonu daha çok oynatır. Kapalı: eskisi gibi.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Başka RTK bazı</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Düzeltmeler bu tarlada son seferkinden başka bir bazdan geldiğinde bildirir: çizgiler o zaman işlenmiş sıraların yanında kalabilir. Kapalı: eskisi gibi.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Bu tarla son olarak başka bir bazla işlendi. Çizgiyi işlenmiş sıralara göre kontrol edin ve gerekirse kaydırın.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Bu tarlanın sınır kaydı yarıda kesildi. Devam edilsin mi? Kaydın bittiği yerden sürmeye devam edin.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Kararlı RTK fix yok</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Şimdi konulan nokta gerçek yerinden çok uzakta olabilir; ondan yapılan her geçiş de. RTK fix'i bekleyin ve yeniden koyun.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Şimdi kaydedilen bölüm gerçek yerinden çok uzakta olabilir. Kaydı duraklatın ve RTK fix geri gelene kadar durun.</value>
+  </data>
 </root>

@@ -1382,6 +1382,7 @@ namespace AgOpenGPS
 
             // the field is saved by now (Easy Drive skips saves): no patches into the next field
             patchSaveList.Clear();
+            EndBoundaryRecording();
 
             //reset field offsets
             if (!isKeepOffsetsOn)

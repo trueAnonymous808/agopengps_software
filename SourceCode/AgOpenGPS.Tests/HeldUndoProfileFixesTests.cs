@@ -96,6 +96,22 @@ namespace AgOpenGPS.Tests
         // ---- M3: renaming the active vehicle keeps its values; old profiles are not restored from a stale snapshot ----
 
         [Test]
+        public void AnotherImplement_BringsItsOwnTuning_ButTheTractorsSensorsStay()
+        {
+            // kept with the drill before the steer angle sensor was calibrated again
+            SteerBaseline drill = SteerBaseline.Load("40;20;110;86;3963;50;3;3.5;1.5;0.1;1.08;0.9;0;1;0.06;1.05;1.1;30;0.1;1.2;5");
+            SteerBaseline now = SteerBaseline.Load("12;15;95;100;12;40;2;3;1.2;0.3;0.88;0.8;0.1;1.1;0.08;1;1;0;0.2;1.0;4");
+            drill.TakeTractorsOwn(now);
+            Assert.That(drill.Save(), Is.EqualTo("40;20;95;100;12;50;3;3.5;1.5;0.1;0.88;0.9;0;1;0.08;1;1;30;0.2;1;5"));
+
+            // kept by an older version, without the later values: it does not write any of those
+            SteerBaseline old = SteerBaseline.Load("40;20;110;86;3963;50;3;3.5;1.5;0.1");
+            old.TakeTractorsOwn(now);
+            Assert.That(old.Cpd, Is.EqualTo(95));
+            Assert.That(old.HasExtras || old.HasExtras2 || old.HasExtras3, Is.False);
+        }
+
+        [Test]
         public void TheToolTunesKnowWhichImplementTheProfilesOwnValuesAreFor()
         {
             var map = new Dictionary<string, string> { ["Plough"] = "a", ["Drill"] = "b" };

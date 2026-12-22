@@ -62,12 +62,18 @@ namespace AgLibrary.Logging
                 }
                 catch
                 {
-                    // suppressing an edge-case error for eg if someone has onedrive client locking the file
+                    // eg someone has onedrive client locking the file: kept for the next save (not without end)
+                    lock (sbEvents)
+                    {
+                        if (sbEvents.Length + text.Length < 1000000) sbEvents.Insert(0, text);
+                    }
                 }
             }
         }
 
-        public static void CheckLogSize(string logFile, int maxLines = 250)
+        /// <param name="maxLines">a day's work is some 250 lines: about two weeks, so what went wrong in the field can still
+        /// be looked up at home</param>
+        public static void CheckLogSize(string logFile, int maxLines = 3000)
         {
             logsDirectory = logFile;
 

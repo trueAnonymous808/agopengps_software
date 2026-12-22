@@ -8330,4 +8330,25 @@ Sicherung: {1}</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>Der Hybrid lenkt schon bei wenigen Zentimetern Abweichung früher zurück und bewegt das Lenkrad mehr. Aus: wie bisher.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Andere RTK-Basis</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Meldet, wenn die Korrekturen von einer anderen Basis kommen als beim letzten Mal auf diesem Feld: Die Linien können dann neben den bearbeiteten Reihen liegen. Aus: wie bisher.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Dieses Feld wurde zuletzt mit einer anderen Basis bearbeitet. Prüfen Sie die Linie an den bearbeiteten Reihen und verschieben Sie sie bei Bedarf.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Die Aufzeichnung der Grenze dieses Feldes wurde unterbrochen. Fortsetzen? Fahren Sie von ihrem Ende aus weiter.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Kein stabiler RTK-Fix</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Der jetzt gesetzte Punkt kann weit daneben liegen und damit auch jede daraus gefahrene Spur. Warten Sie auf den RTK-Fix und setzen Sie ihn neu.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Der jetzt aufgezeichnete Teil kann weit daneben liegen. Pausieren Sie die Aufzeichnung und halten Sie an, bis der RTK-Fix zurück ist.</value>
+  </data>
 </root>

@@ -8317,4 +8317,25 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>ハイブリッドが数センチのずれでも早めに戻すようになり、ハンドルの動きは増えます。オフ: これまでどおり。</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>別のRTK基地局</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>補正が前回この圃場で使った基地局とは別の基地局から来ているときに知らせます。その場合、ラインが作業済みの列からずれることがあります。オフ：従来どおり。</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>この圃場は前回、別の基地局で作業しました。ラインを作業済みの列と照らし合わせ、必要ならずらしてください。</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>この圃場の境界の記録が途中で切れています。続けますか？終わりの地点から走行を続けてください。</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>安定したRTK Fixがありません</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>今設定した点は大きくずれている可能性があり、そこから作る走行もすべてずれます。RTK Fixを待って、もう一度設定してください。</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>今記録している部分は大きくずれている可能性があります。記録を一時停止し、RTK Fixが戻るまで停車してください。</value>
+  </data>
 </root>

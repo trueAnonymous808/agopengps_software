@@ -127,6 +127,7 @@ namespace AgOpenGPS
 
         private void btnACurve_Click(object sender, System.EventArgs e)
         {
+            mf.CheckPointFix();
             if (mf.curve.isMakingCurve)
             {
                 mf.curve.desList.Add(new vec3(mf.pivotAxlePos.easting, mf.pivotAxlePos.northing, mf.pivotAxlePos.heading));
@@ -154,6 +155,7 @@ namespace AgOpenGPS
 
         private void btnBCurve_Click(object sender, System.EventArgs e)
         {
+            mf.CheckPointFix();
             aveLineHeading = 0;
             mf.curve.isMakingCurve = false;
             mf.curve.isRecordingCurve = false;
@@ -273,6 +275,7 @@ namespace AgOpenGPS
 
         private void btnALine_Click(object sender, EventArgs e)
         {
+            mf.CheckPointFix();
             mf.ABLine.isMakingABLine = true;
             btnALine.Enabled = false;
             btnEnter_AB.Enabled = false;
@@ -297,6 +300,7 @@ namespace AgOpenGPS
 
         private void btnBLine_Click(object sender, EventArgs e)
         {
+            mf.CheckPointFix();
             timer1.Enabled = false;
             mf.ABLine.desPtB = new vec2(mf.pivotAxlePos.easting, mf.pivotAxlePos.northing);
             btnBLine.BackColor = System.Drawing.Color.Teal;
@@ -382,6 +386,7 @@ namespace AgOpenGPS
 
         private void btnAPlus_Click(object sender, EventArgs e)
         {
+            mf.CheckPointFix();
             mf.ABLine.isMakingABLine = true;
 
             mf.ABLine.desPtA = new vec2(mf.pivotAxlePos.easting, mf.pivotAxlePos.northing);

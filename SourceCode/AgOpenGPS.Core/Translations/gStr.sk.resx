@@ -8327,4 +8327,25 @@ POUŽÍVATE NA VLASTNÉ RIZIKO.</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>Hybridné riadenie sa vracia skôr už pri odchýlke pár centimetrov, a tak viac hýbe volantom. Vypnuté: ako doteraz.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Iná základňa RTK</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Upozorní, keď korekcie prichádzajú z inej základne než naposledy na tomto poli: línie potom môžu ležať vedľa spracovaných riadkov. Vypnuté: ako doteraz.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Na tomto poli sa naposledy pracovalo s inou základňou. Skontrolujte líniu podľa spracovaných riadkov a v prípade potreby ju posuňte.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Záznam hranice tohto poľa bol prerušený. Pokračovať? Jazdite ďalej od jeho konca.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Žiadny stabilný RTK fix</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Práve zadaný bod môže byť ďaleko vedľa a s ním aj každá jazda z neho vytvorená. Počkajte na RTK fix a zadajte ho znova.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Práve zaznamenávaná časť môže byť ďaleko vedľa. Pozastavte záznam a stojte, kým sa RTK fix nevráti.</value>
+  </data>
 </root>

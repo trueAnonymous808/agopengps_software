@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using AgOpenGPS.IO;
 using NUnit.Framework;
 
@@ -52,6 +53,86 @@ namespace AgOpenGPS.Tests
 
             Assert.That(passes.Count, Is.EqualTo(1));
             Assert.That(passes[0].Count, Is.EqualTo(3));
+        }
+
+        private static string Source(string relative)
+        {
+            string folder = AppContext.BaseDirectory;
+            while (folder != null && !File.Exists(Path.Combine(folder, "GPS", "Forms", "FormGPS.cs"))) folder = Path.GetDirectoryName(folder);
+            Assert.That(folder, Is.Not.Null, "the source folder was not found above the test assembly");
+            return File.ReadAllText(Path.Combine(folder, relative));
+        }
+
+        private static List<vec3> Strip(double at) => new List<vec3>
+        {
+            new vec3(27, 151, 160), new vec3(at, 1, 0), new vec3(at, 2, 0), new vec3(at + 1, 1, 0), new vec3(at + 1, 2, 0)
+        };
+
+        // cut at every possible byte: only the strip being written may be missing, never the ones saved after the restart
+        [Test]
+        public void WorkedArea_APowerCutInTheMiddleOfASave_LosesOnlyTheStripBeingWritten()
+        {
+            string path = Path.Combine(dir, "Sections.txt");
+            SectionsFiles.Append(dir, new[] { Strip(100) });
+            long whole = new FileInfo(path).Length;
+            SectionsFiles.Append(dir, new[] { Strip(200) });
+            byte[] all = File.ReadAllBytes(path);
+
+            for (int cut = (int)whole; cut < all.Length; cut++)
+            {
+                File.WriteAllBytes(path, new ArraySegment<byte>(all, 0, cut).ToArray());
+                SectionsFiles.Append(dir, new[] { Strip(300), Strip(400) });
+                List<List<vec3>> back = SectionsFiles.Load(dir);
+                Assert.That(back[0][1].easting, Is.EqualTo(100), "cut at " + cut);
+                Assert.That(back[back.Count - 2][1].easting, Is.EqualTo(300), "cut at " + cut);
+                Assert.That(back[back.Count - 1][4].easting, Is.EqualTo(401), "cut at " + cut);
+                foreach (List<vec3> strip in back) Assert.That(strip.Count, Is.EqualTo(5), "cut at " + cut);
+            }
+        }
+
+        [Test]
+        public void Contour_APassAfterABrokenOne_IsWhole()
+        {
+            File.WriteAllText(Path.Combine(dir, "Contour.txt"), "$Contour\r\n3\r\n1,1,0\r\n2,2");
+            ContourFiles.Append(dir, new[] { new List<vec3> { new vec3(7, 7, 0), new vec3(8, 8, 0) } });
+
+            List<List<vec3>> passes = ContourFiles.Load(dir);
+
+            Assert.That(passes[passes.Count - 1].Count, Is.EqualTo(2));
+            Assert.That(passes[passes.Count - 1][0].easting, Is.EqualTo(7));
+        }
+
+        [Test]
+        public void TheMinuteSave_AlsoWritesAMovedLineAndTheStripBeingPainted()
+        {
+            string gl = Source("GPS/Forms/OpenGL.Designer.cs");
+            int cut = gl.IndexOf("CutForSaving(j)", StringComparison.Ordinal);
+            Assert.That(cut, Is.GreaterThan(0));
+            Assert.That(gl.IndexOf("FileSaveSections();", cut, StringComparison.Ordinal), Is.GreaterThan(cut));
+            Assert.That(gl, Does.Contain("if (trk.HasUnsavedNudge) FileSaveTracks();"));
+        }
+
+        [Test]
+        public void ABoundaryCutOffWhileDriven_IsThereAgain_UntilItIsFinished()
+        {
+            Assert.That(BoundaryDraftFiles.Load(dir), Is.Empty);
+            BoundaryDraftFiles.Save(dir, new List<vec3> { new vec3(1.5, 2.25, 0.5), new vec3(-3, 4, 0) });
+
+            List<vec3> back = BoundaryDraftFiles.Load(dir);
+            Assert.That(back.Count, Is.EqualTo(2));
+            Assert.That(back[0].northing, Is.EqualTo(2.25));
+            Assert.That(back[1].easting, Is.EqualTo(-3));
+
+            BoundaryDraftFiles.Save(dir, new List<vec3>());
+            Assert.That(BoundaryDraftFiles.Load(dir), Is.Empty);
+        }
+
+        [Test]
+        public void AFieldClosedWhileItsBoundaryIsRecorded_KeepsThePointsAndTakesNoneIntoTheNext()
+        {
+            Assert.That(Source("GPS/Forms/Controls.Designer.cs"), Does.Match(@"field data before closing\s+SaveBoundaryDraft\(\);"));
+            string main = Source("GPS/Forms/FormGPS.cs");
+            Assert.That(main.Substring(main.IndexOf("public void JobClose()", StringComparison.Ordinal)), Does.Contain("EndBoundaryRecording();"));
         }
 
         [Test]

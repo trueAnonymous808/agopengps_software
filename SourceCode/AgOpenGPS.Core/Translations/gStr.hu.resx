@@ -8330,4 +8330,25 @@ Biztonsági mentés: {1}</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>A hibrid már néhány centi eltérésnél hamarabb visszakormányoz, ettől többet mozog a kormány. Ki: mint eddig.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Másik RTK-bázis</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Szól, ha a korrekció másik bázisról jön, mint legutóbb ezen a táblán: a vonalak ilyenkor a megmunkált sorok mellé kerülhetnek. Kikapcsolva: mint eddig.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Ezen a táblán legutóbb másik bázissal dolgoztál. Nézd meg, hogy a vonal illeszkedik-e a megmunkált sorokhoz, és ha kell, told el.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Ennek a táblának a határfelvétele félbeszakadt. Folytatod? A végétől hajts tovább.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Nincs stabil RTK fix</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>A most letett pont messze lehet a valódi helyétől, és vele minden belőle készült sor is. Várd meg az RTK fixet, és tedd le újra.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>A most felvett szakasz messze lehet a valódi helyétől. Szüneteltesd a felvételt, és állj meg, amíg vissza nem jön az RTK fix.</value>
+  </data>
 </root>

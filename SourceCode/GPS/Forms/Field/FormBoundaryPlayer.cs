@@ -26,6 +26,25 @@ namespace AgOpenGPS
             label1.Text = gStr.gsArea + ":";
             this.Text = gStr.gsStopRecordPauseBoundary;
             nudOffset.Controls[0].Enabled = false;
+            Shown += (s, e) => OfferCutOffRecording();
+        }
+
+        // after a power cut: the points driven until then are still there
+        private void OfferCutOffRecording()
+        {
+            if (mf.bnd.bndBeingMadePts.Count > 0) return;
+            var kept = mf.LoadBoundaryDraft();
+            if (kept.Count == 0) return;
+            if (FormDialog.ShowQuestion(gStr.gsBoundary, AgLibrary.Localization.UiTranslator.TrText("The recording of this field's boundary was cut off. Go on with it? Drive on from its end.")) != DialogResult.OK) return;
+            mf.bnd.bndBeingMadePts.InsertRange(0, kept);
+            lblPoints.Text = mf.bnd.bndBeingMadePts.Count.ToString();
+        }
+
+        /// <summary>The field was closed: the recording ends with it.</summary>
+        public void CloseWithField()
+        {
+            isClosing = true;
+            Close();
         }
 
         private void FormBoundaryPlayer_Load(object sender, EventArgs e)
@@ -158,6 +177,7 @@ namespace AgOpenGPS
                 mf.bnd.isOkToAddPoints = false;
                 mf.bnd.isBndBeingMade = false;
                 mf.bnd.bndBeingMadePts.Clear();
+                mf.DropBoundaryDraft();
 
                 isClosing = true;
                 Close();
@@ -211,6 +231,7 @@ namespace AgOpenGPS
             if (result == DialogResult.OK)
             {
                 mf.bnd.bndBeingMadePts?.Clear();
+                mf.DropBoundaryDraft();
             }
             lblPoints.Text = mf.bnd.bndBeingMadePts.Count.ToString();
         }

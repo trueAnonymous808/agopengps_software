@@ -761,9 +761,14 @@ namespace AgOpenGPS
 
                         //auto save the field patches, contours accumulated so far
                         autoSaveStep = "sections";
+                        // the strips being painted too: a full one is some 60 steps (140 m) long
+                        for (int j = 0; j < triStrip.Count; j++) triStrip[j]?.CutForSaving(j);
                         FileSaveSections();
                         autoSaveStep = "contour";
                         FileSaveContour();
+                        autoSaveStep = "tracks";
+                        if (trk.HasUnsavedNudge) FileSaveTracks();
+                        SaveBoundaryDraft();
 
                         //NMEA elevation file
                         if (isLogElevation && sbGrid.Length > 0)

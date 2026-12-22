@@ -24,6 +24,24 @@ namespace AgOpenGPS
         /// <summary>False for a baseline stored before roll zero, acquire, integral and U-turn were tuned.</summary>
         public bool HasExtras => !double.IsNaN(RollZero) && !double.IsNaN(AcquireFactor) && !double.IsNaN(Integral) && !double.IsNaN(UTurnComp);
 
+        /// <summary>
+        /// What belongs to the tractor whatever is hitched to it, taken from the values now: the steer angle sensor (zero,
+        /// scale, sides, linearity) and the IMU (zero, timing, height, fusion). Values kept for an implement are older: a
+        /// sensor calibrated or turned since would be read wrong with them.
+        /// </summary>
+        public void TakeTractorsOwn(SteerBaseline now)
+        {
+            WasOffset = now.WasOffset;
+            Cpd = now.Cpd;
+            Ackermann = now.Ackermann;
+            LinMiddle = now.LinMiddle;
+            LinBig = now.LinBig;
+            RollZero = now.RollZero;
+            RollShift = now.RollShift;
+            RollGain = now.RollGain;
+            FusionWeight = now.FusionWeight;
+        }
+
         public string Save()
         {
             var c = CultureInfo.InvariantCulture;

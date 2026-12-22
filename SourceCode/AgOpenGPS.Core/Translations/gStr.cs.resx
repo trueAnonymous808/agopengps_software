@@ -8325,4 +8325,25 @@ Načtěte z panelu Nastavení a z nabídky vlevo nahoře.</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>Hybridní řízení se vrací dřív už při odchylce pár centimetrů, a tak víc hýbe volantem. Vypnuto: jako dříve.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Jiná základna RTK</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Upozorní, když korekce přicházejí z jiné základny než naposledy na tomto poli: linie pak mohou ležet vedle zpracovaných řádků. Vypnuto: jako dosud.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Na tomto poli se naposledy pracovalo s jinou základnou. Zkontrolujte linii podle zpracovaných řádků a v případě potřeby ji posuňte.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Záznam hranice tohoto pole byl přerušen. Pokračovat? Jeďte dál od jeho konce.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Žádný stabilní RTK fix</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Právě zadaný bod může být daleko vedle a s ním i každá jízda z něj vytvořená. Počkejte na RTK fix a zadejte ho znovu.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Právě zaznamenávaná část může být daleko vedle. Pozastavte záznam a stůjte, dokud se RTK fix nevrátí.</value>
+  </data>
 </root>

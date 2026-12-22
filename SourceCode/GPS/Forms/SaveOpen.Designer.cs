@@ -214,6 +214,7 @@ namespace AgOpenGPS
         public void FileSaveTracks()
         {
             TrackFiles.Save(GetFieldDir(true), trk.gArr);
+            trk.HasUnsavedNudge = false;
         }
 
         // Load tracks
@@ -229,6 +230,7 @@ namespace AgOpenGPS
 
             trk.gArr?.Clear();
             trk.gArr.AddRange(tracks);
+            trk.HasUnsavedNudge = false;
             trk.idx = -1;
         }
 

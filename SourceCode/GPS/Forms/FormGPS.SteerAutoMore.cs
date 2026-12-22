@@ -346,10 +346,8 @@ namespace AgOpenGPS
             string text;
             if (map.TryGetValue(tool, out string kept) && SteerBaseline.Load(kept) is SteerBaseline values)
             {
-                // the sensor zeros belong to the vehicle: a later Smart WAS or roll zero correction stays
-                SteerBaseline now = CurrentSteerValues();
-                values.WasOffset = now.WasOffset;
-                values.RollZero = now.RollZero;
+                // the sensors belong to the vehicle: a zero or calibration made since, with whatever implement, stays
+                values.TakeTractorsOwn(CurrentSteerValues());
                 WriteSteerValues(values);
                 if (SteerAutoBaseline != null) SaveSteerBaseline(values);   // the limits go with the implement's values
                 text = TrA("Implement") + ": " + tool + " - " + TrA("its steering values are back");

@@ -256,9 +256,9 @@ namespace AgOpenGPS.Tests
                 + $"headland {r.HeadlandM,5:0.0} m ({r.Rings}) turns {turns.Count,4} bad {bad,3} one-sided {oneSided,3} missed {missed,7:0.0} m² "
                 + $"min {r.Minutes,6:0.0} as {r.Headland} breaks {breaks} bare {r.BareEnds} skip {r.Skip} manual {r.BlockManualLanes} {string.Join("; ", r.Problems)}";
             TestContext.Out.WriteLine(line);
-            System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "planreport.txt"), line + Environment.NewLine);
+            System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "planreport-" + System.Diagnostics.Process.GetCurrentProcess().Id + ".txt"), line + Environment.NewLine);
             foreach (TurnCheck t in turns.Where(t => !t.Fits && !t.OneSided && !t.Break && !t.Bare).Take(4))
-                System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "planreport.txt"), $"   bad turn {t.FromLane}->{t.ToLane} {(t.PlusEnd ? "+" : "-")} at {t.At.easting:0.0},{t.At.northing:0.0} short {t.StartShortM:0.00}" + Environment.NewLine);
+                System.IO.File.AppendAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "planreport-" + System.Diagnostics.Process.GetCurrentProcess().Id + ".txt"), $"   bad turn {t.FromLane}->{t.ToLane} {(t.PlusEnd ? "+" : "-")} at {t.At.easting:0.0},{t.At.northing:0.0} short {t.StartShortM:0.00}" + Environment.NewLine);
 
             // what the plan says it leaves out (tips too short for a pass) may stay uncovered, nothing more
             Assert.That(missed, Is.LessThan(Math.Max(1, 0.001 * r.FieldHa * 10000) + r.LeftOutM2), "uncovered area");

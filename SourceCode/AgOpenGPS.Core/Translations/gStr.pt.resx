@@ -8327,4 +8327,25 @@ Backup: {1}</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>O híbrido corrige mais cedo logo a poucos centímetros de desvio, mexendo mais o volante. Desligado: como antes.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Outra base RTK</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Avisa quando as correções vêm de outra base que não a da última vez neste campo: as linhas podem então ficar ao lado das filas trabalhadas. Desligado: como antes.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Este campo foi trabalhado da última vez com outra base. Verifique a linha em relação às filas trabalhadas e desloque-a se necessário.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>A gravação do limite deste campo foi interrompida. Continuar? Siga a partir do seu fim.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Sem fix RTK estável</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>O ponto marcado agora pode estar muito desviado, e com ele cada passagem feita a partir dele. Espere pelo fix RTK e marque-o de novo.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>A parte gravada agora pode estar muito desviada. Pause a gravação e pare até o fix RTK voltar.</value>
+  </data>
 </root>

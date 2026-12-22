@@ -8325,4 +8325,25 @@ Indlæs fra Konfig-panelet og menuen øverst til venstre.</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>Hybriden styrer tidligere tilbage allerede få centimeter ved siden af og drejer mere på rattet. Fra: som før.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Anden RTK-base</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Giver besked, når korrektionerne kommer fra en anden base end sidste gang på denne mark: linjerne kan så ligge ved siden af de bearbejdede rækker. Fra: som før.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Denne mark blev sidst bearbejdet med en anden base. Kontrollér linjen mod de bearbejdede rækker, og flyt den om nødvendigt.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Optagelsen af denne marks grænse blev afbrudt. Fortsætte? Kør videre fra dens slutning.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Ingen stabil RTK-fix</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Punktet, der sættes nu, kan ligge langt ved siden af, og det samme gælder hver kørsel lavet ud fra det. Vent på RTK-fix, og sæt det igen.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Den del, der optages nu, kan ligge langt ved siden af. Sæt optagelsen på pause, og stop, til RTK-fix er tilbage.</value>
+  </data>
 </root>

@@ -8327,4 +8327,25 @@ Molnladdning: hämta alltid senaste från AgShare vid öppning</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>Hybriden styr tillbaka tidigare redan några centimeter vid sidan och rör ratten mer. Av: som förut.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Annan RTK-bas</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Säger till när korrektionerna kommer från en annan bas än förra gången på det här fältet: linjerna kan då ligga bredvid de bearbetade raderna. Av: som förut.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Det här fältet bearbetades senast med en annan bas. Kontrollera linjen mot de bearbetade raderna och flytta den vid behov.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Inspelningen av fältets gräns avbröts. Fortsätta? Kör vidare från dess slut.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Ingen stabil RTK-fix</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Punkten som sätts nu kan ligga långt fel, och varje drag som görs från den likaså. Vänta på RTK-fix och sätt den igen.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Delen som spelas in nu kan ligga långt fel. Pausa inspelningen och stanna tills RTK-fix är tillbaka.</value>
+  </data>
 </root>

@@ -67,6 +67,7 @@ namespace AgOpenGPS.Properties
         public int setTdcp_Mode = 0;                           // TDCP: 0 off, 1 learn only (never steers), 2 automatic
         public bool setSteerAuto_Enabled = false;              // fully automatic steering tuning (off until switched on)
         public string setSteerAuto_Baseline = "";              // old: one baseline for all vehicles; moved to VehicleSettings on first use
+        public bool setGPS_BaseWatch = true;                   // tells when a field is worked with another RTK base than the last time
         public bool setSteerAuto_PerTool = false;              // steering values kept and brought back for each implement
         public bool setPitGuard_Enabled = false;                // pit mode: hold the steering a moment after an unexplained rock
         public bool setSteer_AdaptivePP = true;                // adaptive pure pursuit: the look-ahead set on every fix (curves, dead time, weaving) and the curve preview

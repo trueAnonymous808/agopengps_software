@@ -454,7 +454,7 @@ namespace AgOpenGPS
             {
                 gpsGuardDisengaged = false;
                 // why: corrections that stopped arriving (the link) or a receiver that lost the fix (sky, trees)
-                bool link = pn.age > CGpsGuard.OldCorrectionS;
+                bool link = pn.age > CGpsGuard.LateCorrectionS;
                 if (link) GpsLinkDrops++;
                 else GpsSkyDrops++;
                 Log.EventWriter("GPS guard: RTK lost (fix " + pn.fixQuality + ", correction age " + pn.age.ToString("0.0") + " s, " + (link ? "corrections stopped" : "receiver lost the fix") + ")");

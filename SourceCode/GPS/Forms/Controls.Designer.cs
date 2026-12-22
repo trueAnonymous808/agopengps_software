@@ -740,6 +740,7 @@ namespace AgOpenGPS
             }
 
             // Save the current field data before closing
+            SaveBoundaryDraft();
             if (ct.isContourOn) ct.StopContourLine();
 
             if (autoBtnState == btnStates.Auto)

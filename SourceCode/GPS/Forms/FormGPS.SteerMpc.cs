@@ -266,13 +266,16 @@ namespace AgOpenGPS
             if (!sensorMoved) return;
 
             turnShare.Forget();
-            smartWAS.Reset();
-            Properties.VehicleSettings.Default.setAS_ZeroHistory = "";
+            ResetAllTuners();
+            var vs = Properties.VehicleSettings.Default;
+            vs.setAS_ZeroHistory = "";
+            vs.setAS_WasLinMiddle = vs.setAS_WasLinBig = 1;   // measured on the old place of its arm
             wasWarnedOffset = null;
             SteerBaseline start = SteerAutoBaseline;
             if (start != null)
             {
                 start.WasOffset = newCounts;   // "starting values" must not bring the old place's zero back
+                if (start.HasExtras2) start.LinMiddle = start.LinBig = 1;
                 SaveSteerBaseline(start);
             }
             Log.EventWriter("Steer angle sensor zero " + oldCounts + " -> " + newCounts + ": the sensor stands elsewhere, what was learnt from its old place is dropped");
@@ -284,6 +287,10 @@ namespace AgOpenGPS
             mpcBiasLearned = false;
             mpcBiasDeg = CHybridBias.Loaded(timerSim.Enabled, Properties.VehicleSettings.Default.setAS_HybridBiasDeg);
             gearProfile = null;   // the steering gear's figures too
+            // and all else learnt on the vehicle: with the same name nobody would notice that the profile is a new one, and
+            // the old vehicle's middle of the line and turning share would be saved into it
+            lineCentreProfile = turnShareProfile = healthProfile = null;
+            steerAutoProfile = "";   // the tuners start again as for any other vehicle
         }
 
         /// <summary>

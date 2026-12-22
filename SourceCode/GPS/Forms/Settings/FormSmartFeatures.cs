@@ -81,7 +81,7 @@ namespace AgOpenGPS
         private int newKp, newMinPwm, newDelay, newKpFast;
         private double newHold, newSideHill, newZone, newFactor, newRollZero, newAcquire, newIntegral, newUTurn, newLinMiddle, newLinBig, newFusion;
         private readonly Label gpsStatus, gpsStats, gpsOffAfter, fixSmoothText, fixSmoothValue;
-        private readonly CheckBox gpsSwitch, fixSmoothSwitch, headingLeadSwitch, longEntrySwitch, lineCentreSwitch, turnShareSwitch, firmHoldSwitch;
+        private readonly CheckBox gpsSwitch, fixSmoothSwitch, baseWatchSwitch, headingLeadSwitch, longEntrySwitch, lineCentreSwitch, turnShareSwitch, firmHoldSwitch;
         private Label lineCentreText, turnShareText;
         private readonly Panel[] pages;
         private readonly Button[] menu;
@@ -363,6 +363,18 @@ namespace AgOpenGPS
             });
             lead.Controls.AddRange(new Control[] { leadText, headingLeadSwitch });
 
+            // the field worked with another base than the last time
+            Panel rtkBase = Card(pGps, 0, 3 * TunerStep, colW, TunerH, SmartIcons.Bridge(), Tr("Another RTK base"));
+            Label baseText = Lbl(10, 36, colW - SwitchW - 28, 70, 9f, false);
+            baseText.Text = Tr("Tells when the corrections come from another base than the last time on this field: the lines can then lie beside the worked rows. Off: as before.");
+            baseText.ForeColor = Color.Gray;
+            baseWatchSwitch = HelperSwitch(colW - SwitchW - 10, 34, mf.BaseWatchOn, on =>
+            {
+                mf.SetBaseWatch(on);
+                ShowState();
+            });
+            rtkBase.Controls.AddRange(new Control[] { baseText, baseWatchSwitch });
+
             // ---- measurements: the steering gear, values per implement, rough ground, the helpers on the angle sent ----
             // (all on one screen: cards a little tighter, buttons on the right; the steering method is in the steer settings)
             Panel pMeasure = pages[6];
@@ -509,6 +521,7 @@ namespace AgOpenGPS
             bool on = mf.FixSmoothOn;
             fixSmoothSwitch.Text = on ? Tr("On") : Tr("Off");
             headingLeadSwitch.Text = mf.HeadingLeadFromImuOn ? Tr("On") : Tr("Off");
+            baseWatchSwitch.Text = mf.BaseWatchOn ? Tr("On") : Tr("Off");
             fixSmoothValue.Text = on ? Tr("Working off") + ": " + (Math.Abs(mf.FixSmoothOffsetM) * 100).ToString("0.0") + " cm" : "";
         }
 

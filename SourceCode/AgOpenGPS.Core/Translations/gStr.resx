@@ -8327,4 +8327,25 @@ Backup: {}</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>The hybrid steers back sooner from a few centimetres off, moving the wheel more. Off: as before.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Another RTK base</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Tells when the corrections come from another base than the last time on this field: the lines can then lie beside the worked rows. Off: as before.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>This field was last worked with another base. Check the line against the worked rows and move it over if needed.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>The recording of this field's boundary was cut off. Go on with it? Drive on from its end.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>No steady RTK fix</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>The point set now can be far off, and every pass made from it too. Wait for the RTK fix, then set it again.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>The part recorded now can be far off. Pause the recording and stop until the RTK fix is back.</value>
+  </data>
 </root>

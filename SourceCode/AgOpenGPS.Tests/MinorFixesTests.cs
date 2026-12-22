@@ -486,8 +486,8 @@ namespace AgOpenGPS.Tests
                 Does.Contain("steerToolProfile = ToolTunes.OwnTool(ToolTunes.Read(Properties.VehicleSettings.Default.setSteerAuto_ToolTunes))"));
             // the sensor zeros belong to the vehicle: not put back with an implement's values
             string tool = Body(more, "private void NoteToolProfile");
-            Assert.That(tool, Does.Contain("values.WasOffset = now.WasOffset"));
-            Assert.That(tool, Does.Contain("values.RollZero = now.RollZero"));
+            // (what it takes: AnotherImplement_BringsItsOwnTuning_ButTheTractorsSensorsStay)
+            Assert.That(tool, Does.Match(@"values\.TakeTractorsOwn\(CurrentSteerValues\(\)\);\s+WriteSteerValues\(values\)"));
         }
 
         // ---- geometry calibration on good data only ----

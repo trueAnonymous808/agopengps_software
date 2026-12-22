@@ -38,7 +38,9 @@ namespace AgOpenGPS.Tests
         {
             var guard = new CGpsGuard();
             guard.Update(0, 4, 1);
-            Assert.That(guard.Update(1, 4, 6), Is.True);
+            Assert.That(guard.Update(1, 4, 11.5), Is.False, "the receiver holds the fix: corrections every 10 s are no loss");
+            Assert.That(guard.Now, Is.EqualTo(CGpsGuard.State.Good));
+            Assert.That(guard.Update(2, 4, 16), Is.True);
             Assert.That(guard.Now, Is.EqualTo(CGpsGuard.State.Degraded));
         }
 

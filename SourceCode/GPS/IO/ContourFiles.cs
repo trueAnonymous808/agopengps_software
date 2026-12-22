@@ -21,9 +21,11 @@ namespace AgOpenGPS.IO
             {
                 // tolerant like Sections.txt: a power cut in the middle of the minute save leaves a broken tail (or an
                 // empty file), and throwing here lost every contour pass of the field on each later open
-                while (!reader.EndOfStream)
+                string next = null;
+                while (next != null || !reader.EndOfStream)
                 {
-                    var countLine = reader.ReadLine();
+                    var countLine = next ?? reader.ReadLine();
+                    next = null;
                     if (countLine == null) break;
 
                     countLine = countLine.Trim();
@@ -33,7 +35,7 @@ namespace AgOpenGPS.IO
                     if (!int.TryParse(countLine, NumberStyles.Integer, CultureInfo.InvariantCulture, out int count)) continue;
                     if (count <= 0) continue;
 
-                    var patch = FileIoUtils.ReadVec3Block(reader, count);
+                    var patch = FileIoUtils.ReadVec3Block(reader, count, out next);
                     if (patch.Count > 0) result.Add(patch);
                 }
             }
@@ -46,7 +48,7 @@ namespace AgOpenGPS.IO
             var filename = Path.Combine(fieldDirectory, "Contour.txt");
             if (contourPatches == null) return;
 
-            using (var writer = new StreamWriter(filename, true))
+            using (var writer = FileIoUtils.OpenAppend(filename))
             {
                 foreach (var triList in contourPatches)
                 {

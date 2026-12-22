@@ -8325,4 +8325,25 @@ Učitajte ih iz Config panela i izbornika gore lijevo.</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>Hibridno se vraća ranije već kod nekoliko centimetara odstupanja, pa se volan više miče. Isključeno: kao dosad.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Druga RTK baza</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Javlja kada korekcije dolaze s druge baze nego prošli put na ovom polju: linije tada mogu biti pored obrađenih redova. Isključeno: kao dosad.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Ovo je polje zadnji put obrađeno s drugom bazom. Provjerite liniju prema obrađenim redovima i po potrebi je pomaknite.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Snimanje granice ovog polja je prekinuto. Nastaviti? Vozite dalje od njezina kraja.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Nema stabilnog RTK fixa</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Sada postavljena točka može biti daleko od pravog mjesta, a s njom i svaki prohod napravljen iz nje. Pričekajte RTK fix i postavite je ponovno.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Dio koji se sada snima može biti daleko od pravog mjesta. Pauzirajte snimanje i stanite dok se RTK fix ne vrati.</value>
+  </data>
 </root>

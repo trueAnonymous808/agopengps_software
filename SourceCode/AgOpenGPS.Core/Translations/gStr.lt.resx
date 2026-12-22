@@ -8324,4 +8324,25 @@ Debesies įkėlimas: atidarant visada atsisiųsti naujausią versiją iš AgShar
   <data name="UiS_2273" xml:space="preserve">
     <value>Hibridinis anksčiau grįžta jau nukrypus kelis centimetrus, todėl vairas juda daugiau. Išjungta: kaip anksčiau.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Kita RTK bazė</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Praneša, kai pataisos ateina iš kitos bazės nei paskutinį kartą šiame lauke: linijos tada gali būti šalia apdirbtų eilių. Išjungta: kaip anksčiau.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Šis laukas paskutinį kartą dirbtas su kita baze. Patikrinkite liniją pagal apdirbtas eiles ir prireikus ją pastumkite.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Šio lauko ribos įrašymas nutrūko. Tęsti? Važiuokite toliau nuo jos pabaigos.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Nėra stabilaus RTK fix</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Dabar padėtas taškas gali būti toli nuo tikrosios vietos, o kartu ir kiekvienas iš jo padarytas važiavimas. Palaukite RTK fix ir padėkite jį iš naujo.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Dabar įrašoma dalis gali būti toli nuo tikrosios vietos. Pristabdykite įrašymą ir stovėkite, kol RTK fix sugrįš.</value>
+  </data>
 </root>

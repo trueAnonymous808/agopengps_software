@@ -8325,4 +8325,25 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>混合方式在偏离几厘米时就更早回正，方向盘动得更多。关闭:与以前相同。</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>另一个RTK基站</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>当差分信号来自与上次在此地块不同的基站时提示：此时导航线可能偏离已作业的行。关闭：与以前相同。</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>此地块上次作业使用的是另一个基站。请对照已作业的行检查导航线，必要时平移。</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>此地块的边界记录中断了。要继续吗？请从中断处继续行驶。</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>没有稳定的RTK固定解</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>现在设置的点可能偏差很大，由它生成的每一趟也会偏。请等待RTK固定解后重新设置。</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>现在记录的部分可能偏差很大。请暂停记录并停车，直到RTK固定解恢复。</value>
+  </data>
 </root>

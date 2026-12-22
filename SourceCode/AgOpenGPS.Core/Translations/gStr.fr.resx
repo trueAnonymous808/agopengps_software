@@ -8330,4 +8330,25 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>L'hybride corrige plus tôt dès quelques centimètres d'écart, et le volant bouge davantage. Désactivé : comme avant.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Autre base RTK</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Prévient quand les corrections viennent d'une autre base que la dernière fois sur ce champ : les lignes peuvent alors être à côté des rangs travaillés. Désactivé : comme avant.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Ce champ a été travaillé la dernière fois avec une autre base. Vérifiez la ligne par rapport aux rangs travaillés et décalez-la si nécessaire.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>L'enregistrement de la limite de ce champ a été interrompu. Continuer ? Repartez de sa fin.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Pas de fix RTK stable</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Le point posé maintenant peut être très décalé, et chaque passage fait à partir de lui aussi. Attendez le fix RTK, puis reposez-le.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>La partie enregistrée maintenant peut être très décalée. Mettez l'enregistrement en pause et arrêtez-vous jusqu'au retour du fix RTK.</value>
+  </data>
 </root>

@@ -8330,4 +8330,25 @@ Back-up: {1}</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>De hybride stuurt al bij een paar centimeter afwijking eerder terug en beweegt het stuur meer. Uit: zoals voorheen.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Andere RTK-basis</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Meldt wanneer de correcties van een andere basis komen dan de vorige keer op dit perceel: de lijnen kunnen dan naast de bewerkte rijen liggen. Uit: zoals voorheen.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Dit perceel is de vorige keer met een andere basis bewerkt. Controleer de lijn met de bewerkte rijen en verschuif deze zo nodig.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>De opname van de grens van dit perceel is onderbroken. Verdergaan? Rijd verder vanaf het einde ervan.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Geen stabiele RTK-fix</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Het nu gezette punt kan er ver naast liggen, en daarmee ook elke werkgang die ervan gemaakt wordt. Wacht op de RTK-fix en zet het opnieuw.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Het nu opgenomen deel kan er ver naast liggen. Pauzeer de opname en stop tot de RTK-fix terug is.</value>
+  </data>
 </root>

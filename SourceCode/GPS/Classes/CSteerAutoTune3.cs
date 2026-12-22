@@ -12,7 +12,14 @@ namespace AgOpenGPS
     public class CGpsGuard
     {
         public const int RtkFix = 4;
-        public const double OldCorrectionS = 3;
+        /// <summary>
+        /// The receiver itself says RTK fix: corrections up to this old are good. (On the user's UM982 the position moved
+        /// no more at 400 refreshes of 8-12 s old corrections than between any two fixes, median 0.8 cm.)
+        /// </summary>
+        public const double OldCorrectionS = 15;
+
+        /// <summary>The fix is gone and the corrections were this late: it was the link, not the sky.</summary>
+        public const double LateCorrectionS = 5;
 
         public enum State { Off, Good, Degraded }
 

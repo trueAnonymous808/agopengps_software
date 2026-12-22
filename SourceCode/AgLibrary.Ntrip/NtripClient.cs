@@ -178,6 +178,7 @@ namespace AgLibrary.Ntrip
             var decoder = conn.Outcome.Chunked ? new ChunkedDecoder() : null;
             var session = Stopwatch.StartNew();
             var sinceGga = Stopwatch.StartNew();
+            var nudge = new StallNudge();   // a quick stream gone quiet: the position at once, not after the interval
             bool unframed = false;
             long bodyBytes = 0;
             Rtcm3Framer.MessageHandler onFrame = (type, frame) =>
@@ -208,6 +209,8 @@ namespace AgLibrary.Ntrip
                 {
                     TimeSpan untilGga = TimeSpan.FromSeconds(_profile.GgaIntervalSeconds) - sinceGga.Elapsed;
                     if (untilGga < wait) wait = untilGga;
+                    double untilNudge = nudge.Until(session.Elapsed.TotalSeconds);
+                    if (untilNudge < wait.TotalSeconds) wait = TimeSpan.FromSeconds(untilNudge);
                 }
 
                 int n;
@@ -229,7 +232,9 @@ namespace AgLibrary.Ntrip
 
                 if (n < 0)
                 {
-                    if (_profile.GgaIntervalSeconds > 0 && sinceGga.Elapsed >= TimeSpan.FromSeconds(_profile.GgaIntervalSeconds))
+                    bool quiet = _profile.GgaIntervalSeconds > 0 && nudge.Until(session.Elapsed.TotalSeconds) <= 0;
+                    if (quiet) nudge.Nudged(session.Elapsed.TotalSeconds);
+                    if (quiet || (_profile.GgaIntervalSeconds > 0 && sinceGga.Elapsed >= TimeSpan.FromSeconds(_profile.GgaIntervalSeconds)))
                         await SendGgaAsync(conn, sinceGga).ConfigureAwait(false);
                     if (lastData.Elapsed >= _timeouts.NoData)
                     {
@@ -254,7 +259,7 @@ namespace AgLibrary.Ntrip
                 else
                     sink(new ReadOnlySpan<byte>(data, 0, n));
                 if (unframed) lastData.Restart();
-                if (_framesTotal > framesBefore) { lastData.Restart(); probe = null; }
+                if (_framesTotal > framesBefore) { lastData.Restart(); probe = null; nudge.Data(session.Elapsed.TotalSeconds); }
 
                 if (!unframed && _framesTotal == 0 && bodyBytes >= UnframedAfterBytes)
                 {

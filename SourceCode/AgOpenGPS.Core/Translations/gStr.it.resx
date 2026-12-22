@@ -8327,4 +8327,25 @@ Caricale dal pannello Config e dal menu in alto a sinistra.</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>L'ibrido corregge prima già a pochi centimetri di scostamento, muovendo di più il volante. Spento: come prima.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Altra base RTK</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Avvisa quando le correzioni arrivano da una base diversa dall'ultima volta su questo campo: le linee possono allora trovarsi accanto alle file lavorate. Spento: come prima.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Questo campo è stato lavorato l'ultima volta con un'altra base. Controlla la linea rispetto alle file lavorate e spostala se serve.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>La registrazione del confine di questo campo è stata interrotta. Continuarla? Riparti dalla sua fine.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Nessun fix RTK stabile</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Il punto messo ora può essere molto spostato, e con esso ogni passata fatta da lì. Aspetta il fix RTK, poi mettilo di nuovo.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>La parte registrata ora può essere molto spostata. Metti in pausa la registrazione e fermati finché non torna il fix RTK.</value>
+  </data>
 </root>

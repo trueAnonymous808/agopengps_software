@@ -27,12 +27,23 @@ namespace AgOpenGPS.IO
             return 0;
         }
 
-        public static List<vec3> ReadVec3Block(StreamReader r, int count)
+        /// <summary>
+        /// Reads count points. nextCount: the block was cut short by a power cut and the next one's count line came
+        /// instead of a point; the caller goes on with it, so only the broken block is lost and not the one after it.
+        /// </summary>
+        public static List<vec3> ReadVec3Block(StreamReader r, int count, out string nextCount)
         {
+            nextCount = null;
             var list = new List<vec3>(count > 0 ? count : 0);
             for (int i = 0; i < count && !r.EndOfStream; i++)
             {
-                var words = (r.ReadLine() ?? string.Empty).Split(',');
+                string line = r.ReadLine() ?? string.Empty;
+                var words = line.Split(',');
+                if (words.Length == 1 && int.TryParse(line.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
+                {
+                    nextCount = line;
+                    break;
+                }
                 if (words.Length < 3) continue;
 
                 double e, n, h;
@@ -44,6 +55,34 @@ namespace AgOpenGPS.IO
                 }
             }
             return list;
+        }
+
+        /// <summary>
+        /// Opens a file that grows by the minute (worked area, contour, elevation) to add to its end. Written through to
+        /// the disk: a tractor is often switched off by the key. After a save cut short by that, the first line starts
+        /// on a line of its own.
+        /// </summary>
+        public static StreamWriter OpenAppend(string path)
+        {
+            var fs = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read, 65536, FileOptions.WriteThrough);
+            try
+            {
+                bool brokenLine = false;
+                if (fs.Length > 0)
+                {
+                    fs.Seek(-1, SeekOrigin.End);
+                    brokenLine = fs.ReadByte() != '\n';
+                }
+                fs.Seek(0, SeekOrigin.End);
+                var writer = new StreamWriter(fs, new System.Text.UTF8Encoding(false));
+                if (brokenLine) writer.WriteLine();
+                return writer;
+            }
+            catch
+            {
+                fs.Dispose();
+                throw;
+            }
         }
     }
 

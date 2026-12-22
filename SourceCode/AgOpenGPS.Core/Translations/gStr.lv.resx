@@ -8325,4 +8325,25 @@ Ielādēt: konfigurācijas panelī un augšējā kreisajā izvēlnē.</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>Hibrīds agrāk stūrē atpakaļ jau pie dažu centimetru novirzes, tāpēc stūre kustas vairāk. Izslēgts: kā līdz šim.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Cita RTK bāze</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Paziņo, ja korekcijas nāk no citas bāzes nekā pēdējo reizi šajā laukā: līnijas tad var būt blakus apstrādātajām rindām. Izslēgts: kā līdz šim.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Šis lauks pēdējo reizi apstrādāts ar citu bāzi. Pārbaudiet līniju pret apstrādātajām rindām un, ja vajag, pārbīdiet to.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Šī lauka robežas ierakstīšana tika pārtraukta. Turpināt? Brauciet tālāk no tās beigām.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Nav stabila RTK fix</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Tagad uzliktais punkts var būt tālu no īstās vietas, un līdz ar to arī katrs no tā veiktais gājiens. Sagaidiet RTK fix un uzlieciet to vēlreiz.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Tagad ierakstītā daļa var būt tālu no īstās vietas. Pauzējiet ierakstu un stāviet, līdz RTK fix ir atpakaļ.</value>
+  </data>
 </root>

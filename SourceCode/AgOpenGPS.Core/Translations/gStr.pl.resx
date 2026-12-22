@@ -8325,4 +8325,25 @@ Kopia zapasowa: {1}</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>Tryb hybrydowy wcześniej wraca już przy kilku centymetrach odchyłki i mocniej rusza kierownicą. Wyłączone: jak dotąd.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Inna baza RTK</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Informuje, gdy poprawki pochodzą z innej bazy niż ostatnio na tym polu: linie mogą wtedy leżeć obok uprawionych rzędów. Wyłączone: jak dotąd.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>To pole było ostatnio uprawiane z inną bazą. Sprawdź linię względem uprawionych rzędów i w razie potrzeby ją przesuń.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Nagrywanie granicy tego pola zostało przerwane. Kontynuować? Jedź dalej od jej końca.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Brak stabilnego RTK fix</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Ustawiony teraz punkt może być mocno przesunięty, a z nim każdy przejazd z niego wykonany. Poczekaj na RTK fix i ustaw go ponownie.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Nagrywany teraz odcinek może być mocno przesunięty. Wstrzymaj nagrywanie i zatrzymaj się, aż wróci RTK fix.</value>
+  </data>
 </root>

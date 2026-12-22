@@ -8325,4 +8325,25 @@ Skylasting: hent alltid siste versjon fra AgShare ved åpning</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>Hybriden styrer tidligere tilbake allerede noen centimeter til siden og beveger rattet mer. Av: som før.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Annen RTK-base</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Sier fra når korreksjonene kommer fra en annen base enn sist på dette jordet: linjene kan da ligge ved siden av de bearbeidede radene. Av: som før.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Dette jordet ble sist bearbeidet med en annen base. Kontroller linjen mot de bearbeidede radene, og flytt den ved behov.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Opptaket av grensen for dette jordet ble avbrutt. Fortsette? Kjør videre fra slutten av det.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Ingen stabil RTK-fix</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Punktet som settes nå, kan ligge langt feil, og det samme gjelder hvert drag laget ut fra det. Vent på RTK-fix, og sett det på nytt.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Delen som tas opp nå, kan ligge langt feil. Sett opptaket på pause, og stopp til RTK-fix er tilbake.</value>
+  </data>
 </root>

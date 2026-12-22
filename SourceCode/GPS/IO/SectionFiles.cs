@@ -20,16 +20,18 @@ namespace AgOpenGPS.IO
 
             using (var reader = new StreamReader(path))
             {
-                while (!reader.EndOfStream)
+                string next = null;
+                while (next != null || !reader.EndOfStream)
                 {
-                    var line = reader.ReadLine();
+                    var line = next ?? reader.ReadLine();
+                    next = null;
                     if (string.IsNullOrWhiteSpace(line)) continue;
 
                     int verts;
                     if (!int.TryParse(line.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out verts))
                         continue;
 
-                    var patch = FileIoUtils.ReadVec3Block(reader, verts);
+                    var patch = FileIoUtils.ReadVec3Block(reader, verts, out next);
                     // fewer points than the file says: cut short by a power cut in the middle of the save. Left out - the
                     // even-count repair below would turn its colour line into a point and draw a spike to the origin
                     if (patch.Count < verts) continue;
@@ -57,7 +59,7 @@ namespace AgOpenGPS.IO
             var filename = Path.Combine(fieldDirectory, "Sections.txt");
             if (patches == null) return;
 
-            using (var writer = new StreamWriter(filename, true))
+            using (var writer = FileIoUtils.OpenAppend(filename))
             {
                 foreach (var triList in patches)
                 {

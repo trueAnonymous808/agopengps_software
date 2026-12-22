@@ -176,6 +176,35 @@ namespace AgLibrary.Ntrip.Tests
             }
         }
 
+        /// <summary>A mobile link that, after a while, hands corrections over only when a position goes out.</summary>
+        [Test]
+        public void DataOnlyAfterAPosition_IsAskedForSoon_NotAfterTheInterval()
+        {
+            var timeouts = Harness.QuickTimeouts();
+            timeouts.NoData = TimeSpan.FromSeconds(20);
+            int answered = 0;
+            using (var caster = new FakeCaster().Script(async session =>
+            {
+                await session.SendAsync(Ok2);
+                for (int i = 0; i < 7; i++) { await session.SendAsync(Frames(1005)); await session.WaitAsync(900); }
+                int seen = CountOf(session.ReceivedAfterRequest, "$GPGGA,X");
+                while (answered < 2)
+                {
+                    await session.WaitAsync(20);
+                    int now = CountOf(session.ReceivedAfterRequest, "$GPGGA,X");
+                    if (now == seen) continue;
+                    seen = now;
+                    await session.SendAsync(Frames(1005));
+                    answered++;
+                }
+                await session.WaitAsync(500);
+            }))
+            using (var h = new Harness(caster.Port, NtripVersion.V1, gga: () => "$GPGGA,X\r\n", ggaInterval: 60, timeouts: timeouts).Start())
+            {
+                Assert.That(SpinUntil(() => { lock (h.Frames) return h.Frames.Count >= 9; }, 16000), Is.True);
+            }
+        }
+
         [Test]
         public void Chunked_BkgStyle_IsDecoded_N4()
         {
@@ -506,7 +535,8 @@ namespace AgLibrary.Ntrip.Tests
             {
                 Task run = Task.Run(() => client.RunAsync(cts.Token));
                 Assert.That(SpinUntil(() => client.Status.State == NtripState.Waiting, 20000), Is.True);
-                lock (spans) Assert.That(spans.Count, Is.EqualTo(1), "waiting out the first pause");
+                // (the state is told a moment before the pause begins)
+                Assert.That(SpinUntil(() => { lock (spans) return spans.Count == 1; }, 5000), Is.True, "waiting out the first pause");
 
                 var watch = System.Diagnostics.Stopwatch.StartNew();
                 changed.SetResult(true);

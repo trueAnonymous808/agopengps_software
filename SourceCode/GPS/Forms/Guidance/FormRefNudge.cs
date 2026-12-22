@@ -131,7 +131,7 @@ namespace AgOpenGPS
             mf.ABLine.isABValid = false;
             mf.curve.isCurveValid = false;
 
-            //mf.FileSaveTracks();
+            mf.trk.HasUnsavedNudge = true;   // the minute save may have written the cancelled move
             Close();
         }
     }

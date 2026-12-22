@@ -61,7 +61,7 @@ namespace AgOpenGPS.IO
             }
 
             var path = Path.Combine(fieldDirectory, "Elevation.txt");
-            using (var writer = new StreamWriter(path, true))
+            using (var writer = FileIoUtils.OpenAppend(path))
             {
                 writer.Write(gridText);
             }

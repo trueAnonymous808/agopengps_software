@@ -8327,4 +8327,25 @@ Copie de siguranță: {1}</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>Hibridul revine mai devreme de la câțiva centimetri abatere și mișcă volanul mai mult. Oprit: ca până acum.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Altă bază RTK</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Anunță când corecțiile vin de la altă bază decât ultima dată pe acest câmp: liniile pot fi atunci lângă rândurile lucrate. Oprit: ca înainte.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Acest câmp a fost lucrat ultima dată cu altă bază. Verificați linia față de rândurile lucrate și deplasați-o dacă este nevoie.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Înregistrarea limitei acestui câmp a fost întreruptă. Continuați? Porniți mai departe de la capătul ei.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Fără fix RTK stabil</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Punctul pus acum poate fi mult deplasat și, odată cu el, fiecare trecere făcută din el. Așteptați fixul RTK și puneți-l din nou.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Partea înregistrată acum poate fi mult deplasată. Puneți înregistrarea pe pauză și opriți-vă până revine fixul RTK.</value>
+  </data>
 </root>

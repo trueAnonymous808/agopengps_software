@@ -89,6 +89,7 @@ namespace AgOpenGPS
             try
             {
                 NoteUTurnEdge();
+                NoteRecordingFix();
             }
             catch (System.Exception ex)
             {

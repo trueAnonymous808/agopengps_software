@@ -8324,4 +8324,25 @@ Laadi paneelilt Seadistus ja vasakult ülemisest menüüst.</value>
   <data name="UiS_2273" xml:space="preserve">
     <value>Hübriid keerab juba mõne sentimeetri kõrvalekalde korral varem tagasi ja liigutab rooli rohkem. Väljas: nagu seni.</value>
   </data>
+  <data name="UiS_2274" xml:space="preserve">
+    <value>Teine RTK-baas</value>
+  </data>
+  <data name="UiS_2275" xml:space="preserve">
+    <value>Annab teada, kui parandused tulevad teisest baasist kui viimati sellel põllul: jooned võivad siis olla töödeldud ridade kõrval. Väljas: nagu varem.</value>
+  </data>
+  <data name="UiS_2276" xml:space="preserve">
+    <value>Seda põldu töödeldi viimati teise baasiga. Kontrolli joont töödeldud ridade järgi ja nihuta seda vajadusel.</value>
+  </data>
+  <data name="UiS_2277" xml:space="preserve">
+    <value>Selle põllu piiri salvestamine katkes. Kas jätkata? Sõida edasi selle lõpust.</value>
+  </data>
+  <data name="UiS_2278" xml:space="preserve">
+    <value>Stabiilset RTK-fixi pole</value>
+  </data>
+  <data name="UiS_2279" xml:space="preserve">
+    <value>Praegu pandud punkt võib olla kaugel õigest kohast ja koos sellega iga sellest tehtud käik. Oota RTK-fixi ja pane see uuesti.</value>
+  </data>
+  <data name="UiS_2280" xml:space="preserve">
+    <value>Praegu salvestatav osa võib olla kaugel õigest kohast. Peata salvestamine ja seisa, kuni RTK-fix on tagasi.</value>
+  </data>
 </root>

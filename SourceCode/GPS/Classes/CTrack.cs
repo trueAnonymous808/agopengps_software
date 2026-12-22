@@ -20,6 +20,10 @@ namespace AgOpenGPS
 
         public int idx;
 
+        /// <summary>A track was moved since the tracks were saved: the minute save writes them, or a power cut would put
+        /// the line back and the next passes would not fit the worked ones.</summary>
+        public bool HasUnsavedNudge;
+
         public bool isAutoTrack = false, isAutoSnapToPivot = false, isAutoSnapped;
 
         public CTrack(FormGPS _f)
@@ -210,6 +214,7 @@ namespace AgOpenGPS
                     gArr[idx].nudgeDistance += mf.curve.isHeadingSameWay ? dist : -dist;
 
                 }
+                HasUnsavedNudge = true;
 
                 // Rebuild uturn after nudge to reflect new track position
                 mf.yt.RebuildAfterNudge();
@@ -233,6 +238,7 @@ namespace AgOpenGPS
                 }
 
                 gArr[idx].nudgeDistance = 0;
+                HasUnsavedNudge = true;
 
                 // Rebuild uturn after reset to reflect new track position
                 mf.yt.RebuildAfterNudge();

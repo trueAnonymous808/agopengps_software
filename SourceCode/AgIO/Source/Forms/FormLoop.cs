@@ -418,6 +418,28 @@ namespace AgIO
             }
         }
 
+        private int baseReportSeconds;
+
+        // AgOpenGPS keeps with each field which RTK base it was worked with
+        private void SendBasePosition()
+        {
+            if (ntripHost == null) return;
+            AgLibrary.Ntrip.NtripStatus st = ntripHost.Status;
+            if (!st.Rtcm.HasBaseCoordinates || st.SecondsSinceLastFrame < 0 || st.SecondsSinceLastFrame > 20) return;
+            byte[] pgn = new byte[22];
+            pgn[0] = 0x80;
+            pgn[1] = 0x81;
+            pgn[2] = 0x7C;
+            pgn[3] = 0xD5;
+            pgn[4] = 16;
+            BitConverter.GetBytes(st.Rtcm.BaseLatitude).CopyTo(pgn, 5);
+            BitConverter.GetBytes(st.Rtcm.BaseLongitude).CopyTo(pgn, 13);
+            byte sum = 0;
+            for (int i = 2; i < 21; i++) sum += pgn[i];
+            pgn[21] = sum;
+            SendToLoopBackMessageAOG(pgn);
+        }
+
         private void oneSecondLoopTimer_Tick(object sender, EventArgs e)
         {
             if (oneSecondLoopTimer.Interval > 1200)
@@ -445,6 +467,11 @@ namespace AgIO
 
             //do all the NTRIP routines
             DoNTRIPSecondRoutine();
+            if (++baseReportSeconds >= 5)
+            {
+                baseReportSeconds = 0;
+                SendBasePosition();
+            }
 
             #region Sleep
 

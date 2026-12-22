@@ -174,6 +174,7 @@ namespace AgOpenGPS
             foreach (HealthItem h in TractorHealthItems())
                 sb.AppendLine("Tractor check, " + h.Check + ": " + HealthDetail(h) + (h.Advice.Length > 0 ? " - " + h.Advice : ""));
             sb.AppendLine("Middle of the line: " + (LineCentreOn ? "on" : "off") + ", learnt " + (lineCentre.LearntM * 100).ToString("0.0", CultureInfo.InvariantCulture) + " cm");
+            sb.AppendLine("Telling about another RTK base: " + (BaseWatchOn ? "on" : "off"));
             sb.AppendLine("Holding the line more firmly: " + (FirmHoldOn ? "on" : "off"));
             sb.AppendLine("Turning share: " + (TurnShareOn ? "on" : "off") + ", " + turnShare.Save());
             sb.AppendLine("Sensor zero by day: " + Properties.VehicleSettings.Default.setAS_ZeroHistory);
