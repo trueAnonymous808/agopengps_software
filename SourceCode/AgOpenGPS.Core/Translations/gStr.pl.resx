@@ -8292,4 +8292,22 @@ Kopia zapasowa: {1}</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Planuje tak daleko naprzód, ile ten układ kierowniczy potrzebuje na cofnięcie kół (MPC i hybrydowy). Wyłączone: jak dotąd.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Trzymanie się środka linii</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Uczy się, jak daleko obok linii ten ciągnik sam jedzie, zawsze po tej samej stronie, i to usuwa.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Nauczone</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>Na granicy: sprawdź antenę, IMU i czujnik kąta skrętu</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Nadrabianie utraconego skrętu</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Na miękkiej glebie przednie koła się ślizgają i ciągnik skręca mniej, niż są ustawione. Uczy się tego i o tyle mocniej skręca (MPC, LQR i hybrydowy).</value>
+  </data>
 </root>

@@ -8292,4 +8292,22 @@ Varmuuskopio: {1}</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Suunnittelee niin pitkälle eteen kuin tämä ohjaus tarvitsee pyörien palauttamiseen (MPC ja hybridi). Pois: kuten ennen.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Pysyminen linjan keskellä</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Oppii, kuinka kaukana linjan vieressä tämä traktori itsestään kulkee, aina samalla puolella, ja poistaa sen.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Opittu</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>Rajallaan: tarkista antenni, IMU ja ohjauskulma-anturi</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Menetetyn kääntymisen korvaaminen</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Pehmeällä maalla etupyörät luistavat ja traktori kääntyy vähemmän kuin pyörien asento on. Oppii sen ja ohjaa sen verran enemmän (MPC, LQR ja hybridi).</value>
+  </data>
 </root>

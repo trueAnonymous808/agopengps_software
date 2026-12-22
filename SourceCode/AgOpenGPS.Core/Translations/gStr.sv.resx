@@ -8294,4 +8294,22 @@ Molnladdning: hämta alltid senaste från AgShare vid öppning</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Planerar så långt framåt som den här styrningen behöver för att föra tillbaka hjulen (MPC och hybrid). Av: som förut.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Hålla mitten av linjen</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Lär sig hur långt bredvid linjen den här traktorn går av sig själv, alltid på samma sida, och tar bort det.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Inlärt</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>Vid sin gräns: kontrollera antennen, IMU och styrvinkelgivaren</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Ta igen förlorad sväng</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>På mjuk mark slirar framhjulen och traktorn svänger mindre än hjulen står. Lär sig det och styr så mycket mer (MPC, LQR och hybrid).</value>
+  </data>
 </root>

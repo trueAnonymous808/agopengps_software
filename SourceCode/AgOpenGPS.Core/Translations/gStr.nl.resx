@@ -8297,4 +8297,22 @@ Back-up: {1}</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Plant zo ver vooruit als deze besturing nodig heeft om de wielen terug te draaien (MPC en hybride). Uit: zoals voorheen.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Op het midden van de lijn blijven</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Leert hoe ver naast de lijn deze tractor uit zichzelf rijdt, altijd aan dezelfde kant, en haalt dat eruit.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Geleerd</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>Aan de grens: controleer de antenne, de IMU en de stuurhoeksensor</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Verloren draaiing goedmaken</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Op zachte grond slippen de voorwielen en draait de tractor minder dan de wielen staan. Leert dit en stuurt zoveel meer (MPC, LQR en hybride).</value>
+  </data>
 </root>

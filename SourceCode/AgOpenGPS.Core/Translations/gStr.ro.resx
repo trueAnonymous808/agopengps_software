@@ -8294,4 +8294,22 @@ Copie de siguranță: {1}</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Planifică atât de departe în avans cât are nevoie această direcție ca să readucă roțile (MPC și hibrid). Oprit: ca până acum.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Păstrarea mijlocului liniei</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Învață cât de departe pe lângă linie merge singur acest tractor, mereu pe aceeași parte, și elimină abaterea.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Învățat</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>La limită: verificați antena, IMU și senzorul unghiului de virare</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Recuperarea virajului pierdut</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Pe sol moale roțile din față patinează și tractorul virează mai puțin decât stau roțile. Învață asta și virează cu atât mai mult (MPC, LQR și hibrid).</value>
+  </data>
 </root>

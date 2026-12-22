@@ -8292,4 +8292,22 @@ Carga en nube: descarga siempre lo último de AgShare al abrir</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Planifica con la antelación que esta dirección necesita para devolver las ruedas (MPC e híbrido). Desactivado: como antes.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Mantenerse en el centro de la línea</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Aprende a qué distancia al lado de la línea va este tractor por sí solo, siempre hacia el mismo lado, y lo corrige.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Aprendido</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>En su límite: revise la antena, la IMU y el sensor de ángulo de dirección</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Compensar el giro perdido</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>En suelo blando las ruedas delanteras patinan y el tractor gira menos de lo que indica su posición. Lo aprende y gira esa cantidad de más (MPC, LQR e híbrido).</value>
+  </data>
 </root>

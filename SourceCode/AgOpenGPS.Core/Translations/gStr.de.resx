@@ -8297,4 +8297,22 @@ Sicherung: {1}</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Plant so weit voraus, wie diese Lenkung braucht, um die Räder zurückzudrehen (MPC und Hybrid). Aus: wie bisher.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>In der Mitte der Linie bleiben</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Lernt, wie weit neben der Linie dieser Traktor von selbst fährt, immer auf derselben Seite, und gleicht das aus.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Gelernt</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>An der Grenze: Antenne, IMU und Lenkwinkelsensor prüfen</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Fehlendes Einlenken ausgleichen</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Auf weichem Boden rutschen die Vorderräder und der Traktor lenkt weniger, als die Räder stehen. Lernt das und lenkt entsprechend mehr (MPC, LQR und Hybrid).</value>
+  </data>
 </root>

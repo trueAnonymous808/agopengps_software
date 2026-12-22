@@ -8294,4 +8294,22 @@ POUŽÍVATE NA VLASTNÉ RIZIKO.</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Plánuje tak ďaleko dopredu, koľko toto riadenie potrebuje na vrátenie kolies (MPC a hybridné). Vypnuté: ako doteraz.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Držanie stredu línie</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Naučí sa, ako ďaleko vedľa línie tento traktor sám jazdí, vždy na tej istej strane, a odstráni to.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Naučené</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>Je na svojej hranici: skontrolujte anténu, IMU a snímač uhla riadenia</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Dorovnanie strateného zatáčania</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Na mäkkej pôde predné kolesá preklzávajú a traktor zatáča menej, než sú natočené. Naučí sa to a o toľko viac riadi (MPC, LQR a hybridné).</value>
+  </data>
 </root>

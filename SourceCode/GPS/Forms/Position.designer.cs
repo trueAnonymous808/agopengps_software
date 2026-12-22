@@ -931,7 +931,7 @@ namespace AgOpenGPS
                 //save distance for display
                 // (the implement's distance off the line while it is kept on the line, else the tractor's real one)
                 lightbarDistance = DisplayDistanceOffMm();
-                isobus.SetGuidanceLineDeviation(guidanceLineDistanceOff * 100);
+                isobus.SetGuidanceLineDeviation((guidanceLineDistanceOff - CentreShiftMm) * 100);
                 int currentSpeed = (int)(avgSpeed * 1000 / 3.6);  // convert from km/h to mm/s
                 if (isReverse)
                 {
@@ -961,7 +961,7 @@ namespace AgOpenGPS
 
                 else
                 {
-                    distanceX2 = (int)(guidanceLineDistanceOff * 0.05);
+                    distanceX2 = (int)((guidanceLineDistanceOff - CentreShiftMm) * 0.05);
 
                     if (distanceX2 < -127) distanceX2 = -127;
                     else if (distanceX2 > 127) distanceX2 = 127;
@@ -1107,7 +1107,7 @@ namespace AgOpenGPS
             //for average cross track error
             if (guidanceLineDistanceOff < 29000)
             {
-                crossTrackError = (int)((double)crossTrackError * 0.90 + Math.Abs((double)guidanceLineDistanceOff) * 0.1);
+                crossTrackError = (int)((double)crossTrackError * 0.90 + Math.Abs((double)(guidanceLineDistanceOff - CentreShiftMm)) * 0.1);
             }
             else
             {

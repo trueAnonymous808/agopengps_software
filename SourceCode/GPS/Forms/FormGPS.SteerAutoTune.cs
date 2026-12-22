@@ -155,7 +155,8 @@ namespace AgOpenGPS
             rtkFix = CFixDataGate.TunersMayLearn(rtkFix, FixDataGood, KalmanPositionInUse);
             bool onLine = steering && isBtnAutoSteerOn && trk.idx > -1 && !ct.isContourBtnOn && !yt.isYouTurnTriggered
                 && avgSpeed > 3 && hasOffset && rtkFix;
-            double offLineM = hasOffset ? guidanceLineDistanceOff * 0.001 : 0;
+            // (without the learnt centre's shift: the tuners judge where the tractor really runs)
+            double offLineM = hasOffset ? guidanceLineDistanceOff * 0.001 - centreShiftM : 0;
             // holding the line, not coming onto it (that is the acquire tuner's): what the line tuners and the change check judge
             bool held = lineSettle.Update(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, onLine);
 

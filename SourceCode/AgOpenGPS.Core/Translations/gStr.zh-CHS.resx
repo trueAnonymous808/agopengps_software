@@ -8292,4 +8292,22 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>按照此转向系统回正车轮所需的时间提前规划(MPC 和混合)。关闭:与以前相同。</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>保持在线的正中</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>自动学习本拖拉机总是偏向同一侧、离线有多远，并消除这一偏差。</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>已学会</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>已达极限:请检查天线、IMU和转向角传感器</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>补偿损失的转向</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>在松软地面上前轮打滑,拖拉机的实际转弯小于车轮转角。系统会学习这一点并相应多打方向(MPC、LQR 和混合)。</value>
+  </data>
 </root>

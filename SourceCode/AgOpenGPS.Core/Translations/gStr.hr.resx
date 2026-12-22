@@ -8292,4 +8292,22 @@ Učitajte ih iz Config panela i izbornika gore lijevo.</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Planira onoliko unaprijed koliko ovom upravljanju treba da vrati kotače (MPC i hibridno). Isključeno: kao dosad.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Držanje sredine linije</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Uči koliko daleko pokraj linije ovaj traktor sam vozi, uvijek na istoj strani, i to uklanja.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Naučeno</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>Na granici: provjerite antenu, IMU i senzor kuta upravljača</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Nadoknada izgubljenog skretanja</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Na mekom tlu prednji kotači proklizavaju i traktor skreće manje nego što su kotači zakrenuti. Nauči to i za toliko jače skreće (MPC, LQR i hibridno).</value>
+  </data>
 </root>

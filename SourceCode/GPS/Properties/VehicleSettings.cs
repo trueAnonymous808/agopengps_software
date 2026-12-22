@@ -35,6 +35,8 @@ namespace AgOpenGPS.Properties
         public double setAS_RollGain = 1;          // roll compensation: the antenna height that really cancels, as a factor
         public double setAS_HybridBiasDeg = 0;     // hybrid steering: this vehicle's own offset, learnt and kept (degrees)
         public string setAS_ZeroHistory = "";      // where the sensor stood straight ahead on the last days (CZeroHistory)
+        public string setAS_TurnShare = "";        // how much of the wheel angle becomes turning, learnt (CTurnShare)
+        public double setAS_LineCentreCm = 0;      // how far beside the line this vehicle runs by itself (cm, + right), learnt
         public double setAS_GearDelayS = 0;        // the steering gear as measured: dead time (s) and turning speeds (deg/s); 0: not yet
         public double setAS_GearRightDegS = 0;
         public double setAS_GearLeftDegS = 0;
@@ -110,6 +112,8 @@ namespace AgOpenGPS.Properties
             setAS_HybridBiasDeg = 0;
             setAS_ZeroHistory = "";
             setAS_GearDelayS = 0;
+            setAS_LineCentreCm = 0;
+            setAS_TurnShare = "";
             setAS_GearRightDegS = 0;
             setAS_GearLeftDegS = 0;
             setDir_RememberForward = true;

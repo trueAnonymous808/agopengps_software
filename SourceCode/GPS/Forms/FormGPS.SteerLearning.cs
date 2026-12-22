@@ -202,6 +202,7 @@ namespace AgOpenGPS
             rawPivotN = pivotAxlePos.northing;
             rawHeading = fixHeading;
             guidanceShiftM = 0;
+            centreShiftM = 0;
             try
             {
                 FollowLearningField();
@@ -209,7 +210,8 @@ namespace AgOpenGPS
                 UpdateImplementShift();
                 // (a shift still easing out after the implement switch went off is applied too)
                 bool implementShifting = tool.isToolTrailing && (ImplementKeeperOn || implementShiftM != 0);
-                if (!HoldingLine || (!FieldLearningOn && !implementShifting)) return;
+                double centre = LineCentreShift(HoldingLine);
+                if (!HoldingLine || (!FieldLearningOn && !implementShifting && centre == 0)) return;
 
                 double shift = 0;
                 if (FieldLearningOn)
@@ -219,7 +221,7 @@ namespace AgOpenGPS
                     shift += fieldLearning.ShiftAt(rawPivotE + Math.Sin(rawHeading) * ahead, rawPivotN + Math.Cos(rawHeading) * ahead, rawHeading);
                 }
                 if (implementShifting) shift += implementShiftM;
-                shift = Math.Max(-2.5, Math.Min(2.5, shift));
+                shift = Math.Max(-2.5, Math.Min(2.5, shift)) + centre;
                 if (Math.Abs(shift) < 1e-4) return;
 
                 // moved right: the guidance steers it back left, so the tractor really runs that much left
@@ -231,6 +233,7 @@ namespace AgOpenGPS
                 steerAxlePos.easting += shiftE;
                 steerAxlePos.northing += shiftN;
                 guidanceShiftM = shift;
+                centreShiftM = centre;
             }
             catch (Exception ex)
             {
@@ -254,7 +257,9 @@ namespace AgOpenGPS
         {
             if (!HoldingLine) return;
             // the guidance measured the moved position: the real distance off the line is without the shift
-            double realOff = offLineM - guidanceShiftM;
+            // (the learnt centre's part is out of offLineM already)
+            double realOff = offLineM - (guidanceShiftM - centreShiftM);
+            LearnLineCentre(offLineM, rtkOnLine);
             if (FieldLearningOn && rtkOnLine) fieldLearning.Learn(rawPivotE, rawPivotN, rawHeading, realOff);
         }
 

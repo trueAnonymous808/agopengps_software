@@ -8284,4 +8284,22 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>このステアリングが車輪を戻すのに必要なだけ先まで計画します (MPC とハイブリッド)。オフ: これまでどおり。</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>ラインの中央を保つ</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>このトラクターがラインの横をいつも同じ側にどれだけずれて走るかを学習し、そのずれをなくします。</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>学習済み</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>限界です: アンテナ、IMU、舵角センサーを確認してください</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>足りない曲がりを補う</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>柔らかい地面では前輪が滑り、トラクターは車輪の角度ほど曲がりません。それを学習し、その分多く舵を切ります (MPC、LQR とハイブリッド)。</value>
+  </data>
 </root>

@@ -8297,4 +8297,22 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Anticipe aussi loin que cette direction en a besoin pour ramener les roues (MPC et hybride). Désactivé : comme avant.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Rester au milieu de la ligne</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Apprend à quelle distance à côté de la ligne ce tracteur roule de lui-même, toujours du même côté, et la supprime.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Appris</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>À sa limite : vérifiez l'antenne, l'IMU et le capteur d'angle de braquage</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Rattraper le virage perdu</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Sur sol meuble, les roues avant glissent et le tracteur tourne moins que ne le voudrait leur angle. L'apprend et braque d'autant plus (MPC, LQR et hybride).</value>
+  </data>
 </root>

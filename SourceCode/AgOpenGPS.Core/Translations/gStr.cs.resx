@@ -8292,4 +8292,22 @@ Načtěte z panelu Nastavení a z nabídky vlevo nahoře.</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Plánuje tak daleko dopředu, kolik toto řízení potřebuje k vrácení kol (MPC a hybridní). Vypnuto: jako dříve.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Držení středu linie</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Naučí se, jak daleko vedle linie tento traktor sám jezdí, vždy na stejné straně, a odstraní to.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Naučeno</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>Je na své mezi: zkontrolujte anténu, IMU a snímač úhlu řízení</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Dorovnání ztraceného zatáčení</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Na měkké půdě přední kola prokluzují a traktor zatáčí méně, než jsou natočená. Naučí se to a o tolik víc řídí (MPC, LQR a hybridní).</value>
+  </data>
 </root>

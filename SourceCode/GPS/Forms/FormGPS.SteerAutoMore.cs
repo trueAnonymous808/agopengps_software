@@ -27,6 +27,7 @@ namespace AgOpenGPS
         {
             bool module = steerModuleConnectedCounter <= 30;
             LoadGearOnChange();
+            FeedTurnShare();
             steerDynamics.AddSample(secondsSinceStart, SteerSentLastDeg(), mc.actualSteerAngleDegrees, steering && module && avgSpeed > 1);
             if (secondsSinceStart - dynamicsAnalyzedS > 10)
             {

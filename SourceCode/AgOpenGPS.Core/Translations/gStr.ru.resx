@@ -8292,4 +8292,22 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Планирует настолько вперёд, сколько нужно этому рулевому, чтобы вернуть колёса (MPC и гибрид). Выключено: как раньше.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Держаться середины линии</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Изучает, насколько сбоку от линии этот трактор идёт сам по себе, всегда с одной и той же стороны, и убирает это.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Изучено</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>На пределе: проверьте антенну, IMU и датчик угла поворота</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Восполнение потерянного поворота</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>На мягкой почве передние колёса скользят, и трактор поворачивает меньше, чем они вывернуты. Изучает это и настолько же сильнее поворачивает (MPC, LQR и гибрид).</value>
+  </data>
 </root>

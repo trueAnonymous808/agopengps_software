@@ -8290,4 +8290,22 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>이 조향 장치가 바퀴를 되돌리는 데 필요한 만큼 앞을 내다보고 계획합니다 (MPC와 하이브리드). 끄면: 이전과 같음.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>라인 가운데 유지하기</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>이 트랙터가 늘 같은 쪽으로 라인에서 얼마나 벗어나 달리는지 학습해서 없앱니다.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>학습됨</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>한계에 도달함: 안테나, IMU, 조향각 센서를 확인하세요</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>부족한 회전 보충</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>무른 땅에서는 앞바퀴가 미끄러져 트랙터가 바퀴 각도보다 덜 돕니다. 이를 학습해서 그만큼 더 조향합니다 (MPC, LQR와 하이브리드).</value>
+  </data>
 </root>

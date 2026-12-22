@@ -299,13 +299,14 @@ namespace AgOpenGPS
                 double wheels = reading * CWasLinearity.Factor(reading, vs.setAS_WasLinMiddle, vs.setAS_WasLinBig) - sideHill;
 
                 LearnMpcBias(t, v, wheelbase, wheels);
+                double bias = MpcUsesKalman ? estimator.SteerOffsetDeg + sideHill : mpcBiasDeg;
 
                 // the angles sent in the last dead time reach the wheels before anything asked now
                 double dead = SteerDeadTimeS;
                 int pendingSteps = (int)Math.Round(dead / mpc.StepS);
                 var pending = new double[pendingSteps];
                 for (int k = 0; k < pendingSteps; k++)
-                    pending[k] = AskedAt(t - dead + k * mpc.StepS, mpcLastDeg + sideHill) * ModelWheelShare - sideHill;
+                    pending[k] = WheelsToModel(AskedAt(t - dead + k * mpc.StepS, mpcLastDeg + sideHill) * ModelWheelShare - sideHill, bias);
 
                 // the driver's choice: steering style (sharp ... calm) and how far ahead it plans
                 var ts = Properties.ToolSettings.Default;
@@ -332,21 +333,21 @@ namespace AgOpenGPS
                     HeadingRad = fixHeading,
                     SpeedMs = v,
                     WheelbaseM = wheelbase,
-                    WheelDeg = wheels,
+                    WheelDeg = WheelsToModel(wheels, bias),   // (what they are worth in turning)
                     MaxDeg = vehicle.maxSteerAngle,
                     RateDegS = PlanRateDegS(double.NaN),
                     RateRightDegS = PlanRateDegS(GearKnown ? gearMemory.RightDegS : steerDynamics.MaxRateRightDegS),
                     RateLeftDegS = PlanRateDegS(GearKnown ? gearMemory.LeftDegS : steerDynamics.MaxRateLeftDegS),
                     // the state estimator's offset (its steer offset plus the side-hill part the guidance adds) and
                     // slip once it is ready; its own simpler learning until then
-                    BiasDeg = MpcUsesKalman ? estimator.SteerOffsetDeg + sideHill : mpcBiasDeg,
+                    BiasDeg = bias,
                     SlipMs = MpcUsesKalman ? estimator.SlipMs : 0,
-                    LastDeg = fresh ? wheels : mpcLastDeg * ModelWheelShare,
+                    LastDeg = WheelsToModel(fresh ? wheels : mpcLastDeg * ModelWheelShare, bias),
                     Pending = pending
                 };
                 var watch = System.Diagnostics.Stopwatch.StartNew();
                 // (the angle for the wheels; asked so much more that they take it)
-                double u = mpc.Solve(st, pathAhead) / ModelWheelShare;
+                double u = ModelToWheels(mpc.Solve(st, pathAhead), bias) / ModelWheelShare;
                 // a slow tablet: the coarser search above 20 ms, back to the fine one below 6 ms
                 mpcSolveMs += (watch.Elapsed.TotalMilliseconds - mpcSolveMs) * 0.1;
                 if (!mpc.Quick && mpcSolveMs > 20) { mpc.Quick = true; Log.EventWriter("MPC: " + mpcSolveMs.ToString("0") + " ms a step, the quicker search from now"); }

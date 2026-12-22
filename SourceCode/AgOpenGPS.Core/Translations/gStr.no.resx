@@ -8292,4 +8292,22 @@ Skylasting: hent alltid siste versjon fra AgShare ved åpning</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Planlegger så langt frem som denne styringen trenger for å føre hjulene tilbake (MPC og hybrid). Av: som før.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Hold midt på linjen</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Lærer hvor langt ved siden av linjen denne traktoren kjører av seg selv, alltid på samme side, og fjerner det.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Lært</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>På grensen: sjekk antennen, IMU og rattvinkelsensoren</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Ta igjen tapt sving</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>På bløt jord sklir forhjulene, og traktoren svinger mindre enn hjulene står. Lærer dette og styrer så mye mer (MPC, LQR og hybrid).</value>
+  </data>
 </root>

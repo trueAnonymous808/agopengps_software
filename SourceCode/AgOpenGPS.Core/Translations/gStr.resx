@@ -8294,4 +8294,22 @@ Backup: {}</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Plans as far ahead as this steering needs to bring the wheels back (MPC and hybrid). Off: as before.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Keeping to the middle of the line</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Learns how far beside the line this tractor runs by itself, always on the same side, and takes it out.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Learnt</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>At its limit: check the antenna, the IMU and the steer angle sensor</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Making up for lost turning</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>On soft ground the front wheels slip and the tractor turns less than they stand. Learns it and steers that much more (MPC, LQR and hybrid).</value>
+  </data>
 </root>

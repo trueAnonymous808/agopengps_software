@@ -95,7 +95,7 @@ namespace AgOpenGPS
                 int n = lqr.DelaySteps(SteerDeadTimeS);
                 var chain = new double[n];
                 for (int i = 0; i < n; i++)
-                    chain[i] = glm.toRadians(AskedAt(t - (i + 1) * LqrStepS + 1e-6, wheels + sideHill) * ModelWheelShare - sideHill + bias);
+                    chain[i] = glm.toRadians(WheelsToModel(AskedAt(t - (i + 1) * LqrStepS + 1e-6, wheels + sideHill) * ModelWheelShare - sideHill, bias) + bias);
 
                 // the driver's style (shared with MPC): calmer is a heavier weight on the angle; below 6 it would swing
                 var ts = Properties.ToolSettings.Default;
@@ -106,7 +106,7 @@ namespace AgOpenGPS
                 mpcLastS = t;
                 // what to send so the wheels really take u: the learnt offset taken off
                 // (and asked so much more that the wheels take it: the simulator's take only 90 %)
-                return (glm.toDegrees(u) - bias) / ModelWheelShare;
+                return ModelToWheels(glm.toDegrees(u) - bias, bias) / ModelWheelShare;
             }
             catch (Exception ex)
             {

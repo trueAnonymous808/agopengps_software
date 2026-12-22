@@ -8292,4 +8292,22 @@ Ielādēt: konfigurācijas panelī un augšējā kreisajā izvēlnē.</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Plāno tik tālu uz priekšu, cik šai stūrei vajag, lai pagrieztu riteņus atpakaļ (MPC un hibrīds). Izslēgts: kā līdz šim.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Turēšanās līnijas vidū</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Iemācās, cik tālu blakus līnijai šis traktors brauc pats no sevis, vienmēr vienā un tajā pašā pusē, un to novērš.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Iemācīts</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>Sasniegta robeža: pārbaudiet antenu, IMU un stūres leņķa sensoru</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Zaudētā pagrieziena kompensēšana</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Mīkstā augsnē priekšējie riteņi slīd un traktors pagriežas mazāk, nekā pagriezti riteņi. To iemācās un par tik daudz vairāk stūrē (MPC, LQR un hibrīds).</value>
+  </data>
 </root>

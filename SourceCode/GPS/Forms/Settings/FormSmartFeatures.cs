@@ -81,7 +81,8 @@ namespace AgOpenGPS
         private int newKp, newMinPwm, newDelay, newKpFast;
         private double newHold, newSideHill, newZone, newFactor, newRollZero, newAcquire, newIntegral, newUTurn, newLinMiddle, newLinBig, newFusion;
         private readonly Label gpsStatus, gpsStats, gpsOffAfter, fixSmoothText, fixSmoothValue;
-        private readonly CheckBox gpsSwitch, fixSmoothSwitch, headingLeadSwitch, longEntrySwitch;
+        private readonly CheckBox gpsSwitch, fixSmoothSwitch, headingLeadSwitch, longEntrySwitch, lineCentreSwitch, turnShareSwitch;
+        private Label lineCentreText, turnShareText;
         private readonly Panel[] pages;
         private readonly Button[] menu;
         private readonly string[] menuNames;
@@ -263,6 +264,28 @@ namespace AgOpenGPS
                 ShowState();
             });
             entry.Controls.AddRange(new Control[] { entryText, longEntrySwitch });
+
+            // the steady distance beside the line, learnt and taken out
+            Panel centre = Card(pLine, 0, 5 * TunerStep, colW, TunerH, SmartIcons.Integral(), Tr("Keeping to the middle of the line"));
+            lineCentreText = Lbl(10, 36, colW - SwitchW - 28, 70, 9f, false);
+            lineCentreText.ForeColor = Color.Gray;
+            lineCentreSwitch = HelperSwitch(colW - SwitchW - 10, 34, mf.LineCentreOn, on =>
+            {
+                mf.SetLineCentre(on);
+                ShowState();
+            });
+            centre.Controls.AddRange(new Control[] { lineCentreText, lineCentreSwitch });
+
+            // the turning lost to tyre slip, learnt and made up for
+            Panel turning = Card(pLine, 0, 6 * TunerStep, colW, TunerH, SmartIcons.UTurn(), Tr("Making up for lost turning"));
+            turnShareText = Lbl(10, 36, colW - SwitchW - 28, 70, 9f, false);
+            turnShareText.ForeColor = Color.Gray;
+            turnShareSwitch = HelperSwitch(colW - SwitchW - 10, 34, mf.TurnShareOn, on =>
+            {
+                mf.SetTurnShare(on);
+                ShowState();
+            });
+            turning.Controls.AddRange(new Control[] { turnShareText, turnShareSwitch });
 
             pageTuners = new[]
             {
@@ -612,7 +635,21 @@ namespace AgOpenGPS
             if (pages[13].Visible) ShowAdvanced();
             if (pages[14].Visible) ShowHealth();
             if (pages[5].Visible) ShowFixSmoothing();
-            if (pages[4].Visible) longEntrySwitch.Text = mf.LongEntryOn ? Tr("On") : Tr("Off");
+            if (pages[4].Visible)
+            {
+                longEntrySwitch.Text = mf.LongEntryOn ? Tr("On") : Tr("Off");
+                lineCentreSwitch.Text = mf.LineCentreOn ? Tr("On") : Tr("Off");
+                double cm = mf.lineCentre.LearntM * 100;
+                string text = Tr("Learns how far beside the line this tractor runs by itself, always on the same side, and takes it out.") + "\n" +
+                    Tr("Learnt") + ": " + Math.Abs(cm).ToString("0.0") + " cm" + (Math.Abs(cm) < 0.05 ? "" : " (" + (cm > 0 ? Tr("Right") : Tr("Left")) + ")") +
+                    (mf.lineCentre.AtLimit ? "  -  " + Tr("At its limit: check the antenna, the IMU and the steer angle sensor") : "");
+                if (lineCentreText.Text != text) lineCentreText.Text = text;
+                turnShareSwitch.Text = mf.TurnShareOn ? Tr("On") : Tr("Off");
+                double share = (mf.turnShare.Measured(5, CTurnShare.FastKmh) + mf.turnShare.Measured(-5, CTurnShare.FastKmh)) / 2;
+                text = Tr("On soft ground the front wheels slip and the tractor turns less than they stand. Learns it and steers that much more (MPC, LQR and hybrid).") + "\n" +
+                    Tr("Learnt") + ": " + (share * 100).ToString("0") + " %";
+                if (turnShareText.Text != text) turnShareText.Text = text;
+            }
             if (IsDisposed) return;
 
             // fully automatic

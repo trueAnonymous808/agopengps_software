@@ -8294,4 +8294,22 @@ Backup: {1}</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Planeia tão à frente quanto esta direção precisa para trazer as rodas de volta (MPC e híbrido). Desligado: como antes.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Manter-se no meio da linha</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Aprende a que distância ao lado da linha este trator anda por si, sempre do mesmo lado, e elimina-a.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Aprendido</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>No limite: verifique a antena, a IMU e o sensor de ângulo de direção</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Compensar a viragem perdida</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Em solo mole as rodas da frente escorregam e o trator vira menos do que a posição das rodas. Aprende isso e vira essa diferença a mais (MPC, LQR e híbrido).</value>
+  </data>
 </root>

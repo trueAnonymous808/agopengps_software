@@ -8291,4 +8291,22 @@ Debesies įkėlimas: atidarant visada atsisiųsti naujausią versiją iš AgShar
   <data name="UiS_2262" xml:space="preserve">
     <value>Planuoja tiek į priekį, kiek šiam vairui reikia ratams atsukti atgal (MPC ir hibridinis). Išjungta: kaip anksčiau.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Laikymasis linijos viduryje</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Išmoksta, kiek šalia linijos šis traktorius važiuoja pats, visada toje pačioje pusėje, ir tai pašalina.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Išmokta</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>Pasiekta riba: patikrinkite anteną, IMU ir vairo kampo jutiklį</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Prarasto posūkio kompensavimas</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Minkštoje dirvoje priekiniai ratai slysta ir traktorius suka mažiau, nei pasukti ratai. Tai išmoksta ir tiek daugiau pasuka (MPC, LQR ir hibridinis).</value>
+  </data>
 </root>

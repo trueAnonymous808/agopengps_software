@@ -8291,4 +8291,22 @@ Laadi paneelilt Seadistus ja vasakult ülemisest menüüst.</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Plaanib nii kaugele ette, kui see rool vajab rataste tagasi keeramiseks (MPC ja hübriid). Väljas: nagu seni.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Joone keskel püsimine</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Õpib, kui kaugel joone kõrval see traktor ise sõidab, alati samal pool, ja võtab selle välja.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Õpitud</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>Piiri peal: kontrolli antenni, IMU-d ja roolinurga andurit</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Kaotatud pöörde korvamine</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Pehmel pinnasel esirattad libisevad ja traktor pöörab vähem, kui rattad näitavad. Õpib selle ära ja roolib selle võrra rohkem (MPC, LQR ja hübriid).</value>
+  </data>
 </root>

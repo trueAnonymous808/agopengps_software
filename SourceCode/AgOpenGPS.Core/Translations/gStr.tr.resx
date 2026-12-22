@@ -8290,4 +8290,22 @@ Buluttan Yükle: açarken her zaman AgShare'deki en son sürümü indirir</value
   <data name="UiS_2262" xml:space="preserve">
     <value>Bu direksiyonun tekerlekleri geri çevirmesi için gereken süre kadar ileriyi planlar (MPC ve hibrit). Kapalı: eskisi gibi.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Çizginin ortasında kalma</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Bu traktörün kendiliğinden, hep aynı tarafta, çizginin ne kadar yanından gittiğini öğrenir ve bunu giderir.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Öğrenildi</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>Sınırında: anteni, IMU'yu ve direksiyon açı sensörünü kontrol edin</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Kaybolan dönüşü telafi etme</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Yumuşak zeminde ön tekerlekler kayar ve traktör tekerleklerin durduğu açıdan daha az döner. Bunu öğrenir ve o kadar fazla direksiyon verir (MPC, LQR ve hibrit).</value>
+  </data>
 </root>

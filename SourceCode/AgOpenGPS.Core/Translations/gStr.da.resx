@@ -8292,4 +8292,22 @@ Indlæs fra Konfig-panelet og menuen øverst til venstre.</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Planlægger så langt frem, som denne styring behøver for at føre hjulene tilbage (MPC og hybrid). Fra: som før.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Hold midt på linjen</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Lærer, hvor langt ved siden af linjen denne traktor selv kører, altid til samme side, og fjerner det.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Lært</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>Har nået sin grænse: kontrollér antennen, IMU og styrevinkelsensoren</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Erstatning for tabt drejning</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>På blød jord skrider forhjulene, og traktoren drejer mindre, end hjulene står. Lærer det og styrer tilsvarende mere (MPC, LQR og hybrid).</value>
+  </data>
 </root>

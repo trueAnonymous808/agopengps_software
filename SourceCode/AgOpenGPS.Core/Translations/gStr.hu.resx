@@ -8297,4 +8297,22 @@ Biztonsági mentés: {1}</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Olyan messzire tervez előre, amennyi idő ennek a kormánynak kell a kerekek visszafordításához (MPC és hibrid). Kikapcsolva: mint eddig.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>A vonal közepén tartás</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Megtanulja, mennyivel megy magától a vonal mellett ez a traktor, mindig ugyanazon az oldalon, és kiveszi.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Megtanulva</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>Elérte a határát: nézd meg az antennát, az IMU-t és a kormányszög-érzékelőt</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Az elveszett kanyarodás pótlása</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Puha talajon az első kerekek csúsznak, és a traktor kevésbé fordul, mint ahogy a kerekek állnak. Ezt megtanulja, és annyival jobban kormányoz (MPC, LQR és hibrid).</value>
+  </data>
 </root>

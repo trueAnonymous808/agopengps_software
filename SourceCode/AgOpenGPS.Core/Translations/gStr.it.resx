@@ -8294,4 +8294,22 @@ Caricale dal pannello Config e dal menu in alto a sinistra.</value>
   <data name="UiS_2262" xml:space="preserve">
     <value>Prevede in anticipo quanto serve a questo sterzo per riportare indietro le ruote (MPC e ibrido). Spento: come prima.</value>
   </data>
+  <data name="UiS_2263" xml:space="preserve">
+    <value>Restare al centro della linea</value>
+  </data>
+  <data name="UiS_2264" xml:space="preserve">
+    <value>Impara quanto di lato alla linea va da solo questo trattore, sempre dalla stessa parte, e lo elimina.</value>
+  </data>
+  <data name="UiS_2265" xml:space="preserve">
+    <value>Appreso</value>
+  </data>
+  <data name="UiS_2266" xml:space="preserve">
+    <value>Al limite: controllare l’antenna, l’IMU e il sensore dell’angolo di sterzata</value>
+  </data>
+  <data name="UiS_2267" xml:space="preserve">
+    <value>Recupero della sterzata persa</value>
+  </data>
+  <data name="UiS_2268" xml:space="preserve">
+    <value>Sul terreno morbido le ruote anteriori slittano e il trattore gira meno di quanto sono sterzate. Lo impara e sterza altrettanto di più (MPC, LQR e ibrido).</value>
+  </data>
 </root>
