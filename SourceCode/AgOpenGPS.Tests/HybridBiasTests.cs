@@ -28,6 +28,56 @@ namespace AgOpenGPS.Tests
             Assert.That(CHybridBias.Learn(0, 5, 1, 5), Is.EqualTo(1.0).Within(1e-9));
         }
 
+        // the module's reading (degrees) for a sensor standing at these counts, the zero, 110 counts per degree and the left side's Ackermann
+        private static double Reading(double sensorCounts, int zero, int ack)
+        {
+            double deg = (sensorCounts + zero) / 110;
+            return deg < 0 ? deg * ack / 100 : deg;
+        }
+
+        [Test]
+        public void ZeroButton_SensorTurnedToItsMiddle_StartsFromTheNewZero()
+        {
+            // as on the tractor of Dec 2026: zero at 3963, the wheels straight ahead read -3.3; the sensor is turned so
+            // that straight ahead is its middle (0 counts), then the zero button is pressed
+            const int old = 3963;
+            double reading = Reading(0, old, 86);
+            Assert.That(reading, Is.GreaterThan(30));
+            int zero = old + CWasZeroMath.CountsToMove(reading, 0, 110, 86, 1);
+            Assert.That(Reading(0, zero, 86), Is.EqualTo(0).Within(0.01));
+
+            Assert.That(CHybridBias.AfterZeroButton(3.3, old, zero, 110, 86, 1, out bool moved), Is.EqualTo(0));
+            Assert.That(moved, Is.True);
+            // (moved along with the zero it would have stood at its limit: straight ahead taken for 10 degrees of turn)
+            Assert.That(CHybridBias.AfterZeroChange(3.3, old, zero, 110, 86, 1), Is.EqualTo(10));
+        }
+
+        [Test]
+        public void ZeroButton_SensorWhereItWas_KeepsWhatDrivingShowed()
+        {
+            // straight ahead reads -3.3, learnt from driving; the driver presses with the wheels 1.5 degrees off straight
+            int zero = 500 + CWasZeroMath.CountsToMove(-1.8, 0, 110, 86, 1);
+            double after = CHybridBias.AfterZeroButton(3.3, 500, zero, 110, 86, 1, out bool moved);
+            Assert.That(moved, Is.False);
+            Assert.That(after, Is.EqualTo(1.5).Within(0.05), "straight ahead reads -1.5 now");
+        }
+
+        [Test]
+        public void ZeroButton_NothingLearntYet_TheZeroCounts()
+        {
+            int zero = CWasZeroMath.CountsToMove(12, 0, 110, 100, 1);
+            Assert.That(CHybridBias.AfterZeroButton(0, 0, zero, 110, 100, 1, out _), Is.EqualTo(0));
+        }
+
+        [TestCase(-20.0)]
+        [TestCase(20.0)]
+        public void ZeroButton_OnePressIsEnough_OnEitherSide(double degrees)
+        {
+            double counts = degrees < 0 ? degrees / 0.86 * 110 : degrees * 110;
+            int zero = CWasZeroMath.CountsToMove(Reading(counts, 0, 86), 0, 110, 86, 1);
+            Assert.That(Reading(counts, zero, 86), Is.EqualTo(0).Within(0.01));
+        }
+
         [Test]
         public void ClampNaNIsZero()
         {

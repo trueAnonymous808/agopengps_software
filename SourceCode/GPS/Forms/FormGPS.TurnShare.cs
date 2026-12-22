@@ -10,6 +10,7 @@ namespace AgOpenGPS
         public readonly CTurnShare turnShare = new CTurnShare();
         private string turnShareProfile;
         private double turnShareSavedS = -1e9;
+        private int turnShareCpd, turnShareAckermann;   // the sensor's scale it was learnt with (0: not known yet)
 
         public bool TurnShareOn => Properties.Settings.Default.setTurnShare_On;
 
@@ -42,6 +43,18 @@ namespace AgOpenGPS
             {
                 turnShareProfile = RegistrySettings.vehicleProfileName;
                 turnShare.Load(vs.setAS_TurnShare);
+                turnShareCpd = 0;
+            }
+            int cpd = vs.setAS_countsPerDegree, ackermann = vs.setAS_ackerman;
+            if (cpd != turnShareCpd || ackermann != turnShareAckermann)
+            {
+                if (turnShareCpd > 0 && cpd > 0 && turnShareAckermann > 0 && ackermann > 0)
+                {
+                    double finer = turnShareCpd / (double)cpd;
+                    turnShare.ScaleChanged(finer * ackermann / turnShareAckermann, finer);
+                }
+                turnShareCpd = cpd;
+                turnShareAckermann = ackermann;
             }
             double reading = mc.actualSteerAngleDegrees;
             double sideHill = ahrs.imuRoll != 88888 ? ahrs.imuRoll * -gyd.sideHillCompFactor : 0;

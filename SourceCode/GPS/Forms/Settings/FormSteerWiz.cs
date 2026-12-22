@@ -1020,14 +1020,20 @@ namespace AgOpenGPS
 
         private void btnZeroWAS_Click(object sender, EventArgs e)
         {
-            int offset = (int)(hsbarCountsPerDegree.Value * -mf.mc.actualSteerAngleDegrees + hsbarWasOffset.Value);
-            if (Math.Abs(offset) > 3900)
+            // the step that brings this reading to 0 the way the module applies it (Ackermann on the left side)
+            int old = hsbarWasOffset.Value;
+            int offset = old + CWasZeroMath.CountsToMove(mf.mc.actualSteerAngleDegrees, 0, hsbarCountsPerDegree.Value, hsbarAckerman.Value, mf.WasOffsetScale);
+            if (FitBar(hsbarWasOffset, offset) != offset)
             {
                 FormDialog.Show("Exceeded Range", "Excessive Steer Angle - Cannot Zero", DialogSeverity.Error);
             }
             else
             {
-                hsbarWasOffset.Value += (int)(hsbarCountsPerDegree.Value * -mf.mc.actualSteerAngleDegrees);
+                bool ready = wasZeroReady;
+                wasZeroReady = false;   // the offset is handled here
+                try { hsbarWasOffset.Value = offset; }
+                finally { wasZeroReady = ready; }
+                mf.WasZeroButton(old, offset, hsbarCountsPerDegree.Value, hsbarAckerman.Value);
             }
             if (isWizardStarted)
             {

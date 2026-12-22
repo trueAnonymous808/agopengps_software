@@ -71,6 +71,24 @@ namespace AgOpenGPS
             return Clamp(-CWasZeroMath.ReadingAfter(-biasDeg, oldCounts, newCounts, cpd, ackPercent, scale));
         }
 
+        /// <summary>Further than this nobody takes the wheels for straight: the sensor itself stands elsewhere than it did.</summary>
+        public const double SensorMovedDeg = 5;
+
+        /// <summary>
+        /// The offset after the zero button (the driver says: the wheels stand straight now). By eye that is a few degrees
+        /// off, so an offset learnt from driving is worth more and moves with the zero. But when the two are far apart the
+        /// sensor was turned or fitted anew, or nothing was learnt yet: the old offset says nothing any more, the new zero
+        /// counts and the rest is learnt from there. (Moved with the zero it would stand at its limit, 10 degrees wrong.)
+        /// </summary>
+        public static double AfterZeroButton(double biasDeg, int oldCounts, int newCounts, int cpd, int ackPercent, int scale, out bool sensorMoved)
+        {
+            sensorMoved = false;
+            if (cpd <= 0) return biasDeg;
+            double after = -CWasZeroMath.ReadingAfter(-biasDeg, oldCounts, newCounts, cpd, ackPercent, scale);
+            sensorMoved = Math.Abs(after) > SensorMovedDeg;
+            return sensorMoved ? 0 : after;
+        }
+
         /// <summary>The offset to start from: the vehicle's kept one, but none in the simulator (it is not that tractor).</summary>
         public static double Loaded(bool simulator, double keptDeg) => simulator ? 0 : Clamp(keptDeg);
 

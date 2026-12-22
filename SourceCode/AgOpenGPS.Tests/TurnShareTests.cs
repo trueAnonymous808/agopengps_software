@@ -89,6 +89,20 @@ namespace AgOpenGPS.Tests
             }
         }
 
+        [Test]
+        public void ANewSensorScale_IsNotMadeUpForTwice()
+        {
+            var s = new CTurnShare();
+            Teach(s, (w, v) => 0.8, 1200);
+            double right = s.Measured(8, 7), left = s.Measured(-8, 7);
+            // counts per degree 110 -> 137.5: the same wheels read 0.8 of what they did; Ackermann 100 -> 90 on the left
+            s.ScaleChanged(0.8 * 0.9, 0.8);
+            Assert.That(s.Measured(8, 7), Is.EqualTo(right / 0.8).Within(0.01));
+            Assert.That(s.Measured(-8, 7), Is.EqualTo(left / 0.72).Within(0.01));
+            s.Forget();
+            Assert.That(s.Turning(8, 7), Is.EqualTo(8));
+        }
+
         // a sensor mounted off centre: it reads 45 where the wheels stand at 30 (as on the Dec 2026 recordings)
         private static double OffCentre(double reading) => reading > 13 ? 13 * 0.9 + (reading - 13) * 0.57 : reading * 0.9;
 

@@ -253,6 +253,31 @@ namespace AgOpenGPS
             MpcValuesChanging(before, after, false);
         }
 
+        /// <summary>
+        /// The zero button: the wheels stand straight now. Where the sensor was turned or fitted anew, everything learnt
+        /// from its old place goes: the offset, the turning share, its zero from day to day, and the zero to go back to.
+        /// </summary>
+        public void WasZeroButton(int oldCounts, int newCounts, int cpd, int ackermann)
+        {
+            if (timerSim.Enabled) return;
+            mpcBiasDeg = CHybridBias.AfterZeroButton(mpcBiasDeg, oldCounts, newCounts, cpd, ackermann, WasOffsetScale, out bool sensorMoved);
+            mpcBiasLearned = true;   // kept by the once-a-minute save and on close
+            MpcLearnQuickly();
+            if (!sensorMoved) return;
+
+            turnShare.Forget();
+            smartWAS.Reset();
+            Properties.VehicleSettings.Default.setAS_ZeroHistory = "";
+            wasWarnedOffset = null;
+            SteerBaseline start = SteerAutoBaseline;
+            if (start != null)
+            {
+                start.WasOffset = newCounts;   // "starting values" must not bring the old place's zero back
+                SaveSteerBaseline(start);
+            }
+            Log.EventWriter("Steer angle sensor zero " + oldCounts + " -> " + newCounts + ": the sensor stands elsewhere, what was learnt from its old place is dropped");
+        }
+
         /// <summary>The offset of the vehicle profile loaded now is read again (a fresh profile starts at zero).</summary>
         public void ReloadHybridBias()
         {

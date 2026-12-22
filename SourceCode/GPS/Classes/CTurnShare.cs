@@ -29,6 +29,21 @@ namespace AgOpenGPS
 
         public CTurnShare() { Clear(); }
 
+        /// <summary>Nothing known: the sensor stands elsewhere than it did.</summary>
+        public void Forget() => Clear();
+
+        /// <summary>
+        /// The sensor's scale changed (counts per degree, Ackermann): from now it reads left and right times these at the
+        /// same wheels. What was learnt is turned over to the new reading, or it would be made up for twice.
+        /// </summary>
+        public void ScaleChanged(double left, double right)
+        {
+            history.Clear();
+            if (!(left > 0) || !(right > 0)) return;
+            for (int i = 0; i < Cells; i++)
+                share[i] = Math.Max(MinShare, Math.Min(MaxShare, share[i] / (i < Knots * 2 ? right : left)));
+        }
+
         private void Clear()
         {
             for (int i = 0; i < Cells; i++) { share[i] = 1; seconds[i] = 0; }

@@ -945,15 +945,18 @@ namespace AgOpenGPS
 
         private void btnZeroWAS_Click(object sender, EventArgs e)
         {
-            int offset = (int)(hsbarCountsPerDegree.Value * -mf.mc.actualSteerAngleDegrees + hsbarWasOffset.Value);
-            if (Math.Abs(offset) > 3900)
+            // the step that brings this reading to 0 the way the module applies it (Ackermann on the left side)
+            int old = hsbarWasOffset.Value;
+            int offset = old + CWasZeroMath.CountsToMove(mf.mc.actualSteerAngleDegrees, 0, hsbarCountsPerDegree.Value, hsbarAckerman.Value, mf.WasOffsetScale);
+            if (Clamp(hsbarWasOffset, offset) != offset)
             {
                 FormDialog.Show("Exceeded Range", "Excessive Steer Angle - Cannot Zero", DialogSeverity.Error);
                 Log.EventWriter("Excessive Steer Angle, No Zero " + offset);
             }
             else
             {
-                hsbarWasOffset.Value += (int)(hsbarCountsPerDegree.Value * -mf.mc.actualSteerAngleDegrees);
+                SetWasBarQuietly(offset);
+                mf.WasZeroButton(old, offset, hsbarCountsPerDegree.Value, hsbarAckerman.Value);
             }
         }
 
@@ -1566,10 +1569,11 @@ namespace AgOpenGPS
             int scale = mf.WasOffsetScale;
             int offsetCounts = CWasZeroMath.CountsToMove(-recommendedOffset, 0, hsbarCountsPerDegree.Value, hsbarAckerman.Value, scale);
 
-            // Safety check - limit maximum offset; also refused when the new zero would leave the scrollbar's range
-            // (setting Value there threw, and a clamped zero is not the one wanted)
+            // refused when the new zero would leave the scrollbar's range (setting Value there threw, and a clamped zero
+            // is not the one wanted). How big a step may be, HasValidCalibration says (10 degrees): it was half a degree
+            // here, so the button showed a zero it then refused
             int newOffset = hsbarWasOffset.Value + offsetCounts;
-            if (Math.Abs(offsetCounts) > 50 * scale || Clamp(hsbarWasOffset, newOffset) != newOffset)
+            if (Clamp(hsbarWasOffset, newOffset) != newOffset)
             {
                 mf.TimedMessageBox(3000, "Exceeded Range", "Offset too large - cannot apply");
                 Log.EventWriter($"Smart WAS: Offset {offsetCounts} too large, rejected");
