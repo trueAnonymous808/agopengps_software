@@ -9,17 +9,20 @@ namespace AgOpenGPS
     /// field recordings of Dec 2026 show 4-8 degrees at the wheels turning the tractor as 2-4 degrees should, more so at
     /// working speed. A steering that does not know it asks for too little: it runs wide coming onto the line and lets
     /// long waves live on it. Learnt while driving, by side, speed and angle, from the turning the IMU shows.
+    /// Up to full lock: a sensor mounted off centre reads 45 degrees one way where the wheels stand at 30, and after a
+    /// headland turn by hand autosteer often starts from there.
     /// </summary>
     public sealed class CTurnShare
     {
-        public static readonly double[] KnotsDeg = { 4, 8, 13, 22 };
+        public static readonly double[] KnotsDeg = { 4, 8, 13, 22, 32, 45 };
         public const double SlowKmh = 5, FastKmh = 9;
         public const double TauS = 20;              // seconds of turning a cell averages over
         public const double Strength = 0.75;        // made up for so far only: too much would swing, a little less never does
         public const double MinShare = 0.5, MaxShare = 1.2;
-        public const double MinDeg = 2.5, SteadyDeg = 4;
+        public const double MinDeg = 2.5, MaxDeg = 60, SteadyDeg = 4;
         private const double WindowS = 0.8, LagS = 0.2;   // the tractor turns this much after the wheels
-        private const int Cells = 16;
+        private const int Knots = 6, Cells = Knots * 4;   // by side, speed (slow, fast) and angle
+        private const int OldKnots = 4;                   // saved before the big angles were learnt
 
         private readonly double[] share = new double[Cells], seconds = new double[Cells];
         private readonly List<double[]> history = new List<double[]>();   // time, wheels, heading (deg, unwrapped), speed (m/s)
@@ -40,11 +43,11 @@ namespace AgOpenGPS
             while (k < KnotsDeg.Length - 2 && a > KnotsDeg[k + 1]) k++;
             double wk = Math.Max(0, Math.Min(1, (a - KnotsDeg[k]) / (KnotsDeg[k + 1] - KnotsDeg[k])));
             double wv = Math.Max(0, Math.Min(1, (kmh - SlowKmh) / (FastKmh - SlowKmh)));
-            int side = deg < 0 ? 8 : 0;
+            int side = deg < 0 ? Knots * 2 : 0;
             cell[0] = side + k; weight[0] = (1 - wv) * (1 - wk);
             cell[1] = side + k + 1; weight[1] = (1 - wv) * wk;
-            cell[2] = side + 4 + k; weight[2] = wv * (1 - wk);
-            cell[3] = side + 4 + k + 1; weight[3] = wv * wk;
+            cell[2] = side + Knots + k; weight[2] = wv * (1 - wk);
+            cell[3] = side + Knots + k + 1; weight[3] = wv * wk;
         }
 
         /// <summary>
@@ -80,7 +83,7 @@ namespace AgOpenGPS
             if (n < 4 || from == null || t - from[0] < WindowS * 0.6) return;
             double wheels = sum / n;
             speed /= n;
-            if (Math.Abs(wheels) < MinDeg || hi - lo > SteadyDeg || Math.Abs(wheels) > 35) return;
+            if (Math.Abs(wheels) < MinDeg || hi - lo > SteadyDeg || Math.Abs(wheels) > MaxDeg) return;
             double perS = (headingDeg - from[2]) * Math.PI / 180 / (t - from[0]);
             double real = Math.Atan(perS * wheelbaseM / speed) * 180 / Math.PI;
             double ratio = Math.Max(0, Math.Min(1.5, real / wheels));
@@ -106,8 +109,20 @@ namespace AgOpenGPS
             var weight = new double[4];
             Around(deg, kmh, cell, weight);
             double s = 0;
-            for (int i = 0; i < 4; i++) s += weight[i] * (1 + (share[cell[i]] - 1) * seconds[cell[i]] / TauS);
+            for (int i = 0; i < 4; i++) s += weight[i] * (1 + Known(cell[i]));
             return s;
+        }
+
+        // how far a cell's share is from 1, as far as it is known. What is missing comes from the other speed at the same
+        // angle (the sensor's own error is the same there; tight turns are only ever driven slowly), then, at the big
+        // angles, from the next smaller one
+        private double Known(int c)
+        {
+            int k = c % Knots, other = c % (Knots * 2) >= Knots ? c - Knots : c + Knots;
+            double own = seconds[c] / TauS, others = seconds[other] / TauS;
+            double known = (share[c] - 1) * own + (share[other] - 1) * (1 - own) * others;
+            double missing = (1 - own) * (1 - others);
+            return k >= OldKnots && missing > 0 ? known + missing * Known(c - 1) : known;
         }
 
         /// <summary>The turning (as a wheel angle without slip, degrees) the wheels make at an angle: what the steering reckons with.</summary>
@@ -140,8 +155,9 @@ namespace AgOpenGPS
         {
             Clear();
             string[] p = (text ?? "").Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            if (p.Length != Cells) return;
-            for (int i = 0; i < Cells; i++)
+            int knots = p.Length / 4;
+            if (p.Length != Cells && p.Length != OldKnots * 4) return;
+            for (int i = 0; i < p.Length; i++)
             {
                 string[] q = p[i].Split(':');
                 if (q.Length != 2 || !double.TryParse(q[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double s)
@@ -151,8 +167,9 @@ namespace AgOpenGPS
                     Clear();
                     return;
                 }
-                share[i] = s;
-                seconds[i] = sec;
+                int c = i / knots * Knots + i % knots;
+                share[c] = s;
+                seconds[c] = sec;
             }
         }
     }
