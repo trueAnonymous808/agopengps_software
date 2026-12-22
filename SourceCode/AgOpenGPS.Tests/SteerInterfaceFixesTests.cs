@@ -118,16 +118,35 @@ namespace AgOpenGPS.Tests
             Assert.That(src, Does.Contain("Record(steerAngleDegrees);"));
         }
 
-        // ---- recheck A3: the WAS offset stays inside the settings range (-4000..4000) ----
+        // ---- recheck A3: the WAS offset stays inside the settings range (-5000..5000) ----
 
         [Test]
-        public void WasOffset_AutoStepBeyond4000IsRefused()
+        public void WasOffset_AutoStepBeyondTheRangeIsRefused()
         {
-            var b = new SteerBaseline { WasOffset = 3500 };
-            Assert.That(CSteerAutoGuard.WasOffsetOk(b, 4000, 800), Is.True);
-            Assert.That(CSteerAutoGuard.WasOffsetOk(b, 4001, 800), Is.False);    // within 10 degrees, beyond the range
-            Assert.That(CSteerAutoGuard.WasOffsetOk(new SteerBaseline { WasOffset = -3900 }, -4200, 800), Is.False);
-            Assert.That(CSteerAutoGuard.MaxWasOffsetCounts, Is.EqualTo(4000));
+            var b = new SteerBaseline { WasOffset = 4500 };
+            Assert.That(CSteerAutoGuard.WasOffsetOk(b, 5000, 800), Is.True);
+            Assert.That(CSteerAutoGuard.WasOffsetOk(b, 5001, 800), Is.False);    // within 10 degrees, beyond the range
+            Assert.That(CSteerAutoGuard.WasOffsetOk(new SteerBaseline { WasOffset = -4900 }, -5200, 800), Is.False);
+        }
+
+        [Test]
+        public void WasOffset_ASensorMountedFarOffCentreCanBeZeroed()
+        {
+            // field, 2026-12-21: zero at 3963, the tuner wanted 4316-4368 and the old 4000 limit held it back
+            var b = new SteerBaseline { WasOffset = 3754 };
+            Assert.That(CSteerAutoGuard.WasOffsetOk(b, 4368, 110), Is.True);
+        }
+
+        [Test]
+        public void WasOffset_TheScrollbarsHaveTheTunersRange()
+        {
+            // a scrollbar narrower than the tuner would clamp the tuned zero when the window opens
+            foreach (string form in new[] { "FormSteer", "FormSteerWiz" })
+            {
+                string src = Source("GPS/Forms/Settings/" + form + ".Designer.cs");
+                Assert.That(src, Does.Contain("hsbarWasOffset.Maximum = " + CSteerAutoGuard.MaxWasOffsetCounts + ";"), form);
+                Assert.That(src, Does.Contain("hsbarWasOffset.Minimum = -" + CSteerAutoGuard.MaxWasOffsetCounts + ";"), form);
+            }
         }
 
         [Test]

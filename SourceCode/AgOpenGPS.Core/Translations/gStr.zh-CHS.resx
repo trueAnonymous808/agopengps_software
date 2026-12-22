@@ -8238,4 +8238,10 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>模块运行的固件与发送的不同 - 更新未生效</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>转弯航向取自IMU</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>转弯时GPS天线会向外摆动:由IMU得出摆动量。关闭:与以前一样按车轮角度计算。</value>
+  </data>
 </root>

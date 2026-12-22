@@ -8243,4 +8243,10 @@ Biztonsági mentés: {1}</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>A modul más firmware-rel fut, mint amit elküldtünk - a frissítés nem sikerült</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Irány kanyarban az IMU-ból</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>A GPS-antenna kanyarban kilendül: az IMU megmondja, mennyire. Ki: a kerékszögből, mint eddig.</value>
+  </data>
 </root>

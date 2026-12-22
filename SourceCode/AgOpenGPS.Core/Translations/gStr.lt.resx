@@ -8237,4 +8237,10 @@ Debesies įkėlimas: atidarant visada atsisiųsti naujausią versiją iš AgShar
   <data name="UiS_2244" xml:space="preserve">
     <value>Modulis veikia su kita programine įranga nei išsiųsta - atnaujinimas nepavyko</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Kryptis posūkyje iš IMU</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>GPS antena posūkyje pasislenka: IMU parodo kiek. Išjungta: pagal ratų kampą, kaip anksčiau.</value>
+  </data>
 </root>

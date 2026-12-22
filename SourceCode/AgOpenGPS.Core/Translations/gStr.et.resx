@@ -8237,4 +8237,10 @@ Laadi paneelilt Seadistus ja vasakult ülemisest menüüst.</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Moodul töötab muu püsivaraga kui saadetu - uuendus ei rakendunud</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Suund pöördel IMU järgi</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>GPS-antenn liigub pöördel külje peale: IMU ütleb, kui palju. Väljas: rattanurga järgi nagu enne.</value>
+  </data>
 </root>

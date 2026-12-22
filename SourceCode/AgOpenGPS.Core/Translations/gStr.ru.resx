@@ -8238,4 +8238,10 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Модуль работает с другой прошивкой, а не с отправленной - обновление не применилось</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Курс в повороте по IMU</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>Антенна GPS в повороте смещается: IMU показывает, насколько. Выкл.: по углу колёс, как раньше.</value>
+  </data>
 </root>

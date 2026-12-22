@@ -8238,4 +8238,10 @@ Skylasting: hent alltid siste versjon fra AgShare ved åpning</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Modulen kjører en annen fastvare enn den som ble sendt - oppdateringen ble ikke tatt i bruk</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Retning i sving fra IMU</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>GPS-antennen svinger ut i en sving: IMU viser hvor mye. Av: fra hjulvinkelen som før.</value>
+  </data>
 </root>

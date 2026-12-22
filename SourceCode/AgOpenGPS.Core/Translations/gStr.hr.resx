@@ -8238,4 +8238,10 @@ Učitajte ih iz Config panela i izbornika gore lijevo.</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Modul radi s drugim firmverom od poslanog - ažuriranje nije uspjelo</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Smjer u zavoju iz IMU-a</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>GPS antena se u zavoju zanosi: IMU govori koliko. Isključeno: iz kuta kotača kao prije.</value>
+  </data>
 </root>

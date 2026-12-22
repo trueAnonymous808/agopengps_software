@@ -202,6 +202,7 @@ namespace AgOpenGPS
                 stepFixPts[i].easting = e;
                 stepFixPts[i].northing = n;
                 stepFixPts[i].distance = 0;
+                stepFixPts[i].imuDeg = double.NaN;
                 stepFixPts[i].isSet = i < 3 ? 1 : 0;
             }
             pn.fix.easting = e;

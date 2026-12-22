@@ -8238,4 +8238,10 @@ Kopia zapasowa: {1}</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Moduł działa z innym oprogramowaniem niż wysłane - aktualizacja się nie powiodła</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Kierunek w zakręcie z IMU</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>Antena GPS wychyla się w zakręcie: IMU mówi, o ile. Wył.: z kąta kół, jak dotąd.</value>
+  </data>
 </root>

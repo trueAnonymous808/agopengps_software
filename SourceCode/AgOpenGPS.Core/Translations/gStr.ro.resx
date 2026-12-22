@@ -8240,4 +8240,10 @@ Copie de siguranță: {1}</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Modulul rulează alt firmware decât cel trimis - actualizarea nu s-a aplicat</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Direcția în viraj din IMU</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>Antena GPS se deplasează în viraj: IMU arată cu cât. Oprit: din unghiul roților, ca înainte.</value>
+  </data>
 </root>

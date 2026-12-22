@@ -278,7 +278,7 @@ namespace AgOpenGPS
             var g = vehicle.VehicleConfig;
             return CurrentSteerValues().Save() + "|" + string.Join(";", g.Wheelbase.ToString("R", c), g.AntennaHeight.ToString("R", c),
                 g.AntennaPivot.ToString("R", c), g.AntennaOffset.ToString("R", c), vehicle.maxSteerAngle.ToString("R", c), SteerLeadS.ToString("R", c),
-                SteerModeName, AdaptivePpOn, SteerSmoothOn, PlayCompOn, KalmanPositionOn, FieldLearningOn, ImplementKeeperOn,
+                SteerModeName, AdaptivePpOn, SteerSmoothOn, PlayCompOn, KalmanPositionOn, HeadingLeadFromImuOn, FieldLearningOn, ImplementKeeperOn,
                 Properties.ToolSettings.Default.setMpc_Calm, Properties.ToolSettings.Default.setMpc_HorizonS.ToString("R", c),
                 Properties.ToolSettings.Default.setApp_Curve, Properties.ToolSettings.Default.setApp_Floor, Properties.ToolSettings.Default.setApp_Weave);
         }

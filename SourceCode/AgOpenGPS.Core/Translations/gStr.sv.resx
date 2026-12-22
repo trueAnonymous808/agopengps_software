@@ -8240,4 +8240,10 @@ Molnladdning: hämta alltid senaste från AgShare vid öppning</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Modulen kör en annan firmware än den som skickades - uppdateringen gick inte igenom</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Riktning i sväng från IMU</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>GPS-antennen svänger ut i en sväng: IMU visar hur mycket. Av: från hjulvinkeln som förut.</value>
+  </data>
 </root>

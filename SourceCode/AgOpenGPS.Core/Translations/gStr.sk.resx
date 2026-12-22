@@ -8240,4 +8240,10 @@ POUŽÍVATE NA VLASTNÉ RIZIKO.</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Modul beží s iným firmvérom, než bol odoslaný - aktualizácia sa nevykonala</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Smer v zákrute z IMU</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>GPS anténa v zákrute vybočuje: IMU povie o koľko. Vypnuté: z uhla kolies ako predtým.</value>
+  </data>
 </root>

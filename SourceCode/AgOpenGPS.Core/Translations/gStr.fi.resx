@@ -8238,4 +8238,10 @@ Varmuuskopio: {1}</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Moduuli käyttää eri laiteohjelmistoa kuin lähetetty - päivitys ei onnistunut</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Suunta kaarteessa IMU:sta</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>GPS-antenni heilahtaa kaarteessa: IMU kertoo paljonko. Pois: pyöräkulmasta kuten ennen.</value>
+  </data>
 </root>

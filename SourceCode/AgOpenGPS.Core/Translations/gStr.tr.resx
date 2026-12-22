@@ -8236,4 +8236,10 @@ Buluttan Yükle: açarken her zaman AgShare'deki en son sürümü indirir</value
   <data name="UiS_2244" xml:space="preserve">
     <value>Modül gönderilenden farklı bir yazılımla çalışıyor - güncelleme uygulanmadı</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Dönüşte yön IMU'dan</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>GPS anteni dönüşte yana kayar: IMU ne kadar olduğunu söyler. Kapalı: önceki gibi tekerlek açısından.</value>
+  </data>
 </root>

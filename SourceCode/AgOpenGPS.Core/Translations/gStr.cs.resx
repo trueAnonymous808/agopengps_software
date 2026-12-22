@@ -8238,4 +8238,10 @@ Načtěte z panelu Nastavení a z nabídky vlevo nahoře.</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Modul běží s jiným firmwarem, než který byl odeslán - aktualizace se neprovedla</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Směr v zatáčce z IMU</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>GPS anténa v zatáčce vybočuje: IMU řekne o kolik. Vypnuto: z úhlu kol jako dříve.</value>
+  </data>
 </root>

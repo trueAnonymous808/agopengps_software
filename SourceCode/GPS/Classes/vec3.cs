@@ -50,6 +50,7 @@ namespace AgOpenGPS
         public double distance; //distance since last point
         public double northing; //norting
         public int isSet;    //altitude
+        public double imuDeg;   // the IMU heading at that fix (degrees; NaN: none)
 
         public vecFix2Fix(double _easting, double _northing, double _distance, int _isSet)
         {
@@ -57,6 +58,7 @@ namespace AgOpenGPS
             this.distance = _distance;
             this.northing = _northing;
             this.isSet = _isSet;
+            this.imuDeg = double.NaN;
         }
     }
 

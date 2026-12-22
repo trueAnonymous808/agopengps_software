@@ -8240,4 +8240,10 @@ Caricale dal pannello Config e dal menu in alto a sinistra.</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Il modulo esegue un firmware diverso da quello inviato - l'aggiornamento non è riuscito</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Direzione in curva dall'IMU</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>L'antenna GPS si sposta in curva: l'IMU dice di quanto. Spento: dall'angolo ruote, come prima.</value>
+  </data>
 </root>

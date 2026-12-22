@@ -102,7 +102,7 @@ namespace AgOpenGPS
 
         /// <summary>The WAS offset setting's range (the steer settings' scrollbar): a value beyond it would be clamped
         /// there, silently moving the zero.</summary>
-        public const int MaxWasOffsetCounts = 4000;
+        public const int MaxWasOffsetCounts = 5000;
 
         public static bool WasOffsetOk(SteerBaseline b, int offset, int cpd)
             => Math.Abs(offset - b.WasOffset) <= 10 * Math.Max(1, cpd) && Math.Abs(offset) <= MaxWasOffsetCounts;   // 10°, in range

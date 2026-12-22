@@ -8230,4 +8230,10 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>モジュールは送信したものとは別のファームウェアで動作しています - 更新は反映されませんでした</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>旋回中の方位をIMUから</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>旋回中はGPSアンテナが横に振れます。その量をIMUで求めます。オフ:従来どおり切れ角から。</value>
+  </data>
 </root>

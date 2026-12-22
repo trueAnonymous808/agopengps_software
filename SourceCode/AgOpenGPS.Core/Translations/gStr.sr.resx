@@ -8237,4 +8237,10 @@ Učitavanje iz oblaka: pri otvaranju uvek preuzima najnoviju verziju sa AgShare<
   <data name="UiS_2244" xml:space="preserve">
     <value>Modul radi sa drugim firmverom od poslatog - ažuriranje nije uspelo</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Smer u krivini iz IMU-a</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>GPS antena se u krivini zanosi: IMU govori koliko. Isključeno: iz ugla točkova kao pre.</value>
+  </data>
 </root>

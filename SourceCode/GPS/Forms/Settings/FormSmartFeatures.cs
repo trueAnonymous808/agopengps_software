@@ -81,7 +81,7 @@ namespace AgOpenGPS
         private int newKp, newMinPwm, newDelay, newKpFast;
         private double newHold, newSideHill, newZone, newFactor, newRollZero, newAcquire, newIntegral, newUTurn, newLinMiddle, newLinBig, newFusion;
         private readonly Label gpsStatus, gpsStats, gpsOffAfter, fixSmoothText, fixSmoothValue;
-        private readonly CheckBox gpsSwitch, fixSmoothSwitch;
+        private readonly CheckBox gpsSwitch, fixSmoothSwitch, headingLeadSwitch;
         private readonly Panel[] pages;
         private readonly Button[] menu;
         private readonly string[] menuNames;
@@ -304,6 +304,18 @@ namespace AgOpenGPS
             });
             smooth.Controls.AddRange(new Control[] { fixSmoothText, fixSmoothValue, fixSmoothSwitch });
 
+            // the antenna's swing in a turn: from the IMU, or from the wheel angle as before
+            Panel lead = Card(pGps, 0, 2 * TunerStep, colW, TunerH, SmartIcons.Fusion(), Tr("Heading in turns from the IMU"));
+            Label leadText = Lbl(10, 36, colW - SwitchW - 28, 66, 9f, false);
+            leadText.Text = Tr("The GPS antenna swings out in a turn: the IMU tells by how much. Off: from the wheel angle, as before.");
+            leadText.ForeColor = Color.Gray;
+            headingLeadSwitch = HelperSwitch(colW - SwitchW - 10, 34, mf.HeadingLeadFromImuOn, on =>
+            {
+                mf.SetHeadingLeadFromImu(on);
+                ShowState();
+            });
+            lead.Controls.AddRange(new Control[] { leadText, headingLeadSwitch });
+
             // ---- measurements: the steering gear, values per implement, rough ground, the helpers on the angle sent ----
             // (all on one screen: cards a little tighter, buttons on the right; the steering method is in the steer settings)
             Panel pMeasure = pages[6];
@@ -448,6 +460,7 @@ namespace AgOpenGPS
         {
             bool on = mf.FixSmoothOn;
             fixSmoothSwitch.Text = on ? Tr("On") : Tr("Off");
+            headingLeadSwitch.Text = mf.HeadingLeadFromImuOn ? Tr("On") : Tr("Off");
             fixSmoothValue.Text = on ? Tr("Working off") + ": " + (Math.Abs(mf.FixSmoothOffsetM) * 100).ToString("0.0") + " cm" : "";
         }
 

@@ -8240,4 +8240,10 @@ Backup: {1}</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>O módulo executa um firmware diferente do enviado - a atualização não foi aplicada</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Rumo em curvas pela IMU</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>A antena GPS desloca-se na curva: a IMU diz quanto. Desligado: pelo ângulo das rodas, como antes.</value>
+  </data>
 </root>

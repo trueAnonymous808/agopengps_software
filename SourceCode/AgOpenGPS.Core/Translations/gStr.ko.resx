@@ -8236,4 +8236,10 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>모듈이 보낸 것과 다른 펌웨어로 실행 중입니다 - 업데이트가 적용되지 않았습니다</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>선회 중 방향을 IMU로</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>선회할 때 GPS 안테나가 옆으로 움직입니다. IMU가 그 양을 알려줍니다. 끔: 이전처럼 바퀴 각도로.</value>
+  </data>
 </root>

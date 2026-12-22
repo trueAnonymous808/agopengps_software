@@ -8243,4 +8243,10 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Le module exécute un autre firmware que celui envoyé - la mise à jour n'a pas pris</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Cap en virage par l'IMU</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>L'antenne GPS se déporte en virage : l'IMU dit de combien. Arrêt : d'après l'angle des roues, comme avant.</value>
+  </data>
 </root>

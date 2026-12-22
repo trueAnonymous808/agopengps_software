@@ -1164,8 +1164,8 @@
             this.hsbarWasOffset.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.hsbarWasOffset.LargeChange = 20;
             this.hsbarWasOffset.Location = new System.Drawing.Point(188, 192);
-            this.hsbarWasOffset.Maximum = 4000;
-            this.hsbarWasOffset.Minimum = -4000;
+            this.hsbarWasOffset.Maximum = 5000;
+            this.hsbarWasOffset.Minimum = -5000;
             this.hsbarWasOffset.Name = "hsbarWasOffset";
             this.hsbarWasOffset.Size = new System.Drawing.Size(270, 50);
             this.hsbarWasOffset.SmallChange = 2;

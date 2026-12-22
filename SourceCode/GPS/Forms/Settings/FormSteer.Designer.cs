@@ -1059,8 +1059,8 @@
             // 
             this.hsbarWasOffset.LargeChange = 20;
             this.hsbarWasOffset.Location = new System.Drawing.Point(72, 85);
-            this.hsbarWasOffset.Maximum = 4000;
-            this.hsbarWasOffset.Minimum = -4000;
+            this.hsbarWasOffset.Maximum = 5000;
+            this.hsbarWasOffset.Minimum = -5000;
             this.hsbarWasOffset.Name = "hsbarWasOffset";
             this.hsbarWasOffset.Size = new System.Drawing.Size(194, 30);
             this.hsbarWasOffset.SmallChange = 2;

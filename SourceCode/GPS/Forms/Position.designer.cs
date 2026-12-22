@@ -179,6 +179,7 @@ namespace AgOpenGPS
                     stepFixPts[i].easting = 0;
                     stepFixPts[i].northing = 0;
                     stepFixPts[i].distance = 0;
+                    stepFixPts[i].imuDeg = double.NaN;
                 }
 
                 prevFix = pn.fix;
@@ -245,6 +246,7 @@ namespace AgOpenGPS
                                     stepFixPts[0].easting = pn.fix.easting;
                                     stepFixPts[0].northing = pn.fix.northing;
                                     stepFixPts[0].isSet = 1;
+                                    stepFixPts[0].imuDeg = FixImuDeg;
                                     return;
                                 }
 
@@ -255,6 +257,7 @@ namespace AgOpenGPS
                                     stepFixPts[0].easting = pn.fix.easting;
                                     stepFixPts[0].northing = pn.fix.northing;
                                     stepFixPts[0].isSet = 1;
+                                    stepFixPts[0].imuDeg = FixImuDeg;
                                     return;
                                 }
 
@@ -263,6 +266,7 @@ namespace AgOpenGPS
                                 stepFixPts[0].easting = pn.fix.easting;
                                 stepFixPts[0].northing = pn.fix.northing;
                                 stepFixPts[0].isSet = 1;
+                                stepFixPts[0].imuDeg = FixImuDeg;
 
                                 gpsHeading = Math.Atan2(pn.fix.easting - stepFixPts[2].easting,
                                     pn.fix.northing - stepFixPts[2].northing);
@@ -451,11 +455,9 @@ namespace AgOpenGPS
                             }
 
                             if (isReverse)
-                                newGPSHeading -= glm.toRadians(vehicle.VehicleConfig.AntennaPivot / 1
-                                    * mc.actualSteerAngleDegrees * ahrs.reverseComp);
+                                newGPSHeading -= HeadingLeadRad(ahrs.reverseComp, true);
                             else
-                                newGPSHeading -= glm.toRadians(vehicle.VehicleConfig.AntennaPivot / 1
-                                    * mc.actualSteerAngleDegrees * ahrs.forwardComp);
+                                newGPSHeading -= HeadingLeadRad(ahrs.forwardComp, false);
 
                             if (newGPSHeading < 0) newGPSHeading += glm.twoPI;
                             else if (newGPSHeading >= glm.twoPI) newGPSHeading -= glm.twoPI;
@@ -548,9 +550,9 @@ namespace AgOpenGPS
                                     isReverse = false;
 
                                 if (isReverse)
-                                    newGPSHeading -= glm.toRadians(vehicle.VehicleConfig.AntennaPivot / 1 * mc.actualSteerAngleDegrees * ahrs.reverseComp);
+                                    newGPSHeading -= HeadingLeadRad(ahrs.reverseComp, true);
                                 else
-                                    newGPSHeading -= glm.toRadians(vehicle.VehicleConfig.AntennaPivot / 1 * mc.actualSteerAngleDegrees * ahrs.forwardComp);
+                                    newGPSHeading -= HeadingLeadRad(ahrs.forwardComp, false);
 
                                 if (newGPSHeading < 0) newGPSHeading += glm.twoPI;
                                 else if (newGPSHeading >= glm.twoPI) newGPSHeading -= glm.twoPI;
@@ -570,6 +572,7 @@ namespace AgOpenGPS
                         stepFixPts[0].easting = pn.fix.easting;
                         stepFixPts[0].northing = pn.fix.northing;
                         stepFixPts[0].isSet = 1;
+                        stepFixPts[0].imuDeg = FixImuDeg;
 
                         #endregion
 
@@ -824,6 +827,7 @@ namespace AgOpenGPS
                         stepFixPts[0].easting = pn.fix.easting;
                         stepFixPts[0].northing = pn.fix.northing;
                         stepFixPts[0].isSet = 1;
+                        stepFixPts[0].imuDeg = FixImuDeg;
                         // FOR AUTOSWITCH DUALFIX2FIX END
 
                         TheRest();

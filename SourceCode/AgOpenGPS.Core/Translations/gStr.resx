@@ -8240,4 +8240,10 @@ Backup: {}</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>The module runs another firmware than the one sent - the update did not take</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Heading in turns from the IMU</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>The GPS antenna swings out in a turn: the IMU tells by how much. Off: from the wheel angle, as before.</value>
+  </data>
 </root>

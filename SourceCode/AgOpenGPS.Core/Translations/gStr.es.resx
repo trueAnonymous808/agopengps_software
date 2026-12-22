@@ -8238,4 +8238,10 @@ Carga en nube: descarga siempre lo último de AgShare al abrir</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>El módulo ejecuta un firmware distinto del enviado - la actualización no se aplicó</value>
   </data>
+  <data name="UiS_2245" xml:space="preserve">
+    <value>Rumbo en curvas desde la IMU</value>
+  </data>
+  <data name="UiS_2246" xml:space="preserve">
+    <value>La antena GPS se desplaza en la curva: la IMU indica cuánto. Apagado: según el ángulo de ruedas, como antes.</value>
+  </data>
 </root>
