@@ -1014,7 +1014,6 @@ namespace AgOpenGPS
             double old = mf.ahrs.rollZero;
             Properties.VehicleSettings.Default.setIMU_rollZero = mf.ahrs.rollZero = newRollZero;
             Properties.VehicleSettings.Default.Save();
-            mf.rollZeroTune.Reset();
             mf.ResetLineTuners();
             Done(Tr("Roll zero") + " " + old.ToString("0.00") + " → " + newRollZero.ToString("0.00"));
         }

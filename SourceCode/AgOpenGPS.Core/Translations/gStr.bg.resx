@@ -8312,4 +8312,13 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2268" xml:space="preserve">
     <value>На мека почва предните колела приплъзват и тракторът завива по-малко, отколкото са завъртени те. Научава това и завива с толкова повече (MPC, LQR и хибрид).</value>
   </data>
+  <data name="UiS_2269" xml:space="preserve">
+    <value>Пробва на смени, преминаване по преминаване</value>
+  </data>
+  <data name="UiS_2270" xml:space="preserve">
+    <value>По-добре, запазено</value>
+  </data>
+  <data name="UiS_2271" xml:space="preserve">
+    <value>Не е по-добре, остава както беше</value>
+  </data>
 </root>

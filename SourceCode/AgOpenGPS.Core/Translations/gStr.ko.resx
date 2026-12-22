@@ -8308,4 +8308,13 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_2268" xml:space="preserve">
     <value>무른 땅에서는 앞바퀴가 미끄러져 트랙터가 바퀴 각도보다 덜 돕니다. 이를 학습해서 그만큼 더 조향합니다 (MPC, LQR와 하이브리드).</value>
   </data>
+  <data name="UiS_2269" xml:space="preserve">
+    <value>주행마다 번갈아 시험 중</value>
+  </data>
+  <data name="UiS_2270" xml:space="preserve">
+    <value>더 좋음, 유지</value>
+  </data>
+  <data name="UiS_2271" xml:space="preserve">
+    <value>나아지지 않음, 그대로 둠</value>
+  </data>
 </root>

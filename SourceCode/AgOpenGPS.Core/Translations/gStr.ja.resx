@@ -8302,4 +8302,13 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_2268" xml:space="preserve">
     <value>柔らかい地面では前輪が滑り、トラクターは車輪の角度ほど曲がりません。それを学習し、その分多く舵を切ります (MPC、LQR とハイブリッド)。</value>
   </data>
+  <data name="UiS_2269" xml:space="preserve">
+    <value>走行ごとに交互に試しています</value>
+  </data>
+  <data name="UiS_2270" xml:space="preserve">
+    <value>改善、保持</value>
+  </data>
+  <data name="UiS_2271" xml:space="preserve">
+    <value>改善なし、元のまま</value>
+  </data>
 </root>

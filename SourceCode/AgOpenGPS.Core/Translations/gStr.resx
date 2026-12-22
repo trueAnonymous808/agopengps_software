@@ -8312,4 +8312,13 @@ Backup: {}</value>
   <data name="UiS_2268" xml:space="preserve">
     <value>On soft ground the front wheels slip and the tractor turns less than they stand. Learns it and steers that much more (MPC, LQR and hybrid).</value>
   </data>
+  <data name="UiS_2269" xml:space="preserve">
+    <value>Trying in turns, pass by pass</value>
+  </data>
+  <data name="UiS_2270" xml:space="preserve">
+    <value>Better, kept</value>
+  </data>
+  <data name="UiS_2271" xml:space="preserve">
+    <value>No better, left as it was</value>
+  </data>
 </root>

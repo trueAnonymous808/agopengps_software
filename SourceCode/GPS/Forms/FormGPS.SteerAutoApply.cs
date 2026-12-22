@@ -71,6 +71,7 @@ namespace AgOpenGPS
             }
             if (profile == steerAutoProfile) return;
             steerAutoProfile = profile;
+            rollZeroTune.Reset();  // another IMU
             heldZeroUndo.Drop();   // judged on the other vehicle (BeforeProfileSwitch carried it out there)
             // the values now are the new vehicle's own: they belong to the implement they were saved with (a kept snapshot
             // for another one comes back over them). Not known (saved by older code, or a renamed profile before the mark):
@@ -137,12 +138,12 @@ namespace AgOpenGPS
         {
             Properties.Settings.Default.setSteerAuto_Enabled = on;
             SettleHeldZeroUndo(false);   // a zero judged worse goes back (now or at the pass change), not dropped
+            EndMethodTurns(true);
             steerAutoSeen = null;   // today's values are the start: nothing changed by hand yet
             // a change on trial from an earlier spell of fully automatic is over: the values may have been tuned by
             // hand since, and undoing it now would put its old values back over them
             changeTrial.Forget();
             trialBefore = null;
-            trialUndo = null;
             if (on)
             {
                 // an undo still held (on the line): the baseline keeps the zero it puts back, not the one judged worse
@@ -176,7 +177,6 @@ namespace AgOpenGPS
             // a change on trial belongs to the values just replaced
             changeTrial.Forget();
             trialBefore = null;
-            trialUndo = null;
             motorTune.Reset();
             deadZoneTune.Reset();
             // an undo of another tuner's change says nothing about the passes where the line was lost
@@ -184,7 +184,7 @@ namespace AgOpenGPS
             else lookAheadTune.Reset();
             lookAheadSpeedTune.Reset();
             sideHillTune.Reset();
-            rollZeroTune.Reset();
+            // (the roll zero keeps what it collected: it takes a changed zero into account itself, and the other values do not touch it)
             acquireTune.Reset();
             integralTune.Reset();
             uTurnTune.Reset();
@@ -295,7 +295,9 @@ namespace AgOpenGPS
             bool otherProfile = steerAutoSeenContext != null && context != steerAutoSeenContext;
             steerAutoSeen = now;
             steerAutoSeenContext = context;
+            if (otherProfile) EndMethodTurns(false);
             if (!changed) return false;
+            EndMethodTurns(!otherProfile);
             MpcLearnQuickly();
             ResetAllTuners();
             ForgetMotorLimits();
@@ -421,7 +423,6 @@ namespace AgOpenGPS
             try
             {
                 SteerBaseline before = CurrentSteerValues();
-                trialUndo = null;
                 changeJudgedByItsTuner = false;
                 trialSteadies = trialLosingLine = false;
                 autoChangeNote = null;
@@ -567,7 +568,8 @@ namespace AgOpenGPS
                 string text = TrA("Roll zero") + " " + now.RollZero.ToString("0.00") + " → " + rollZero.ToString("0.00");
                 now.RollZero = rollZero;
                 WriteSteerValues(now);
-                rollZeroTune.Reset();
+                // the distance off the line cannot tell a right zero from a wrong one (the position moves with it): no trial
+                changeJudgedByItsTuner = true;
                 ResetLineTuners();
                 return text + "  -  " + SteerVerdicts.Text(rv);
             }

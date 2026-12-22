@@ -13,6 +13,7 @@ namespace AgOpenGPS
         public readonly CDeadZoneTune deadZoneTune = new CDeadZoneTune();
         public readonly CLookAheadSpeedTune lookAheadSpeedTune = new CLookAheadSpeedTune();
         public readonly CRollZeroTune rollZeroTune = new CRollZeroTune();
+        private string rollZeroField;
         public readonly CAcquireTune acquireTune = new CAcquireTune();
         public readonly CIntegralTune integralTune = new CIntegralTune();
         public readonly CUTurnTune uTurnTune = new CUTurnTune();
@@ -182,6 +183,13 @@ namespace AgOpenGPS
 
             // straight on the line: the roll zero (passes both ways) and the integral (staying to one side)
             bool straightOnLine = onLine && System.Math.Abs(mc.actualSteerAngleDegrees) < 5;
+            string rollField = FieldLearningFile ?? "";
+            if (rollField.Length > 0 && rollField != rollZeroField)
+            {
+                if (rollZeroField != null) rollZeroTune.Reset();   // another field: its own ground
+                rollZeroField = rollField;
+            }
+            rollZeroTune.ZeroIs(ahrs.rollZero);
             rollZeroTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, fixHeading, ahrs.imuRoll, straightOnLine && System.Math.Abs(offLineM) < 0.1);
             integralTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, straightOnLine && held && PurePursuitSteers);
             acquireTune.AddSample(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, onLine && PurePursuitSteers);

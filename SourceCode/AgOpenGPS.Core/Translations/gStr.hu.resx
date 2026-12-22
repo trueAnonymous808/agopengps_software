@@ -8315,4 +8315,13 @@ Biztonsági mentés: {1}</value>
   <data name="UiS_2268" xml:space="preserve">
     <value>Puha talajon az első kerekek csúsznak, és a traktor kevésbé fordul, mint ahogy a kerekek állnak. Ezt megtanulja, és annyival jobban kormányoz (MPC, LQR és hibrid).</value>
   </data>
+  <data name="UiS_2269" xml:space="preserve">
+    <value>Menetenként váltogatva próbálja</value>
+  </data>
+  <data name="UiS_2270" xml:space="preserve">
+    <value>Jobb, megtartva</value>
+  </data>
+  <data name="UiS_2271" xml:space="preserve">
+    <value>Nem jobb, maradt a régi</value>
+  </data>
 </root>

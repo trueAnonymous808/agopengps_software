@@ -52,6 +52,66 @@ namespace AgOpenGPS.Tests
             Assert.That(tune.Recommend(0, out _), Is.EqualTo(TuneVerdict.Collecting));
         }
 
+        // uneven ground: every pass leans a little its own way (furrows, tramlines), as on the Dec 2026 recordings
+        private static CRollZeroTune Uneven(double zeroError, int passes, int seed, CRollZeroTune tune = null, double fromEast = 0)
+        {
+            tune = tune ?? new CRollZeroTune();
+            var rnd = new Random(seed);
+            for (int pass = 0; pass < passes; pass++)
+            {
+                double east = fromEast + pass * 6, lean = 0;
+                bool north = pass % 2 == 0;
+                tune.AddSample(0, 0, 0, 0, false);
+                for (double s = 0; s <= 200; s += 0.5)
+                {
+                    lean += -lean * 0.01 + (rnd.NextDouble() - 0.5) * 0.35;   // a lean that lasts for some 50 m
+                    tune.AddSample(east, north ? s : 200 - s, north ? 0 : Math.PI, lean + zeroError, true);
+                }
+            }
+            return tune;
+        }
+
+        [Test]
+        public void RollZero_UnevenGroundDoesNotMoveARightZero()
+        {
+            int moved = 0;
+            for (int seed = 1; seed <= 20; seed++)
+                foreach (int passes in new[] { 3, 5, 8, 12, 20, 40 })
+                    if (Uneven(0, passes, seed).Recommend(0, out double zero) == TuneVerdict.RollZeroOff)
+                    {
+                        moved++;
+                        Assert.That(Math.Abs(zero), Is.LessThan(0.5));
+                    }
+            Assert.That(moved, Is.LessThanOrEqualTo(3), "of 120 judgements");
+        }
+
+        [Test]
+        public void RollZero_ABigErrorIsFoundSooner()
+        {
+            int found = 0;
+            for (int seed = 1; seed <= 20; seed++)
+                if (Uneven(1.5, 8, seed).Recommend(0, out double zero) == TuneVerdict.RollZeroOff && Math.Abs(zero - 1.5) < 0.5) found++;
+            Assert.That(found, Is.GreaterThanOrEqualTo(15), "of 20 fields, after 8 passes");
+        }
+
+        [Test]
+        public void RollZero_AChangedZeroKeepsWhatWasCollected()
+        {
+            var tune = new CRollZeroTune();
+            tune.ZeroIs(1);
+            Uneven(0.8, 40, 3, tune);
+            Assert.That(tune.Recommend(1, out double zero), Is.EqualTo(TuneVerdict.RollZeroOff));
+            Assert.That(zero, Is.EqualTo(1.8).Within(0.3));
+            // applied: not asked for a second time, before the next sample or after it
+            Assert.That(tune.Recommend(zero, out _), Is.EqualTo(TuneVerdict.Good));
+            tune.ZeroIs(zero);
+            Assert.That(tune.Recommend(zero, out _), Is.EqualTo(TuneVerdict.Good));
+            // put back by hand: wrong again, known at once
+            tune.ZeroIs(1);
+            Assert.That(tune.Recommend(1, out double again), Is.EqualTo(TuneVerdict.RollZeroOff));
+            Assert.That(again, Is.EqualTo(zero).Within(0.02));
+        }
+
         // ---- acquire ----
 
         // comes onto the line from 60 cm off, again and again: closing over 'approachM', then 'overshootM' past it

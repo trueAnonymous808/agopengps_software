@@ -8310,4 +8310,13 @@ Carga en nube: descarga siempre lo último de AgShare al abrir</value>
   <data name="UiS_2268" xml:space="preserve">
     <value>En suelo blando las ruedas delanteras patinan y el tractor gira menos de lo que indica su posición. Lo aprende y gira esa cantidad de más (MPC, LQR e híbrido).</value>
   </data>
+  <data name="UiS_2269" xml:space="preserve">
+    <value>Probando por turnos, pasada a pasada</value>
+  </data>
+  <data name="UiS_2270" xml:space="preserve">
+    <value>Mejor, conservado</value>
+  </data>
+  <data name="UiS_2271" xml:space="preserve">
+    <value>No es mejor, se deja como estaba</value>
+  </data>
 </root>

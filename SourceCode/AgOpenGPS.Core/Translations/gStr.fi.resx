@@ -8310,4 +8310,13 @@ Varmuuskopio: {1}</value>
   <data name="UiS_2268" xml:space="preserve">
     <value>Pehmeällä maalla etupyörät luistavat ja traktori kääntyy vähemmän kuin pyörien asento on. Oppii sen ja ohjaa sen verran enemmän (MPC, LQR ja hybridi).</value>
   </data>
+  <data name="UiS_2269" xml:space="preserve">
+    <value>Kokeillaan vuorotellen, ajokerta kerrallaan</value>
+  </data>
+  <data name="UiS_2270" xml:space="preserve">
+    <value>Parempi, pidetty</value>
+  </data>
+  <data name="UiS_2271" xml:space="preserve">
+    <value>Ei parempi, jätetty ennalleen</value>
+  </data>
 </root>

@@ -154,6 +154,7 @@ namespace AgOpenGPS
         /// </summary>
         private void ApplyHeldUndoOnClose()
         {
+            EndMethodTurns(true);
             SettleHeldZeroUndo(true);
         }
 
@@ -197,7 +198,6 @@ namespace AgOpenGPS
         // the verdict carried out: worse - the values before come back; else kept
         private bool FinishTrial(ChangeVerdict v, string name, double beforeCm, double afterCm, bool takeOversRose, bool popup = true)
         {
-            MethodSettingVerdict(v, name);   // a steering method's own setting on trial: put back or rested
             string figures = double.IsNaN(beforeCm) ? "" : " (" + beforeCm.ToString("0.0") + " → " + afterCm.ToString("0.0") + " cm)";
             string text;
             if (v == ChangeVerdict.Worse && trialBefore != null)
@@ -376,6 +376,7 @@ namespace AgOpenGPS
         {
             try
             {
+                EndMethodTurns(true);   // the old value belongs to the profile being left
                 SettleHeldZeroUndo(true);
                 if (!PerToolTuning)
                 {

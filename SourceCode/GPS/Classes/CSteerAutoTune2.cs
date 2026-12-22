@@ -8,27 +8,57 @@ namespace AgOpenGPS
     /// direction, an error of the zero does not. Per 10 m cell the mean roll one way and the other way are averaged:
     /// what is left is the zero error. A zero 1° off puts a 3 m high antenna 5 cm to the side - gaps and overlaps
     /// between passes the GPS itself cannot see.
+    /// Neighbouring cells of one pass lean the same way, so twenty of them are one opinion, not twenty: on the Dec 2026
+    /// recordings a judgement after 20 cells strayed up to 1.1° while the whole day said 0.1°. So the cells are taken in
+    /// blocks, and the zero moves only when the blocks agree on it far beyond their own scatter.
     /// </summary>
     public class CRollZeroTune
     {
         public const double CellM = 10, SampleEveryM = 1;
-        public const int MinPerSide = 3, MinPairs = 20, MaxCells = 20000;
-        public const double MaxSpreadDeg = 0.5, MinStepDeg = 0.1;
+        public const int MinPerSide = 3, MaxCells = 20000;
+        public const int Block = 20, MinBlocks = 6, MinPairs = Block * MinBlocks;   // the normal judgement ...
+        public const double SureSe = 4, MinStepDeg = 0.2;
+        public const int BigBlock = 10, MinBigBlocks = 4;                           // ... and the quick one, of a big error
+        public const double BigSureSe = 5, BigStepDeg = 0.8;
+        private const int KeepPairs = 800;                                          // the last ones judged by
 
         private class Cell
         {
             public double RefHeading;
             public double SumA, SumB;
             public int CountA, CountB;
+            public bool Listed;
+            public double Error => (SumA / CountA + SumB / CountB) / 2;
         }
 
         private readonly Dictionary<long, Cell> cells = new Dictionary<long, Cell>();
+        private readonly List<Cell> both = new List<Cell>();   // the cells driven both ways, as they came
+        private double zeroNow = double.NaN;
         private double lastE = double.NaN, lastN, run;
         private readonly object sync = new object();
 
         public void Reset()
         {
-            lock (sync) { cells.Clear(); lastE = double.NaN; run = 0; }
+            lock (sync) { cells.Clear(); both.Clear(); zeroNow = double.NaN; lastE = double.NaN; run = 0; }
+        }
+
+        /// <summary>
+        /// The zero in use now, before each sample: when it was changed - by whomever - what was collected is counted
+        /// over to the new one instead of being thrown away.
+        /// </summary>
+        public void ZeroIs(double rollZero)
+        {
+            lock (sync)
+            {
+                if (rollZero == zeroNow) return;
+                double moved = double.IsNaN(zeroNow) ? 0 : rollZero - zeroNow;
+                zeroNow = rollZero;
+                foreach (Cell c in cells.Values)
+                {
+                    c.SumA -= moved * c.CountA;
+                    c.SumB -= moved * c.CountB;
+                }
+            }
         }
 
         /// <summary>One fix while autosteer holds a line; heading in radians, roll in degrees (zero already taken off).</summary>
@@ -56,6 +86,12 @@ namespace AgOpenGPS
                 double diff = Math.Abs(Math.IEEERemainder(heading - c.RefHeading, 2 * Math.PI)) * 180 / Math.PI;
                 if (diff < 30) { c.SumA += rollDeg; c.CountA++; }
                 else if (diff > 150) { c.SumB += rollDeg; c.CountB++; }
+                if (!c.Listed && c.CountA >= MinPerSide && c.CountB >= MinPerSide)
+                {
+                    c.Listed = true;
+                    both.Add(c);
+                    if (both.Count > KeepPairs) both.RemoveAt(0);
+                }
             }
         }
 
@@ -65,11 +101,7 @@ namespace AgOpenGPS
             lock (sync)
             {
                 var errors = new List<double>();
-                foreach (Cell c in cells.Values)
-                {
-                    if (c.CountA < MinPerSide || c.CountB < MinPerSide) continue;
-                    errors.Add((c.SumA / c.CountA + c.SumB / c.CountB) / 2);
-                }
+                foreach (Cell c in both) errors.Add(c.Error);
                 pairs = errors.Count;
                 errorDeg = 0;
                 spreadDeg = 0;
@@ -83,15 +115,47 @@ namespace AgOpenGPS
             }
         }
 
+        // the mean of the blocks' medians and its standard error; false: too few blocks
+        private bool Blocks(int size, int min, out double mean, out double error)
+        {
+            mean = error = 0;
+            int n = both.Count / size;
+            if (n < min) return false;
+            var medians = new double[n];
+            var one = new double[size];
+            for (int b = 0; b < n; b++)
+            {
+                for (int i = 0; i < size; i++) one[i] = both[b * size + i].Error;
+                Array.Sort(one);
+                medians[b] = one[size / 2];
+                mean += medians[b] / n;
+            }
+            double sq = 0;
+            foreach (double m in medians) sq += (m - mean) * (m - mean);
+            error = Math.Sqrt(sq / (n - 1) / n);
+            return true;
+        }
+
         /// <summary>The roll zero to use: the zero error moves into the zero (the sensor reading has it taken off).</summary>
         public TuneVerdict Recommend(double rollZero, out double newRollZero)
         {
             newRollZero = rollZero;
-            Measure(out double error, out double spread, out int pairs);
-            if (pairs < MinPairs || spread > MaxSpreadDeg) return TuneVerdict.Collecting;
-            if (Math.Abs(error) < MinStepDeg) return TuneVerdict.Good;
-            newRollZero = Math.Round(rollZero + error, 2);
-            return TuneVerdict.RollZeroOff;
+            lock (sync)
+            {
+                // (measured with zeroNow taken off, which may not be the zero asked about any more)
+                double since = double.IsNaN(zeroNow) ? 0 : rollZero - zeroNow;
+                bool enough = Blocks(Block, MinBlocks, out double error, out double se);
+                error -= since;
+                if (!(enough && Math.Abs(error) >= Math.Max(MinStepDeg, SureSe * se)))
+                {
+                    bool quick = Blocks(BigBlock, MinBigBlocks, out error, out se);
+                    error -= since;
+                    if (!(quick && Math.Abs(error) >= Math.Max(BigStepDeg, BigSureSe * se)))
+                        return enough ? TuneVerdict.Good : TuneVerdict.Collecting;
+                }
+                newRollZero = Math.Round(rollZero + error, 2);
+                return TuneVerdict.RollZeroOff;
+            }
         }
     }
 

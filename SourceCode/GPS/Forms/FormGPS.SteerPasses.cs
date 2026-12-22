@@ -41,6 +41,7 @@ namespace AgOpenGPS
             PassLog.Insert(0, done);
             if (PassLog.Count > 100) PassLog.RemoveAt(PassLog.Count - 1);
             Log.EventWriter("Pass: " + done.Method + " " + done.RmsCm.ToString("0.0") + " cm RMS, " + done.MaxCm.ToString("0") + " cm max, " + done.LengthM.ToString("0") + " m");
+            MethodTurnsPass(done);
             if (AbActive) AbNextMethod();
         }
 
@@ -72,7 +73,7 @@ namespace AgOpenGPS
             // a change on trial would be judged on driving with other methods: forgotten
             changeTrial.Forget();
             trialBefore = null;
-            trialUndo = null;
+            EndMethodTurns(true);
             AbActive = true;
             SetAbMethod(AbMethods[0]);
             Log.EventWriter("A/B comparison started");
@@ -144,8 +145,13 @@ namespace AgOpenGPS
 
         private int methodTuneNext;
         private readonly Dictionary<string, int> methodTuneDir = new Dictionary<string, int>();
-        private Action trialUndo;          // a method setting on trial: how to put it back
-        private string trialSettingName;   // and its name (without the direction)
+
+        // one of them compared with its neighbour, the two taking turns pass by pass (CTurnsTrial); null: none
+        private readonly CTurnsTrial turnsTrial = new CTurnsTrial();
+        private MethodSetting turnsSetting;
+        private string turnsName;
+        private double turnsOld, turnsNew, turnsNow;
+        public const double TurnsRestS = 10800;   // no better: that way rests three hours
 
         private MethodSetting[] MethodSettings()
         {
@@ -173,11 +179,12 @@ namespace AgOpenGPS
 
         /// <summary>
         /// The lowest step of fully automatic tuning, when nothing else wants a change: one of the steering method's own
-        /// settings a step on, the way it went last (the other way after an undo). The change goes on trial as the
-        /// others: worse, it is put back and the setting rests half an hour; no better either, it rests too.
+        /// settings is compared with a step on, the way it went last (the other way when that was no better). The other
+        /// tuners go on meanwhile: what they change, both settings drive with.
         /// </summary>
         private string TryTuneMethodSettings()
         {
+            if (turnsSetting != null || AbActive) return null;
             MethodSetting[] all = MethodSettings();
             for (int tries = 0; tries < all.Length; tries++)
             {
@@ -190,38 +197,78 @@ namespace AgOpenGPS
                     double old = s.Get();
                     double now = Math.Max(s.Min, Math.Min(s.Max, old + dir * s.Step));
                     if (Math.Abs(now - old) < 1e-9) continue;
-                    s.Set(now);
-                    SaveMethodSettings();
                     methodTuneDir[s.Name] = dir;
-                    trialUndo = () => { s.Set(old); SaveMethodSettings(); };
-                    trialSettingName = s.Name;
-                    lastAllowedName = name;
-                    return TrP(s.Name) + " " + old.ToString("0.#") + " → " + now.ToString("0.#");
+                    turnsTrial.Begin();
+                    turnsSetting = s;
+                    turnsName = name;
+                    turnsOld = turnsNow = old;
+                    turnsNew = now;
+                    NoteTurns(TrP("Trying in turns, pass by pass") + ": " + TrP(s.Name) + " " + old.ToString("0.#") + " / " + now.ToString("0.#"));
+                    return null;   // nothing changed yet: the pass now is the old setting's
                 }
             }
             return null;
+        }
+
+        // a pass has ended: counted for the setting that drove it, and the next one's setting put in
+        private void MethodTurnsPass(PassResult done)
+        {
+            if (turnsSetting == null) return;
+            // changed by hand meanwhile: the driver's value stays
+            if (Math.Abs(turnsSetting.Get() - turnsNow) > 1e-9) { turnsSetting = null; return; }
+            double cm = done.LengthM < CTurnsTrial.MinPassM ? double.NaN : CTurnsTrial.HeldRmsCm(done.Track);
+            if (double.IsNaN(cm)) return;   // the same setting's turn again
+            TurnsVerdict v = turnsTrial.Add(cm);
+            if (v == TurnsVerdict.Pending)
+            {
+                SetTurnsValue(turnsTrial.NewsTurn ? turnsNew : turnsOld);
+                return;
+            }
+            MethodSetting s = turnsSetting;
+            string figures = ": " + TrP(s.Name) + " " + turnsOld.ToString("0.#") + " / " + turnsNew.ToString("0.#") +
+                " (" + turnsTrial.OldCm.ToString("0.0") + " / " + turnsTrial.NewCm.ToString("0.0") + " cm)";
+            SetTurnsValue(v == TurnsVerdict.Better ? turnsNew : turnsOld);
+            turnsSetting = null;
+            SaveMethodSettings();
+            if (v != TurnsVerdict.Better)
+            {
+                undoneUntil[turnsName] = secondsSinceStart + TurnsRestS;
+                methodTuneDir[s.Name] = -methodTuneDir[s.Name];   // the other way next time
+            }
+            NoteTurns(TrP(v == TurnsVerdict.Better ? "Better, kept" : "No better, left as it was") + figures);
+        }
+
+        // (not saved while they take turns: only the outcome is)
+        private void SetTurnsValue(double value)
+        {
+            turnsSetting.Set(value);
+            turnsNow = value;
+            steerAutoSeen = SteerAutoSeenValues();   // its own change, not one by hand
+        }
+
+        /// <summary>The comparison given up; restore: the old value comes back (not over a value set by hand, nor into another profile).</summary>
+        private void EndMethodTurns(bool restore)
+        {
+            if (turnsSetting == null) return;
+            if (restore && Math.Abs(turnsSetting.Get() - turnsNow) < 1e-9 && turnsNow != turnsOld)
+            {
+                turnsSetting.Set(turnsOld);
+                SaveMethodSettings();
+            }
+            turnsSetting = null;
+        }
+
+        private void NoteTurns(string text)
+        {
+            SteerAutoLog.Insert(0, DateTime.Now.ToString("HH:mm") + "  " + text);
+            if (SteerAutoLog.Count > 30) SteerAutoLog.RemoveAt(SteerAutoLog.Count - 1);
+            Log.EventWriter("Steering auto-tune (automatic): " + text);
         }
 
         private void SaveMethodSettings()
         {
             if (!isEasyDriveMode) Properties.ToolSettings.Default.Save();
             steerAutoSeen = SteerAutoSeenValues();   // its own change, not one by hand
-        }
-
-        // the verdict on a method setting's trial (called with the others' verdict)
-        private void MethodSettingVerdict(ChangeVerdict v, string name)
-        {
-            if (trialUndo == null) return;
-            if (v == ChangeVerdict.Worse)
-            {
-                trialUndo();
-                // the other way next time
-                if (methodTuneDir.TryGetValue(trialSettingName, out int dir)) methodTuneDir[trialSettingName] = -dir;
-            }
-            else if (v != ChangeVerdict.Better)
-                undoneUntil[name] = secondsSinceStart + 1800;   // no better: this way rests a while
-            trialUndo = null;
-            trialSettingName = null;
         }
     }
 }
