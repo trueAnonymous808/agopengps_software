@@ -8311,4 +8311,10 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>改善なし、元のまま</value>
   </data>
+  <data name="UiS_2272" xml:space="preserve">
+    <value>ラインをよりしっかり保つ</value>
+  </data>
+  <data name="UiS_2273" xml:space="preserve">
+    <value>ハイブリッドが数センチのずれでも早めに戻すようになり、ハンドルの動きは増えます。オフ: これまでどおり。</value>
+  </data>
 </root>

@@ -8319,4 +8319,10 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Не лучше, оставлено как было</value>
   </data>
+  <data name="UiS_2272" xml:space="preserve">
+    <value>Более плотное удержание линии</value>
+  </data>
+  <data name="UiS_2273" xml:space="preserve">
+    <value>Гибрид раньше возвращается уже при отклонении в несколько сантиметров и сильнее крутит руль. Выключено: как раньше.</value>
+  </data>
 </root>

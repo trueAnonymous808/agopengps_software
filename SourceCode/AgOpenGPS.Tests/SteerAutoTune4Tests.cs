@@ -229,9 +229,41 @@ namespace AgOpenGPS.Tests
         [Test]
         public void Verifier_UndoesAClearlyWorseChange()
         {
-            Assert.That(Trial(3, 5, 400, out double b, out double a), Is.EqualTo(ChangeVerdict.Worse));
+            Assert.That(Trial(3, 5, 400, out _, out _), Is.EqualTo(ChangeVerdict.Pending));   // looks worse: driven on until sure
+            Assert.That(Trial(3, 5, 700, out double b, out double a), Is.EqualTo(ChangeVerdict.Worse));
             Assert.That(b, Is.EqualTo(3).Within(0.3));
             Assert.That(a, Is.EqualTo(5).Within(0.4));
+        }
+
+        [Test]
+        public void Verifier_UndoesAFarWorseChangeAtOnce()
+        {
+            Assert.That(Trial(3, 9, 200, out _, out _), Is.EqualTo(ChangeVerdict.Worse));
+        }
+
+        [Test]
+        public void Verifier_SeldomBlamesAChangeForTheGround()
+        {
+            // nothing changes but the ground: each minute rougher or smoother than the one before
+            int worse = 0;
+            const int trials = 100;
+            for (int seed = 0; seed < trials; seed++)
+            {
+                var rnd = new Random(seed);
+                var v = new CChangeVerifier();
+                double level = 0;
+                ChangeVerdict verdict = ChangeVerdict.Pending;
+                for (int i = 0; i < 24000 && verdict == ChangeVerdict.Pending; i++)
+                {
+                    double t = i * 0.1;
+                    if (i == 6000) v.Begin(t, "test");
+                    if (i % 600 == 0) level = 0.03 * Math.Exp((rnd.NextDouble() - 0.5) * 1.6);
+                    v.Feed(t, (rnd.NextDouble() - 0.5) * 2 * level * Math.Sqrt(3), 8, false, true);
+                    if (i > 6000 && i % 50 == 0) verdict = v.Evaluate(t, out _, out _);
+                }
+                if (verdict == ChangeVerdict.Worse) worse++;
+            }
+            Assert.That(worse, Is.LessThanOrEqualTo(trials / 10));
         }
 
         [Test]

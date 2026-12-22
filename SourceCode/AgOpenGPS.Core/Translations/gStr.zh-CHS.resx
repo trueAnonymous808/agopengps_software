@@ -8319,4 +8319,10 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>没有改善，保持原样</value>
   </data>
+  <data name="UiS_2272" xml:space="preserve">
+    <value>更紧地保持在线上</value>
+  </data>
+  <data name="UiS_2273" xml:space="preserve">
+    <value>混合方式在偏离几厘米时就更早回正，方向盘动得更多。关闭:与以前相同。</value>
+  </data>
 </root>

@@ -8,7 +8,8 @@ namespace AgOpenGPS
 
     /// <summary>
     /// Steer motor tuning (Kp and minimum PWM) from the wanted and the reported wheel angle while autosteer works:
-    /// - swinging round the wanted angle while it is held: the gain is too high;
+    /// - swinging round the wanted angle while it is held, and the motor's own answer (LoopGain) strong enough to
+    ///   swing: the gain is too high. Rough ground and a trembling asked angle look the same whatever the gain;
     /// - stopping short of a held angle: the motor does not start moving for small errors (minimum PWM);
     /// - following changes late: the gain is too low.
     /// Pure logic, fed fix by fix.
@@ -25,6 +26,15 @@ namespace AgOpenGPS
         public const double StillDeg = 0.15;       // the reading moved less than this over half a second: standing still
         public const double MinKpStep = 0.05;      // a Kp raise smaller than this share is not worth a change
         private const double WindowS = 60;
+
+        // How fast the wheels turn per degree of error (1/s) times how late they do (s). Turning after the error by that
+        // much, the wheels swing for ever at pi/2 (1.57) whatever the motor, and come to the angle quickest without
+        // swinging at about 0.4-0.5. On the Dec 2026 recordings (Kp 35 taken down to 12 for "swinging" that never got
+        // less) it was 0.56 at first and 0.33 at the end, the wheels turning half as fast.
+        public const double LoopSwings = 0.9;
+        public const double LoopWeak = 0.4;
+        public const double LoopEnough = 0.6;      // a late answer from here on is dead time: more gain does not cure it
+        private const double LoopFit = 0.3;        // the share of the wheels' turning the error explains, at least
 
         private struct Sample { public double T, Set, Act; }
         private readonly List<Sample> samples = new List<Sample>();
@@ -124,6 +134,58 @@ namespace AgOpenGPS
             }
         }
 
+        /// <summary>
+        /// The steering's loop: how fast the wheels turn per degree of error, times how late (see LoopSwings). NaN when the
+        /// error does not explain how the wheels turn (they stood still, the ground turned them, too few samples).
+        /// </summary>
+        public double LoopGain()
+        {
+            lock (sync)
+            {
+                const int Lags = 11;             // 0 to 1 s, by tenths
+                var gain = new double[Lags];
+                var fit = new double[Lags];
+                int best = -1;
+                for (int lag = 0; lag < Lags; lag++)
+                {
+                    double see = 0, ser = 0, srr = 0;
+                    int n = 0, j = 0;
+                    for (int i = 1; i + 1 < samples.Count; i++)
+                    {
+                        double span = samples[i + 1].T - samples[i - 1].T;
+                        if (span <= 0.02 || span > 0.6) continue;
+                        double at = samples[i].T - lag * 0.1;
+                        if (at < samples[0].T) continue;
+                        while (j + 1 < i && samples[j + 1].T <= at) j++;
+                        Sample a = samples[j], b = samples[j + 1];
+                        if (at < a.T || b.T - a.T > 0.3) continue;
+                        double part = b.T > a.T ? Math.Min(1, (at - a.T) / (b.T - a.T)) : 0;
+                        double e = a.Set - a.Act + part * (b.Set - b.Act - a.Set + a.Act);
+                        double rate = (samples[i + 1].Act - samples[i - 1].Act) / span;
+                        // far off the angle the motor runs at its limit
+                        if (Math.Abs(e) > 3) continue;
+                        see += e * e;
+                        ser += e * rate;
+                        srr += rate * rate;
+                        n++;
+                    }
+                    if (n < MinHeldSamples || see < 1e-6 || srr < 1e-6 || ser <= 0) continue;
+                    gain[lag] = ser / see;
+                    fit[lag] = ser * ser / see / srr;
+                    if (best < 0 || fit[lag] > fit[best]) best = lag;
+                }
+                if (best < 0 || fit[best] < LoopFit) return double.NaN;
+                double late = best;
+                if (best > 0 && best < Lags - 1)
+                {
+                    // between the tenths: the top of the parabola through the three
+                    double bend = fit[best - 1] - 2 * fit[best] + fit[best + 1];
+                    if (bend < -1e-9) late += Math.Max(-0.5, Math.Min(0.5, 0.5 * (fit[best - 1] - fit[best + 1]) / bend));
+                }
+                return gain[best] * late * 0.1;
+            }
+        }
+
         // how long the reported angle follows the wanted one: the shift (0 to 1.5 s) that matches them best
         private static double Delay(List<Sample> s)
         {
@@ -171,7 +233,8 @@ namespace AgOpenGPS
             Measure(out delay, out swingPerS, out swingRms, out shortfall, out held);
             if (held < MinHeldSamples || Count < MinAllSamples) return TuneVerdict.Collecting;
 
-            if (swingPerS > SwingPerS && swingRms > SwingRmsDeg)
+            double loop = LoopGain();
+            if (swingPerS > SwingPerS && swingRms > SwingRmsDeg && loop > LoopSwings)
             {
                 lock (sync) swungAtKp = Math.Min(swungAtKp, kp);
                 newKp = Math.Max(1, (int)Math.Round(kp * 0.85));
@@ -187,7 +250,7 @@ namespace AgOpenGPS
                 newMinPwm = Math.Min(minPwmTop, minPwm + 5);
                 return TuneVerdict.DeadBand;
             }
-            if (!double.IsNaN(delay) && delay > SlowS)
+            if (loop < LoopWeak || (late && !(loop > LoopEnough)))
             {
                 int ceiling;
                 // well under a Kp that swung (just under it swings again soon: down, up, down for ever)

@@ -271,11 +271,18 @@ namespace AgOpenGPS
     /// <summary>
     /// Whether an automatic change made the steering better: the distance off the line before and after, compared
     /// only where the conditions match (the same speed band, straight or on a curve). Clearly worse: it is undone.
+    /// The ground alone changes that distance from one stretch to the next: on the Dec 2026 recordings, with nothing
+    /// changed, three minutes against ten looked "worse" about every fifth time. So a change that looks worse is driven on
+    /// until ten minutes, and undone only when it stands out from the ordinary spread of the minutes.
     /// </summary>
     public sealed class CChangeVerifier
     {
         public const double WindowS = 600;       // the ten minutes before the change
         public const double MinCommonS = 180;    // three minutes after it, in conditions also seen before
+        public const double SureCommonS = 600;   // a change that looks worse is judged on this much
+        public const double SureSpreads = 2;     // ... and must stand out by this many standard errors
+        public const double FarWorse = 2.5;      // so many times the distance: undone at once
+        public const double BlockS = 60;
         public const double TimeoutS = 1800;     // not enough comparable driving in half an hour: kept as it is
         public const double StepS = 0.1;
 
@@ -428,10 +435,60 @@ namespace AgOpenGPS
             double rb = Math.Sqrt(mb / w), ra = Math.Sqrt(ma / w);
             beforeCm = rb * 100;
             afterCm = ra * 100;
+            if (ra > rb * 1.15 && ra - rb > 0.005)
+            {
+                bool far = ra > rb * FarWorse;
+                if (!far && w * StepS < SureCommonS && t - trialStart < TimeoutS) return ChangeVerdict.Pending;
+                bool worse = far || Spreads(nb, na, sb) > SureSpreads;
+                Finish();
+                return worse ? ChangeVerdict.Worse : ChangeVerdict.Same;
+            }
             Finish();
-            if (ra > rb * 1.15 && ra - rb > 0.005) return ChangeVerdict.Worse;
             if (ra < rb * 0.95) return ChangeVerdict.Better;
             return ChangeVerdict.Same;
+        }
+
+        // how far the minutes after the change stand above those before it, in standard errors (each minute's distance
+        // against the one usual in its conditions before the change)
+        private double Spreads(int[] nb, int[] na, double[] sb)
+        {
+            var before = new List<double>();
+            var after = new List<double>();
+            int per = (int)Math.Round(BlockS / StepS);
+            foreach (bool isAfter in new[] { false, true })
+            {
+                double sum = 0, usual = 0;
+                int n = 0;
+                foreach (double[] x in samples)
+                {
+                    int b = (int)x[1];
+                    if (x[0] >= trialStart != isAfter || nb[b] < 100 || na[b] < 100) continue;
+                    sum += x[2];
+                    usual += sb[b] / nb[b];
+                    if (++n < per) continue;
+                    (isAfter ? after : before).Add(0.5 * Math.Log(Math.Max(1e-9, sum) / Math.Max(1e-9, usual)));
+                    sum = usual = 0;
+                    n = 0;
+                }
+            }
+            if (before.Count < 3 || after.Count < 3) return 0;
+            double mb = Mean(before), ma = Mean(after);
+            double error = Math.Sqrt(Variance(before, mb) / before.Count + Variance(after, ma) / after.Count);
+            return (ma - mb) / Math.Max(1e-6, error);
+        }
+
+        private static double Mean(List<double> v)
+        {
+            double s = 0;
+            foreach (double x in v) s += x;
+            return s / v.Count;
+        }
+
+        private static double Variance(List<double> v, double mean)
+        {
+            double s = 0;
+            foreach (double x in v) s += (x - mean) * (x - mean);
+            return s / (v.Count - 1);
         }
 
         // the take-overs since the change against those before it: how likely that many by chance

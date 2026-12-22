@@ -8321,4 +8321,10 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Не е по-добре, остава както беше</value>
   </data>
+  <data name="UiS_2272" xml:space="preserve">
+    <value>По-плътно държане на линията</value>
+  </data>
+  <data name="UiS_2273" xml:space="preserve">
+    <value>Хибридът връща кормилото по-рано още при няколко сантиметра отклонение и мърда волана повече. Изключено: както досега.</value>
+  </data>
 </root>

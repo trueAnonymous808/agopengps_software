@@ -79,6 +79,7 @@ namespace AgOpenGPS.Properties
         public bool setTractorCheck_On = true;                 // a message when a part of the steering looks wrong (the check itself always runs)
         public bool setLineCentre_On = true;                   // the steady distance beside the line learnt and taken out (CLineCentre)
         public bool setTurnShare_On = true;                    // MPC, LQR and the hybrid make up for the turning lost to tyre slip (CTurnShare)
+        public bool setHybrid_Firm = true;                     // the hybrid holds the line more firmly: a lighter weight on the angle (CSteerLqr.StyleWeight)
         public bool setMpc_LongEntry = true;                   // coming onto the line MPC plans as far ahead as the steering needs (off: always the setting)
         public bool setKalman_Position = false;                // guidance steers from the state estimator's position and heading (off: the raw fix)
         public bool setKalman_Mpc = false;                     // MPC takes the state estimator's steer offset and slip once it is ready

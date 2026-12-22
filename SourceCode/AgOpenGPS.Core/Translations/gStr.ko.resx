@@ -8317,4 +8317,10 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>나아지지 않음, 그대로 둠</value>
   </data>
+  <data name="UiS_2272" xml:space="preserve">
+    <value>라인을 더 바짝 유지하기</value>
+  </data>
+  <data name="UiS_2273" xml:space="preserve">
+    <value>하이브리드가 몇 센티미터만 벗어나도 더 일찍 되돌리며, 핸들이 더 많이 움직입니다. 끄면: 이전과 같음.</value>
+  </data>
 </root>

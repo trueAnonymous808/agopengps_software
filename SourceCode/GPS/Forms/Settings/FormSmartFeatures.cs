@@ -81,7 +81,7 @@ namespace AgOpenGPS
         private int newKp, newMinPwm, newDelay, newKpFast;
         private double newHold, newSideHill, newZone, newFactor, newRollZero, newAcquire, newIntegral, newUTurn, newLinMiddle, newLinBig, newFusion;
         private readonly Label gpsStatus, gpsStats, gpsOffAfter, fixSmoothText, fixSmoothValue;
-        private readonly CheckBox gpsSwitch, fixSmoothSwitch, headingLeadSwitch, longEntrySwitch, lineCentreSwitch, turnShareSwitch;
+        private readonly CheckBox gpsSwitch, fixSmoothSwitch, headingLeadSwitch, longEntrySwitch, lineCentreSwitch, turnShareSwitch, firmHoldSwitch;
         private Label lineCentreText, turnShareText;
         private readonly Panel[] pages;
         private readonly Button[] menu;
@@ -286,6 +286,18 @@ namespace AgOpenGPS
                 ShowState();
             });
             turning.Controls.AddRange(new Control[] { turnShareText, turnShareSwitch });
+
+            // the hybrid on the line: firmer
+            Panel firm = Card(pLine, 0, 7 * TunerStep, colW, TunerH, SmartIcons.LookAhead(), Tr("Holding the line more firmly"));
+            Label firmText = Lbl(10, 36, colW - SwitchW - 28, 66, 9f, false);
+            firmText.Text = Tr("The hybrid steers back sooner from a few centimetres off, moving the wheel more. Off: as before.");
+            firmText.ForeColor = Color.Gray;
+            firmHoldSwitch = HelperSwitch(colW - SwitchW - 10, 34, mf.FirmHoldOn, on =>
+            {
+                mf.SetFirmHold(on);
+                ShowState();
+            });
+            firm.Controls.AddRange(new Control[] { firmText, firmHoldSwitch });
 
             pageTuners = new[]
             {
@@ -644,6 +656,7 @@ namespace AgOpenGPS
                     Tr("Learnt") + ": " + Math.Abs(cm).ToString("0.0") + " cm" + (Math.Abs(cm) < 0.05 ? "" : " (" + (cm > 0 ? Tr("Right") : Tr("Left")) + ")") +
                     (mf.lineCentre.AtLimit ? "  -  " + Tr("At its limit: check the antenna, the IMU and the steer angle sensor") : "");
                 if (lineCentreText.Text != text) lineCentreText.Text = text;
+                firmHoldSwitch.Text = mf.FirmHoldOn ? Tr("On") : Tr("Off");
                 turnShareSwitch.Text = mf.TurnShareOn ? Tr("On") : Tr("Off");
                 double share = (mf.turnShare.Measured(5, CTurnShare.FastKmh) + mf.turnShare.Measured(-5, CTurnShare.FastKmh)) / 2;
                 text = Tr("On soft ground the front wheels slip and the tractor turns less than they stand. Learns it and steers that much more (MPC, LQR and hybrid).") + "\n" +

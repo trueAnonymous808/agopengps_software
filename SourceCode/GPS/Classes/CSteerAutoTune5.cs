@@ -168,6 +168,9 @@ namespace AgOpenGPS
             shift = shiftNow;
             gain = gainNow;
             if (!Ready || heightSet <= 0.1) return TuneVerdict.Collecting;
+            // Far from the height set it is not the antenna's swing that was measured but the tractor itself pushed aside as
+            // it rocks (up to 13 m came out for a 3 m antenna on the Dec 2026 recordings): neither figure is worth anything.
+            if (HeightM < heightSet * 0.5 || HeightM > heightSet * 1.5) return TuneVerdict.Collecting;
             shift = Math.Round(Math.Max(-0.3, Math.Min(0.3, ShiftS)), 2);
             gain = Math.Round(Math.Max(0.5, Math.Min(1.5, HeightM / heightSet)), 2);
             if (Math.Abs(shift - shiftNow) < 0.03 && Math.Abs(gain - gainNow) < 0.05) return TuneVerdict.Good;

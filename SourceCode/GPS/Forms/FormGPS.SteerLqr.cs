@@ -21,6 +21,16 @@ namespace AgOpenGPS
         /// <summary>A model based method steers (MPC, LQR or the hybrid of the two): it knows the dead time itself, no lead on top.</summary>
         public bool ModelSteers => MpcActive || LqrActive || HybridActive;
 
+        /// <summary>The hybrid holds the line more firmly (off: as before).</summary>
+        public bool FirmHoldOn => Properties.Settings.Default.setHybrid_Firm;
+
+        public void SetFirmHold(bool on)
+        {
+            Properties.Settings.Default.setHybrid_Firm = on;
+            Properties.Settings.Default.Save();
+            Log.EventWriter("Holding the line more firmly " + (on ? "on" : "off"));
+        }
+
         private readonly CHybridBlend hybridBlend = new CHybridBlend();
 
         /// <summary>MPC's share of the hybrid's angle now (0: LQR alone, 1: MPC alone).</summary>
@@ -97,9 +107,9 @@ namespace AgOpenGPS
                 for (int i = 0; i < n; i++)
                     chain[i] = glm.toRadians(WheelsToModel(AskedAt(t - (i + 1) * LqrStepS + 1e-6, wheels + sideHill) * ModelWheelShare - sideHill, bias) + bias);
 
-                // the driver's style (shared with MPC): calmer is a heavier weight on the angle; below 6 it would swing
+                // the driver's style (shared with MPC): calmer is a heavier weight on the angle
                 var ts = Properties.ToolSettings.Default;
-                lqr.WeightSteer = Math.Max(6, 10 * Math.Pow(2, (Math.Max(1, Math.Min(10, ts.setMpc_Calm)) - 5) * 0.4));
+                lqr.WeightSteer = CSteerLqr.StyleWeight(ts.setMpc_Calm, FirmHoldOn && HybridActive, Math.Round(SteerDeadTimeS, 1));
 
                 double FfAt(int i) => CSteerLqr.PathAngleAt(pathAhead, v * (n - i) * LqrStepS, L);
                 double u = lqr.Steer(offLine, headingOff, chain, v, L, FfAt, glm.toRadians(vehicle.maxSteerAngle));

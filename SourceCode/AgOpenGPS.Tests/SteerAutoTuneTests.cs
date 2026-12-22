@@ -51,6 +51,71 @@ namespace AgOpenGPS.Tests
             Assert.That(kp, Is.EqualTo(23));
         }
 
+        // the real loop: the wheels turn by gain x error, late seconds after it, on ground that shakes them; the angle asked
+        // for trembles a little all the time, as the guidance answers every centimetre
+        private static CMotorTune Loop(double gain, double late, double shakeDeg, int seed)
+        {
+            var tune = new CMotorTune();
+            var rnd = new Random(seed);
+            const double dt = 0.01;
+            double wheel = 0, shake = 0, tremble = 0, asked = 0;
+            var error = new System.Collections.Generic.Queue<double>();
+            for (int i = 0; i < (int)Math.Round(late / dt); i++) error.Enqueue(0);
+            for (int i = 0; i < 6000; i++)
+            {
+                double t = i * dt;
+                if (i % 10 == 0)
+                {
+                    tremble += -tremble * 0.25 + (rnd.NextDouble() - 0.5) * 0.7;
+                    asked = 0.5 * Math.Sin(t * 0.2) + tremble;
+                }
+                shake += -shake * 3 * dt + (rnd.NextDouble() - 0.5) * shakeDeg * 0.3;
+                error.Enqueue(asked - wheel);
+                double rate = gain * error.Dequeue();
+                wheel += (Math.Max(-15, Math.Min(15, rate)) + shake * 10) * dt;
+                if (i % 10 == 0) tune.AddSample(t, asked, wheel, 8, true);
+            }
+            return tune;
+        }
+
+        [Test]
+        public void Motor_RoughGroundIsNotTakenForTheMotorSwinging()
+        {
+            int looksSwinging = 0;
+            for (int seed = 1; seed <= 20; seed++)
+            {
+                CMotorTune tune = Loop(2.7, 0.2, 0.25, seed);
+                tune.Measure(out _, out double perS, out double rms, out _, out _);
+                if (perS > CMotorTune.SwingPerS && rms > CMotorTune.SwingRmsDeg) looksSwinging++;
+                Assert.That(tune.LoopGain(), Is.EqualTo(0.54).Within(0.2), "seed " + seed);
+                Assert.That(tune.Recommend(35, 15, out int kp, out _), Is.Not.EqualTo(TuneVerdict.Oscillates), "seed " + seed);
+                Assert.That(kp, Is.GreaterThanOrEqualTo(35));
+            }
+            Assert.That(looksSwinging, Is.GreaterThan(5), "the case is worth testing only when the wheels do go to and fro");
+        }
+
+        [Test]
+        public void Motor_ALoopThatReallySwingsIsWeakened()
+        {
+            foreach (double late in new[] { 0.15, 0.25, 0.4 })
+                for (int seed = 1; seed <= 5; seed++)
+                {
+                    CMotorTune tune = Loop(1.6 / late, late, 0.1, seed);
+                    Assert.That(tune.Recommend(40, 15, out int kp, out _), Is.EqualTo(TuneVerdict.Oscillates), "late " + late + " seed " + seed + " loop " + tune.LoopGain());
+                    Assert.That(kp, Is.EqualTo(34));
+                }
+        }
+
+        [Test]
+        public void Motor_AWeakLoopIsStrengthened_UntilItIsEnough()
+        {
+            CMotorTune weak = Loop(1.2, 0.2, 0.2, 3);
+            Assert.That(weak.Recommend(12, 15, out int kp, out _), Is.EqualTo(TuneVerdict.Slow), "loop " + weak.LoopGain());
+            Assert.That(kp, Is.EqualTo(14));
+            CMotorTune enough = Loop(2.6, 0.2, 0.2, 3);
+            Assert.That(enough.Recommend(30, 15, out kp, out _), Is.EqualTo(TuneVerdict.Good), "loop " + enough.LoopGain());
+        }
+
         [Test]
         public void Motor_NothingWithoutSteering()
         {
