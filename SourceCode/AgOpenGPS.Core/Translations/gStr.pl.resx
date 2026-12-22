@@ -8244,4 +8244,52 @@ Kopia zapasowa: {1}</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>Antena GPS wychyla się w zakręcie: IMU mówi, o ile. Wył.: z kąta kół, jak dotąd.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Kontrola ciągnika</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Obserwuje części układu kierowniczego podczas pracy. Niczego nie zmienia; po włączeniu komunikat informuje, gdy coś wygląda źle.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Zakres czujnika</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Zero z dnia na dzień</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Skoki w sygnale czujnika</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Czujnik a IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Silnik nie nadążył</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Obróć czujnik na osi: jazda na wprost powinna być w środku jego zakresu</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Ustaw ponownie zero czujnika (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Zero zmienia się z dnia na dzień: czujnik lub jego ramię może być luźne</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Sygnał skacze: sprawdź wtyczkę, przewód i czujnik</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Ciągnik skręca inaczej, niż pokazuje czujnik: sprawdź ramię czujnika</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Silnik nie obraca kół: sprawdź jego sprzęgło, zasilanie i olej układu kierowniczego</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>W jedną stronę dużo wolniej: sprawdź hydraulikę i silnik</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Wejście na linię bez przestrzelenia</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Planuje tak daleko naprzód, ile ten układ kierowniczy potrzebuje na cofnięcie kół (MPC i hybrydowy). Wyłączone: jak dotąd.</value>
+  </data>
 </root>

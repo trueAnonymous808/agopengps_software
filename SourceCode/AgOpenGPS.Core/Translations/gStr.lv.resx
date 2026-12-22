@@ -8244,4 +8244,52 @@ Ielādēt: konfigurācijas panelī un augšējā kreisajā izvēlnē.</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>GPS antena pagriezienā izvirzās: IMU parāda, cik daudz. Izslēgts: pēc riteņu leņķa kā iepriekš.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Traktora pārbaude</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Darba laikā vēro stūres sistēmas daļas. Neko nemaina; ieslēgtā stāvoklī ziņo, ja kaut kas šķiet nepareizi.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Sensora mērījumu diapazons</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Nulle dienu no dienas</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Lēcieni sensora signālā</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Sensors pret IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Motors nesekoja</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Pagrieziet sensoru uz tā ass: braucot taisni, tam jābūt diapazona vidū</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Iestatiet sensora nulli no jauna (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Nulle dienu no dienas mainās: sensors vai tā svira var būt vaļīga</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Signāls lēkā: pārbaudiet spraudni, kabeli un sensoru</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Traktors pagriežas citādi, nekā rāda sensors: pārbaudiet sensora sviru</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Motors negriež riteņus: pārbaudiet tā sajūgu, barošanu un stūres eļļu</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Vienā virzienā daudz lēnāk: pārbaudiet hidrauliku un motoru</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Uzbraukšana uz līnijas bez pārskriešanas</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Plāno tik tālu uz priekšu, cik šai stūrei vajag, lai pagrieztu riteņus atpakaļ (MPC un hibrīds). Izslēgts: kā līdz šim.</value>
+  </data>
 </root>

@@ -8249,4 +8249,52 @@ Back-up: {1}</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>De GPS-antenne zwaait uit in een bocht: de IMU zegt hoeveel. Uit: uit de wielhoek, zoals voorheen.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Tractorcontrole</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Houdt tijdens het werk de stuuronderdelen in de gaten. Verandert niets; ingeschakeld meldt een bericht als er iets mis lijkt.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Bereik van de sensor</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Nulpunt van dag tot dag</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Sprongen in het sensorsignaal</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Sensor tegenover de IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Motor volgde niet</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Draai de sensor op zijn as: rechtuit moet in het midden van het bereik liggen</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Stel het nulpunt van de sensor opnieuw in (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Het nulpunt verschuift van dag tot dag: de sensor of zijn arm kan loszitten</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Het signaal verspringt: controleer de stekker, de kabel en de sensor</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>De tractor draait anders dan de sensor zegt: controleer de arm van de sensor</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>De motor draait de wielen niet: controleer de koppeling, de voeding en de stuurolie</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Eén kant is veel trager: controleer de hydrauliek en de motor</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Op de lijn komen zonder doorschieten</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Plant zo ver vooruit als deze besturing nodig heeft om de wielen terug te draaien (MPC en hybride). Uit: zoals voorheen.</value>
+  </data>
 </root>

@@ -8249,4 +8249,52 @@ Biztonsági mentés: {1}</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>A GPS-antenna kanyarban kilendül: az IMU megmondja, mennyire. Ki: a kerékszögből, mint eddig.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Traktor-ellenőrzés</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Munka közben figyeli a kormányzás részeit. Semmit nem állít át; bekapcsolva üzenet szól, ha valami rossznak látszik.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Az érzékelő mérési tartománya</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Nullpont napról napra</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Ugrások az érzékelő jelében</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Érzékelő az IMU-hoz képest</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>A motor nem követte</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Fordítsd el az érzékelőt a tengelyén: egyenes állásban a mérési tartománya közepén legyen</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Állítsd be újra az érzékelő nulláját (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>A nullpont napról napra vándorol: laza lehet az érzékelő vagy a karja</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Ugrál a jel: nézd meg a csatlakozót, a kábelt és az érzékelőt</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>A traktor másképp fordul, mint amit az érzékelő mutat: nézd meg az érzékelő karját</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>A motor nem fordítja a kerekeket: nézd meg a kapcsolódását, az áramellátását és a kormányolajat</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Az egyik irányba sokkal lassabb: nézd meg a hidraulikát és a motort</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Vonalra állás túllendülés nélkül</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Olyan messzire tervez előre, amennyi idő ennek a kormánynak kell a kerekek visszafordításához (MPC és hibrid). Kikapcsolva: mint eddig.</value>
+  </data>
 </root>

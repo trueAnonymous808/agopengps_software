@@ -8242,4 +8242,52 @@ Buluttan Yükle: açarken her zaman AgShare'deki en son sürümü indirir</value
   <data name="UiS_2246" xml:space="preserve">
     <value>GPS anteni dönüşte yana kayar: IMU ne kadar olduğunu söyler. Kapalı: önceki gibi tekerlek açısından.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Traktör kontrolü</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Siz çalışırken direksiyon parçalarını izler. Hiçbir şeyi değiştirmez; açıkken bir şey yanlış görünürse mesajla bildirir.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Sensörün ölçüm aralığı</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Günden güne sıfır</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Sensör sinyalinde sıçramalar</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Sensör ile IMU karşılaştırması</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Motor takip etmedi</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Sensörü mili üzerinde çevirin: düz giderken ölçüm aralığının ortasında olmalı</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Sensörün sıfırını yeniden ayarlayın (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Sıfır günden güne kayıyor: sensör veya kolu gevşek olabilir</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Sinyal sıçrıyor: fişi, kabloyu ve sensörü kontrol edin</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Traktör sensörün gösterdiğinden farklı dönüyor: sensörün kolunu kontrol edin</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Motor tekerlekleri çevirmiyor: kaplinini, beslemesini ve direksiyon yağını kontrol edin</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Bir yön çok daha yavaş: hidroliği ve motoru kontrol edin</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Çizgiye taşmadan oturma</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Bu direksiyonun tekerlekleri geri çevirmesi için gereken süre kadar ileriyi planlar (MPC ve hibrit). Kapalı: eskisi gibi.</value>
+  </data>
 </root>

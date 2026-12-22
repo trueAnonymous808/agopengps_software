@@ -65,6 +65,15 @@ namespace AgOpenGPS
             if (steerDynamics.Ready) Add(SetupItem.Ok, "Steering gear", TrS("dead time") + " " + steerDynamics.DelayS.ToString("0.00") + " s");
             else Add(SetupItem.Learning, "Steering gear", TrS("learning") + " " + Math.Min(steerDynamics.Moving, CSteerDynamics.MinMoving) + " / " + CSteerDynamics.MinMoving);
 
+            if (!sim)
+            {
+                // the worst of the tractor check (its own page tells the rest)
+                HealthItem worst = TractorHealthItems().OrderByDescending(h => h.State).First();
+                bool wrong = worst.State >= SetupItem.Attention;
+                Add(wrong ? worst.State : tractorHealth.WatchedS >= CTractorHealth.MinWatchedS ? SetupItem.Ok : SetupItem.Learning, "Tractor check",
+                    wrong ? HealthName(worst.Check) + ": " + HealthDetail(worst) : TrS(tractorHealth.WatchedS >= CTractorHealth.MinWatchedS ? "ready" : "learning"));
+            }
+
             if (!imu && headingFromSource != "Dual") Add(SetupItem.Learning, "Roll compensation", TrS("needs an IMU"));
             else
             {
@@ -162,6 +171,9 @@ namespace AgOpenGPS
             if (steerDynamics.Ready)
                 sb.AppendLine("Steering gear: dead time " + steerDynamics.DelayS.ToString("0.00", c) + " s, right " + steerDynamics.MaxRateRightDegS.ToString("0", c) +
                     " deg/s, left " + steerDynamics.MaxRateLeftDegS.ToString("0", c) + " deg/s");
+            foreach (HealthItem h in TractorHealthItems())
+                sb.AppendLine("Tractor check, " + h.Check + ": " + HealthDetail(h) + (h.Advice.Length > 0 ? " - " + h.Advice : ""));
+            sb.AppendLine("Sensor zero by day: " + Properties.VehicleSettings.Default.setAS_ZeroHistory);
             if (imuSummary.Seen)
                 sb.AppendLine("IMU summary: " + imuSummary.RateHz.ToString("0", c) + " Hz, type " + imuSummary.ImuType + ", module up " +
                     (imuSummary.ModuleUptimeMs / 60000).ToString("0", c) + " min, acceleration " + (imuSummary.HasAccel ? "yes" : "no"));

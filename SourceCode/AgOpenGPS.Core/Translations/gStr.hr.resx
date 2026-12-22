@@ -8244,4 +8244,52 @@ Učitajte ih iz Config panela i izbornika gore lijevo.</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>GPS antena se u zavoju zanosi: IMU govori koliko. Isključeno: iz kuta kotača kao prije.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Provjera traktora</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Prati dijelove upravljanja tijekom rada. Ništa ne mijenja; kad je uključena, poruka javlja ako nešto izgleda neispravno.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Raspon senzora</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Nula iz dana u dan</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Skokovi u signalu senzora</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Senzor prema IMU-u</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Motor nije slijedio</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Okrenite senzor na osovini: ravno naprijed treba biti u sredini njegova raspona</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Ponovno postavite nulu senzora (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Nula se pomiče iz dana u dan: senzor ili njegova poluga možda su labavi</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Signal skače: provjerite utikač, kabel i senzor</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Traktor skreće drukčije nego što senzor pokazuje: provjerite polugu senzora</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Motor ne okreće kotače: provjerite njegovu spojku, napajanje i ulje upravljača</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Jedna je strana puno sporija: provjerite hidrauliku i motor</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Dolazak na liniju bez prelaska</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Planira onoliko unaprijed koliko ovom upravljanju treba da vrati kotače (MPC i hibridno). Isključeno: kao dosad.</value>
+  </data>
 </root>

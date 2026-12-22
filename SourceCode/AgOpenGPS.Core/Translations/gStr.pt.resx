@@ -8246,4 +8246,52 @@ Backup: {1}</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>A antena GPS desloca-se na curva: a IMU diz quanto. Desligado: pelo ângulo das rodas, como antes.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Verificar trator</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Vigia as peças da direção enquanto trabalha. Não altera nada; ligado, uma mensagem avisa quando algo parece errado.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Faixa do sensor</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Zero de um dia para o outro</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Saltos no sinal do sensor</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Sensor comparado com a IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>O motor não acompanhou</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Rode o sensor no seu eixo: em frente deve ficar no meio da sua faixa</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Ajuste novamente o zero do sensor (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>O zero muda de um dia para o outro: o sensor ou o braço pode estar solto</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>O sinal salta: verifique a ficha, o cabo e o sensor</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>O trator vira de forma diferente do que o sensor indica: verifique o braço do sensor</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>O motor não vira as rodas: verifique o acoplamento, a alimentação e o óleo da direção</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Um lado é muito mais lento: verifique a hidráulica e o motor</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Entrar na linha sem ultrapassar</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Planeia tão à frente quanto esta direção precisa para trazer as rodas de volta (MPC e híbrido). Desligado: como antes.</value>
+  </data>
 </root>

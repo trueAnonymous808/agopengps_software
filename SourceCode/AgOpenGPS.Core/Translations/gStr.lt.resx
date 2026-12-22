@@ -8243,4 +8243,52 @@ Debesies įkėlimas: atidarant visada atsisiųsti naujausią versiją iš AgShar
   <data name="UiS_2246" xml:space="preserve">
     <value>GPS antena posūkyje pasislenka: IMU parodo kiek. Išjungta: pagal ratų kampą, kaip anksčiau.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Traktoriaus testas</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Dirbant stebi vairavimo dalis. Nieko nekeičia; įjungus pranešimas įspėja, kai kas nors atrodo negerai.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Jutiklio matavimo ribos</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Nulis diena iš dienos</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Šuoliai jutiklio signale</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Jutiklis ir IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Variklis nesekė</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Pasukite jutiklį ant veleno: važiuojant tiesiai jis turi būti matavimo ribų viduryje</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Iš naujo nustatykite jutiklio nulį (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Nulis kinta diena iš dienos: jutiklis ar jo svirtis gali būti atsilaisvinę</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Signalas šokinėja: patikrinkite jungtį, laidą ir jutiklį</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Traktorius suka kitaip, nei rodo jutiklis: patikrinkite jutiklio svirtį</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Variklis nesuka ratų: patikrinkite jo movą, maitinimą ir vairo alyvą</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Į vieną pusę daug lėčiau: patikrinkite hidrauliką ir variklį</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Užvažiavimas ant linijos neperšokant</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Planuoja tiek į priekį, kiek šiam vairui reikia ratams atsukti atgal (MPC ir hibridinis). Išjungta: kaip anksčiau.</value>
+  </data>
 </root>

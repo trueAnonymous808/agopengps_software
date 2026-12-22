@@ -8236,4 +8236,52 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>旋回中はGPSアンテナが横に振れます。その量をIMUで求めます。オフ:従来どおり切れ角から。</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>トラクター点検</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>作業中にステアリングの各部を見守ります。何も変更しません。オンにすると、異常がありそうな場合にメッセージで知らせます。</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>センサーの測定範囲</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>日ごとのゼロ点</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>センサー信号の飛び</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>センサーとIMUの比較</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>モーターが追従せず</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>センサーを軸の上で回してください。直進のとき測定範囲の中央になるようにします</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>センサーのゼロ点を設定し直してください(Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>ゼロ点が日ごとにずれます。センサーかそのアームが緩んでいる可能性があります</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>信号が飛びます。コネクター、ケーブル、センサーを確認してください</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>トラクターの曲がり方がセンサーの値と違います。センサーのアームを確認してください</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>モーターが車輪を回せません。連結部、電源、パワステオイルを確認してください</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>片方向がかなり遅いです。油圧とモーターを確認してください</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>行き過ぎずにラインに乗る</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>このステアリングが車輪を戻すのに必要なだけ先まで計画します (MPC とハイブリッド)。オフ: これまでどおり。</value>
+  </data>
 </root>

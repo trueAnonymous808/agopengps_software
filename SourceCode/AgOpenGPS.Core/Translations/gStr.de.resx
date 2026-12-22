@@ -8249,4 +8249,52 @@ Sicherung: {1}</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>Die GPS-Antenne schwenkt in der Kurve aus: das IMU sagt, wie weit. Aus: aus dem Lenkwinkel wie bisher.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Traktor-Check</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Beobachtet beim Arbeiten die Teile der Lenkung. Ändert nichts; eingeschaltet meldet es, wenn etwas nicht stimmt.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Messbereich des Sensors</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Nullpunkt von Tag zu Tag</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Sprünge im Sensorsignal</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Sensor gegen IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Motor folgte nicht</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Sensor auf seiner Welle drehen: Geradeaus soll in der Mitte seines Messbereichs liegen</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Nullpunkt des Sensors neu einstellen (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Der Nullpunkt wandert von Tag zu Tag: Sensor oder Hebel kann locker sein</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Das Signal springt: Stecker, Kabel und Sensor prüfen</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Der Traktor lenkt anders, als der Sensor anzeigt: Hebel des Sensors prüfen</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Der Motor dreht die Räder nicht: Kupplung, Stromversorgung und Lenkungsöl prüfen</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Eine Richtung ist viel langsamer: Hydraulik und Motor prüfen</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Auf die Linie ohne Überschwingen</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Plant so weit voraus, wie diese Lenkung braucht, um die Räder zurückzudrehen (MPC und Hybrid). Aus: wie bisher.</value>
+  </data>
 </root>

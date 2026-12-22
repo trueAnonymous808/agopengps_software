@@ -8246,4 +8246,52 @@ Molnladdning: hämta alltid senaste från AgShare vid öppning</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>GPS-antennen svänger ut i en sväng: IMU visar hur mycket. Av: från hjulvinkeln som förut.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Traktorkontroll</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Håller koll på styrningens delar medan du arbetar. Ändrar ingenting; när den är på säger ett meddelande till om något verkar fel.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Givarens mätområde</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Nollpunkt från dag till dag</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Hopp i givarens signal</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Givare mot IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Motorn följde inte</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Vrid givaren på axeln: rakt fram ska vara mitt i mätområdet</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Ställ in givarens nollpunkt på nytt (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Nollpunkten flyttar sig från dag till dag: givaren eller dess arm kan vara lös</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Signalen hoppar: kontrollera kontakten, kabeln och givaren</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Traktorn svänger annorlunda än givaren visar: kontrollera givarens arm</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Motorn vrider inte hjulen: kontrollera dess koppling, strömförsörjning och styroljan</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Ena hållet är mycket långsammare: kontrollera hydrauliken och motorn</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>In på linjen utan översväng</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Planerar så långt framåt som den här styrningen behöver för att föra tillbaka hjulen (MPC och hybrid). Av: som förut.</value>
+  </data>
 </root>

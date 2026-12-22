@@ -8249,4 +8249,52 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>L'antenne GPS se déporte en virage : l'IMU dit de combien. Arrêt : d'après l'angle des roues, comme avant.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Contrôle tracteur</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Surveille les organes de la direction pendant le travail. Ne change rien ; activé, un message signale si quelque chose semble anormal.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Plage du capteur</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Zéro d'un jour à l'autre</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Sauts dans le signal du capteur</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Capteur comparé à l'IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Le moteur n’a pas suivi</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Tournez le capteur sur son axe : roues droites, il doit être au milieu de sa plage</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Réglez à nouveau le zéro du capteur (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Le zéro bouge d'un jour à l'autre : le capteur ou son bras est peut-être desserré</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Le signal saute : vérifiez la prise, le câble et le capteur</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Le tracteur tourne autrement que ne l'indique le capteur : vérifiez le bras du capteur</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Le moteur ne tourne pas les roues : vérifiez son accouplement, son alimentation et l'huile de direction</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Un côté est beaucoup plus lent : vérifiez l'hydraulique et le moteur</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Arriver sur la ligne sans la dépasser</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Anticipe aussi loin que cette direction en a besoin pour ramener les roues (MPC et hybride). Désactivé : comme avant.</value>
+  </data>
 </root>

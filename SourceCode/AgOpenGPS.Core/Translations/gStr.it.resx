@@ -8246,4 +8246,52 @@ Caricale dal pannello Config e dal menu in alto a sinistra.</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>L'antenna GPS si sposta in curva: l'IMU dice di quanto. Spento: dall'angolo ruote, come prima.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Controllo trattore</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Controlla le parti dello sterzo mentre si lavora. Non cambia nulla; se acceso, un messaggio avvisa quando qualcosa non va.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Campo del sensore</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Zero da un giorno all’altro</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Salti nel segnale del sensore</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Sensore rispetto all’IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Il motore non ha seguito</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Ruotare il sensore sul suo albero: a ruote dritte deve stare a metà del suo campo</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Regolare di nuovo lo zero del sensore (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Lo zero cambia da un giorno all’altro: il sensore o il suo braccio può essere allentato</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Il segnale salta: controllare la spina, il cavo e il sensore</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Il trattore sterza diversamente da quanto dice il sensore: controllare il braccio del sensore</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Il motore non gira le ruote: controllare l’accoppiamento, l’alimentazione e l’olio dello sterzo</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Un lato è molto più lento: controllare l’idraulica e il motore</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Arrivo sulla linea senza superarla</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Prevede in anticipo quanto serve a questo sterzo per riportare indietro le ruote (MPC e ibrido). Spento: come prima.</value>
+  </data>
 </root>

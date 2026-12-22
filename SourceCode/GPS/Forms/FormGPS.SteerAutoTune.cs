@@ -190,6 +190,8 @@ namespace AgOpenGPS
             // GPS guard, IMU fusion, fast Kp
             FeedSteerExtras(steering, straightOnLine);
 
+            FeedTractorHealth(steering);
+
             // the steering gear, and the distance off the line for checking automatic changes
             FeedSteerMore(steering, sentDeg, offLineM, onLine, held);
 

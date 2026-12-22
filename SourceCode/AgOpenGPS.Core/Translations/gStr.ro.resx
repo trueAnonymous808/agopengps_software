@@ -8246,4 +8246,52 @@ Copie de siguranță: {1}</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>Antena GPS se deplasează în viraj: IMU arată cu cât. Oprit: din unghiul roților, ca înainte.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Verificare tractor</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Urmărește componentele direcției în timpul lucrului. Nu schimbă nimic; când e pornit, un mesaj anunță dacă ceva pare în neregulă.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Domeniul senzorului</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Zero de la o zi la alta</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Salturi în semnalul senzorului</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Senzor comparat cu IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Motorul nu a urmat</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Rotiți senzorul pe axul său: la mers drept trebuie să fie la mijlocul domeniului</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Reglați din nou zero-ul senzorului (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Zero-ul se mută de la o zi la alta: senzorul sau brațul lui poate fi slăbit</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Semnalul sare: verificați mufa, cablul și senzorul</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Tractorul virează altfel decât arată senzorul: verificați brațul senzorului</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Motorul nu rotește roțile: verificați cuplajul, alimentarea și uleiul de direcție</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Într-o parte e mult mai lent: verificați hidraulica și motorul</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Intrare pe linie fără a o depăși</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Planifică atât de departe în avans cât are nevoie această direcție ca să readucă roțile (MPC și hibrid). Oprit: ca până acum.</value>
+  </data>
 </root>

@@ -8244,4 +8244,52 @@ Načtěte z panelu Nastavení a z nabídky vlevo nahoře.</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>GPS anténa v zatáčce vybočuje: IMU řekne o kolik. Vypnuto: z úhlu kol jako dříve.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Kontrola traktoru</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Sleduje části řízení při práci. Nic nemění; když je zapnutá, zpráva upozorní, že něco vypadá špatně.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Rozsah snímače</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Nula den ode dne</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Skoky v signálu snímače</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Snímač vůči IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Motor nenásledoval</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Otočte snímač na hřídeli: při jízdě rovně má být uprostřed svého rozsahu</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Nastavte znovu nulu snímače (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Nula se den ode dne posouvá: snímač nebo jeho rameno může být uvolněné</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Signál skáče: zkontrolujte konektor, kabel a snímač</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Traktor zatáčí jinak, než ukazuje snímač: zkontrolujte rameno snímače</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Motor netočí koly: zkontrolujte jeho spojku, napájení a olej v řízení</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Jeden směr je mnohem pomalejší: zkontrolujte hydrauliku a motor</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Najetí na linii bez překmitu</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Plánuje tak daleko dopředu, kolik toto řízení potřebuje k vrácení kol (MPC a hybridní). Vypnuto: jako dříve.</value>
+  </data>
 </root>

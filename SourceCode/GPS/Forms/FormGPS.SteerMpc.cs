@@ -111,8 +111,22 @@ namespace AgOpenGPS
         public double ModelWheelShare => timerSim.Enabled ? 0.9 : 1.0;
 
         // the steering's dead time and turning speed, as measured (and safe guesses until they are)
-        public double SteerDeadTimeS => steerDynamics.Ready ? Math.Max(0, Math.Min(1, steerDynamics.DelayS)) : 0.2;
-        public double SteerTurnRateDegS => !double.IsNaN(steerDynamics.MaxRateDegS) ? Math.Max(5, Math.Min(60, steerDynamics.MaxRateDegS)) : 25;
+        // (the vehicle's kept figures: the last three minutes alone often tell nothing)
+        public double SteerDeadTimeS => GearKnown && !double.IsNaN(gearMemory.DelayS) ? Math.Max(0, Math.Min(1, gearMemory.DelayS))
+            : steerDynamics.Ready ? Math.Max(0, Math.Min(1, steerDynamics.DelayS)) : 0.2;
+        public double SteerTurnRateDegS => GearKnown && !double.IsNaN(gearMemory.SlowerDegS) ? Math.Max(5, Math.Min(60, gearMemory.SlowerDegS))
+            : !double.IsNaN(steerDynamics.MaxRateDegS) ? Math.Max(5, Math.Min(60, steerDynamics.MaxRateDegS)) : 25;
+
+        /// <summary>Whether this vehicle's turning speed was ever measured (else the 25 above is only a guess).</summary>
+        private bool TurnRateMeasured => (GearKnown && !double.IsNaN(gearMemory.SlowerDegS)) || !double.IsNaN(steerDynamics.MaxRateDegS);
+
+        /// <summary>
+        /// The turning speed MPC plans with (deg/s). Not measured yet: a slow one - planned too slow the tractor only comes on
+        /// gently, planned too fast it shoots over the line. The simulator's wheels are quick.
+        /// </summary>
+        private double PlanRateDegS(double sideDegS) => !TurnRateMeasured && LongEntryOn && !timerSim.Enabled ? UnknownRateDegS
+            : double.IsNaN(sideDegS) ? SteerTurnRateDegS : Math.Max(5, Math.Min(60, sideDegS));
+        public const double UnknownRateDegS = 10;
 
         /// <summary>Pure pursuit on a curve: the correction from the curve preview (degrees; 0 when off).</summary>
         public double CurvePreviewDeg(double goalDistanceM)
@@ -181,6 +195,16 @@ namespace AgOpenGPS
 
         private double mpcSolveMs, mpcFastLearnUntil = -1e9;
 
+        /// <summary>Coming onto the line MPC plans as far ahead as this steering needs to bring the wheels back (off: always the setting).</summary>
+        public bool LongEntryOn => Properties.Settings.Default.setMpc_LongEntry;
+
+        public void SetLongEntry(bool on)
+        {
+            Properties.Settings.Default.setMpc_LongEntry = on;
+            Properties.Settings.Default.Save();
+            Log.EventWriter("Coming onto the line: longer planning " + (on ? "on" : "off"));
+        }
+
         /// <summary>How long one MPC step takes on this computer (ms), and whether the quicker search is used.</summary>
         public double MpcSolveMs => mpcSolveMs;
         public bool MpcQuick => mpc.Quick;
@@ -234,6 +258,7 @@ namespace AgOpenGPS
         {
             mpcBiasLearned = false;
             mpcBiasDeg = CHybridBias.Loaded(timerSim.Enabled, Properties.VehicleSettings.Default.setAS_HybridBiasDeg);
+            gearProfile = null;   // the steering gear's figures too
         }
 
         /// <summary>
@@ -286,6 +311,16 @@ namespace AgOpenGPS
                 var ts = Properties.ToolSettings.Default;
                 mpc.WeightMove = 3e-5 * Math.Pow(2, (Math.Max(1, Math.Min(10, ts.setMpc_Calm)) - 5) * 0.6);
                 mpc.HorizonS = Math.Max(2, Math.Min(5, ts.setMpc_HorizonS));
+                if (LongEntryOn && pathAhead.Count >= 2)
+                {
+                    double pe = pathAhead[1].easting - pathAhead[0].easting, pn = pathAhead[1].northing - pathAhead[0].northing;
+                    double len = Math.Sqrt(pe * pe + pn * pn);
+                    if (len > 0.01)
+                    {
+                        double off = ((pivotAxlePos.easting - pathAhead[0].easting) * pn - (pivotAxlePos.northing - pathAhead[0].northing) * pe) / len;
+                        mpc.HorizonS = CSteerMpc.EntryHorizonS(mpc.HorizonS, dead, PlanRateDegS(double.NaN), off, CPathAhead.Wrap(fixHeading - Math.Atan2(pe, pn)));
+                    }
+                }
 
                 bool fresh = t - mpcLastS > 1;
                 // (the hybrid's LQR keeps mpcLastS fresh every fix: MPC's own last solve tells whether its last answer is stale)
@@ -299,9 +334,9 @@ namespace AgOpenGPS
                     WheelbaseM = wheelbase,
                     WheelDeg = wheels,
                     MaxDeg = vehicle.maxSteerAngle,
-                    RateDegS = SteerTurnRateDegS,
-                    RateRightDegS = double.IsNaN(steerDynamics.MaxRateRightDegS) ? 0 : Math.Max(5, Math.Min(60, steerDynamics.MaxRateRightDegS)),
-                    RateLeftDegS = double.IsNaN(steerDynamics.MaxRateLeftDegS) ? 0 : Math.Max(5, Math.Min(60, steerDynamics.MaxRateLeftDegS)),
+                    RateDegS = PlanRateDegS(double.NaN),
+                    RateRightDegS = PlanRateDegS(GearKnown ? gearMemory.RightDegS : steerDynamics.MaxRateRightDegS),
+                    RateLeftDegS = PlanRateDegS(GearKnown ? gearMemory.LeftDegS : steerDynamics.MaxRateLeftDegS),
                     // the state estimator's offset (its steer offset plus the side-hill part the guidance adds) and
                     // slip once it is ready; its own simpler learning until then
                     BiasDeg = MpcUsesKalman ? estimator.SteerOffsetDeg + sideHill : mpcBiasDeg,

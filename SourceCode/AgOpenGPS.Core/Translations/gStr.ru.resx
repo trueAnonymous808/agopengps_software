@@ -8244,4 +8244,52 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>Антенна GPS в повороте смещается: IMU показывает, насколько. Выкл.: по углу колёс, как раньше.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Проверка трактора</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Следит за узлами рулевого управления во время работы. Ничего не меняет; если включено, сообщит, когда что-то выглядит неисправным.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Диапазон датчика</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Ноль изо дня в день</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Скачки сигнала датчика</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Датчик и IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Мотор не отработал</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Поверните датчик на валу: при движении прямо он должен быть в середине диапазона</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Заново установите ноль датчика (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Ноль смещается изо дня в день: возможно, ослаблен датчик или его рычаг</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Сигнал скачет: проверьте разъём, кабель и датчик</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Трактор поворачивает не так, как показывает датчик: проверьте рычаг датчика</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Мотор не поворачивает колёса: проверьте его муфту, питание и масло рулевого управления</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>В одну сторону гораздо медленнее: проверьте гидравлику и мотор</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Выход на линию без перелёта</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Планирует настолько вперёд, сколько нужно этому рулевому, чтобы вернуть колёса (MPC и гибрид). Выключено: как раньше.</value>
+  </data>
 </root>

@@ -8242,4 +8242,52 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>선회할 때 GPS 안테나가 옆으로 움직입니다. IMU가 그 양을 알려줍니다. 끔: 이전처럼 바퀴 각도로.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>트랙터 점검</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>작업하는 동안 조향 부품을 지켜봅니다. 아무것도 바꾸지 않으며, 켜 두면 이상이 보일 때 메시지로 알려줍니다.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>센서의 측정 범위</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>날마다의 영점</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>센서 신호의 튐</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>센서와 IMU 비교</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>모터가 따라오지 않음</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>센서를 축에서 돌려 맞추세요. 직진일 때 측정 범위의 가운데여야 합니다</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>센서 영점을 다시 설정하세요 (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>영점이 날마다 움직입니다. 센서나 센서 암이 헐거울 수 있습니다</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>신호가 튑니다. 커넥터, 케이블, 센서를 확인하세요</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>트랙터가 센서 값과 다르게 돕니다. 센서 암을 확인하세요</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>모터가 바퀴를 돌리지 못합니다. 연결부, 전원, 조향 오일을 확인하세요</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>한쪽 방향이 훨씬 느립니다. 유압과 모터를 확인하세요</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>넘어가지 않고 라인에 올라서기</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>이 조향 장치가 바퀴를 되돌리는 데 필요한 만큼 앞을 내다보고 계획합니다 (MPC와 하이브리드). 끄면: 이전과 같음.</value>
+  </data>
 </root>

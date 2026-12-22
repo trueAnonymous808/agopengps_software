@@ -8243,4 +8243,52 @@ Laadi paneelilt Seadistus ja vasakult ülemisest menüüst.</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>GPS-antenn liigub pöördel külje peale: IMU ütleb, kui palju. Väljas: rattanurga järgi nagu enne.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Traktori kontroll</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Jälgib töö ajal rooli osi. Midagi ei muuda; sisse lülitatuna teatab, kui miski paistab valesti.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Anduri mõõtepiirkond</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Null päevast päeva</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Hüpped anduri signaalis</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Andur IMU suhtes</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Mootor ei järginud</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Pööra andurit võllil: otse sõites peab see olema mõõtepiirkonna keskel</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Sea anduri null uuesti (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Null nihkub päevast päeva: andur või selle hoob võib olla lahti</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Signaal hüppab: kontrolli pistikut, kaablit ja andurit</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Traktor pöörab teisiti, kui andur näitab: kontrolli anduri hooba</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Mootor ei pööra rattaid: kontrolli selle ühendust, toidet ja rooliõli</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Üks suund on palju aeglasem: kontrolli hüdraulikat ja mootorit</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Joonele tulek ilma üle sõitmata</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Plaanib nii kaugele ette, kui see rool vajab rataste tagasi keeramiseks (MPC ja hübriid). Väljas: nagu seni.</value>
+  </data>
 </root>

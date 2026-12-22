@@ -98,6 +98,24 @@ namespace AgOpenGPS
         public double WeightHeading = 0.5;     // m² per rad² of heading off the path
         public double WeightMove = 3e-5;       // per deg² of change in the angle asked for (1° ≈ 0.5 cm off the line)
 
+        /// <summary>The longest look ahead when coming onto the line (s).</summary>
+        public const double MaxEntryHorizonS = 7;
+
+        /// <summary>
+        /// How far ahead to plan (s) from here. Coming onto the line, the wheels go far round and must be back in time: a
+        /// steering of 8 degrees a second needs nearly four seconds from 30 degrees, and with three seconds planned it was
+        /// seen too late - the tractor shot over the line, or went round in a circle. So the plan covers the dead time and
+        /// that way back while off the line or turned away from it; on the line the driver's own setting (two angles
+        /// cannot follow a curve much further).
+        /// </summary>
+        public static double EntryHorizonS(double settingS, double deadTimeS, double rateDegS, double offLineM, double headingOffRad)
+        {
+            double need = 3 + Math.Max(0, deadTimeS) + 30 / Math.Max(5, rateDegS);
+            double share = Math.Max((Math.Abs(offLineM) - 0.3) / 0.7, (Math.Abs(headingOffRad) * 180 / Math.PI - 4) / 8);
+            share = Math.Max(0, Math.Min(1, share));
+            return Math.Max(settingS, settingS + (Math.Min(MaxEntryHorizonS, need) - settingS) * share);
+        }
+
         /// <summary>A coarser search (about a third of the work), for a slow computer.</summary>
         public bool Quick;
 

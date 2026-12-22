@@ -8244,4 +8244,52 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>转弯时GPS天线会向外摆动:由IMU得出摆动量。关闭:与以前一样按车轮角度计算。</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>拖拉机检查</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>工作时监视转向系统的各个部件。它不会更改任何设置;开启后,发现异常时会弹出消息提示。</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>传感器的量程</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>逐日零点</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>传感器信号跳动</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>传感器与IMU对比</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>电机未跟随</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>在轴上转动传感器:直行时应处于其量程中间</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>重新设置传感器零点(Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>零点每天在变化:传感器或其拉臂可能松动</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>信号跳动:请检查插头、线缆和传感器</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>拖拉机的转弯与传感器读数不符:请检查传感器拉臂</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>电机转不动车轮:请检查联轴器、供电和转向油</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>一个方向慢很多:请检查液压和电机</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>上线不过冲</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>按照此转向系统回正车轮所需的时间提前规划(MPC 和混合)。关闭:与以前相同。</value>
+  </data>
 </root>

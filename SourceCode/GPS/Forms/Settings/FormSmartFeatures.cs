@@ -81,7 +81,7 @@ namespace AgOpenGPS
         private int newKp, newMinPwm, newDelay, newKpFast;
         private double newHold, newSideHill, newZone, newFactor, newRollZero, newAcquire, newIntegral, newUTurn, newLinMiddle, newLinBig, newFusion;
         private readonly Label gpsStatus, gpsStats, gpsOffAfter, fixSmoothText, fixSmoothValue;
-        private readonly CheckBox gpsSwitch, fixSmoothSwitch, headingLeadSwitch;
+        private readonly CheckBox gpsSwitch, fixSmoothSwitch, headingLeadSwitch, longEntrySwitch;
         private readonly Panel[] pages;
         private readonly Button[] menu;
         private readonly string[] menuNames;
@@ -109,11 +109,11 @@ namespace AgOpenGPS
             ClientSize = new Size(W, Gap + PageH + BottomBar);
 
             // ---- the menu on the left, a page for each ----
-            menuNames = new[] { Tr("Automatic"), Tr("Calibration"), Tr("Sensors"), Tr("Steer motor"), Tr("Line following"), Tr("GPS and RTK"), Tr("Measurements"), Tr("Directions"), Tr("Learning"), Tr("Status"), Tr("U-Turn"), Tr("Sections"), Tr("Headland"), Tr("Advanced") };
+            menuNames = new[] { Tr("Automatic"), Tr("Calibration"), Tr("Sensors"), Tr("Steer motor"), Tr("Line following"), Tr("GPS and RTK"), Tr("Measurements"), Tr("Directions"), Tr("Learning"), Tr("Status"), Tr("U-Turn"), Tr("Sections"), Tr("Headland"), Tr("Advanced"), Tr("Tractor check") };
             Image[] icons =
             {
                 Properties.Resources.ST_SmartFeatures, SmartIcons.SmartWas(), SmartIcons.Linearity(), SmartIcons.Motor(), SmartIcons.LookAhead(), SmartIcons.Gps(),
-                SmartIcons.Geometry(), SmartIcons.Directions(), SmartIcons.Integral(), SmartIcons.Gps(), SmartIcons.UTurn(), SmartIcons.Boundary(), SmartIcons.Headland(), SmartIcons.Integral()
+                SmartIcons.Geometry(), SmartIcons.Directions(), SmartIcons.Integral(), SmartIcons.Gps(), SmartIcons.UTurn(), SmartIcons.Boundary(), SmartIcons.Headland(), SmartIcons.Integral(), SmartIcons.Motor()
             };
 
             // the menu as big tiles in two columns (touch): the icon above the name
@@ -252,6 +252,18 @@ namespace AgOpenGPS
             acquire = AddTuner(pLine, 0, 2 * TunerStep, colW, SmartIcons.Acquire(), Tr("Coming onto the line"), Tr("Autosteer on a line, coming on from more than 40 cm off"));
             uTurn = AddTuner(pLine, 0, 3 * TunerStep, colW, SmartIcons.UTurn(), Tr("U-turn compensation"), Tr("Autosteer with automatic U-turns"));
 
+            // coming onto the line on a slow steering: MPC (and the hybrid) plans further ahead
+            Panel entry = Card(pLine, 0, 4 * TunerStep, colW, TunerH, SmartIcons.Acquire(), Tr("Coming onto the line without overshoot"));
+            Label entryText = Lbl(10, 36, colW - SwitchW - 28, 66, 9f, false);
+            entryText.Text = Tr("Plans as far ahead as this steering needs to bring the wheels back (MPC and hybrid). Off: as before.");
+            entryText.ForeColor = Color.Gray;
+            longEntrySwitch = HelperSwitch(colW - SwitchW - 10, 34, mf.LongEntryOn, on =>
+            {
+                mf.SetLongEntry(on);
+                ShowState();
+            });
+            entry.Controls.AddRange(new Control[] { entryText, longEntrySwitch });
+
             pageTuners = new[]
             {
                 new Tuner[0], new Tuner[0], new[] { linearity, rollZero, fusion, sideHill },
@@ -344,6 +356,7 @@ namespace AgOpenGPS
             BuildSectionsPage(pages[11], colW);
             BuildHeadlandPage(pages[12], colW);
             BuildAdvancedPage(pages[13], colW);
+            BuildHealthPage(pages[14], colW);
 
             linearity.Apply.Click += (s, e) => ApplyLinearity();
             fusion.Apply.Click += (s, e) => ApplyFusion();
@@ -597,7 +610,9 @@ namespace AgOpenGPS
             if (pages[11].Visible) ShowSections();
             if (pages[12].Visible) ShowHeadland();
             if (pages[13].Visible) ShowAdvanced();
+            if (pages[14].Visible) ShowHealth();
             if (pages[5].Visible) ShowFixSmoothing();
+            if (pages[4].Visible) longEntrySwitch.Text = mf.LongEntryOn ? Tr("On") : Tr("Off");
             if (IsDisposed) return;
 
             // fully automatic

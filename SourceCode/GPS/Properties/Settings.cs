@@ -76,6 +76,8 @@ namespace AgOpenGPS.Properties
         public bool setImplementKeep_On = false;               // a trailed implement kept on the line (the tractor runs beside it)
         public bool setFixSmooth_On = true;                    // an RTK fix-quality position step worked off smoothly (off: raw)
         public bool setHeading_LeadFromImu = true;             // the antenna's swing in a turn from the IMU, the sensor zero counted in (off: raw wheel angle)
+        public bool setTractorCheck_On = true;                 // a message when a part of the steering looks wrong (the check itself always runs)
+        public bool setMpc_LongEntry = true;                   // coming onto the line MPC plans as far ahead as the steering needs (off: always the setting)
         public bool setKalman_Position = false;                // guidance steers from the state estimator's position and heading (off: the raw fix)
         public bool setKalman_Mpc = false;                     // MPC takes the state estimator's steer offset and slip once it is ready
         public bool setSteer_PlayComp = false;                  // the measured play of the steering made up for

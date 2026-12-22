@@ -8246,4 +8246,52 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>GPS антената се изнася в завой: IMU показва с колко. Изкл.: от ъгъла на колелата, както досега.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Преглед на трактор</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Следи частите на кормилната уредба, докато работите. Не променя нищо; когато е включено, съобщение показва, ако нещо изглежда нередно.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Обхват на датчика</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Нула от ден на ден</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Скокове в сигнала на датчика</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Датчик спрямо IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Моторът не последва</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Завъртете датчика на оста му: при колела направо трябва да е в средата на обхвата си</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Настройте отново нулата на датчика (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Нулата се мести от ден на ден: датчикът или рамото му може да са разхлабени</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Сигналът скача: проверете куплунга, кабела и датчика</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Тракторът завива различно от показанието на датчика: проверете рамото на датчика</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Моторът не върти колелата: проверете съединението му, захранването и маслото на кормилната уредба</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Едната посока е много по-бавна: проверете хидравликата и мотора</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Излизане на линията без подминаване</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Планира толкова напред, колкото е нужно на това кормило, за да върне колелата (MPC и хибрид). Изключено: както досега.</value>
+  </data>
 </root>

@@ -8244,4 +8244,52 @@ Varmuuskopio: {1}</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>GPS-antenni heilahtaa kaarteessa: IMU kertoo paljonko. Pois: pyöräkulmasta kuten ennen.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Traktoritarkistus</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Seuraa ohjauksen osia työn aikana. Ei muuta mitään; päällä ollessaan ilmoittaa, jos jokin näyttää olevan vialla.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Anturin mittausalue</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Nollakohta päivästä toiseen</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Hypyt anturin signaalissa</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Anturi vs. IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Moottori ei seurannut</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Käännä anturia akselillaan: suoraan ajettaessa sen tulee olla mittausalueen keskellä</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Aseta anturin nollakohta uudelleen (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Nollakohta siirtyy päivästä toiseen: anturi tai sen varsi voi olla löysällä</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Signaali hyppii: tarkista liitin, johto ja anturi</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Traktori kääntyy eri tavalla kuin anturi näyttää: tarkista anturin varsi</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Moottori ei käännä pyöriä: tarkista sen kytkentä, virransyöttö ja ohjausöljy</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Toinen suunta on paljon hitaampi: tarkista hydrauliikka ja moottori</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Linjalle ilman yliohjausta</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Suunnittelee niin pitkälle eteen kuin tämä ohjaus tarvitsee pyörien palauttamiseen (MPC ja hybridi). Pois: kuten ennen.</value>
+  </data>
 </root>

@@ -8244,4 +8244,52 @@ Carga en nube: descarga siempre lo último de AgShare al abrir</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>La antena GPS se desplaza en la curva: la IMU indica cuánto. Apagado: según el ángulo de ruedas, como antes.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Revisar tractor</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Vigila las piezas de la dirección mientras trabaja. No cambia nada; activado, un mensaje avisa si algo parece ir mal.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Rango del sensor</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Cero de un día a otro</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Saltos en la señal del sensor</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Sensor frente a la IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>El motor no siguió</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Gire el sensor sobre su eje: recto al frente debe quedar en el centro de su rango</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Ajuste de nuevo el cero del sensor (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>El cero cambia de un día a otro: el sensor o su brazo pueden estar flojos</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>La señal salta: revise el conector, el cable y el sensor</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>El tractor gira distinto de lo que indica el sensor: revise el brazo del sensor</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>El motor no gira las ruedas: revise su acoplamiento, su alimentación y el aceite de la dirección</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Un lado es mucho más lento: revise la hidráulica y el motor</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Entrar en la línea sin pasarse</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Planifica con la antelación que esta dirección necesita para devolver las ruedas (MPC e híbrido). Desactivado: como antes.</value>
+  </data>
 </root>

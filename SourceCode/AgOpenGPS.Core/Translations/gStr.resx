@@ -8246,4 +8246,52 @@ Backup: {}</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>The GPS antenna swings out in a turn: the IMU tells by how much. Off: from the wheel angle, as before.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Tractor check</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Watches the steering's parts while you work. It changes nothing; switched on, a message tells when something looks wrong.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Range of the sensor</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Zero from day to day</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Jumps in the sensor's signal</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Sensor against the IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Motor did not follow</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Turn the sensor on its shaft: straight ahead should be the middle of its range</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Set the sensor's zero again (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>The zero moves from day to day: the sensor or its arm may be loose</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>The signal jumps: check the plug, the cable and the sensor</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>The tractor turns otherwise than the sensor says: check the sensor's arm</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>The motor does not turn the wheels: check its coupling, its power and the steering oil</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>One way is much slower: check the hydraulics and the motor</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Coming onto the line without overshoot</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Plans as far ahead as this steering needs to bring the wheels back (MPC and hybrid). Off: as before.</value>
+  </data>
 </root>

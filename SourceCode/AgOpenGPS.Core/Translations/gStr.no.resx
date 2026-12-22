@@ -8244,4 +8244,52 @@ Skylasting: hent alltid siste versjon fra AgShare ved åpning</value>
   <data name="UiS_2246" xml:space="preserve">
     <value>GPS-antennen svinger ut i en sving: IMU viser hvor mye. Av: fra hjulvinkelen som før.</value>
   </data>
+  <data name="UiS_2247" xml:space="preserve">
+    <value>Traktorsjekk</value>
+  </data>
+  <data name="UiS_2248" xml:space="preserve">
+    <value>Følger med på styringens deler mens du arbeider. Endrer ingenting; når den er på, sier en melding fra hvis noe ser galt ut.</value>
+  </data>
+  <data name="UiS_2249" xml:space="preserve">
+    <value>Sensorens måleområde</value>
+  </data>
+  <data name="UiS_2250" xml:space="preserve">
+    <value>Nullpunkt fra dag til dag</value>
+  </data>
+  <data name="UiS_2251" xml:space="preserve">
+    <value>Hopp i sensorsignalet</value>
+  </data>
+  <data name="UiS_2252" xml:space="preserve">
+    <value>Sensor mot IMU</value>
+  </data>
+  <data name="UiS_2253" xml:space="preserve">
+    <value>Motoren fulgte ikke</value>
+  </data>
+  <data name="UiS_2254" xml:space="preserve">
+    <value>Drei sensoren på akselen: rett fram skal være midt i måleområdet</value>
+  </data>
+  <data name="UiS_2255" xml:space="preserve">
+    <value>Still inn sensorens nullpunkt på nytt (Smart WAS)</value>
+  </data>
+  <data name="UiS_2256" xml:space="preserve">
+    <value>Nullpunktet flytter seg fra dag til dag: sensoren eller armen kan være løs</value>
+  </data>
+  <data name="UiS_2257" xml:space="preserve">
+    <value>Signalet hopper: sjekk kontakten, kabelen og sensoren</value>
+  </data>
+  <data name="UiS_2258" xml:space="preserve">
+    <value>Traktoren svinger annerledes enn sensoren viser: sjekk armen til sensoren</value>
+  </data>
+  <data name="UiS_2259" xml:space="preserve">
+    <value>Motoren dreier ikke hjulene: sjekk koblingen, strømtilførselen og styreoljen</value>
+  </data>
+  <data name="UiS_2260" xml:space="preserve">
+    <value>Den ene veien er mye tregere: sjekk hydraulikken og motoren</value>
+  </data>
+  <data name="UiS_2261" xml:space="preserve">
+    <value>Inn på linjen uten å skyte over</value>
+  </data>
+  <data name="UiS_2262" xml:space="preserve">
+    <value>Planlegger så langt frem som denne styringen trenger for å føre hjulene tilbake (MPC og hybrid). Av: som før.</value>
+  </data>
 </root>

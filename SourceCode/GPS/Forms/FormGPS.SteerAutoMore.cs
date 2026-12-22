@@ -26,17 +26,52 @@ namespace AgOpenGPS
         private void FeedSteerMore(bool steering, double sentDeg, double offLineM, bool onLine, bool held)
         {
             bool module = steerModuleConnectedCounter <= 30;
+            LoadGearOnChange();
             steerDynamics.AddSample(secondsSinceStart, SteerSentLastDeg(), mc.actualSteerAngleDegrees, steering && module && avgSpeed > 1);
             if (secondsSinceStart - dynamicsAnalyzedS > 10)
             {
                 dynamicsAnalyzedS = secondsSinceStart;
                 steerDynamics.Analyze();
+                KeepGear();
             }
             changeTrial.Feed(secondsSinceStart, offLineM, avgSpeed, Math.Abs(mc.actualSteerAngleDegrees) >= 5, held);
             pitGuard.FeedXte(secondsSinceStart, offLineM, onLine);
             FeedPasses(offLineM, onLine);
             LearnFromFix(offLineM, onLine);
             NoteForward();
+        }
+
+        // ---- the steering gear's figures kept with the vehicle ----
+
+        public readonly CGearMemory gearMemory = new CGearMemory();
+        private string gearProfile;
+
+        /// <summary>The simulator has its own steering, not this vehicle's.</summary>
+        private bool GearKnown => !timerSim.Enabled && gearProfile == RegistrySettings.vehicleProfileName;
+
+        // another vehicle profile: its own figures
+        private void LoadGearOnChange()
+        {
+            if (gearProfile == RegistrySettings.vehicleProfileName) return;
+            gearProfile = RegistrySettings.vehicleProfileName;
+            var vs = Properties.VehicleSettings.Default;
+            gearMemory.Load(vs.setAS_GearDelayS, vs.setAS_GearRightDegS, vs.setAS_GearLeftDegS);
+        }
+
+        private void KeepGear()
+        {
+            if (!GearKnown || steerAutoProfile != RegistrySettings.vehicleProfileName) return;
+            gearMemory.Take(steerDynamics);
+            var vs = Properties.VehicleSettings.Default;
+            if (!CGearMemory.Moved(vs.setAS_GearDelayS, gearMemory.DelayS) && !CGearMemory.Moved(vs.setAS_GearRightDegS, gearMemory.RightDegS)
+                && !CGearMemory.Moved(vs.setAS_GearLeftDegS, gearMemory.LeftDegS)) return;
+            double Kept(double v) => double.IsNaN(v) ? 0 : Math.Round(v, 2);
+            vs.setAS_GearDelayS = Kept(gearMemory.DelayS);
+            vs.setAS_GearRightDegS = Kept(gearMemory.RightDegS);
+            vs.setAS_GearLeftDegS = Kept(gearMemory.LeftDegS);
+            if (isEasyDriveMode) return;
+            try { vs.Save(); }
+            catch (Exception ex) { Log.EventWriter("Steering gear figures not saved: " + ex.Message); }
         }
 
         // ---- dead-time compensation ----
