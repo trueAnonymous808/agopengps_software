@@ -82,7 +82,7 @@ namespace AgOpenGPS
             if (!(LqrActive || HybridActive) || isReverse || pathAhead.Count < 2 || avgSpeed < 1)
             {
                 mpcLastS = -1e9;
-                mpcLastHeading = double.NaN;
+                mpcTurnGate.Reset();
                 return double.NaN;
             }
             try

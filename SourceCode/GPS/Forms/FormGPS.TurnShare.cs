@@ -38,6 +38,9 @@ namespace AgOpenGPS
         private double WheelsToModel(double wheelsDeg, double biasDeg)
             => TurnShareUsed ? turnShare.Turning(wheelsDeg + biasDeg, avgSpeed) - biasDeg : wheelsDeg;
 
+        // the wheels' speed (deg/s) as the speed the turning changes with
+        private double RateToModel(double rateDegS) => TurnShareUsed ? rateDegS * turnShare.RateShare(avgSpeed) : rateDegS;
+
         private double ModelToWheels(double modelDeg, double biasDeg)
         {
             if (!TurnShareUsed) return modelDeg;

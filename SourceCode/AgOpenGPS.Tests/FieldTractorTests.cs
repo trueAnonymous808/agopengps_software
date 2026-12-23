@@ -48,6 +48,7 @@ namespace AgOpenGPS.Tests
             public readonly List<double[]> Sent = new List<double[]>();
             public double Bias, Last;
             private readonly CBiasPace pace = new CBiasPace();
+            public readonly CTurnGate Gate = new CTurnGate();
 
             public void LearnBias(double offset, bool quick, bool wide) =>
                 Bias = CHybridBias.Clamp(CHybridBias.Learn(Bias, offset, 0.1, pace.Tau(offset - Bias, 0.1, quick, wide)));
@@ -96,7 +97,7 @@ namespace AgOpenGPS.Tests
                         MaxDeg = 30,
                         MaxRightDeg = Model(30, kmh),
                         MaxLeftDeg = -Model(-30, kmh),
-                        RateDegS = p.Rate * Answer,
+                        RateDegS = p.Rate * Answer * (c.TurnShare ? Share.RateShare(kmh) : 1),
                         AnswerPerS = c.LongEntry ? CSteerMpc.PlanAnswer(p.Gain * Answer) : 0,
                         BiasDeg = Bias,
                         LastDeg = Model(Last, kmh),
@@ -129,14 +130,12 @@ namespace AgOpenGPS.Tests
                         share.Learn(1e6, double.NaN, 0, 0, L, false);
                     }
             wheel = 0; reading = -p.ZeroOff;
-            double over = 0, settle = 0, ss = 0, mean = 0, busy = 0, lastH = h, sign = Math.Sign(st.Off);
-            int n = 0, k = 0;
-            for (double t = 0; t < seconds; t += 0.1, k++)
+            double over = 0, settle = 0, ss = 0, mean = 0, busy = 0, sign = Math.Sign(st.Off);
+            int n = 0;
+            for (double t = 0; t < seconds; t += 0.1)
             {
                 double seen = x + G() * 0.008, head = h + G() * 0.15 * D;
-                double rate = (head - lastH) / 0.1;
-                lastH = head;
-                if (Math.Abs(reading + hybrid.Bias) < 4 && Math.Abs(rate) < 0.03 && k > 2)
+                if (hybrid.Gate.Straight(t, head, out double rate) && Math.Abs(reading + hybrid.Bias) < 4)
                     hybrid.LearnBias(Math.Atan(rate * L / v) / D - reading, false, false);
                 double shifted = seen + (c.Centre ? centre.Apply(t, true) : 0);
                 if (c.Centre) centre.Learn(t, seen, true);
@@ -199,7 +198,7 @@ namespace AgOpenGPS.Tests
             var centre = new CLineCentre();
             var steady = new CWheelSteady();
             SteerBaseline start = new SteerBaseline { Cpd = s.Cpd, Ackermann = s.Ack, WasOffset = s.Offset };
-            double t = 0, gear = 0, wheel = 0, turning = 0, x = 0.5, h = 0, push = 0, slip = 0, east = 0, north = 0, lastChange = 0, lastH = 0;
+            double t = 0, gear = 0, wheel = 0, turning = 0, x = 0.5, h = 0, push = 0, slip = 0, east = 0, north = 0, lastChange = 0;
             double ss = 0, endSs = 0;
             int n = 0, endN = 0;
             for (int pass = 0; t < hours * 3600; pass++)
@@ -213,9 +212,8 @@ namespace AgOpenGPS.Tests
                     bool turn = along >= length;
                     double v = (turn ? 5 : kmh) / 3.6;
                     double reading = s.Reading(gear) + G() * 0.05, seen = x + G() * 0.008, head = h + G() * 0.15 * D;
-                    double rate = CPathAhead.Wrap(head - lastH) / 0.1;
-                    lastH = head;
-                    if (CHybridBias.CanLearn(reading, hybrid.Bias, 0, steady.IsSteady(t, reading), out bool wide) && Math.Abs(rate) < 0.03)
+                    bool straight = hybrid.Gate.Straight(t, head, out double rate);
+                    if (CHybridBias.CanLearn(reading, hybrid.Bias, 0, steady.IsSteady(t, reading), out bool wide) && straight)
                         hybrid.LearnBias(Math.Atan(rate * L / v) / D - reading, t - lastChange < 10, wide);
                     steady.Add(t, reading);
                     if (slipKnown) hybrid.Share.Learn(t, reading + hybrid.Bias, head / D, v, L, true);
@@ -256,7 +254,7 @@ namespace AgOpenGPS.Tests
                 }
                 // the next line: beside it by some, the heading counted from it
                 x = 0.3 * G();
-                h = lastH = 0;
+                h = 0;
                 if (t - lastChange < CSteerAutoGuard.CooldownS) continue;
                 string done = Tune(s, start, hybrid, geometry, smart, slipKnown);
                 if (done == null) continue;
@@ -352,8 +350,9 @@ namespace AgOpenGPS.Tests
                     foreach (var a in new[] { (1.0, -10.0), (2.5, 0.0), (2.5, -25.0) })
                     {
                         var st = new Start { Off = a.Item1, HeadDeg = a.Item2, Kmh = kmh };
-                        var now = Enumerable.Range(1, 3).AsParallel().Select(q => Drive(p, new Set(), st, 22, q)).ToList();
-                        var plain = Enumerable.Range(1, 3).AsParallel().Select(q => Drive(p, new Set { HeadingWeight = 0.5 }, st, 22, q)).ToList();
+                        // (ten runs: when it was last 10 cm off is much a matter of the ground's pushes)
+                        var now = Enumerable.Range(1, 10).AsParallel().Select(q => Drive(p, new Set(), st, 22, q)).ToList();
+                        var plain = Enumerable.Range(1, 10).AsParallel().Select(q => Drive(p, new Set { HeadingWeight = 0.5 }, st, 22, q)).ToList();
                         string what = p.Name + ", " + kmh + " km/h, " + a;
                         // (at 8 km/h a slow motor cannot turn back in time, whatever is planned: there only no worse than before)
                         Assert.That(now.Average(q => q.OverCm), Is.LessThan(kmh < 8 ? 12 : plain.Average(q => q.OverCm) + 2), what);

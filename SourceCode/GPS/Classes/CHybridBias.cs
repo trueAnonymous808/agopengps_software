@@ -171,6 +171,47 @@ namespace AgOpenGPS
     }
 
     /// <summary>
+    /// Whether the tractor goes nearly straight, for learning the own offset. Judged by the turning over the last second:
+    /// a heading comes in steps of 0.1 degrees or with noise, and judged by each reading alone a gentle bend had its
+    /// quicker readings left out and the slower ones learnt - a bend of 60 to 200 m radius then taught an offset up to
+    /// 2 degrees wrong, taken along onto the straight. A jump of the heading is still left out, to both sides alike.
+    /// </summary>
+    public sealed class CTurnGate
+    {
+        public const double BackS = 1, MinS = 0.45, MaxTurn = 0.03, MaxJump = 0.06;   // s, s, rad/s, rad/s
+
+        private readonly System.Collections.Generic.List<double[]> history = new System.Collections.Generic.List<double[]>();   // time, heading (unwrapped)
+
+        public void Reset() => history.Clear();
+
+        /// <summary>One heading (radians). True: nearly straight; turn is then the turning since the last one (rad/s).</summary>
+        public bool Straight(double t, double headingRad, out double turn)
+        {
+            turn = 0;
+            if (double.IsNaN(headingRad)) { history.Clear(); return false; }
+            if (history.Count > 0)
+            {
+                double[] last = history[history.Count - 1];
+                double dt = t - last[0];
+                if (dt >= 0 && dt <= 0.04) return false;   // the same fix again (the hybrid asks twice)
+                if (dt < 0 || dt >= 0.5) history.Clear();
+                else
+                {
+                    double step = Math.IEEERemainder(headingRad - last[1], 2 * Math.PI);
+                    turn = step / dt;
+                    headingRad = last[1] + step;
+                }
+            }
+            history.Add(new[] { t, headingRad });
+            while (history.Count > 2 && t - history[0][0] > BackS + 0.05) history.RemoveAt(0);
+            double over = t - history[0][0];
+            if (over < MinS) return false;
+            double mean = (headingRad - history[0][1]) / over;
+            return Math.Abs(mean) < MaxTurn && Math.Abs(turn - mean) < MaxJump;
+        }
+    }
+
+    /// <summary>
     /// How quickly the own offset is learnt. In calm driving slowly: every little steering movement is mistaken for
     /// offset, and learnt in 5 s it makes the tractor weave (simulated with a slow motor: up to a fifth wider). Where the offset
     /// needed stays clearly beside the learnt one (a slope begins, the start with an unknown zero): as quickly as before.

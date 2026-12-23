@@ -185,7 +185,7 @@ namespace AgOpenGPS
 
         private readonly CSteerMpc mpc = new CSteerMpc();
         private readonly CSteerAsked steerAskedHistory = new CSteerAsked();
-        private double mpcBiasDeg, mpcLastDeg, mpcLastS = -1e9, mpcLastHeading = double.NaN;
+        private double mpcBiasDeg, mpcLastDeg, mpcLastS = -1e9;
         private double mpcSolvedS = -1e9;   // MPC's own last solve (in the hybrid it does not solve every fix)
 
         /// <summary>The offset MPC has learnt: the angle the tractor drives straight with (slope, sensor zero).</summary>
@@ -342,7 +342,7 @@ namespace AgOpenGPS
             if (!(MpcActive || HybridActive) || isReverse || pathAhead.Count < 2 || avgSpeed < 1)
             {
                 mpcLastS = -1e9;
-                mpcLastHeading = double.NaN;
+                mpcTurnGate.Reset();
                 return double.NaN;
             }
             try
@@ -400,9 +400,9 @@ namespace AgOpenGPS
                     // (what the steering's limit is worth in turning: planned with more, a tight bend is begun too late)
                     MaxRightDeg = WheelsToModel(vehicle.maxSteerAngle, bias),
                     MaxLeftDeg = -WheelsToModel(-vehicle.maxSteerAngle, bias),
-                    RateDegS = PlanRateDegS(double.NaN),
-                    RateRightDegS = PlanRateDegS(GearKnown ? gearMemory.RightDegS : steerDynamics.MaxRateRightDegS),
-                    RateLeftDegS = PlanRateDegS(GearKnown ? gearMemory.LeftDegS : steerDynamics.MaxRateLeftDegS),
+                    RateDegS = RateToModel(PlanRateDegS(double.NaN)),
+                    RateRightDegS = RateToModel(PlanRateDegS(GearKnown ? gearMemory.RightDegS : steerDynamics.MaxRateRightDegS)),
+                    RateLeftDegS = RateToModel(PlanRateDegS(GearKnown ? gearMemory.LeftDegS : steerDynamics.MaxRateLeftDegS)),
                     AnswerPerS = LongEntryOn && GearKnown ? CSteerMpc.PlanAnswer(gearMemory.AnswerPerS) : 0,
                     // the state estimator's offset (its steer offset plus the side-hill part the guidance adds) and
                     // slip once it is ready; its own simpler learning until then
@@ -475,22 +475,23 @@ namespace AgOpenGPS
         private readonly CWheelSteady mpcWheelSteady = new CWheelSteady();
 
         private readonly CBiasPace mpcBiasPace = new CBiasPace();
+        private readonly CTurnGate mpcTurnGate = new CTurnGate();
 
         private void LearnMpcBias(double t, double v, double wheelbase, double wheels)
         {
             double dt = t - mpcBiasLastS;
-            if (double.IsNaN(rawFixHeading) || double.IsNaN(wheels)) { mpcLastHeading = double.NaN; return; }
+            if (double.IsNaN(rawFixHeading) || double.IsNaN(wheels)) { mpcTurnGate.Reset(); return; }
+            bool straight = mpcTurnGate.Straight(t, rawFixHeading, out double turn);
             bool steady = mpcWheelSteady.IsSteady(t, wheels);
             mpcWheelSteady.Add(t, wheels);
             // straight ahead as the own offset corrects it, or - on level ground with the wheels steady - within the
             // range it may grow into: a zero far off still gets learnt, a side-hill crab or a transient does not
             bool wide = false;
-            if (!double.IsNaN(mpcLastHeading) && dt > 0.04 && dt < 0.5 && v > 1
+            if (straight && v > 1
                 && CHybridBias.CanLearn(wheels, mpcBiasDeg, ahrs.imuRoll, steady, out wide)
                 && steerModuleConnectedCounter <= 30)
             {
-                double turn = CPathAhead.Wrap(rawFixHeading - mpcLastHeading) / dt;
-                if (Math.Abs(turn) < 0.03 && FixDataGood)   // learn only from good data
+                if (FixDataGood)   // learn only from good data
                 {
                     double needed = Math.Atan(turn * wheelbase / v) * 180 / Math.PI;
                     double offset = needed - wheels;
@@ -499,7 +500,6 @@ namespace AgOpenGPS
                     mpcBiasLearned = true;   // kept by SaveHybridBiasMaybe from the auto-tune tick
                 }
             }
-            mpcLastHeading = rawFixHeading;
             mpcBiasLastS = t;
         }
 

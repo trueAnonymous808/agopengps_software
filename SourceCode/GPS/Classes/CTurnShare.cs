@@ -159,6 +159,13 @@ namespace AgOpenGPS
         public double Turning(double wheelsDeg, double kmh) => wheelsDeg * (1 + (Measured(wheelsDeg, kmh) - 1) * Strength);
 
         /// <summary>
+        /// How fast the turning changes for a wheel speed of 1, at middling angles: planned with the wheels' own speed, the
+        /// way back seemed shorter than it is, and on soft ground the tractor ran 20 cm over the line coming onto it.
+        /// </summary>
+        public double RateShare(double kmh) => (Turning(RateAtDeg, kmh) - Turning(-RateAtDeg, kmh)) / (2 * RateAtDeg);
+        private const double RateAtDeg = 8;
+
+        /// <summary>
         /// The steer sensor's angle for the state estimator: the angle the tractor really turns with, as measured (standDeg:
         /// where the wheels stand, straight ahead 0). Given the bare angle, the estimator took the turning lost at big
         /// angles for a wrong sensor zero: after every headland turn its offset was some 3 degrees off for half a minute.

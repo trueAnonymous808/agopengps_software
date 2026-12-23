@@ -208,6 +208,46 @@ namespace AgOpenGPS.Tests
             Assert.That(calls, Is.EqualTo(2));
         }
 
+        // what the offset is learnt to in a bend of so many degrees per second (the heading in steps of 0.1 degrees, as the
+        // IMU sends it), the sensor right
+        private static double LearntInABend(double degPerS, bool twiceAFix)
+        {
+            var gate = new CTurnGate();
+            var rnd = new System.Random(3);
+            double bias = 0, wheels = System.Math.Atan(degPerS * System.Math.PI / 180 * 2.8 / 2.5) * 180 / System.Math.PI;
+            for (int i = 0; i < 600; i++)
+            {
+                double heading = System.Math.Round((i * 0.1 * degPerS + 355 + (rnd.NextDouble() - 0.5) * 0.15) * 10) / 10 % 360;
+                bool straight = gate.Straight(i * 0.1, heading * System.Math.PI / 180, out double turn);
+                if (twiceAFix) Assert.That(gate.Straight(i * 0.1, heading * System.Math.PI / 180, out _), Is.False);
+                if (straight) bias = CHybridBias.Learn(bias, System.Math.Atan(turn * 2.8 / 2.5) * 180 / System.Math.PI - wheels, 0.1, 5);
+            }
+            return bias;
+        }
+
+        [TestCase(0)]
+        [TestCase(0.8)]
+        [TestCase(-1.2)]
+        [TestCase(1.5)]
+        [TestCase(1.9)]
+        [TestCase(3)]
+        public void AGentleBendIsNoOffsetOfTheSensor(double degPerS)
+        {
+            Assert.That(LearntInABend(degPerS, false), Is.EqualTo(0).Within(0.35));
+            Assert.That(LearntInABend(degPerS, true), Is.EqualTo(0).Within(0.35));
+        }
+
+        [Test]
+        public void AJumpOfTheHeadingAndAGapTeachNothing()
+        {
+            var gate = new CTurnGate();
+            for (int i = 0; i < 20; i++) gate.Straight(i * 0.1, 0, out _);
+            Assert.That(gate.Straight(2.0, 0, out _), Is.True);
+            Assert.That(gate.Straight(2.1, 0.02, out _), Is.False);     // 1 degree at once
+            Assert.That(gate.Straight(4.0, 0.02, out _), Is.False);     // nothing came for two seconds
+            Assert.That(gate.Straight(4.1, 0.02, out _), Is.False);
+        }
+
         [Test]
         public void CalmDrivingTeachesSlowlyALastingChangeQuickly()
         {
