@@ -821,8 +821,8 @@ namespace AgOpenGPS
         public const double FlickerPerMin = 30, HuntPerS = 1.5, QuietPerMin = 5;
         private const double WindowS = 60;
 
-        // a delay the zone flickered with, and that zone: the motor hunting later does not bring it back (on the Dec 2026
-        // recordings the two took turns all day, 17 changes on one of them). Kept over a Reset.
+        // a delay the zone flickered with, and that zone: the motor hunting later does not bring it back, or the two
+        // could take turns for ever. (Not seen on the Dec 2026 recordings: there the zone never came on.) Kept over a Reset.
         private int flickeredAt = -1;
         private double flickeredZone;
 

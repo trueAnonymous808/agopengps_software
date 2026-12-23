@@ -1054,7 +1054,6 @@ namespace AgOpenGPS
                 // are added after it (the motor was driven into the stop on a full-lock headland turn)
                 double maxDeg = Math.Abs(vehicle.maxSteerAngle);
                 askedDeg = Math.Max(-maxDeg, Math.Min(maxDeg, askedDeg));
-                NoteSteerAsked(askedDeg, steeringForward);
                 short aimSteerAngle = (short)Math.Max(short.MinValue, Math.Min(short.MaxValue, Math.Round(SteerSentDeg(askedDeg) * 100)));
                 steerAimDeg = aimSteerAngle * 0.01;   // what the wheels should reach, for the tuners on the next fix
                 // the play made up for: half of it ahead in the direction the angle moves
@@ -1077,6 +1076,9 @@ namespace AgOpenGPS
                     vehicle.deadZoneDelayCounter = 0;
                     vehicle.isInDeadZone = false;
                 }
+
+                // (in the dead zone the module keeps the angle sent before: the models must not count on this one)
+                if (!vehicle.isInDeadZone) NoteSteerAsked(askedDeg, steeringForward);
 
                  if (!vehicle.isInDeadZone)
                 {
