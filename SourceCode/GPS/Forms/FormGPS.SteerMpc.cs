@@ -112,8 +112,8 @@ namespace AgOpenGPS
 
         // the steering's dead time and turning speed, as measured (and safe guesses until they are)
         // (the vehicle's kept figures: the last three minutes alone often tell nothing)
-        public double SteerDeadTimeS => GearKnown && !double.IsNaN(gearMemory.DelayS) ? Math.Max(0, Math.Min(1, gearMemory.DelayS))
-            : steerDynamics.Ready ? Math.Max(0, Math.Min(1, steerDynamics.DelayS)) : 0.2;
+        public double SteerDeadTimeS => GearKnown && !double.IsNaN(gearMemory.DelayS) ? Math.Max(0, Math.Min(1, CSteerDynamics.PlannedDelayS(gearMemory.DelayS, gearMemory.AnswerPerS)))
+            : steerDynamics.Ready ? Math.Max(0, Math.Min(1, timerSim.Enabled ? steerDynamics.DelayS : CSteerDynamics.PlannedDelayS(steerDynamics.DelayS, steerDynamics.AnswerPerS))) : 0.2;
         public double SteerTurnRateDegS => GearKnown && !double.IsNaN(gearMemory.SlowerDegS) ? Math.Max(5, Math.Min(60, gearMemory.SlowerDegS))
             : !double.IsNaN(steerDynamics.MaxRateDegS) ? Math.Max(5, Math.Min(60, steerDynamics.MaxRateDegS)) : 25;
 

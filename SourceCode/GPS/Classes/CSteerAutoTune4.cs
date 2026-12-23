@@ -52,6 +52,15 @@ namespace AgOpenGPS
         public double AnswerPerS { get; private set; } = double.NaN;
         public const double AnswerFromDeg = 2, AnswerToDeg = 5;   // above the play and the dead zone, below the motor's limit
         public int Moving { get; private set; }
+
+        /// <summary>
+        /// The delay to plan the steering with (s): the dead time as measured, and a part of the time the wheels take to ease
+        /// onto the angle. The measured one follows the movement and leaves most of that out: on the recordings of Dec 2026
+        /// 0.30-0.37 s, where a motor fitted to them wants 0.3-0.5. Planned 0.15 s too short the tractor weaves twice as wide
+        /// at 12 km/h (simulated), planned 0.1 s too long it hardly matters.
+        /// </summary>
+        public static double PlannedDelayS(double delayS, double answerPerS) =>
+            answerPerS > 0 ? delayS + Math.Min(0.2, 0.25 / answerPerS) : delayS;
         public bool Ready => Moving >= MinMoving && !double.IsNaN(DelayS);
 
         public void Reset()
@@ -175,26 +184,39 @@ namespace AgOpenGPS
             RightSeenDegS = seenRight.Count >= 10 ? seenRight[seenRight.Count - 10] : double.NaN;
             LeftSeenDegS = seenLeft.Count >= 10 ? seenLeft[seenLeft.Count - 10] : double.NaN;
 
-            // the play: the wheels stay behind the asked angle by the same amount in whichever direction it moves;
-            // only slow movements, where the following lag is small
-            // (and only where the wheels themselves move the same way: right after a turn of direction they stand
-            // still while the play is crossed, which may take seconds when the angle changes slowly)
-            double up = 0, down = 0;
-            int nUp = 0, nDown = 0;
-            for (int i = best + 2; i < n; i++)
+            // the play: moving, the wheels stay behind the asked angle by half of it in whichever direction they go - and by
+            // the angle the motor needs to go that fast (a slow motor had 1-2 degrees of play that way). So for each direction
+            // a line of the angle still to go over the wheels' speed, both with one slope: the play is what is left at speed 0.
+            // The shift is the one the lines fit best with (the dead time above holds a part of the motor's own lag)
+            BacklashDeg = double.NaN;
+            double least = double.MaxValue;
+            for (int k = 0; k <= best; k++)
             {
-                if (!Joined(i, best + 2)) continue;
-                double askedThen = s[i - best][1];
-                double rate = (s[i - best][1] - s[i - best - 2][1]) / (2 * StepS);
-                double ar = Math.Abs(rate);
-                if (ar < 0.5 || ar > 4) continue;
-                double wheelsRate = (s[i][2] - s[i - 1][2]) / StepS;
-                if (Math.Sign(wheelsRate) != Math.Sign(rate) || Math.Abs(wheelsRate) < 0.2) continue;
-                double lag = askedThen - s[i][2];
-                if (rate > 0) { up += lag; nUp++; }
-                else { down += lag; nDown++; }
+                double fit = PlayAt(k, n, out double play);
+                if (fit < least) { least = fit; BacklashDeg = play; }
             }
-            BacklashDeg = nUp >= 30 && nDown >= 30 ? Math.Max(0, up / nUp - down / nDown) : double.NaN;
+        }
+
+        // the play as seen with the asked angle k steps earlier, and how badly the lines fit (their mean square miss)
+        private double PlayAt(int k, int n, out double playDeg)
+        {
+            playDeg = double.NaN;
+            double[] cnt = new double[2], sx = new double[2], sy = new double[2];
+            double xx = 0, xy = 0, yy = 0;
+            for (int i = k + 1; i < n - 1; i++)
+            {
+                if (!Joined(i + 1, k + 2)) continue;
+                double speed = (s[i + 1][2] - s[i - 1][2]) / (2 * StepS), toGo = s[i - k][1] - s[i][2];
+                if (Math.Abs(speed) < 0.5 || Math.Abs(speed) > 6) continue;
+                int side = speed > 0 ? 0 : 1;
+                cnt[side]++; sx[side] += speed; sy[side] += toGo;
+                xx += speed * speed; xy += speed * toGo; yy += toGo * toGo;
+            }
+            if (cnt[0] < 30 || cnt[1] < 30) return double.MaxValue;
+            for (int q = 0; q < 2; q++) { xx -= sx[q] * sx[q] / cnt[q]; xy -= sx[q] * sy[q] / cnt[q]; yy -= sy[q] * sy[q] / cnt[q]; }
+            double slope = xx > 1e-6 ? Math.Max(0, xy / xx) : 0;
+            playDeg = Math.Max(0, sy[0] / cnt[0] - sy[1] / cnt[1] - slope * (sx[0] / cnt[0] - sx[1] / cnt[1]));
+            return (yy - 2 * slope * xy + slope * slope * xx) / (cnt[0] + cnt[1]);
         }
 
         /// <summary>The steering is worth a look in the workshop: much play, or a slow answer.</summary>
