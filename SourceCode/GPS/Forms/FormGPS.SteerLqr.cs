@@ -37,6 +37,7 @@ namespace AgOpenGPS
         public double HybridMpcShare => hybridBlend.MpcShare;
 
         private readonly CSteerLqr lqr = new CSteerLqr();
+        private readonly CCurveMemory curveMemory = new CCurveMemory();
         private const double LqrStepS = 0.1;
 
         /// <summary>The angle the model based method steers with (degrees, without the side-hill part); NaN: keep pure pursuit's.</summary>
@@ -62,7 +63,7 @@ namespace AgOpenGPS
             double len = Math.Sqrt(pe * pe + pn * pn);
             if (len < 0.01) return double.NaN;
             double offLine = ((pivotAxlePos.easting - pathAhead[0].easting) * pn - (pivotAxlePos.northing - pathAhead[0].northing) * pe) / len;
-            double headingOffDeg = glm.toDegrees(CPathAhead.Wrap(fixHeading - Math.Atan2(pe, pn)));
+            double headingOffDeg = glm.toDegrees(CPathAhead.Wrap(fixHeading - CPathAhead.StartHeading(pathAhead)));
             double v = avgSpeed / 3.6;
             double share = hybridBlend.Update(secondsSinceStart, CAdaptiveLookAhead.TightestCurvature(pathAhead, v * 3 + 5), offLine, headingOffDeg);
 
@@ -99,7 +100,7 @@ namespace AgOpenGPS
                 double len = Math.Sqrt(pe * pe + pn * pn);
                 if (len < 0.01) return double.NaN;
                 double offLine = ((pivotAxlePos.easting - pathAhead[0].easting) * pn - (pivotAxlePos.northing - pathAhead[0].northing) * pe) / len;
-                double headingOff = CPathAhead.Wrap(fixHeading - Math.Atan2(pe, pn));
+                double headingOff = CPathAhead.Wrap(fixHeading - CPathAhead.StartHeading(pathAhead));
 
                 // the angles sent in the dead time, as the wheels will take them (offset in, side-hill part out)
                 int n = lqr.DelaySteps(SteerDeadTimeS);
@@ -111,7 +112,10 @@ namespace AgOpenGPS
                 var ts = Properties.ToolSettings.Default;
                 lqr.WeightSteer = CSteerLqr.StyleWeight(ts.setMpc_Calm, FirmHoldOn && HybridActive, Math.Round(SteerDeadTimeS, 1));
 
-                double FfAt(int i) => CSteerLqr.PathAngleAt(pathAhead, v * (n - i) * LqrStepS, L);
+                // (the path's angle where each one acts; the simulator's wheels do not lag)
+                curveMemory.Step(t, v, pathAhead);
+                double lag = timerSim.Enabled ? 0 : CCurveMemory.LagS(GearKnown ? gearMemory.AnswerPerS : steerDynamics.AnswerPerS);
+                double FfAt(int i) => Math.Atan(L * curveMemory.At(pathAhead, v * ((n - i) * LqrStepS + lag)));
                 double u = lqr.Steer(offLine, headingOff, chain, v, L, FfAt, glm.toRadians(vehicle.maxSteerAngle));
                 mpcLastS = t;
                 // what to send so the wheels really take u: the learnt offset taken off

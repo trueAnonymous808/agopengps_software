@@ -1,0 +1,165 @@
+using NUnit.Framework;
+using System;
+using System.Collections.Generic;
+
+namespace AgOpenGPS.Tests
+{
+    public class CurveMemoryTests
+    {
+        private const double L = 2.8;
+
+        // straight north, then a bend to the right from bendAtM on, a point a metre
+        private static List<vec2> Bend(double bendAtM, double radiusM, int count = 120)
+        {
+            var line = new List<vec2>();
+            double e = 0, n = 0, h = 0;
+            for (int i = 0; i < count; i++)
+            {
+                line.Add(new vec2(e, n));
+                double turn = i >= bendAtM ? 1 / radiusM : 0;
+                h += turn / 2;
+                e += Math.Sin(h);
+                n += Math.Cos(h);
+                h += turn / 2;
+            }
+            return line;
+        }
+
+        // the path as the program builds it: the closest point first, then the curve's points in front of it
+        private static List<vec2> From(List<vec2> line, double alongM)
+        {
+            int i = (int)Math.Floor(alongM);
+            double f = alongM - i;
+            var path = new List<vec2> { new vec2(line[i].easting + (line[i + 1].easting - line[i].easting) * f, line[i].northing + (line[i + 1].northing - line[i].northing) * f) };
+            for (int k = i + 1; k < line.Count; k++) path.Add(line[k]);
+            CPathAhead.DropPointAtStart(path);
+            return path;
+        }
+
+        [Test]
+        public void TheBendBesideTheTractorIsTheOneItSawAhead()
+        {
+            const double radius = 20, v = 1.5;
+            var line = Bend(30, radius);
+            var memory = new CCurveMemory();
+            double early = double.NaN, inside = double.NaN;
+            for (int k = 0; k < 400; k++)
+            {
+                double along = 10 + k * v * 0.1;
+                if (along > 45) break;
+                var path = From(line, along);
+                memory.Step(k * 0.1, v, path);
+                if (Math.Abs(along - 28) < 0.08) early = memory.At(path, 0);   // the bend begins in two metres
+                if (Math.Abs(along - 40) < 0.08) inside = memory.At(path, 0);
+            }
+            Assert.That(early, Is.EqualTo(0).Within(0.15 / radius));
+            Assert.That(inside, Is.EqualTo(1 / radius).Within(0.1 / radius));
+        }
+
+        [TestCase(5.0, 0.1)]   // the path begins five metres to the side: another line
+        [TestCase(0.0, 3.0)]   // three seconds without steering
+        public void AnotherLineOrAPauseForgetsTheCurve(double sideM, double pauseS)
+        {
+            var bend = From(Bend(0, 20), 5);
+            var straight = new List<vec2> { new vec2(bend[0].easting + sideM, bend[0].northing), new vec2(bend[0].easting + sideM + Math.Sin(0.25) * 60, bend[0].northing + Math.Cos(0.25) * 60) };
+            var memory = new CCurveMemory();
+            memory.Step(10, 1.5, bend);
+            Assert.That(memory.At(bend, 0), Is.GreaterThan(0.04));
+            memory.Step(10 + pauseS, 1.5, straight);
+            Assert.That(memory.At(straight, 0), Is.EqualTo(0).Within(1e-9));
+        }
+
+        [Test]
+        public void TheHeadingBesideACurveDoesNotJumpAtItsPoints()
+        {
+            const double radius = 60;
+            var line = Bend(0, radius);
+            double last = double.NaN;
+            for (double along = 10; along < 30; along += 0.05)
+            {
+                double heading = CPathAhead.StartHeading(From(line, along));
+                Assert.That(heading, Is.EqualTo(along / radius).Within(0.002), "at " + along);   // 0.1 degree
+                if (!double.IsNaN(last)) Assert.That(Math.Abs(heading - last), Is.LessThan(0.003), "at " + along);
+                last = heading;
+            }
+        }
+
+        [Test]
+        public void ACornerIsNoBend()
+        {
+            var path = new List<vec2> { new vec2(0, 0), new vec2(0, 1), new vec2(1, 1) };
+            Assert.That(CPathAhead.StartHeading(path), Is.EqualTo(0).Within(1e-9));
+        }
+
+        [TestCase(1.0)]    // the closest point on the curve's own point
+        [TestCase(1.02)]   // just past it: the first stretch would point backwards
+        public void APointAtTheTractorIsLeftOut(double startN)
+        {
+            var path = new List<vec2> { new vec2(0, startN), new vec2(0, 1), new vec2(0, 2), new vec2(0, 3) };
+            CPathAhead.DropPointAtStart(path);
+            Assert.That(path.Count, Is.EqualTo(3));
+            Assert.That(CPathAhead.StartHeading(path), Is.EqualTo(0).Within(1e-9));
+        }
+
+        [Test]
+        public void TheLastTwoPointsStay()
+        {
+            var path = new List<vec2> { new vec2(0, 1), new vec2(0, 1) };
+            CPathAhead.DropPointAtStart(path);
+            Assert.That(path.Count, Is.EqualTo(2));
+        }
+
+        // LQR alone along bends of 15 m radius at walking speed: it turned in two metres early and went 18 cm off
+        [TestCase(1.4)]
+        [TestCase(3.3)]
+        public void TheLqrDoesNotTurnInEarly(double v)
+        {
+            const double dead = 0.2, gain = 3, rate = 25, rad = Math.PI / 180;
+            var line = Bend(30, 15, 75);
+            var lqr = new CSteerLqr();
+            var memory = new CCurveMemory();
+            var sent = new List<double[]>();
+            double Asked(double t) { for (int i = sent.Count - 1; i >= 0; i--) if (sent[i][0] <= t) return sent[i][1]; return 0; }
+            double x = 0, y = 5, h = 0, wheel = 0, worst = 0, known = dead + 0.55 / gain;
+            int at = 5;
+            for (double t = 0; at < 60; t += 0.1)
+            {
+                while (at + 1 < line.Count - 1 && Ahead(line, at, x, y) >= 1) at++;
+                var path = From(line, at + Math.Max(0, Math.Min(0.999, Ahead(line, at, x, y))));
+                double he = Math.Atan2(line[at + 1].easting - line[at].easting, line[at + 1].northing - line[at].northing);
+                double off = (x - line[at].easting) * Math.Cos(he) - (y - line[at].northing) * Math.Sin(he);
+                worst = Math.Max(worst, Math.Abs(off));
+                memory.Step(t, v, path);
+                int n = lqr.DelaySteps(known);
+                var chain = new double[n];
+                for (int i = 0; i < n; i++) chain[i] = Asked(t - (i + 1) * 0.1 + 1e-6) * rad;
+                double u = lqr.Steer(off, CPathAhead.Wrap(h - CPathAhead.StartHeading(path)), chain, v, L,
+                    i => Math.Atan(L * memory.At(path, v * ((n - i) * 0.1 + CCurveMemory.LagS(gain)))), 35 * rad) / rad;
+                sent.Add(new[] { t, u });
+                for (int i = 0; i < 10; i++)
+                {
+                    wheel += Math.Max(-rate, Math.Min(rate, gain * (Asked(t + i * 0.01 - dead) - wheel))) * 0.01;
+                    h += v * Math.Tan(wheel * rad) / L * 0.01;
+                    x += v * Math.Sin(h) * 0.01;
+                    y += v * Math.Cos(h) * 0.01;
+                }
+            }
+            Assert.That(worst, Is.LessThan(0.10));
+        }
+
+        private static double Ahead(List<vec2> line, int i, double x, double y)
+        {
+            double de = line[i + 1].easting - line[i].easting, dn = line[i + 1].northing - line[i].northing;
+            return ((x - line[i].easting) * de + (y - line[i].northing) * dn) / (de * de + dn * dn);
+        }
+
+        [TestCase(double.NaN, 0.15)]
+        [TestCase(0, 0.15)]
+        [TestCase(3, 0.15)]
+        [TestCase(0.5, 0.35)]
+        public void TheWheelsLag(double answerPerS, double expected)
+        {
+            Assert.That(CCurveMemory.LagS(answerPerS), Is.EqualTo(expected).Within(1e-9));
+        }
+    }
+}

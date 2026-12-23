@@ -378,7 +378,7 @@ namespace AgOpenGPS
                     if (len > 0.01)
                     {
                         double off = ((pivotAxlePos.easting - pathAhead[0].easting) * pn - (pivotAxlePos.northing - pathAhead[0].northing) * pe) / len;
-                        double headingOff = CPathAhead.Wrap(fixHeading - Math.Atan2(pe, pn));
+                        double headingOff = CPathAhead.Wrap(fixHeading - CPathAhead.StartHeading(pathAhead));
                         mpc.HorizonS = CSteerMpc.EntryHorizonS(mpc.HorizonS, dead, PlanRateDegS(double.NaN), off, headingOff);
                         mpc.WeightHeading = CSteerMpc.EntryWeightHeading(off, headingOff);
                     }

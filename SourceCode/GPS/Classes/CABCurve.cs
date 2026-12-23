@@ -1108,6 +1108,7 @@ namespace AgOpenGPS
                 path.Add(new vec2(curList[i].easting, curList[i].northing));
                 i += count;
             }
+            CPathAhead.DropPointAtStart(path);
         }
 
         public void DrawCurveNew()

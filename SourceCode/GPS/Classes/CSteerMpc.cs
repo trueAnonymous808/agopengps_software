@@ -67,6 +67,38 @@ namespace AgOpenGPS
             return Math.Max(-limitDeg, Math.Min(limitDeg, deg));
         }
 
+        /// <summary>
+        /// The path's heading beside the tractor (rad). A curve is a row of points a metre apart: its first stretch has one
+        /// heading from point to point, and measured against that the tractor's own heading jumped at every point (a degree
+        /// on a 60 m bend). So the turn at the next point is spread over the stretch, as on the real curve.
+        /// </summary>
+        public static double StartHeading(IList<vec2> path)
+        {
+            double first = Math.Atan2(path[1].easting - path[0].easting, path[1].northing - path[0].northing);
+            if (path.Count < 3) return first;
+            double next = Dist(path[1], path[2]);
+            if (next < 0.2) return first;
+            double turn = Wrap(Math.Atan2(path[2].easting - path[1].easting, path[2].northing - path[1].northing) - first);
+            if (Math.Abs(turn) > 0.5) return first;   // a corner, no bend
+            return first + turn * Math.Max(-0.5, Math.Min(0.5, 0.5 - Dist(path[0], path[1]) / next));
+        }
+
+        /// <summary>
+        /// The point beside the tractor and the next one of the curve all but in one place, or that one just passed already:
+        /// the first stretch's heading would be anything, even backwards. The next point goes then.
+        /// </summary>
+        public static void DropPointAtStart(List<vec2> path)
+        {
+            while (path.Count > 2)
+            {
+                double gone = Dist(path[0], path[1]);
+                double ahead = (path[1].easting - path[0].easting) * (path[2].easting - path[1].easting)
+                    + (path[1].northing - path[0].northing) * (path[2].northing - path[1].northing);
+                if (gone > 0.05 && (ahead > 0 || gone > 0.5)) return;
+                path.RemoveAt(1);
+            }
+        }
+
         public static double Wrap(double a)
         {
             while (a > Math.PI) a -= 2 * Math.PI;

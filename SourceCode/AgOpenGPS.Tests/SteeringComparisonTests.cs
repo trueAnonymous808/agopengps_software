@@ -130,6 +130,7 @@ namespace AgOpenGPS.Tests
             var sent = new List<double[]>();
             var mpc = new CSteerMpc { WeightMove = mpcWeight, Quick = mpcQuick };
             var lqr = lqrSet ?? new CSteerLqr();
+            var curve = new CCurveMemory();
             var blend = new CHybridBlend();
             var adaptive = new CAdaptiveLookAhead();
             double last = 0, next = 0, sumSq = 0, max = 0, busy = 0;
@@ -157,13 +158,14 @@ namespace AgOpenGPS.Tests
                     double LqrU()
                     {
                         // off the line and heading off it, from the path's first segment; the angles sent, newest first
-                        double pe = ahead[1].easting - ahead[0].easting, pn = ahead[1].northing - ahead[0].northing;
-                        double psi = CPathAhead.Wrap(h - Math.Atan2(pe, pn));
+                        double psi = CPathAhead.Wrap(h - CPathAhead.StartHeading(ahead));
                         int nSteps = lqr.DelaySteps(deadTimeS);
                         var chain = new double[nSteps];
                         for (int i = 0; i < nSteps; i++) chain[i] = AskedAt(t - (i + 1) * controlDt + 1e-6) * Math.PI / 180;
                         // each angle against the path's where it acts: the one sent i steps ago acts (n - i) steps from now
-                        double FfAt(int i) => CSteerLqr.PathAngleAt(ahead, speedMs * (nSteps - i) * controlDt, Wheelbase);
+                        // (this wheel follows at its full speed, without lagging behind)
+                        curve.Step(t, speedMs, ahead);
+                        double FfAt(int i) => Math.Atan(Wheelbase * curve.At(ahead, speedMs * (nSteps - i) * controlDt));
                         return lqr.Steer(side, psi, chain, speedMs, Wheelbase, FfAt, 35 * Math.PI / 180) * 180 / Math.PI;
                     }
                     double MpcU()

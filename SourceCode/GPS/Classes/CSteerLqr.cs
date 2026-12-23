@@ -4,6 +4,66 @@ using System.Collections.Generic;
 namespace AgOpenGPS
 {
     /// <summary>
+    /// The line's curvature close in front of the tractor. The path starts beside the tractor, and its curvature is measured
+    /// over a few metres of it: nearer than MiddleM it cannot be. A slow tractor's wheels answer within half a metre, so it
+    /// turned in two metres early into every bend (20 cm beside a bend of 15 m radius, whatever the speed). What was measured
+    /// MiddleM ahead is therefore kept, and used when the tractor gets there.
+    /// </summary>
+    public sealed class CCurveMemory
+    {
+        public const double MiddleM = 2.5;
+        public const double PauseS = 1, JumpM = 0.5, TurnedRad = 0.35;
+        private readonly List<double[]> kept = new List<double[]>();   // metres driven then, curvature MiddleM ahead
+        private double run, lastT = double.NaN, lastHeading;
+        private vec2 lastStart;
+
+        /// <summary>One fix, before asking: another line, another way along it or a pause starts it anew.</summary>
+        public void Step(double t, double speedMs, IList<vec2> path)
+        {
+            double heading = CPathAhead.StartHeading(path);
+            double dt = t - lastT, gone = speedMs * dt;
+            double de = path[0].easting - lastStart.easting, dn = path[0].northing - lastStart.northing;
+            if (!(dt >= 0 && dt <= PauseS) || Math.Sqrt(de * de + dn * dn) > gone + JumpM || Math.Abs(CPathAhead.Wrap(heading - lastHeading)) > TurnedRad)
+            {
+                kept.Clear();
+                gone = 0;
+            }
+            run += gone;
+            lastT = t;
+            lastStart = path[0];
+            lastHeading = heading;
+            kept.Add(new[] { run, Measured(path, MiddleM) });
+            while (kept.Count > 2 && run - kept[1][0] > MiddleM) kept.RemoveAt(0);
+        }
+
+        /// <summary>The curvature aheadM along the path (1/m, + turning right).</summary>
+        public double At(IList<vec2> path, double aheadM)
+        {
+            if (aheadM >= MiddleM || kept.Count == 0) return Measured(path, aheadM);
+            double when = run - (MiddleM - Math.Max(0, aheadM));
+            int i = kept.Count - 1;
+            while (i > 0 && kept[i][0] > when) i--;
+            if (i == kept.Count - 1 || kept[i][0] >= when) return kept[i][1];
+            double f = (when - kept[i][0]) / Math.Max(1e-9, kept[i + 1][0] - kept[i][0]);
+            return kept[i][1] + (kept[i + 1][1] - kept[i][1]) * f;
+        }
+
+        /// <summary>
+        /// How much later than the measured dead time (s) the wheels have come round to a changing angle: the dead time is
+        /// measured with about half of the way they lag behind in it. answerPerS: how firmly they close in on the angle
+        /// asked (deg/s per degree to go; not known: a common one).
+        /// </summary>
+        public static double LagS(double answerPerS) =>
+            double.IsNaN(answerPerS) || answerPerS <= 0 ? 0.15 : Math.Min(0.35, 0.45 / answerPerS);
+
+        private static double Measured(IList<vec2> path, double aheadM)
+        {
+            double at = Math.Max(1, aheadM - 1.5);
+            return CPathAhead.MeanCurvature(path, at, at + 3);
+        }
+    }
+
+    /// <summary>
     /// LQR steering: a linear state feedback on the distance off the line, the heading off the line and the angles
     /// already sent but not yet answered (the steering's dead time in the state), with gains from the discrete Riccati
     /// equation for the tractor's wheelbase, speed and dead time - worked out once for each and kept. The path's
@@ -78,13 +138,6 @@ namespace AgOpenGPS
             double grip = CSteerMpc.LateralLimitDeg(speedMs, wheelbaseM) * Math.PI / 180;
             double limit = Math.Min(maxRad, grip + Math.Abs(feedForwardAt(0)));
             return Math.Max(-limit, Math.Min(limit, u));
-        }
-
-        /// <summary>The path's steer angle (rad) at a distance ahead (over 3 m, from 1 m on).</summary>
-        public static double PathAngleAt(IList<vec2> path, double aheadM, double wheelbaseM)
-        {
-            double at = Math.Max(1, aheadM - 1.5);
-            return Math.Atan(wheelbaseM * CPathAhead.MeanCurvature(path, at, at + 3));
         }
 
         // the discrete Riccati equation by iteration (one input: no matrix inverse)
