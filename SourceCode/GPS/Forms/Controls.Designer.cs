@@ -667,6 +667,7 @@ namespace AgOpenGPS
                     panelRight.Enabled = false;
                     FieldMenuButtonEnableDisable(false);
                     JobClose();
+                    if (AbActive) StopAb(false);   // its own method back first; the profile's comes with the reload
                     isEasyDriveMode = false;
 
                     // Reload profiles from disk first so all subsequent restores use clean values
@@ -730,6 +731,8 @@ namespace AgOpenGPS
                     isLightBarNotSteerBar = Properties.Settings.Default.setMenu_isLightbarNotSteerBar;
                     isLightbarOn = Properties.Settings.Default.setMenu_isLightbarOn;
                     lightbarCmPerPixel = Properties.Settings.Default.setDisplay_lightbarCmPerPixel;
+
+                    SteerValuesAfterEasyDrive();
 
                     // Resend steer hardware settings to module
                     SendSettings();

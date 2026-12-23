@@ -72,6 +72,7 @@ namespace AgOpenGPS
             if (profile == steerAutoProfile) return;
             steerAutoProfile = profile;
             rollZeroTune.Reset();  // another IMU
+            undoneUntil.Clear();   // what was no better on the other tractor may be tried on this one
             heldZeroUndo.Drop();   // judged on the other vehicle (BeforeProfileSwitch carried it out there)
             // the values now are the new vehicle's own: they belong to the implement they were saved with (a kept snapshot
             // for another one comes back over them). Not known (saved by older code, or a renamed profile before the mark):

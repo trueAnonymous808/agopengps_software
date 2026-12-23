@@ -169,11 +169,44 @@ namespace AgOpenGPS.Tests
         {
             string more = Source("GPS/Forms/FormGPS.SteerAutoMore.cs");
             string sw = Body(more, "public void BeforeProfileSwitch");
+            // a comparison running: the method from before it goes back into the profile being left, not into the next one
+            int stop = sw.IndexOf("StopAb(false)", StringComparison.Ordinal);
+            Assert.That(stop, Is.GreaterThanOrEqualTo(0));
+            Assert.That(stop, Is.LessThan(sw.IndexOf("SettleHeldZeroUndo(true)", StringComparison.Ordinal)));
+            Assert.That(Body(Source("GPS/Forms/FormGPS.SteerAutoApply.cs"), "private void NoteVehicleProfile"), Does.Contain("undoneUntil.Clear()"),
+                "what was no better on one tractor may be tried on another");
             int off = sw.IndexOf("if (!PerToolTuning)", StringComparison.Ordinal);
             Assert.That(off, Is.GreaterThan(0));
             Assert.That(sw.Substring(off, 120), Does.Contain("DropOwnToolMark()"));
             Assert.That(Body(more, "private void NoteToolProfile"), Does.Contain("DropOwnToolMark()"));
             Assert.That(Body(more, "private void DropOwnToolMark"), Does.Contain("ToolTunes.SetOwnTool(map, null)"));
+        }
+
+        [Test]
+        public void EasyDriveLosesNoUndo_AndLeavesNothingOfItsOwnBehind()
+        {
+            string more = Source("GPS/Forms/FormGPS.SteerAutoMore.cs");
+
+            // in: an undo still held goes into the profile while it is still saved; from the disk the bad value would come back
+            string start = Body(Source("GPS/Forms/Field/FormEasyDrive.cs"), "private void btnStart_Click");
+            int settle = start.IndexOf("mf.BeforeEasyDrive()", StringComparison.Ordinal);
+            Assert.That(settle, Is.GreaterThanOrEqualTo(0));
+            Assert.That(settle, Is.LessThan(start.IndexOf("mf.isEasyDriveMode = true", StringComparison.Ordinal)));
+            string before = Body(more, "public void BeforeEasyDrive");
+            foreach (string step in new[] { "StopAb(false)", "EndMethodTurns(true)", "SettleHeldZeroUndo(true)", "changeTrial.Forget()", "SaveHybridBiasForSwitch()" })
+                Assert.That(before, Does.Contain(step));
+
+            // out: all that the profile holds comes back live with it
+            string close = Body(Source("GPS/Forms/Controls.Designer.cs"), "public async Task FileSaveEverythingBeforeClosingField");
+            int stop = close.IndexOf("if (AbActive) StopAb(false)", StringComparison.Ordinal);
+            int load = close.IndexOf("Properties.ToolSettings.Default.Load(", StringComparison.Ordinal);
+            int back = close.IndexOf("SteerValuesAfterEasyDrive()", StringComparison.Ordinal);
+            Assert.That(stop, Is.GreaterThanOrEqualTo(0));
+            Assert.That(stop, Is.LessThan(load));
+            Assert.That(back, Is.GreaterThan(load));
+            string after = Body(more, "private void SteerValuesAfterEasyDrive");
+            foreach (string live in new[] { "isStanleyUsed", "isMpcUsed", "isLqrUsed", "isHybridUsed", "ahrs.rollZero", "ahrs.fusionWeight", "gyd.sideHillCompFactor", "ReloadHybridBias()", "heldZeroUndo.Drop()" })
+                Assert.That(after, Does.Contain(live));
         }
 
         [Test]

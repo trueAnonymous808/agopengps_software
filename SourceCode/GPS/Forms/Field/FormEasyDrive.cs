@@ -81,6 +81,8 @@ namespace AgOpenGPS
                 pivotDistance = (double)nudPivotDistance.Value * 0.3048;
             }
 
+            mf.BeforeEasyDrive();   // the steering values settled into the profiles while they are still saved
+
             // Configure tool in memory (rigid, 1 section)
             mf.tool.isSectionsNotZones = true;
             mf.tool.numOfSections = 1;

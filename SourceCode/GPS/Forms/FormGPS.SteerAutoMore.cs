@@ -386,6 +386,48 @@ namespace AgOpenGPS
         }
 
         /// <summary>
+        /// Easy Drive starts (nothing is saved in it, and the profiles come back from the disk after it): what is still
+        /// under way is settled into the profiles first. A held undo carried out in Easy Drive would be lost with it.
+        /// </summary>
+        public void BeforeEasyDrive()
+        {
+            try
+            {
+                if (AbActive) StopAb(false);
+                EndMethodTurns(true);
+                SettleHeldZeroUndo(true);
+                changeTrial.Forget();   // a verdict reached in Easy Drive could not be kept
+                trialBefore = null;
+                SaveHybridBiasForSwitch();
+            }
+            catch (Exception ex)
+            {
+                Log.EventWriter("Steering values not settled before Easy Drive: " + ex.Message);
+            }
+        }
+
+        // the profiles are back from the disk: what the steering keeps live comes back with them, and the learnt offset
+        // that belongs to the profile's sensor zero, not to the one tuned meanwhile
+        private void SteerValuesAfterEasyDrive()
+        {
+            var vs = Properties.VehicleSettings.Default;
+            var ts = Properties.ToolSettings.Default;
+            isStanleyUsed = ts.setVehicle_isStanleyUsed;
+            isMpcUsed = ts.setVehicle_isMpcUsed;
+            isLqrUsed = ts.setVehicle_isLqrUsed;
+            isHybridUsed = ts.setVehicle_isHybridUsed;
+            hybridBlend.Reset();
+            btnFlag.Text = SteerModeLetter;
+            ahrs.rollZero = vs.setIMU_rollZero;
+            ahrs.fusionWeight = vs.setIMU_fusionWeight2;
+            gyd.sideHillCompFactor = vs.setAS_sideHillComp;
+            heldZeroUndo.Drop();
+            EndMethodTurns(false);
+            ReloadHybridBias();
+            lastSentKp = -2;   // the Kp for the speed goes out again
+        }
+
+        /// <summary>
         /// Called before another vehicle or implement profile is loaded, while the old one is still in the settings: a
         /// held sensor-zero undo goes into the profile it was judged on, and the steering values used with the implement
         /// are kept for it under this vehicle. After the switch they would be saved under the wrong vehicle or implement.
@@ -394,6 +436,7 @@ namespace AgOpenGPS
         {
             try
             {
+                if (AbActive) StopAb(false);   // the method from before the comparison goes back into the profile being left
                 EndMethodTurns(true);   // the old value belongs to the profile being left
                 SettleHeldZeroUndo(true);
                 if (!PerToolTuning)
