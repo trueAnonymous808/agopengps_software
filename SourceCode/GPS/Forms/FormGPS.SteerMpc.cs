@@ -474,6 +474,8 @@ namespace AgOpenGPS
         // the wheel angle over the last second: the wide learning branch wants the wheels steady
         private readonly CWheelSteady mpcWheelSteady = new CWheelSteady();
 
+        private readonly CBiasPace mpcBiasPace = new CBiasPace();
+
         private void LearnMpcBias(double t, double v, double wheelbase, double wheels)
         {
             double dt = t - mpcBiasLastS;
@@ -492,7 +494,7 @@ namespace AgOpenGPS
                 {
                     double needed = Math.Atan(turn * wheelbase / v) * 180 / Math.PI;
                     double offset = needed - wheels;
-                    double tau = CHybridBias.Tau(t < mpcFastLearnUntil, wide);   // never quick on the wide branch
+                    double tau = mpcBiasPace.Tau(offset - mpcBiasDeg, dt, t < mpcFastLearnUntil, wide);   // never quick on the wide branch
                     mpcBiasDeg = CHybridBias.Clamp(CHybridBias.Learn(mpcBiasDeg, offset, dt, tau));
                     mpcBiasLearned = true;   // kept by SaveHybridBiasMaybe from the auto-tune tick
                 }

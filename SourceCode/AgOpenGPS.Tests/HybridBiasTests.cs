@@ -207,5 +207,25 @@ namespace AgOpenGPS.Tests
             CHybridBias.SaveEvery(ref last, 161, 60, save, m => logged = m);
             Assert.That(calls, Is.EqualTo(2));
         }
+
+        [Test]
+        public void CalmDrivingTeachesSlowlyALastingChangeQuickly()
+        {
+            var pace = new CBiasPace();
+            double tau = 0;
+            for (int i = 0; i < 200; i++) tau = pace.Tau(i % 20 < 10 ? 0.6 : -0.6, 0.1, false, false);   // the wheels working about straight ahead
+            Assert.That(tau, Is.EqualTo(CBiasPace.CalmS).Within(0.01));
+            for (int i = 0; i < 60; i++) tau = pace.Tau(1.5, 0.1, false, false);                         // a slope: six seconds of it
+            Assert.That(tau, Is.EqualTo(5).Within(0.01));
+        }
+
+        [Test]
+        public void AfterASensorChangeAndOnTheWideBranchThePaceIsAsBefore()
+        {
+            var pace = new CBiasPace();
+            Assert.That(pace.Tau(0, 0.1, true, false), Is.EqualTo(1));
+            Assert.That(pace.Tau(0, 0.1, true, true), Is.EqualTo(5));
+            Assert.That(pace.Tau(0, 0.1, false, true), Is.EqualTo(5));
+        }
     }
 }

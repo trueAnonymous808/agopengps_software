@@ -169,4 +169,26 @@ namespace AgOpenGPS
             return false;
         }
     }
+
+    /// <summary>
+    /// How quickly the own offset is learnt. In calm driving slowly: every little steering movement is mistaken for
+    /// offset, and learnt in 5 s it makes the tractor weave (simulated with a slow motor: up to a fifth wider). Where the offset
+    /// needed stays clearly beside the learnt one (a slope begins, the start with an unknown zero): as quickly as before.
+    /// </summary>
+    public sealed class CBiasPace
+    {
+        public const double CalmS = 15, FilterS = 3, OffDeg = 0.3;
+        private double off;
+
+        /// <param name="offDeg">The offset just measured minus the learnt one.</param>
+        public double Tau(double offDeg, double dt, bool quickWindow, bool wide)
+        {
+            double quick = CHybridBias.Tau(quickWindow, wide);
+            off += (offDeg - off) * Math.Min(1, dt / FilterS);
+            if (quickWindow || wide) return quick;
+            // from once to twice the limit it goes over from calm to quick
+            double share = Math.Max(0, Math.Min(1, Math.Abs(off) / OffDeg - 1));
+            return CalmS + (quick - CalmS) * share;
+        }
+    }
 }

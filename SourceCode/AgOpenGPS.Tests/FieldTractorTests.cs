@@ -26,7 +26,7 @@ namespace AgOpenGPS.Tests
             public string Name;
             public bool TurnShare = true, LongEntry = true, Firm = true, Centre = true;
             public double Calm = 4, Horizon = 4.5, HeadingWeight = double.NaN,   // (NaN: as the program weighs it)
-                 LqrScale = 1, LqrHeading = 0.5, BiasTau = 5;
+                 LqrScale = 1, LqrHeading = 0.5;
             public bool PlayComp;
         }
 
@@ -47,6 +47,10 @@ namespace AgOpenGPS.Tests
             public readonly CTurnShare Share = new CTurnShare();
             public readonly List<double[]> Sent = new List<double[]>();
             public double Bias, Last;
+            private readonly CBiasPace pace = new CBiasPace();
+
+            public void LearnBias(double offset, bool quick, bool wide) =>
+                Bias = CHybridBias.Clamp(CHybridBias.Learn(Bias, offset, 0.1, pace.Tau(offset - Bias, 0.1, quick, wide)));
 
             public Hybrid(Plant plant, Set set, double bias)
             {
@@ -133,7 +137,7 @@ namespace AgOpenGPS.Tests
                 double rate = (head - lastH) / 0.1;
                 lastH = head;
                 if (Math.Abs(reading + hybrid.Bias) < 4 && Math.Abs(rate) < 0.03 && k > 2)
-                    hybrid.Bias = CHybridBias.Clamp(CHybridBias.Learn(hybrid.Bias, Math.Atan(rate * L / v) / D - reading, 0.1, c.BiasTau));
+                    hybrid.LearnBias(Math.Atan(rate * L / v) / D - reading, false, false);
                 double shifted = seen + (c.Centre ? centre.Apply(t, true) : 0);
                 if (c.Centre) centre.Learn(t, seen, true);
                 double last = hybrid.Last, u = hybrid.Angle(t, shifted, head, reading, v);
@@ -212,7 +216,7 @@ namespace AgOpenGPS.Tests
                     double rate = CPathAhead.Wrap(head - lastH) / 0.1;
                     lastH = head;
                     if (CHybridBias.CanLearn(reading, hybrid.Bias, 0, steady.IsSteady(t, reading), out bool wide) && Math.Abs(rate) < 0.03)
-                        hybrid.Bias = CHybridBias.Clamp(CHybridBias.Learn(hybrid.Bias, Math.Atan(rate * L / v) / D - reading, 0.1, CHybridBias.Tau(t - lastChange < 10, wide)));
+                        hybrid.LearnBias(Math.Atan(rate * L / v) / D - reading, t - lastChange < 10, wide);
                     steady.Add(t, reading);
                     if (slipKnown) hybrid.Share.Learn(t, reading + hybrid.Bias, head / D, v, L, true);
                     geometry.AddFix(t, east, north, head, reading + hybrid.Bias, v * 3.6, false, true, L);
@@ -409,7 +413,6 @@ namespace AgOpenGPS.Tests
                 new Set { Name = "8.0.19" }, new Set { Name = "no centre", Centre = false }, new Set { Name = "play comp", PlayComp = true },
                 new Set { Name = "steer x0.5", LqrScale = 0.5 }, new Set { Name = "steer x1.5", LqrScale = 1.5 }, new Set { Name = "steer x2.5", LqrScale = 2.5 },
                 new Set { Name = "heading 1.5", LqrHeading = 1.5 }, new Set { Name = "heading 4", LqrHeading = 4 }, new Set { Name = "heading 0.1", LqrHeading = 0.1 },
-                new Set { Name = "offset tau 2.5", BiasTau = 2.5 }, new Set { Name = "offset tau 10", BiasTau = 10 }, new Set { Name = "offset tau 20", BiasTau = 20 },
             };
             var plants = Plants.Concat(new[] { new Plant { Name = "no play", Play = 0 } }).ToArray();
             var sb = new StringBuilder("rms cm / steering deg/s, at 5, 8.4, 12 km/h\n");
