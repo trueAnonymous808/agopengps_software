@@ -44,6 +44,21 @@ namespace AgOpenGPS
                 share[i] = Math.Max(MinShare, Math.Min(MaxShare, share[i] / (i < Knots * 2 ? right : left)));
         }
 
+        /// <summary>
+        /// The sensor's linearity changed (the middle and the big angles' factors): the angles this learnt with count for
+        /// more or less now, cell by cell.
+        /// </summary>
+        public void LinearityChanged(double oldMiddle, double oldBig, double newMiddle, double newBig)
+        {
+            history.Clear();
+            for (int i = 0; i < Cells; i++)
+            {
+                double now = CWasLinearity.Factor(KnotsDeg[i % Knots], newMiddle, newBig);
+                if (!(now > 0)) continue;
+                share[i] = Math.Max(MinShare, Math.Min(MaxShare, share[i] * CWasLinearity.Factor(KnotsDeg[i % Knots], oldMiddle, oldBig) / now));
+            }
+        }
+
         private void Clear()
         {
             for (int i = 0; i < Cells; i++) { share[i] = 1; seconds[i] = 0; }

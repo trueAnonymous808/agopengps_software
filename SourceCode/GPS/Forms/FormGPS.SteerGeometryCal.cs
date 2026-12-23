@@ -32,8 +32,11 @@ namespace AgOpenGPS
             // reckoning from the steer angle itself); the simulator is exact. The raw pivot: the estimator's is made partly
             // from the steer angle.
             bool goodFix = (FixDataGood && !rtkBridge.Active) || timerSim.Enabled;
+            // from the straight ahead as the steering has learnt it: a zero a little off reads one side's angles too big and the
+            // other's too small, which would pass for an Ackermann error
+            double straightAhead = OwnOffsetLearns && mpcBiasLearned ? mpcBiasDeg : 0;
             steerGeometryCal.AddFix(secondsSinceStart, fixPivotE, fixPivotN, rawFixHeading,
-                mc.actualSteerAngleDegrees, avgSpeed, isReverse, goodFix, vehicle.VehicleConfig.Wheelbase);
+                mc.actualSteerAngleDegrees + straightAhead, avgSpeed, isReverse, goodFix, vehicle.VehicleConfig.Wheelbase);
         }
     }
 }

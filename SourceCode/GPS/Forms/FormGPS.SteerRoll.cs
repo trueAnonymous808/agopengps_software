@@ -110,7 +110,8 @@ namespace AgOpenGPS
             {
                 bool straight = Math.Abs(mc.actualSteerAngleDegrees) < 5;
                 // the timing and height learn only from good data (CFixDataGate); the swing for pit mode goes on
-                rollTune.AddSample(secondsSinceStart, pn.fix.easting, pn.fix.northing, headingRad, ahrs.imuRoll, corr, avgSpeed, straight && !isReverse && FixDataGood);
+                // (from the same roll as the compensation takes: the IMU summary's average is older than the PANDA's reading)
+                rollTune.AddSample(secondsSinceStart, pn.fix.easting, pn.fix.northing, headingRad, ImuRollNowDeg(), corr, avgSpeed, straight && !isReverse && FixDataGood);
                 pitGuard.Update(secondsSinceStart, ahrs.imuRoll, rollTune.LeftSwingM, PitGuardOn, PitRateDegS, ImuRollPeakRateDegS());
                 if (secondsSinceStart - rollAnalyzedS > 15)
                 {

@@ -103,6 +103,18 @@ namespace AgOpenGPS.Tests
             Assert.That(s.Turning(8, 7), Is.EqualTo(8));
         }
 
+        [Test]
+        public void ANewLinearity_IsNotMadeUpForTwice()
+        {
+            var s = new CTurnShare();
+            Teach(s, (w, v) => 0.8, 1200);
+            double small = s.Measured(4, 7), big = s.Measured(13, 7);
+            // the middle band's factor 1 -> 0.9: the same wheels count for less at the middle angles
+            s.LinearityChanged(1, 1, 0.9, 0.9);
+            Assert.That(s.Measured(4, 7), Is.EqualTo(small).Within(1e-9));
+            Assert.That(s.Measured(13, 7), Is.EqualTo(big / CWasLinearity.Factor(13, 0.9, 0.9)).Within(0.01));
+        }
+
         // a sensor mounted off centre: it reads 45 where the wheels stand at 30 (as on the Dec 2026 recordings)
         private static double OffCentre(double reading) => reading > 13 ? 13 * 0.9 + (reading - 13) * 0.57 : reading * 0.9;
 

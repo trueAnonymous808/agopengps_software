@@ -201,6 +201,27 @@ namespace AgOpenGPS
         }
 
         /// <summary>
+        /// Whether the older and the newer half of the samples both ask for a step to this side, at least half as big:
+        /// else it is the last minutes' noise, and the next ones would take it back.
+        /// </summary>
+        public bool HalvesAgree()
+        {
+            lock (dataLock)
+            {
+                int half = steerAngleHistory.Count / 2;
+                if (half < 2) return false;
+                double least = Math.Abs(recommendedOffset) / 2;
+                return Agrees(steerAngleHistory.Take(half)) && Agrees(steerAngleHistory.Skip(half));
+
+                bool Agrees(IEnumerable<double> part)
+                {
+                    double[] sorted = part.OrderBy(a => a).ToArray();
+                    return -sorted[sorted.Length / 2] * Math.Sign(recommendedOffset) >= least;
+                }
+            }
+        }
+
+        /// <summary>
         /// Calculate mean, median, and standard deviation
         /// </summary>
         private void CalculateStatistics()

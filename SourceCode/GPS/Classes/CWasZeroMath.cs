@@ -52,6 +52,13 @@ namespace AgOpenGPS
             return Map(Ack(x, ackPercent), scale);
         }
 
+        /// <summary>The reading after the counts per degree and the Ackermann changed, the wheels where they were.</summary>
+        public static double ReadingAfterScale(double readingDeg, int oldCpd, int newCpd, int oldAckPercent, int newAckPercent, int scale)
+        {
+            if (oldCpd <= 0 || newCpd <= 0 || double.IsNaN(readingDeg)) return readingDeg;
+            return Map(Ack(Unack(Unmap(readingDeg, scale), oldAckPercent) * oldCpd / newCpd, newAckPercent), scale);
+        }
+
         /// <summary>The zero step (counts) that moves the reading from fromDeg to toDeg.</summary>
         public static int CountsToMove(double fromDeg, double toDeg, int cpd, int ackPercent, int scale)
         {

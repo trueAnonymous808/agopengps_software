@@ -99,6 +99,11 @@ namespace AgOpenGPS
     {
         public const double CooldownS = 60;          // at most one automatic change a minute, over all tuners
         public const double MinWasStepDeg = 0.2;     // smaller zero corrections are noise, not worth a change
+        /// <summary>
+        /// The same where the steering learns its own straight ahead (MPC, LQR, the hybrid): that makes up for what is left,
+        /// and in hours of simulated work the smaller step was taken back and forth every few minutes, following the noise.
+        /// </summary>
+        public const double MinWasStepOwnOffsetDeg = 0.5;
         public const double LowFactor = 0.33;        // factor-type values (Kp, hold, speed factor, acquire, fusion, pit rate) may go
         public const double HighFactor = 3.0;        // from a third to three times the starting value
 
@@ -107,6 +112,10 @@ namespace AgOpenGPS
 
         /// <summary>The largest minimum PWM whose 1.2 times (the firmware's low PWM) is within the high PWM.</summary>
         public static int MinPwmCap(int highPwm) => Math.Max(0, highPwm) * 10 / 12;
+
+        /// <summary>A step of the sensor's scale (counts per degree, Ackermann) worth a change: under 3 % is the measurement's own noise.</summary>
+        public static bool ScaleStepWorth(int now, int suggested) => suggested != now && Math.Abs(suggested - now) >= now * 0.03;
+
         public static bool CpdOk(SteerBaseline b, int cpd) => Math.Abs(cpd - b.Cpd) <= b.Cpd * 0.5 + 1;
         public static bool AckermannOk(SteerBaseline b, int ackermann) => Math.Abs(ackermann - b.Ackermann) <= 50;
         /// <summary>

@@ -114,7 +114,7 @@ namespace AgOpenGPS.Tests
         private static Result Drive(Method method, List<vec2> path, double startOff, double seconds, double speedMs, double deadTimeS, double rateDegS, int seed = 1,
             double mpcWeight = 3e-5, bool mpcQuick = false, CSteerLqr lqrSet = null, bool mpcCold = false,
             Func<double, double> speedAt = null, double speedAverage = 1, double speedScale = 1, double countFromS = 3,
-            double deadZoneDeg = 0, int deadZoneDelay = 5, bool deadZoneBySpeed = false, double wheelShare = 1, double routeRadius = 8)
+            double deadZoneDeg = 0, int deadZoneDelay = 5, bool deadZoneBySpeed = false, double wheelShare = 1, double routeRadius = 8, bool entryWeight = false)
         {
             // the dead zone as the program has it: the asked angle within it of the wheels' for longer than the delay,
             // the angle is no longer sent (the wheels keep the last one); wheelShare: the wheels take this share of it
@@ -169,6 +169,8 @@ namespace AgOpenGPS.Tests
                     double MpcU()
                     {
                         if (mpcCold) mpc.ForgetWarmStart();
+                        if (entryWeight)
+                            mpc.WeightHeading = CSteerMpc.EntryWeightHeading(side, CPathAhead.Wrap(h - Math.Atan2(ahead[1].easting - ahead[0].easting, ahead[1].northing - ahead[0].northing)));
                         int steps = (int)Math.Round(deadTimeS / mpc.StepS);
                         var pending = new double[steps];
                         for (int k = 0; k < steps; k++) pending[k] = AskedAt(t - deadTimeS + k * mpc.StepS);
@@ -296,6 +298,39 @@ namespace AgOpenGPS.Tests
                         Assert.That(now.BusyDegS, Is.LessThanOrEqualTo(before.BusyDegS * 1.3), "no busier at the wheel: " + sb);
                     }
             Assert.That(sumAdaptive, Is.LessThan(sumFixed / 5), sb.ToString());
+        }
+
+        // the heading weighs more coming onto the line: a tight curve, where it is off the heading too, is driven as closely
+        [Test]
+        public void TheEntryWeightDoesNotHurtInCurves()
+        {
+            var sb = new StringBuilder();
+            var jobs = new List<(string Name, Func<List<vec2>> Path, double Kmh, double Dead, double Rate, double Off)>();
+            foreach (var g in new[] { (0.15, 30.0), (0.3, 14.0), (0.6, 12.0) })
+                foreach (double kmh in new[] { 4.0, 7.0, 10.0 })
+                {
+                    jobs.Add(("25 m curve", () => StraightArcStraight(30, 25, 90, 300), kmh, g.Item1, g.Item2, 0));
+                    jobs.Add(("8 m curve", () => StraightArcStraight(30, 8, 90, 300), kmh, g.Item1, g.Item2, 0));
+                    jobs.Add(("S-curves", SCurve, kmh, g.Item1, g.Item2, 0));
+                    // (coming on a metre off just before the curve: here the weight does come in)
+                    jobs.Add(("1 m, 8 m curve", () => StraightArcStraight(8, 8, 90, 300), kmh, g.Item1, g.Item2, 1));
+                    jobs.Add(("-1 m, 12 m curve", () => StraightArcStraight(8, 12, 90, 300), kmh, g.Item1, g.Item2, -1));
+                }
+            var res = System.Linq.ParallelEnumerable.ToArray(System.Linq.ParallelEnumerable.Select(System.Linq.ParallelEnumerable.AsOrdered(System.Linq.ParallelEnumerable.AsParallel(jobs)),
+                j => (j, Plain: Drive(Method.Hybrid, j.Path(), j.Off, 40, j.Kmh / 3.6, j.Dead, j.Rate), Now: Drive(Method.Hybrid, j.Path(), j.Off, 40, j.Kmh / 3.6, j.Dead, j.Rate, entryWeight: true))));
+            double plain = 0, now = 0;
+            foreach (var q in res)
+            {
+                plain += q.Plain.RmsCm;
+                now += q.Now.RmsCm;
+                sb.AppendLine(q.j.Name.PadRight(18) + q.j.Kmh + " km/h, " + q.j.Dead + " s: " + q.Plain.RmsCm.ToString("0.0") + "/" + q.Plain.MaxCm.ToString("0") + " -> " + q.Now.RmsCm.ToString("0.0") + "/" + q.Now.MaxCm.ToString("0"));
+            }
+            System.IO.File.WriteAllText(System.IO.Path.Combine(TestContext.CurrentContext.WorkDirectory, "entry-curves.txt"), sb.ToString());
+            Assert.That(now, Is.LessThan(plain * 1.05).And.Not.EqualTo(plain), sb.ToString());
+            // following a curve from the line: the furthest off no more; coming on (its furthest is only the way there): the RMS
+            foreach (var q in res)
+                if (q.j.Off == 0) Assert.That(q.Now.MaxCm, Is.LessThan(q.Plain.MaxCm * 1.05 + 0.5), sb.ToString());
+                else Assert.That(q.Now.RmsCm, Is.LessThan(q.Plain.RmsCm + 3), sb.ToString());
         }
 
         [Test, Explicit("U-turns, run by name")]

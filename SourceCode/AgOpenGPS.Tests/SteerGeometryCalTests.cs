@@ -48,6 +48,34 @@ namespace AgOpenGPS.Tests
         }
 
         [Test]
+        public void WhereTheLostTurningIsMadeUpFor_TheTyresSlipIsNotTakenForTheSensorsScale()
+        {
+            // worked ground: the wheels stand at 20, the tractor turns as 15 would - the turning share has that already
+            var cal = new CSteerGeometryCal();
+            double t = Drive(cal, 15, 20, 200);
+            Drive(cal, -15, -20, 200, t);
+            Assert.That(cal.RecommendedCpd(110), Is.EqualTo(143).Within(1), "30 % at most at once");
+            Assert.That(cal.RecommendedCpd(110, true), Is.EqualTo(110));
+            Assert.That(cal.RecommendedAckermann(100), Is.EqualTo(100).Within(1), "both sides slip alike");
+            // turning more than the wheels stand: no slip does that, the sensor reads too little
+            cal.Reset();
+            Drive(cal, 20, 16, 200, 1000);
+            Assert.That(cal.RecommendedCpd(100, true), Is.EqualTo(80).Within(1));
+        }
+
+        [Test]
+        public void WhereTheTyresSlip_TheAckermannComparesLikeAnglesOnly()
+        {
+            // small angles lose half, big ones a quarter, both sides alike - but the big ones were mostly driven to the left
+            var cal = new CSteerGeometryCal();
+            double t = Drive(cal, 4, 8, 400);
+            t = Drive(cal, 18.75, 25, 100, t + 100);
+            t = Drive(cal, -4, -8, 100, t + 100);
+            Drive(cal, -18.75, -25, 400, t + 100);
+            Assert.That(cal.RecommendedAckermann(100, true), Is.EqualTo(100).Within(1));
+        }
+
+        [Test]
         public void TheLeftSideAloneGivesTheAckermann()
         {
             // right reads true, left reads 10 % too much: Ackermann 100 -> about 91

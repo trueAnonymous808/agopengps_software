@@ -32,8 +32,11 @@ namespace AgOpenGPS
             if (secondsSinceStart - dynamicsAnalyzedS > 10)
             {
                 dynamicsAnalyzedS = secondsSinceStart;
-                steerDynamics.Analyze();
-                KeepGear();
+                if (steerDynamics.TakeNew())
+                {
+                    steerDynamics.Analyze();
+                    KeepGear();
+                }
             }
             changeTrial.Feed(secondsSinceStart, offLineM, avgSpeed, Math.Abs(mc.actualSteerAngleDegrees) >= 5, held);
             pitGuard.FeedXte(secondsSinceStart, offLineM, onLine);

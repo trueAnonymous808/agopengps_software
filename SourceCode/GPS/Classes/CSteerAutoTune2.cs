@@ -172,7 +172,7 @@ namespace AgOpenGPS
         private enum Phase { Idle, Far, Coming, Watching }
         private Phase phase = Phase.Idle;
         private int side;
-        private double comingFrom, watchFrom, peak, run, lastE = double.NaN, lastN;
+        private double comingFrom, cameOver, watchFrom, peak, run, lastE = double.NaN, lastN;
         private readonly List<double> distances = new List<double>(), overshoots = new List<double>();
         private readonly object sync = new object();
 
@@ -209,7 +209,7 @@ namespace AgOpenGPS
                         if (off > FarM) { phase = Phase.Far; side = s; }
                         else if (off < OnM || (s != 0 && s != side))
                         {
-                            distances.Add(run - comingFrom);
+                            cameOver = run - comingFrom;   // counted once the watch after it is over
                             phase = Phase.Watching;
                             watchFrom = run;
                             peak = 0;
@@ -219,6 +219,7 @@ namespace AgOpenGPS
                         if (s == -side) peak = Math.Max(peak, off);   // past the line, on the other side
                         if (run - watchFrom >= WatchM)
                         {
+                            distances.Add(cameOver);
                             overshoots.Add(peak);
                             if (distances.Count > KeepEvents) { distances.RemoveAt(0); overshoots.RemoveAt(0); }
                             phase = Phase.Idle;
@@ -234,7 +235,7 @@ namespace AgOpenGPS
             {
                 events = overshoots.Count;
                 overshootM = Median(overshoots);
-                distanceM = Median(distances.GetRange(0, Math.Min(distances.Count, overshoots.Count)));
+                distanceM = Median(distances);
             }
         }
 

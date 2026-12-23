@@ -78,11 +78,14 @@ namespace AgOpenGPS
             hsbarCountsPerDegree.Value = FitBar(hsbarCountsPerDegree, (int)(Properties.VehicleSettings.Default.setAS_countsPerDegree));
 
             wasZeroKnown = hsbarWasOffset.Value;   // from here a change of the zero shifts the hybrid offset
+            if (!scaleReady) cpdKnown = hsbarCountsPerDegree.Value;
             wasZeroReady = true;
 
             lblCountsPerDegree.Text = hsbarCountsPerDegree.Value.ToString();
             lblSteerAngleSensorZero.Text = (hsbarWasOffset.Value / (double)(hsbarCountsPerDegree.Value)).ToString("N2");
 
+            if (!scaleReady) ackermannKnown = FitBar(hsbarAckerman, (int)(Properties.VehicleSettings.Default.setAS_ackerman));
+            scaleReady = true;   // (loaded again with the defaults: a change like any other)
             hsbarAckerman.Value = FitBar(hsbarAckerman, (int)(Properties.VehicleSettings.Default.setAS_ackerman));
             lblAckerman.Text = hsbarAckerman.Value.ToString();
 
@@ -975,6 +978,7 @@ namespace AgOpenGPS
 
         private void hsbarAckerman_ValueChanged(object sender, EventArgs e)
         {
+            NoteSensorScale();
             lblAckerman.Text = unchecked((byte)hsbarAckerman.Value).ToString();
 
             if (isWizardStarted)
@@ -992,6 +996,7 @@ namespace AgOpenGPS
 
         private void hsbarCountsPerDegree_ValueChanged(object sender, EventArgs e)
         {
+            NoteSensorScale();
             lblCountsPerDegree.Text = unchecked((byte)hsbarCountsPerDegree.Value).ToString();
             lblSteerAngleSensorZero.Text = (hsbarWasOffset.Value / (double)(hsbarCountsPerDegree.Value)).ToString("N2");
             if (isWizardStarted)
@@ -1001,6 +1006,18 @@ namespace AgOpenGPS
             }
         }
 
+        // a scale changed here scales the hybrid offset with the reading
+        private void NoteSensorScale()
+        {
+            if (!scaleReady) return;
+            int cpd = hsbarCountsPerDegree.Value, ackermann = hsbarAckerman.Value;
+            mf.HandWasScaleChanged(cpdKnown, cpd, ackermannKnown, ackermann);
+            cpdKnown = cpd;
+            ackermannKnown = ackermann;
+        }
+
+        private int cpdKnown, ackermannKnown;   // the scale the bars showed before the last change
+        private bool scaleReady;                // they are known: a change of the bars is the user's
         private int wasZeroKnown;      // the zero the bar showed before the last change
         private bool wasZeroReady;     // the form is loaded: a change of the bar is the user's
 
@@ -1008,7 +1025,7 @@ namespace AgOpenGPS
         {
             // a zero moved by hand (bar, zero button, defaults) moves the hybrid offset back by the same angle
             int wasNow = hsbarWasOffset.Value;
-            if (wasZeroReady) mf.HandWasZeroChanged(wasZeroKnown, wasNow, unchecked((byte)hsbarCountsPerDegree.Value));
+            if (wasZeroReady) mf.HandWasZeroChanged(wasZeroKnown, wasNow, unchecked((byte)hsbarCountsPerDegree.Value), hsbarAckerman.Value);
             wasZeroKnown = wasNow;
             lblSteerAngleSensorZero.Text = (hsbarWasOffset.Value / (double)(hsbarCountsPerDegree.Value)).ToString("N2");
             if (isWizardStarted)

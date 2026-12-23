@@ -95,7 +95,7 @@ namespace AgOpenGPS
         public double HorizonS = 3.0;
         public double StepS = 0.05;
         public double FirstMoveS = 0.5;
-        public double WeightHeading = 0.5;     // m² per rad² of heading off the path
+        public double WeightHeading = PlainWeightHeading;     // m² per rad² of heading off the path
         public double WeightMove = 3e-5;       // per deg² of change in the angle asked for (1° ≈ 0.5 cm off the line)
 
         /// <summary>The longest look ahead when coming onto the line (s).</summary>
@@ -111,10 +111,30 @@ namespace AgOpenGPS
         public static double EntryHorizonS(double settingS, double deadTimeS, double rateDegS, double offLineM, double headingOffRad)
         {
             double need = 3 + Math.Max(0, deadTimeS) + 30 / Math.Max(5, rateDegS);
-            double share = Math.Max((Math.Abs(offLineM) - 0.3) / 0.7, (Math.Abs(headingOffRad) * 180 / Math.PI - 4) / 8);
-            share = Math.Max(0, Math.Min(1, share));
+            double share = EntryShare(offLineM, headingOffRad);
             return Math.Max(settingS, settingS + (Math.Min(MaxEntryHorizonS, need) - settingS) * share);
         }
+
+        // how much it is coming onto the line rather than holding it (0: on the line, 1: a metre off, or 12 degrees turned away)
+        private static double EntryShare(double offLineM, double headingOffRad)
+        {
+            double share = Math.Max((Math.Abs(offLineM) - 0.3) / 0.7, (Math.Abs(headingOffRad) * 180 / Math.PI - 4) / 8);
+            return Math.Max(0, Math.Min(1, share));
+        }
+
+        /// <summary>The weight of the heading off the path while holding the line (m² per rad²).</summary>
+        public const double PlainWeightHeading = 0.5;
+
+        /// <summary>The weight of the heading while coming onto the line.</summary>
+        public const double EntryWeight = 2;
+
+        /// <summary>
+        /// The weight of the heading here. With the plain one a tractor below 8 km/h came onto the line too steeply and ran
+        /// 10-30 cm over; heavier it straightens up sooner, for about half a second more until it is there. On the line
+        /// the plain weight.
+        /// </summary>
+        public static double EntryWeightHeading(double offLineM, double headingOffRad) =>
+            PlainWeightHeading + (EntryWeight - PlainWeightHeading) * EntryShare(offLineM, headingOffRad);
 
         /// <summary>
         /// What to plan with from the measured answer near the angle asked (deg/s per degree to go; 0: full speed to the

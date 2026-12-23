@@ -19,6 +19,20 @@ namespace AgOpenGPS
         private readonly List<double[]> s = new List<double[]>();   // t, asked, actual
         private double lastT = -1e9;
 
+        public const int NewSamples = 50;
+        private int fresh;
+
+        /// <summary>
+        /// Whether enough was driven since the last time this said yes. Standing or driving by hand nothing new comes in, and
+        /// the same last minutes would be taken over and over until they are all that is remembered.
+        /// </summary>
+        public bool TakeNew()
+        {
+            if (fresh < NewSamples) return false;
+            fresh = 0;
+            return true;
+        }
+
         public double DelayS { get; private set; } = double.NaN;
         public double MaxRateDegS { get; private set; } = double.NaN;
         /// <summary>The same turning right and left apart: a steering cylinder is often quicker one way.</summary>
@@ -44,6 +58,7 @@ namespace AgOpenGPS
         {
             s.Clear();
             lastT = -1e9;
+            fresh = 0;
             DelayS = MaxRateDegS = BacklashDeg = MaxRateRightDegS = MaxRateLeftDegS = RightMeasuredDegS = LeftMeasuredDegS = RightSeenDegS = LeftSeenDegS = AnswerPerS = double.NaN;
             Moving = 0;
         }
@@ -54,6 +69,7 @@ namespace AgOpenGPS
             if (t - lastT < StepS * 0.9) return;
             lastT = t;
             s.Add(new[] { t, askedDeg, actualDeg });
+            fresh++;
             if (s.Count > Capacity) s.RemoveAt(0);
         }
 

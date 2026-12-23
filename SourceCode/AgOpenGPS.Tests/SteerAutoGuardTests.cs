@@ -64,5 +64,33 @@ namespace AgOpenGPS.Tests
             Assert.That(CSteerAutoGuard.MinPwmOk(b, 65), Is.True);
             Assert.That(CSteerAutoGuard.MinPwmOk(b, 66), Is.False);
         }
+
+        [Test]
+        public void ScaleStep_NoiseIsLeft_ARealErrorIsNot_AlsoOnASensorOfFewCounts()
+        {
+            Assert.That(CSteerAutoGuard.ScaleStepWorth(110, 110), Is.False);
+            Assert.That(CSteerAutoGuard.ScaleStepWorth(110, 113), Is.False);
+            Assert.That(CSteerAutoGuard.ScaleStepWorth(110, 114), Is.True);
+            Assert.That(CSteerAutoGuard.ScaleStepWorth(110, 100), Is.True);
+            Assert.That(CSteerAutoGuard.ScaleStepWorth(10, 11), Is.True);   // one count is a tenth there
+        }
+
+        [Test]
+        public void ZeroStep_OnlyWhenTheOlderAndTheNewerHalfBothAskForIt()
+        {
+            CSmartWAS Seen(double older, double newer)
+            {
+                var was = new CSmartWAS(null);
+                was.Start();
+                for (int i = 0; i < 400; i++) was.Record(older);
+                for (int i = 0; i < 420; i++) was.Record(newer);
+                return was;
+            }
+            Assert.That(Seen(1.0, 1.0).HalvesAgree(), Is.True);
+            Assert.That(Seen(-1.0, -0.8).HalvesAgree(), Is.True);
+            Assert.That(Seen(0.0, 1.0).HalvesAgree(), Is.False, "the last minutes only");
+            Assert.That(Seen(-0.6, 0.6).HalvesAgree(), Is.False);
+            Assert.That(new CSmartWAS(null).HalvesAgree(), Is.False);
+        }
     }
 }

@@ -169,7 +169,7 @@ namespace AgOpenGPS
             Measure(out double noise, out double drift);
             if (drift > DriftDeg && weight < max)
             {
-                newWeight = Math.Min(max, Math.Round(weight * 1.25, 3));
+                newWeight = Math.Min(max, Math.Max(weight + 0.001, Math.Round(weight * 1.25, 3)));   // (0.002 would round to itself)
                 return TuneVerdict.FusionDrifts;
             }
             // what of the GPS noise gets through the filter: about the noise times the square root of half the weight

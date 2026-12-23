@@ -118,6 +118,15 @@ namespace AgOpenGPS.Tests
         }
 
         [Test]
+        public void Fusion_TheSmallestWeight_StillGrows()
+        {
+            var tune = new CFusionTune();
+            for (int i = 0; i < 1000; i++) tune.AddSample(0, 0.6 * Math.PI / 180, true);
+            Assert.That(tune.Recommend(0.002, 0.002, 0.4, out double w), Is.EqualTo(TuneVerdict.FusionDrifts));
+            Assert.That(w, Is.EqualTo(0.003).Within(1e-9), "else the same value would be put in and tried, again and again");
+        }
+
+        [Test]
         public void Fusion_NoisyGpsHeadingWantsSlowerFusion()
         {
             var rnd = new Random(3);

@@ -121,6 +121,17 @@ namespace AgOpenGPS.Tests
         }
 
         [Test]
+        public void Dynamics_TheSameStretch_IsNotNewTwice()
+        {
+            // standing in the yard for ten minutes: the last three minutes driven would have been taken sixty times over
+            CSteerDynamics d = Steps(18, 11);
+            Assert.That(d.TakeNew(), Is.True);
+            Assert.That(d.TakeNew(), Is.False);
+            for (int i = 0; i < CSteerDynamics.NewSamples; i++) d.AddSample(1000 + i * 0.1, 0, 0, true);
+            Assert.That(d.TakeNew(), Is.True);
+        }
+
+        [Test]
         public void GearMemory_LoadsOnlySensibleFigures()
         {
             var m = new CGearMemory();

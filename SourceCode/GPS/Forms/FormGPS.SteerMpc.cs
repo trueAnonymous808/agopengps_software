@@ -217,9 +217,16 @@ namespace AgOpenGPS
         {
             if (Math.Abs(after.SideHill - before.SideHill) > 1e-9 && ahrs.imuRoll != 88888)
                 mpcBiasDeg = CHybridBias.Clamp(mpcBiasDeg + ahrs.imuRoll * -(after.SideHill - before.SideHill));
+            // what the geometry was measured with: a zero, scale or linearity that was wrong reads one side's angles too big and
+            // the other's too small, and measured further with the new one it would be taken for an Ackermann error
+            bool scale = after.Cpd != before.Cpd || after.Ackermann != before.Ackermann;
+            if (scale || after.WasOffset != before.WasOffset) steerGeometryCal.Reset();
+            // a new scale: the reading straight ahead is scaled too (as before the zero's own step, which counts in the new one)
+            if (scale)
+                mpcBiasDeg = CHybridBias.AfterScaleChange(mpcBiasDeg, before.Cpd, after.Cpd, before.Ackermann, after.Ackermann, WasOffsetScale);
             // a new sensor zero moves the reading at the same wheel position: the own offset moves back by as much, so the
             // wheels' real straight ahead stays (and is kept at once: the zero is saved with the profile now too)
-            if (after.WasOffset != before.WasOffset)
+            if (scale || after.WasOffset != before.WasOffset)
             {
                 mpcBiasDeg = CHybridBias.AfterZeroChange(mpcBiasDeg, before.WasOffset, after.WasOffset, after.Cpd, after.Ackermann, WasOffsetScale);
                 if (!timerSim.Enabled)
@@ -235,6 +242,7 @@ namespace AgOpenGPS
             bool sensor = after.WasOffset != before.WasOffset || after.Cpd != before.Cpd
                 || (after.HasExtras && Math.Abs(after.RollZero - before.RollZero) > 1e-9)
                 || (after.HasExtras2 && (Math.Abs(after.LinMiddle - before.LinMiddle) > 1e-9 || Math.Abs(after.LinBig - before.LinBig) > 1e-9));
+            if (sensor || scale) sideHillTune.Reset();   // angles read two ways would look like a slope's pull
             if (sensor) MpcLearnQuickly();
         }
 
@@ -242,7 +250,7 @@ namespace AgOpenGPS
         /// The sensor zero was moved by hand in the steer settings (not through WriteSteerValues, which shifts the offset
         /// itself): the hybrid offset moves back by the same angle. Not in the simulator (it is not that tractor).
         /// </summary>
-        public void HandWasZeroChanged(int oldCounts, int newCounts, int cpd)
+        public void HandWasZeroChanged(int oldCounts, int newCounts, int cpd, int ackermann)
         {
             if (timerSim.Enabled || oldCounts == newCounts) return;
             SteerBaseline before = CurrentSteerValues();
@@ -250,6 +258,21 @@ namespace AgOpenGPS
             before.WasOffset = oldCounts;
             after.WasOffset = newCounts;
             before.Cpd = after.Cpd = cpd;
+            before.Ackermann = after.Ackermann = ackermann;
+            smartWAS.Reset();   // seen with the old zero: it would ask for the same step again
+            MpcValuesChanging(before, after, false);
+        }
+
+        /// <summary>The same for the sensor's scale (counts per degree, Ackermann) moved by hand.</summary>
+        public void HandWasScaleChanged(int oldCpd, int newCpd, int oldAckermann, int newAckermann)
+        {
+            if (timerSim.Enabled || (oldCpd == newCpd && oldAckermann == newAckermann)) return;
+            SteerBaseline before = CurrentSteerValues();
+            SteerBaseline after = CurrentSteerValues();
+            before.Cpd = oldCpd;
+            before.Ackermann = oldAckermann;
+            after.Cpd = newCpd;
+            after.Ackermann = newAckermann;
             MpcValuesChanging(before, after, false);
         }
 
@@ -263,6 +286,8 @@ namespace AgOpenGPS
             mpcBiasDeg = CHybridBias.AfterZeroButton(mpcBiasDeg, oldCounts, newCounts, cpd, ackermann, WasOffsetScale, out bool sensorMoved);
             mpcBiasLearned = true;   // kept by the once-a-minute save and on close
             MpcLearnQuickly();
+            steerGeometryCal.Reset();   // measured with the old zero
+            smartWAS.Reset();
             TellShortSensorSide(newCounts, cpd, ackermann);
             if (!sensorMoved) return;
 
@@ -345,6 +370,7 @@ namespace AgOpenGPS
                 var ts = Properties.ToolSettings.Default;
                 mpc.WeightMove = 3e-5 * Math.Pow(2, (Math.Max(1, Math.Min(10, ts.setMpc_Calm)) - 5) * 0.6);
                 mpc.HorizonS = Math.Max(2, Math.Min(5, ts.setMpc_HorizonS));
+                mpc.WeightHeading = CSteerMpc.PlainWeightHeading;
                 if (LongEntryOn && pathAhead.Count >= 2)
                 {
                     double pe = pathAhead[1].easting - pathAhead[0].easting, pn = pathAhead[1].northing - pathAhead[0].northing;
@@ -352,7 +378,9 @@ namespace AgOpenGPS
                     if (len > 0.01)
                     {
                         double off = ((pivotAxlePos.easting - pathAhead[0].easting) * pn - (pivotAxlePos.northing - pathAhead[0].northing) * pe) / len;
-                        mpc.HorizonS = CSteerMpc.EntryHorizonS(mpc.HorizonS, dead, PlanRateDegS(double.NaN), off, CPathAhead.Wrap(fixHeading - Math.Atan2(pe, pn)));
+                        double headingOff = CPathAhead.Wrap(fixHeading - Math.Atan2(pe, pn));
+                        mpc.HorizonS = CSteerMpc.EntryHorizonS(mpc.HorizonS, dead, PlanRateDegS(double.NaN), off, headingOff);
+                        mpc.WeightHeading = CSteerMpc.EntryWeightHeading(off, headingOff);
                     }
                 }
 

@@ -151,6 +151,7 @@ namespace AgOpenGPS
             wasZeroKnown = hsbarWasOffset.Value;
             hsbarCountsPerDegree.Value = Clamp(hsbarCountsPerDegree, Properties.VehicleSettings.Default.setAS_countsPerDegree);
 
+            cpdKnown = hsbarCountsPerDegree.Value;
             lblCountsPerDegree.Text = hsbarCountsPerDegree.Value.ToString();
             lblSteerAngleSensorZero.Text = (hsbarWasOffset.Value / (double)(hsbarCountsPerDegree.Value)).ToString("N2");
 
@@ -159,6 +160,7 @@ namespace AgOpenGPS
 
             hsbarAckerman.ValueChanged -= hsbarAckerman_ValueChanged;
             hsbarAckerman.Value = Clamp(hsbarAckerman, Properties.VehicleSettings.Default.setAS_ackerman);
+            ackermannKnown = hsbarAckerman.Value;
             lblAckerman.Text = hsbarAckerman.Value.ToString();
             hsbarAckerman.ValueChanged += hsbarAckerman_ValueChanged;
 
@@ -903,6 +905,7 @@ namespace AgOpenGPS
 
         private void hsbarAckerman_ValueChanged(object sender, EventArgs e)
         {
+            NoteSensorScale();
             lblAckerman.Text = unchecked((byte)hsbarAckerman.Value).ToString();
             toSend = true;
             counter = 0;
@@ -916,6 +919,7 @@ namespace AgOpenGPS
 
         private void hsbarCountsPerDegree_ValueChanged(object sender, EventArgs e)
         {
+            NoteSensorScale();
             lblCountsPerDegree.Text = unchecked((byte)hsbarCountsPerDegree.Value).ToString();
             lblSteerAngleSensorZero.Text = (hsbarWasOffset.Value / (double)(hsbarCountsPerDegree.Value)).ToString("N2");
             toSend = true;
@@ -926,13 +930,23 @@ namespace AgOpenGPS
         {
             // a zero moved by hand moves the hybrid offset back by the same angle (tuning that wrote it already did)
             int wasNow = hsbarWasOffset.Value;
-            if (!wasZeroQuiet) mf.HandWasZeroChanged(wasZeroKnown, wasNow, unchecked((byte)hsbarCountsPerDegree.Value));
+            if (!wasZeroQuiet) mf.HandWasZeroChanged(wasZeroKnown, wasNow, unchecked((byte)hsbarCountsPerDegree.Value), hsbarAckerman.Value);
             wasZeroKnown = wasNow;
             lblSteerAngleSensorZero.Text = (hsbarWasOffset.Value / (double)(hsbarCountsPerDegree.Value)).ToString("N2");
             toSend = true;
             counter = 0;
         }
 
+        // a scale moved by hand scales the hybrid offset with the reading (tuning that wrote it already did)
+        private void NoteSensorScale()
+        {
+            int cpd = hsbarCountsPerDegree.Value, ackermann = hsbarAckerman.Value;
+            if (!wasZeroQuiet) mf.HandWasScaleChanged(cpdKnown, cpd, ackermannKnown, ackermann);
+            cpdKnown = cpd;
+            ackermannKnown = ackermann;
+        }
+
+        private int cpdKnown, ackermannKnown;   // the scale the bars showed before the last change
         private int wasZeroKnown;      // the zero the bar showed before the last change
         private bool wasZeroQuiet;     // the bar is set from values already handled (no hybrid offset shift)
 
@@ -1353,8 +1367,11 @@ namespace AgOpenGPS
                 Properties.VehicleSettings.Default.setAS_isSteerInReverse = false;
                 mf.isSteerInReverse = false;
 
-                // the zero moved by the reset moves the hybrid offset with it, both are kept together
-                mf.HandWasZeroChanged(wasZeroKnown, Properties.VehicleSettings.Default.setAS_wasOffset, 110);
+                // the scale and the zero moved by the reset move the hybrid offset with them, all are kept together
+                mf.HandWasScaleChanged(cpdKnown, 110, ackermannKnown, 100);
+                cpdKnown = 110;
+                ackermannKnown = 100;
+                mf.HandWasZeroChanged(wasZeroKnown, Properties.VehicleSettings.Default.setAS_wasOffset, 110, 100);
                 wasZeroKnown = Properties.VehicleSettings.Default.setAS_wasOffset;
                 mf.SaveHybridBiasForSwitch();
 
@@ -1512,8 +1529,13 @@ namespace AgOpenGPS
             if (IsDisposed) return;
             hsbarProportionalGain.Value = Clamp(hsbarProportionalGain, v.Kp);
             hsbarMinPWM.Value = Clamp(hsbarMinPWM, v.MinPwm);
-            hsbarCountsPerDegree.Value = Clamp(hsbarCountsPerDegree, v.Cpd);
-            hsbarAckerman.Value = Clamp(hsbarAckerman, v.Ackermann);
+            wasZeroQuiet = true;   // the offset is scaled with them already
+            try
+            {
+                hsbarCountsPerDegree.Value = Clamp(hsbarCountsPerDegree, v.Cpd);
+                hsbarAckerman.Value = Clamp(hsbarAckerman, v.Ackermann);
+            }
+            finally { wasZeroQuiet = false; }
             SetWasBarQuietly(v.WasOffset);
             hsbarHoldLookAhead.Value = Clamp(hsbarHoldLookAhead, (int)Math.Round(v.Hold * 10));
             hsbarLookAheadMult.Value = Clamp(hsbarLookAheadMult, (int)Math.Round(v.SpeedFactor * 10));

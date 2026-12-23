@@ -164,6 +164,16 @@ namespace AgOpenGPS.Tests
         }
 
         [Test]
+        public void ANewScale_MovesTheOffsetWithTheReading()
+        {
+            // straight ahead reads +3 (offset -3): at 1.5 times the counts per degree the same wheels read +2
+            Assert.That(CHybridBias.AfterScaleChange(-3, 100, 150, 100, 80, 1), Is.EqualTo(-2).Within(1e-9));
+            // on the left side the Ackermann too: -3 read at 100 % is -2.4 at 80 %
+            Assert.That(CHybridBias.AfterScaleChange(3, 100, 100, 100, 80, 1), Is.EqualTo(2.4).Within(1e-9));
+            Assert.That(CHybridBias.AfterScaleChange(3, 0, 100, 100, 100, 1), Is.EqualTo(3));
+        }
+
+        [Test]
         public void TheSimulatorDoesNotLoadTheRealVehiclesBias()
         {
             Assert.That(CHybridBias.Loaded(true, 6.5), Is.EqualTo(0));

@@ -268,7 +268,7 @@ namespace AgOpenGPS.Tests
                     double zone = v.DzDeg * CVehicleDeadZone.SpeedFactor(speedKmh);
                     if (autosteer && Math.Abs(asked - was) < zone)
                     {
-                        if (dzCounter++ > v.DzDelay) inDz = true;
+                        if (dzCounter++ > v.DzDelay * 10) inDz = true;   // (the program counts seconds, a fix here is a tenth)
                     }
                     else
                     {

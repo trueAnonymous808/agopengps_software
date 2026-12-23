@@ -71,6 +71,16 @@ namespace AgOpenGPS
             return Clamp(-CWasZeroMath.ReadingAfter(-biasDeg, oldCounts, newCounts, cpd, ackPercent, scale));
         }
 
+        /// <summary>
+        /// The offset after the sensor's scale (counts per degree, Ackermann) changed: straight ahead the module reads
+        /// -offset, and that reading is scaled with the rest.
+        /// </summary>
+        public static double AfterScaleChange(double biasDeg, int oldCpd, int newCpd, int oldAckPercent, int newAckPercent, int scale)
+        {
+            if (oldCpd <= 0 || newCpd <= 0) return biasDeg;
+            return Clamp(-CWasZeroMath.ReadingAfterScale(-biasDeg, oldCpd, newCpd, oldAckPercent, newAckPercent, scale));
+        }
+
         /// <summary>Further than this nobody takes the wheels for straight: the sensor itself stands elsewhere than it did.</summary>
         public const double SensorMovedDeg = 5;
 

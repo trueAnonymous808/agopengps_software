@@ -11,6 +11,7 @@ namespace AgOpenGPS
         private string turnShareProfile;
         private double turnShareSavedS = -1e9;
         private int turnShareCpd, turnShareAckermann;   // the sensor's scale it was learnt with (0: not known yet)
+        private double turnShareMiddle, turnShareBig;   // ... and its linearity
 
         public bool TurnShareOn => Properties.Settings.Default.setTurnShare_On;
 
@@ -26,6 +27,12 @@ namespace AgOpenGPS
 
         // the model based steerings learn the straight ahead by themselves (mpcBiasDeg); pure pursuit and Stanley do not
         private bool OwnOffsetLearns => MpcActive || LqrActive || HybridActive;
+
+        /// <summary>
+        /// What the tyres lose is made up for already, side by side, angle by angle, speed by speed: the sensor's scale and
+        /// linearity must not be moved for it as well (on worked ground they were measured at half to three quarters).
+        /// </summary>
+        private bool LostTurningMadeUpFor => TurnShareUsed && OwnOffsetLearns;
 
         // an angle of the wheels (straight ahead at -bias) as the turning it makes, on the same scale; and back
         private double WheelsToModel(double wheelsDeg, double biasDeg)
@@ -47,8 +54,11 @@ namespace AgOpenGPS
                 turnShareProfile = RegistrySettings.vehicleProfileName;
                 turnShare.Load(vs.setAS_TurnShare);
                 turnShareCpd = 0;
+                turnShareMiddle = 0;
             }
-            int cpd = vs.setAS_countsPerDegree, ackermann = vs.setAS_ackerman;
+            // (as the module has them now: an open steer settings window sends them at once and keeps them only on closing)
+            bool bars = SteerSettingsOpen();
+            int cpd = bars ? p_252.pgn[p_252.countsPerDegree] : vs.setAS_countsPerDegree, ackermann = bars ? p_252.pgn[p_252.ackerman] : vs.setAS_ackerman;
             if (cpd != turnShareCpd || ackermann != turnShareAckermann)
             {
                 if (turnShareCpd > 0 && cpd > 0 && turnShareAckermann > 0 && ackermann > 0)
@@ -58,6 +68,13 @@ namespace AgOpenGPS
                 }
                 turnShareCpd = cpd;
                 turnShareAckermann = ackermann;
+            }
+            double middle = vs.setAS_WasLinMiddle, big = vs.setAS_WasLinBig;
+            if (middle != turnShareMiddle || big != turnShareBig)
+            {
+                if (turnShareMiddle > 0 && turnShareBig > 0) turnShare.LinearityChanged(turnShareMiddle, turnShareBig, middle, big);
+                turnShareMiddle = middle;
+                turnShareBig = big;
             }
             double reading = mc.actualSteerAngleDegrees;
             double sideHill = ahrs.imuRoll != 88888 ? ahrs.imuRoll * -gyd.sideHillCompFactor : 0;

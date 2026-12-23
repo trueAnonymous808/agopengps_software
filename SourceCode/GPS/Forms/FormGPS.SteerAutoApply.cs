@@ -532,9 +532,10 @@ namespace AgOpenGPS
         private string TryAutoApply(SteerBaseline b)
         {
             SteerBaseline now = CurrentSteerValues();
+            double leastZeroStep = OwnOffsetLearns ? CSteerAutoGuard.MinWasStepOwnOffsetDeg : CSteerAutoGuard.MinWasStepDeg;
 
             {
-                bool wasWants = smartWAS.HasValidCalibration && Math.Abs(smartWAS.RecommendedOffset) >= CSteerAutoGuard.MinWasStepDeg;
+                bool wasWants = smartWAS.HasValidCalibration && Math.Abs(smartWAS.RecommendedOffset) >= leastZeroStep && smartWAS.HalvesAgree();
                 double offsetDeg = wasWants ? smartWAS.RecommendedOffset : 0;
                 // the step that brings the straight-ahead reading (-offset) to 0 the way the module applies it: Ackermann
                 // on the left side, the Fendt CANBUS counts 10 times finer
@@ -603,12 +604,12 @@ namespace AgOpenGPS
 
             // the geometry only on a sensor zero known to be right: a zero error reads the angles too big one way and
             // too small the other - Ackermann (and the scale and linearity) would take it for their own error
-            bool zeroKnown = smartWAS.HasValidCalibration && Math.Abs(smartWAS.RecommendedOffset) < CSteerAutoGuard.MinWasStepDeg;
-            int? cpd = zeroKnown ? steerGeometryCal.RecommendedCpd(now.Cpd) : null;
-            int? ackermann = zeroKnown ? steerGeometryCal.RecommendedAckermann(now.Ackermann) : null;
-            bool cpdGo = Allowed(TrA("Counts per degree"), cpd.HasValue && cpd.Value != now.Cpd, cpd.HasValue && CSteerAutoGuard.CpdOk(b, cpd.Value),
+            bool zeroKnown = smartWAS.HasValidCalibration && Math.Abs(smartWAS.RecommendedOffset) < leastZeroStep;
+            int? cpd = zeroKnown ? steerGeometryCal.RecommendedCpd(now.Cpd, LostTurningMadeUpFor) : null;
+            int? ackermann = zeroKnown ? steerGeometryCal.RecommendedAckermann(now.Ackermann, LostTurningMadeUpFor) : null;
+            bool cpdGo = Allowed(TrA("Counts per degree"), cpd.HasValue && CSteerAutoGuard.ScaleStepWorth(now.Cpd, cpd.Value), cpd.HasValue && CSteerAutoGuard.CpdOk(b, cpd.Value),
                 b.Cpd.ToString(), cpd.HasValue ? cpd.Value.ToString() : "");
-            bool ackGo = Allowed(TrA("Ackermann"), ackermann.HasValue && ackermann.Value != now.Ackermann,
+            bool ackGo = Allowed(TrA("Ackermann"), ackermann.HasValue && CSteerAutoGuard.ScaleStepWorth(now.Ackermann, ackermann.Value),
                 ackermann.HasValue && CSteerAutoGuard.AckermannOk(b, ackermann.Value), b.Ackermann.ToString(), ackermann.HasValue ? ackermann.Value.ToString() : "");
             if (cpdGo || ackGo)
             {
@@ -622,8 +623,10 @@ namespace AgOpenGPS
             }
 
             // the sensor's linearity right after its scale (counts per degree, Ackermann)
+            // (not where the turning share is learnt by angle: the tyres lose more at small angles than at big ones, which
+            // looks just like a sensor that is not linear)
             TuneVerdict linv = LinearityRecommend(out double linMiddle, out double linBig);
-            if (Allowed(TrA("Sensor linearity"), zeroKnown && linv == TuneVerdict.SensorNotLinear,
+            if (Allowed(TrA("Sensor linearity"), zeroKnown && !LostTurningMadeUpFor && linv == TuneVerdict.SensorNotLinear,
                 CSteerAutoGuard.LinearityOk(b, linMiddle, linBig),
                 b.LinMiddle.ToString("0.00") + "/" + b.LinBig.ToString("0.00"), linMiddle.ToString("0.00") + "/" + linBig.ToString("0.00")))
             {
