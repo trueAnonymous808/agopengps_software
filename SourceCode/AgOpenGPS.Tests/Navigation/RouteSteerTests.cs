@@ -78,6 +78,45 @@ namespace AgOpenGPS.Tests.Navigation
             Assert.That(e[2], Is.EqualTo(100).Within(1e-9));
         }
 
+        // right-angle turns with the lane 2 m to the right: the corner lies where the two moved legs meet, so both legs stay 2 m
+        // from the mapped line all along (a doubled point on the map changes nothing)
+        [TestCase(1, false)]
+        [TestCase(-1, false)]
+        [TestCase(1, true)]
+        [TestCase(-1, true)]
+        public void OffsetRight_TheLaneKeepsItsDistanceThroughACorner(int right, bool doubled)
+        {
+            double x = 100 * right;
+            var e = doubled ? new[] { 0.0, 0.0, 0.0, x } : new[] { 0.0, 0.0, x };
+            var n = doubled ? new[] { 0.0, 100.0, 100.0, 100.0 } : new[] { 0.0, 100.0, 100.0 };
+            var off = doubled ? new[] { 2.0, 2.0, 2.0 } : new[] { 2.0, 2.0 };
+            RouteSteer.OffsetRight(e, n, off, out double[] oe, out double[] on);
+            for (int i = 1; i < oe.Length - 1; i++)
+            {
+                Assert.That(oe[i], Is.EqualTo(2).Within(1e-9));
+                Assert.That(on[i], Is.EqualTo(100 - 2 * right).Within(1e-9));
+            }
+        }
+
+        [Test]
+        public void OffsetRight_FromARoadOntoATrackBothKeepTheirOwnOffset()
+        {
+            RouteSteer.OffsetRight(new[] { 0.0, 0.0, 100.0 }, new[] { 0.0, 100.0, 100.0 }, new[] { 2.0, 0.0 }, out double[] e, out double[] n);
+            Assert.That(e[1], Is.EqualTo(2).Within(1e-9));
+            Assert.That(n[1], Is.EqualTo(100).Within(1e-9));
+        }
+
+        [Test]
+        public void OffsetRight_NeverThrowsACornerFarOut()
+        {
+            // nearly back the way it came, and a road that turns into a track almost straight on
+            RouteSteer.OffsetRight(new[] { 0.0, 0.0, -2.0 }, new[] { 0.0, 100.0, 0.0 }, new[] { 2.0, 2.0 }, out double[] e, out double[] n);
+            Assert.That(System.Math.Sqrt(e[1] * e[1] + (n[1] - 100) * (n[1] - 100)), Is.LessThanOrEqualTo(4 + 1e-9));
+            RouteSteer.OffsetRight(new[] { 0.0, 0.0, 2.0 }, new[] { 0.0, 100.0, 200.0 }, new[] { 2.0, 0.0 }, out e, out n);
+            Assert.That(System.Math.Sqrt(e[1] * e[1] + (n[1] - 100) * (n[1] - 100)), Is.LessThanOrEqualTo(2));
+            Assert.That(e[1], Is.EqualTo(1).Within(0.05));
+        }
+
         [Test]
         public void Check_StopsWhenFastReversingFarOffOrArriving()
         {

@@ -34,8 +34,8 @@ namespace AgOpenGPS
             string method = PassMethodName + (KalmanPositionInUse ? KalmanSuffix : "");
             if (holding && counts) NoteMethodUse();
             // (where the tractor really is: the guidance's position may be moved sideways by learning or the implement;
-            // and the distance off the line without that shift)
-            PassResult done = passTracker.Feed(secondsSinceStart, holding, line, method, rawPivotE, rawPivotN, offLineM - (guidanceShiftM - centreShiftM), counts);
+            // the distance is from where it should run - beside the line for the implement is no fault of the steering)
+            PassResult done = passTracker.Feed(secondsSinceStart, holding, line, method, rawPivotE, rawPivotN, OffWhereItShouldBe(offLineM), counts);
             if (done == null) return;
 
             // no message while driving: the passes are shown in the smart features' comparison page only

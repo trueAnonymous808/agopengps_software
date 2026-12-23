@@ -44,7 +44,8 @@ namespace AgOpenGPS.Navigation
 
         /// <summary>
         /// The path moved to the right of its direction, leg k by offsets[k] metres (local east/north). A point between
-        /// two legs moves along the mean of both directions, so bends stay smooth.
+        /// two legs moves to where the two moved legs meet, so each keeps its own distance right up to the corner; where they
+        /// meet far off (nearly back the way it came, or another offset almost straight on) it stays near the point.
         /// </summary>
         public static void OffsetRight(IList<double> east, IList<double> north, IList<double> offsets, out double[] outE, out double[] outN)
         {
@@ -53,25 +54,51 @@ namespace AgOpenGPS.Navigation
             outN = new double[count];
             for (int i = 0; i < count; i++)
             {
-                double nx = 0, ny = 0, off = 0;
-                int legs = 0;
-                for (int k = i - 1; k <= i; k++)
+                // the last real leg before the point and the first one after it (doubled points have no direction)
+                bool before = false, after = false;
+                double n1e = 0, n1n = 0, o1 = 0, n2e = 0, n2n = 0, o2 = 0;
+                for (int k = i - 1; k >= 0 && !before; k--) before = MovedLeg(east, north, offsets, k, out n1e, out n1n, out o1);
+                for (int k = i; k + 1 < count && !after; k++) after = MovedLeg(east, north, offsets, k, out n2e, out n2n, out o2);
+                if (!before) { n1e = n2e; n1n = n2n; o1 = o2; }
+                if (!after) { n2e = n1e; n2n = n1n; o2 = o1; }
+
+                double moveE = 0, moveN = 0;
+                double sumE = n1e + n2e, sumN = n1n + n2n, len2 = sumE * sumE + sumN * sumN;   // 4 straight on, 0 back
+                if (len2 > 1e-9)
                 {
-                    if (k < 0 || k + 1 >= count || k >= offsets.Count) continue;
-                    double dx = east[k + 1] - east[k], dz = north[k + 1] - north[k];
-                    double len = Math.Sqrt(dx * dx + dz * dz);
-                    if (len < 1e-6) continue;
-                    nx += dz / len;    // right of (dx, dz) is (dz, -dx)
-                    ny += -dx / len;
-                    off += offsets[k];
-                    legs++;
+                    double mean = (o1 + o2) / 2, limit = CornerReach * Math.Max(Math.Abs(o1), Math.Abs(o2));
+                    moveE = sumE * 2 * mean / len2;     // where the legs meet with one and the same offset
+                    moveN = sumN * 2 * mean / len2;
+                    double sin = n1e * n2n - n1n * n2e;
+                    if (Math.Abs(o1 - o2) > 1e-9)
+                    {
+                        // each leg its own offset: where they meet, unless that is far along the road
+                        double e = Math.Abs(sin) < 1e-6 ? double.MaxValue : (o1 * n2n - o2 * n1n) / sin;
+                        double n = Math.Abs(sin) < 1e-6 ? double.MaxValue : (o2 * n1e - o1 * n2e) / sin;
+                        if (Math.Abs(e) <= limit && Math.Abs(n) <= limit && e * e + n * n <= limit * limit) { moveE = e; moveN = n; }
+                    }
+                    double far = Math.Sqrt(moveE * moveE + moveN * moveN);
+                    if (far > limit) { moveE *= limit / far; moveN *= limit / far; }
                 }
-                double nlen = Math.Sqrt(nx * nx + ny * ny);
-                if (legs == 0 || nlen < 1e-6) { outE[i] = east[i]; outN[i] = north[i]; continue; }
-                off /= legs;
-                outE[i] = east[i] + nx / nlen * off;
-                outN[i] = north[i] + ny / nlen * off;
+                outE[i] = east[i] + moveE;
+                outN[i] = north[i] + moveN;
             }
+        }
+
+        private const double CornerReach = 2;     // a moved corner goes at most this many times the offset from the mapped point
+
+        // the direction to the right of leg k and its offset; false for a doubled point
+        private static bool MovedLeg(IList<double> east, IList<double> north, IList<double> offsets, int k, out double rightE, out double rightN, out double offset)
+        {
+            rightE = rightN = offset = 0;
+            if (k >= offsets.Count) return false;
+            double dx = east[k + 1] - east[k], dz = north[k + 1] - north[k];
+            double len = Math.Sqrt(dx * dx + dz * dz);
+            if (len < 1e-6) return false;
+            rightE = dz / len;    // right of (dx, dz) is (dz, -dx)
+            rightN = -dx / len;
+            offset = offsets[k];
+            return true;
         }
 
         public const double CornerRadiusM = 10;   // the least radius a corner of the route is driven with

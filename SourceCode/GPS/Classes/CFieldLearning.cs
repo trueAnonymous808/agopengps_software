@@ -45,7 +45,20 @@ namespace AgOpenGPS
         }
 
         /// <summary>
-        /// One fix on the line: how far the tractor really ran off it (m, + right) with the shift it had. The place's
+        /// The shift the guidance gets (m, + right): the learnt one and what the trailed implement wants, within the limit.
+        /// learntPartM is what the learnt one makes up of it: the guidance's distance less this is the error left to learn.
+        /// The implement's part is wanted, not an error - learnt as one, it would be taken back pass by pass.
+        /// </summary>
+        public static double Together(double learntM, double implementM, double limitM, out double learntPartM)
+        {
+            double implement = Math.Max(-limitM, Math.Min(limitM, implementM));
+            double both = Math.Max(-limitM, Math.Min(limitM, implement + learntM));
+            learntPartM = both - implement;
+            return both;
+        }
+
+        /// <summary>
+        /// One fix on the line: how far the tractor really ran off where it should (m, + right) with the shift it had. The place's
         /// shift moves towards the error, so next time the steering keeps it on the line.
         /// </summary>
         public void Learn(double east, double north, double headingRad, double offLineM)

@@ -102,7 +102,7 @@ namespace AgOpenGPS
 
         public readonly CFieldLearning fieldLearning = new CFieldLearning();
         private string learningField = "";
-        private double learningSavedS = -1e9, guidanceShiftM, rawPivotE, rawPivotN, rawHeading, shiftE, shiftN;
+        private double learningSavedS = -1e9, guidanceShiftM, learntShiftM, rawPivotE, rawPivotN, rawHeading, shiftE, shiftN;
 
         // the trailed implement on the line: the shift now (eased in), its curve and slope parts, for the window
         private double implementShiftM, implementShiftT = double.NaN;
@@ -202,6 +202,7 @@ namespace AgOpenGPS
             rawPivotN = pivotAxlePos.northing;
             rawHeading = fixHeading;
             guidanceShiftM = 0;
+            learntShiftM = 0;
             centreShiftM = 0;
             try
             {
@@ -213,15 +214,14 @@ namespace AgOpenGPS
                 double centre = LineCentreShift(HoldingLine);
                 if (!HoldingLine || (!FieldLearningOn && !implementShifting && centre == 0)) return;
 
-                double shift = 0;
+                double learnt = 0;
                 if (FieldLearningOn)
                 {
                     // the place a little ahead: the shift is in place when the tractor gets there
                     double ahead = Math.Max(1, avgSpeed / 3.6 * (SteerDeadTimeS + 0.5));
-                    shift += fieldLearning.ShiftAt(rawPivotE + Math.Sin(rawHeading) * ahead, rawPivotN + Math.Cos(rawHeading) * ahead, rawHeading);
+                    learnt = fieldLearning.ShiftAt(rawPivotE + Math.Sin(rawHeading) * ahead, rawPivotN + Math.Cos(rawHeading) * ahead, rawHeading);
                 }
-                if (implementShifting) shift += implementShiftM;
-                shift = Math.Max(-2.5, Math.Min(2.5, shift)) + centre;
+                double shift = CFieldLearning.Together(learnt, implementShifting ? implementShiftM : 0, 2.5, out learntShiftM) + centre;
                 if (Math.Abs(shift) < 1e-4) return;
 
                 // moved right: the guidance steers it back left, so the tractor really runs that much left
@@ -256,12 +256,13 @@ namespace AgOpenGPS
         private void LearnFromFix(double offLineM, bool rtkOnLine)
         {
             if (!HoldingLine) return;
-            // the guidance measured the moved position: the real distance off the line is without the shift
-            // (the learnt centre's part is out of offLineM already)
-            double realOff = offLineM - (guidanceShiftM - centreShiftM);
             LearnLineCentre(offLineM, rtkOnLine);
-            if (FieldLearningOn && rtkOnLine) fieldLearning.Learn(rawPivotE, rawPivotN, rawHeading, realOff);
+            if (FieldLearningOn && rtkOnLine) fieldLearning.Learn(rawPivotE, rawPivotN, rawHeading, OffWhereItShouldBe(offLineM));
         }
+
+        // the guidance measured the moved position: how far the tractor is off where it should run is without the learnt shift
+        // (the learnt centre's part is out of offLineM already; the implement's stays: the tractor should be there)
+        private double OffWhereItShouldBe(double offLineM) => offLineM - learntShiftM;
 
         // ---- the trailed implement on the line (no GPS on it) ----
 

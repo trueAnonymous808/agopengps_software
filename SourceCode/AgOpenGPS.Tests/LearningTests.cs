@@ -7,6 +7,32 @@ namespace AgOpenGPS.Tests
 {
     public class LearningTests
     {
+        // a trailed implement slides: the tractor is to run 20 cm beside the line, and it does so exactly. There is no error, so
+        // there is nothing to learn; a push of 5 cm on top of it is learnt, and nothing but that
+        [TestCase(0.0)]
+        [TestCase(0.05)]
+        public void WhatTheImplementWantsIsNotLearntAway(double push)
+        {
+            var f = new CFieldLearning();
+            const double implement = 0.2;
+            for (int fix = 0; fix < 600; fix++)
+            {
+                double shift = CFieldLearning.Together(f.ShiftAt(1, 1, 0), implement, 2.5, out double learnt);
+                double tractor = push - shift;           // the steering holds the moved position on the line, the ground pushes it off
+                f.Learn(1, 1, 0, tractor + shift - learnt);
+            }
+            Assert.That(f.ShiftAt(1, 1, 0), Is.EqualTo(push).Within(0.002));
+        }
+
+        [Test]
+        public void TheTwoShiftsKeepTheLimitTogether()
+        {
+            Assert.That(CFieldLearning.Together(0.3, 2.4, 2.5, out double learnt), Is.EqualTo(2.5).Within(1e-9));
+            Assert.That(learnt, Is.EqualTo(0.1).Within(1e-9));
+            Assert.That(CFieldLearning.Together(-0.3, 3, 2.5, out learnt), Is.EqualTo(2.2).Within(1e-9));
+            Assert.That(learnt, Is.EqualTo(-0.3).Within(1e-9));
+        }
+
         [Test]
         public void ARepeatingErrorFadesOverAFewPasses()
         {
