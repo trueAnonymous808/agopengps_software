@@ -318,6 +318,18 @@ namespace AgOpenGPS
             return true;
         }
 
+        private readonly CModuleReturn moduleReturn = new CModuleReturn();
+
+        // Every answer of the steer module: with the first one, and after a silence, it gets the steering values again.
+        // Not from the untouched default profile (a new installation must not overwrite a module that is set up).
+        private void NoteModuleAnswer(int ticksSilent)
+        {
+            bool mine = SteerAutoOn || RegistrySettings.vehicleProfileName != "DefaultVehicle";
+            if (!moduleReturn.Answered(ticksSilent, mine && !timerSim.Enabled && !SteerWizardOpen)) return;
+            SendSteerSettings();
+            Log.EventWriter("Steer module answers: the steering values sent to it");
+        }
+
         private void SendSteerSettings()
         {
             var vs = Properties.VehicleSettings.Default;

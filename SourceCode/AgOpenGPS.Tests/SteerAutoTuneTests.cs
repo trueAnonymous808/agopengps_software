@@ -29,8 +29,8 @@ namespace AgOpenGPS.Tests
         public void Motor_SwingingRoundTheTargetLowersTheGain()
         {
             CMotorTune tune = Motor(t => Wanted(t) + 0.8 * Math.Sin(2 * Math.PI * 1.5 * t));
-            Assert.That(tune.Recommend(40, 25, out int kp, out int pwm), Is.EqualTo(TuneVerdict.Oscillates));
-            Assert.That(kp, Is.EqualTo(34));
+            Assert.That(tune.Recommend(60, 25, out int kp, out int pwm), Is.EqualTo(TuneVerdict.Oscillates));
+            Assert.That(kp, Is.EqualTo(51));
             Assert.That(pwm, Is.EqualTo(25));
         }
 

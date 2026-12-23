@@ -602,7 +602,7 @@ namespace AgOpenGPS
         {
             var vs = Properties.VehicleSettings.Default;
             int now = vs.setAS_KpFast > 0 ? vs.setAS_KpFast : vs.setAS_Kp;
-            TuneVerdict v = motorTuneFast.Recommend(now, vs.setAS_minSteerPWM, out kpFast, out _);
+            TuneVerdict v = motorTuneFast.Recommend(now, vs.setAS_minSteerPWM, out kpFast, out _, minPwmToo: false);
             if (v == TuneVerdict.DeadBand) { kpFast = now; return TuneVerdict.Good; }   // the minimum PWM is the slow card's
             if (v == TuneVerdict.Good && vs.setAS_KpFast <= 0) kpFast = now;
             return v;

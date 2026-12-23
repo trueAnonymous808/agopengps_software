@@ -24,6 +24,7 @@ namespace AgOpenGPS
         public const double SlowS = 0.6;
         public const double StuckDeg = 0.4;        // the wheels standing still this far from a held angle: the motor does not start
         public const double StillDeg = 0.15;       // the reading moved less than this over half a second: standing still
+        public const int MinPwmStep = 5;
         public const double MinKpStep = 0.05;      // a Kp raise smaller than this share is not worth a change
         private const double WindowS = 60;
 
@@ -44,12 +45,15 @@ namespace AgOpenGPS
         // at any Kp). Kept over Reset (that only drops the samples); forgotten when the values change by hand.
         private int swungAtKp = int.MaxValue;
 
+        // the lowest minimum PWM the motor may go back to: under it it stopped short of the angle (-1: none known)
+        private int minPwmFloor = -1;
+
         public int Count { get { lock (sync) return samples.Count; } }
 
         public void Reset() { lock (sync) samples.Clear(); }
 
         /// <summary>Another tractor or values changed by hand: the Kp that swung says nothing any more.</summary>
-        public void ForgetKpLimit() { lock (sync) swungAtKp = int.MaxValue; }
+        public void ForgetKpLimit() { lock (sync) { swungAtKp = int.MaxValue; minPwmFloor = -1; } }
 
         /// <summary>The dead zone in use (degrees): the wheels may stand that far from the angle by design.</summary>
         public double DeadZoneDeg { get; set; }
@@ -222,8 +226,9 @@ namespace AgOpenGPS
         /// What to change: the new Kp and minimum PWM (the same values when nothing should change). highPwm: the
         /// minimum PWM is raised only while 1.2 x it stays within it - the firmware drives small errors with 1.2 x the
         /// minimum, above the high PWM it drove small errors harder than big ones.
+        /// minPwmToo: false where only the Kp is this tuner's (the Kp above 12 km/h).
         /// </summary>
-        public TuneVerdict Recommend(int kp, int minPwm, out int newKp, out int newMinPwm, int highPwm = 255)
+        public TuneVerdict Recommend(int kp, int minPwm, out int newKp, out int newMinPwm, int highPwm = 255, bool minPwmToo = true)
         {
             int minPwmTop = Math.Min(100, CSteerAutoGuard.MinPwmCap(highPwm));
             newKp = kp;
@@ -236,6 +241,18 @@ namespace AgOpenGPS
             double loop = LoopGain();
             if (swingPerS > SwingPerS && swingRms > SwingRmsDeg && loop > LoopSwings)
             {
+                // The motor gets Kp x error + minimum PWM. Where the minimum is the bigger part of it, it is the minimum that
+                // throws the wheels past the angle: a motor that turns at once (a speed controlled one as the Keya) hunts
+                // with any Kp, and the Kp went down to its limit without a cure. Not back to where the motor stopped short.
+                lock (sync)
+                {
+                    if (minPwmToo && minPwm > kp * swingRms && minPwm > Math.Max(0, minPwmFloor))
+                    {
+                        newMinPwm = Math.Max(Math.Max(0, minPwmFloor), minPwm - MinPwmStep);
+                        swungAtKp = int.MaxValue;   // that Kp swung with the bigger minimum
+                        return TuneVerdict.Oscillates;
+                    }
+                }
                 lock (sync) swungAtKp = Math.Min(swungAtKp, kp);
                 newKp = Math.Max(1, (int)Math.Round(kp * 0.85));
                 return TuneVerdict.Oscillates;
@@ -247,7 +264,8 @@ namespace AgOpenGPS
             bool late = !double.IsNaN(delay) && delay > SlowS;
             if ((shortfall > ShortDeg || stuck > stuckLimit || (late && stuck > stuckLimit * 0.5)) && minPwm < minPwmTop)
             {
-                newMinPwm = Math.Min(minPwmTop, minPwm + 5);
+                newMinPwm = Math.Min(minPwmTop, minPwm + MinPwmStep);
+                lock (sync) minPwmFloor = Math.Max(minPwmFloor, newMinPwm);
                 return TuneVerdict.DeadBand;
             }
             if (loop < LoopWeak || (late && !(loop > LoopEnough)))

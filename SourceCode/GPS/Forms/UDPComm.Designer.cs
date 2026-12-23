@@ -244,6 +244,8 @@ namespace AgOpenGPS
                             mc.workSwitchHigh = (data[11] & 1) == 1;
                             mc.steerSwitchHigh = (data[11] & 2) == 2;
 
+                            NoteModuleAnswer(steerModuleConnectedCounter);
+
                             //the pink steer dot reset
                             steerModuleConnectedCounter = 0;
 
