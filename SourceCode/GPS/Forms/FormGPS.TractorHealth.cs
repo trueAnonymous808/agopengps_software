@@ -38,7 +38,26 @@ namespace AgOpenGPS
         }
 
         public List<HealthItem> TractorHealthItems() => tractorHealth.Items(HealthOffsetDeg,
-            CZeroHistory.WanderDeg(Properties.VehicleSettings.Default.setAS_ZeroHistory, HealthCountsPerDegree), healthPlayDeg, gearMemory);
+            CZeroHistory.WanderDeg(Properties.VehicleSettings.Default.setAS_ZeroHistory, HealthCountsPerDegree), healthPlayDeg, gearMemory,
+            SensorSignalEndDeg(false), SensorSignalEndDeg(true));
+
+        private double SensorSignalEndDeg(bool right)
+        {
+            var vs = Properties.VehicleSettings.Default;
+            return CWasZeroMath.EndDeg(right, vs.setAS_wasOffset, vs.setAS_countsPerDegree, vs.setAS_ackerman, WasOffsetScale);
+        }
+
+        // after the zero button: set right, but with little of the sensor left on one side the steering is blind there
+        private void TellShortSensorSide(int offsetCounts, int cpd, int ackermann)
+        {
+            double left = CWasZeroMath.EndDeg(false, offsetCounts, cpd, ackermann, WasOffsetScale);
+            double right = CWasZeroMath.EndDeg(true, offsetCounts, cpd, ackermann, WasOffsetScale);
+            if (!(Math.Min(left, right) < CTractorHealth.RangeLessThanDeg)) return;
+            var it = new HealthItem { Check = HealthCheck.SensorRange, State = SetupItem.Attention, A = left, B = right };
+            Log.EventWriter("Sensor zeroed with little of its range left: " + HealthDetail(it));
+            TimedMessageBox(8000, HealthName(it.Check) + ": " + HealthDetail(it),
+                TrS("Turn the sensor on its shaft: straight ahead should be the middle of its range"));
+        }
 
         // every fix (not in the simulator: it has no parts to wear)
         private void FeedTractorHealth(bool steering)

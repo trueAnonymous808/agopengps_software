@@ -117,7 +117,7 @@ namespace AgOpenGPS
                 if (!rtkGood || rtkBridge.Active || avgSpeed < 2 || isReverse || t - lastTdcpExamEndS < ExamIntervalS) return;
                 // on a fix without a new epoch only from a known anchor (else the next fix starts it)
                 if (!CRtkBridge.CanStartTdcpExam(rtkBridge, tdcpWaiting)) return;
-                tdcpExam = new CRtkBridge { BlendGnss = false, MaxSeconds = 1e9, MaxErrorCm = 1e9, UseExternal = true };
+                tdcpExam = new CRtkBridge { BlendGnss = false, MaxSeconds = 1e9, MaxErrorCm = 1e9, UseExternal = true, AntennaAheadM = vehicle.VehicleConfig.AntennaPivot };
                 tdcpExam.CopyLearningFrom(rtkBridge);
                 tdcpExam.SetExternalStep(tdcpE, tdcpN, tdcpValid, tdcpWaiting);
                 tdcpExam.Step(t, true, CGpsGuard.RtkFix, rawE, rawN, speedMs, fixHeading, sensorDeg, steerDeg, vehicle.VehicleConfig.Wheelbase, out _, out _);
@@ -204,7 +204,7 @@ namespace AgOpenGPS
             if (exam == null)
             {
                 if (!rtkGood || rtkBridge.Active || avgSpeed < 2 || isReverse || t - lastExamEndS < ExamIntervalS) return;
-                exam = new CRtkBridge { BlendGnss = false, MaxSeconds = 1e9, MaxErrorCm = 1e9 };
+                exam = new CRtkBridge { BlendGnss = false, MaxSeconds = 1e9, MaxErrorCm = 1e9, AntennaAheadM = vehicle.VehicleConfig.AntennaPivot };
                 exam.CopyLearningFrom(rtkBridge);
                 exam.Step(t, true, CGpsGuard.RtkFix, rawE, rawN, speedMs, fixHeading, sensorDeg, steerDeg, vehicle.VehicleConfig.Wheelbase, out _, out _);
                 examMethod = method;
@@ -398,6 +398,7 @@ namespace AgOpenGPS
             rtkBridge.SetExternalStep(tdcpE, tdcpN, tdcpValid, tdcpWaiting);
             rtkBridge.LearnedRateCmPerS = usedMethod.Length > 0 ? bridgeExams.RateCmPerS(usedMethod) : double.NaN;
 
+            rtkBridge.AntennaAheadM = vehicle.VehicleConfig.AntennaPivot;
             rtkBridge.MaxSeconds = Properties.Settings.Default.setRtkBridge_MaxS;
             rtkBridge.MaxErrorCm = Properties.Settings.Default.setRtkBridge_MaxCm;
             double kmh = pn.vtgSpeed != float.MaxValue && pn.vtgSpeed < 100 ? pn.vtgSpeed : avgSpeed;

@@ -449,7 +449,7 @@ namespace AgOpenGPS
             }
 
             // copy last smPts/2
-            for (int s = cnt - (smPts / 2); s < cnt; s++)
+            for (int s = Math.Max(0, cnt - (smPts / 2)); s < cnt; s++)
             {
                 arr[s].easting = points[s].easting;
                 arr[s].northing = points[s].northing;
@@ -495,7 +495,7 @@ namespace AgOpenGPS
             }
 
             // copy last smPts/2
-            for (int s = cnt - (smPts / 2); s < cnt; s++)
+            for (int s = Math.Max(0, cnt - (smPts / 2)); s < cnt; s++)
             {
                 arr[s].easting = points[s].easting;
                 arr[s].northing = points[s].northing;

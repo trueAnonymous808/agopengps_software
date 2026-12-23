@@ -45,6 +45,52 @@ namespace AgOpenGPS.Tests
             return f;
         }
 
+        // straights and headland turns with a tractor that loses a fifth of the turning at big angles: the largest error
+        // of the offset on the straights after the turns
+        private static double WorstAfterTurns(bool withShare)
+        {
+            const double offset = 3, dt = 0.1, v = 1.7;
+            var f = new CStateEstimator();
+            var share = new CTurnShare();
+            double e = 0, n = 0, h = 0.3, wheels = 0, worst = 0;
+            for (int k = 0; k < 9000; k++)
+            {
+                double t = k * dt, inPass = t % 60;
+                double want = inPass > 45 ? ((int)(t / 60) % 2 == 0 ? 25 : -25) : Math.Sin(0.4 * t);
+                wheels += Math.Max(-1.7, Math.Min(1.7, want - wheels));
+                double turning = wheels * (1 - 0.2 * Math.Min(1, Math.Abs(wheels) / 15));
+                h += v * Math.Tan(turning * Math.PI / 180) / L * dt;
+                e += v * Math.Sin(h) * dt;
+                n += v * Math.Cos(h) * dt;
+                share.Learn(t, wheels, h * 180 / Math.PI, v, L, true);
+                double sensor = wheels - offset;
+                f.Step(new CStateEstimator.Inputs
+                {
+                    T = t,
+                    East = e,
+                    North = n,
+                    PositionSigmaM = 0.02,
+                    SpeedMs = v,
+                    CourseRad = CStateEstimator.Wrap(h),
+                    ImuHeadingRad = CStateEstimator.Wrap(h + 1),
+                    DualHeadingRad = double.NaN,
+                    SteerRad = (withShare ? share.ForEstimator(sensor, wheels, v * 3.6) : sensor) * Math.PI / 180,
+                    WheelbaseM = L
+                });
+                if (t > 300 && inPass < 30) worst = Math.Max(worst, Math.Abs(f.SteerOffsetDeg - offset));
+            }
+            return worst;
+        }
+
+        [Test]
+        public void ATurnDoesNotSpoilTheOffset_WhenTheLostTurningIsKnown()
+        {
+            double bare = WorstAfterTurns(false), known = WorstAfterTurns(true);
+            Console.WriteLine($"{bare:0.00} -> {known:0.00} deg");
+            Assert.That(bare, Is.GreaterThan(1), "the trouble is there");
+            Assert.That(known, Is.LessThan(0.4));
+        }
+
         [Test]
         public void ItFindsTheSteerAngleSensorsOffset()
         {

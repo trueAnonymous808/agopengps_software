@@ -8346,4 +8346,10 @@ Varmuuskopio: {1}</value>
   <data name="UiS_2280" xml:space="preserve">
     <value>Nyt tallennettava osa voi olla kaukana oikeasta. Keskeytä tallennus ja pysähdy, kunnes RTK-fix palaa.</value>
   </data>
+  <data name="UiS_2281" xml:space="preserve">
+    <value>Ajosuunta korjattu</value>
+  </data>
+  <data name="UiS_2282" xml:space="preserve">
+    <value>Käynnistyksessä etupuoli tulkittiin väärin päin. Nyt se on oikein.</value>
+  </data>
 </root>

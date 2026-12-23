@@ -42,19 +42,19 @@ namespace AgOpenGPS.IO
 
                 for (int i = 0; i < count; i++)
                 {
-                    var words = (reader.ReadLine() ?? string.Empty).Split(',');
+                    // (the note is the rest of the line: it may have commas of its own)
+                    var words = (reader.ReadLine() ?? string.Empty).Split(new[] { ',' }, 8);
                     if (words.Length < 6) continue;
 
-                    double lat = double.Parse(words[0], CultureInfo.InvariantCulture);
-                    double lon = double.Parse(words[1], CultureInfo.InvariantCulture);
-                    double easting = double.Parse(words[2], CultureInfo.InvariantCulture);
-                    double northing = double.Parse(words[3], CultureInfo.InvariantCulture);
-                    double heading = (words.Length >= 8)
-                        ? double.Parse(words[4], CultureInfo.InvariantCulture)
-                        : 0;
-                    int color = int.Parse(words[words.Length >= 8 ? 5 : 4], CultureInfo.InvariantCulture);
-                    int id = int.Parse(words[words.Length >= 8 ? 6 : 5], CultureInfo.InvariantCulture);
-                    string notes = (words.Length >= 8 ? words[7] : "").Trim();
+                    bool full = words.Length >= 8;
+                    double heading = 0;
+                    // one flag that cannot be read is left out, not all of them
+                    if (!Number(words[0], out double lat) || !Number(words[1], out double lon)
+                        || !Number(words[2], out double easting) || !Number(words[3], out double northing)
+                        || (full && !Number(words[4], out heading))
+                        || !int.TryParse(words[full ? 5 : 4], NumberStyles.Integer, CultureInfo.InvariantCulture, out int color)
+                        || !int.TryParse(words[full ? 6 : 5], NumberStyles.Integer, CultureInfo.InvariantCulture, out int id)) continue;
+                    string notes = (full ? words[7] : "").Trim();
 
                     // Use the same duplicate check as in Save
                     bool duplicate = result.Any(d =>
@@ -69,6 +69,17 @@ namespace AgOpenGPS.IO
             }
 
             return result;
+        }
+
+        private static bool Number(string word, out double value)
+        {
+            return double.TryParse(word, NumberStyles.Float, CultureInfo.InvariantCulture, out value);
+        }
+
+        // a note of several lines on one: a flag is one line of the file
+        private static string OneLine(string notes)
+        {
+            return string.Join(" ", (notes ?? string.Empty).Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries));
         }
 
         public static void Save(string fieldDirectory, IReadOnlyList<CFlag> flags)
@@ -108,7 +119,7 @@ namespace AgOpenGPS.IO
                         f.heading.ToString(CultureInfo.InvariantCulture) + "," +
                         f.color.ToString(CultureInfo.InvariantCulture) + "," +
                         f.ID.ToString(CultureInfo.InvariantCulture) + "," +
-                        (f.notes ?? string.Empty));
+                        OneLine(f.notes));
                 }
             }
         }

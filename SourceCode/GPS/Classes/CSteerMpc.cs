@@ -116,6 +116,14 @@ namespace AgOpenGPS
             return Math.Max(settingS, settingS + (Math.Min(MaxEntryHorizonS, need) - settingS) * share);
         }
 
+        /// <summary>
+        /// What to plan with from the measured answer near the angle asked (deg/s per degree to go; 0: full speed to the
+        /// end, as before). Planned a third firmer than measured: planned weaker than it is, it asks for too much and
+        /// swings. A steering that answers firmly needs none of this.
+        /// </summary>
+        public static double PlanAnswer(double measuredPerS) =>
+            double.IsNaN(measuredPerS) || measuredPerS <= 0 || measuredPerS > 2.6 ? 0 : Math.Max(1.5, measuredPerS * 1.3);
+
         /// <summary>A coarser search (about a third of the work), for a slow computer.</summary>
         public bool Quick;
 
@@ -131,7 +139,9 @@ namespace AgOpenGPS
             public double East, North, HeadingRad, SpeedMs, WheelbaseM;
             public double WheelDeg;            // where the wheels are now (the model's angle, the offset not in it)
             public double MaxDeg, RateDegS;
+            public double MaxRightDeg, MaxLeftDeg;   // the most it can really turn each way, when known apart (0: MaxDeg)
             public double RateRightDegS, RateLeftDegS;   // the turning speed each way, when measured apart (0: RateDegS)
+            public double AnswerPerS;          // near the angle asked the wheels slow down: deg/s per degree still to go (0: not known, full speed to the end)
             public double BiasDeg;             // learnt: the angle the tractor drives straight with
             public double SlipMs;              // the tractor's slide sideways (+ right; a slope), from the state estimator
             public double LastDeg;             // the angle asked for on the fix before
@@ -147,16 +157,17 @@ namespace AgOpenGPS
         {
             Prepare(path);
             if (segCount == 0 || st.SpeedMs <= 0.1 || st.WheelbaseM < 0.5) return st.LastDeg;
-            double max = Math.Max(5, st.MaxDeg);
+            double maxRight = Math.Max(5, st.MaxRightDeg > 0 ? st.MaxRightDeg : st.MaxDeg);
+            double maxLeft = Math.Max(5, st.MaxLeftDeg > 0 ? st.MaxLeftDeg : st.MaxDeg);
 
             // the angles worth trying: what the sideways grip allows at this speed (around the learnt offset). At work
             // speed that is the whole range; fast, only tenths of a degree - so the search's steps shrink with it, else
             // a 2 degree step would be far too coarse and it would swing from side to side
             double reach = LateralLimitDeg(st.SpeedMs, st.WheelbaseM);
             double centre = -st.BiasDeg;
-            lo = Math.Max(-max, centre - reach);
-            hi = Math.Min(max, centre + reach);
-            if (hi - lo < 0.02) { lo = Math.Max(-max, centre - 0.01); hi = Math.Min(max, centre + 0.01); }
+            lo = Math.Max(-maxLeft, centre - reach);
+            hi = Math.Min(maxRight, centre + reach);
+            if (hi - lo < 0.02) { lo = Math.Max(-maxLeft, centre - 0.01); hi = Math.Min(maxRight, centre + 0.01); }
             double f = Math.Min(1, (hi - lo) / 70);   // 1 at the whole range of +-35 degrees
 
             double best1 = Math.Max(lo, Math.Min(hi, 0)), best2 = best1, bestCost = double.MaxValue;
@@ -252,6 +263,7 @@ namespace AgOpenGPS
             double v = st.SpeedMs, rate = Math.Max(1, st.RateDegS) * dt;
             double rateRight = st.RateRightDegS > 0 ? Math.Max(1, st.RateRightDegS) * dt : rate;
             double rateLeft = st.RateLeftDegS > 0 ? Math.Max(1, st.RateLeftDegS) * dt : rate;
+            double close = st.AnswerPerS > 0 ? 1 - Math.Exp(-st.AnswerPerS * dt) : 1;   // the share of the way still to go covered in a step
             double cost = WeightMove * ((u1 - st.LastDeg) * (u1 - st.LastDeg) + (u2 - u1) * (u2 - u1));
             int seg = Nearest(x, y);
             // the heading's sine and cosine turned on step by step (the same as working them out each step, a fraction of
@@ -262,7 +274,7 @@ namespace AgOpenGPS
             for (int k = 0; k < steps; k++)
             {
                 double target = k < pending ? st.Pending[k] : ((k - pending) * dt < FirstMoveS ? u1 : u2);
-                double move = target - d;
+                double move = (target - d) * close;
                 d += move > rateRight ? rateRight : move < -rateLeft ? -rateLeft : move;
                 if (d != turnD)
                 {

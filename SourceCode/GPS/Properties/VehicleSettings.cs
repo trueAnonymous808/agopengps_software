@@ -40,6 +40,7 @@ namespace AgOpenGPS.Properties
         public double setAS_GearDelayS = 0;        // the steering gear as measured: dead time (s) and turning speeds (deg/s); 0: not yet
         public double setAS_GearRightDegS = 0;
         public double setAS_GearLeftDegS = 0;
+        public double setAS_GearAnswerPerS = 0;    // near the angle asked: deg/s per degree still to go; 0: not yet
         public double setAS_PitRateDegS = 4;       // pit mode: how fast the angle sent may change after a rock (deg/s)
         public bool setDir_RememberForward = true; // single antenna: the heading at the start remembered from the last time
         public double setDir_LastHeadingDeg = -1;  // where the front pointed when the tractor was left (-1: nothing)
@@ -116,6 +117,7 @@ namespace AgOpenGPS.Properties
             setAS_TurnShare = "";
             setAS_GearRightDegS = 0;
             setAS_GearLeftDegS = 0;
+            setAS_GearAnswerPerS = 0;
             setDir_RememberForward = true;
             setDir_LastHeadingDeg = -1;
             setDir_LastLat = 0;

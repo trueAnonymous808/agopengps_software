@@ -143,6 +143,13 @@ namespace AgOpenGPS
         /// <summary>The turning (as a wheel angle without slip, degrees) the wheels make at an angle: what the steering reckons with.</summary>
         public double Turning(double wheelsDeg, double kmh) => wheelsDeg * (1 + (Measured(wheelsDeg, kmh) - 1) * Strength);
 
+        /// <summary>
+        /// The steer sensor's angle for the state estimator: the angle the tractor really turns with, as measured (standDeg:
+        /// where the wheels stand, straight ahead 0). Given the bare angle, the estimator took the turning lost at big
+        /// angles for a wrong sensor zero: after every headland turn its offset was some 3 degrees off for half a minute.
+        /// </summary>
+        public double ForEstimator(double sensorDeg, double standDeg, double kmh) => sensorDeg + standDeg * (Measured(standDeg, kmh) - 1);
+
         /// <summary>The wheel angle for a wanted turning: the other way round.</summary>
         public double WheelsFor(double turningDeg, double kmh)
         {

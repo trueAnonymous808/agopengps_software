@@ -9,6 +9,7 @@ namespace AgOpenGPS
         private bool motorMayLearnNow;
         public readonly CLookAheadTune lookAheadTune = new CLookAheadTune();
         private readonly CLineSettle lineSettle = new CLineSettle();
+        private int lineMovesSeen;
         public readonly CSideHillTune sideHillTune = new CSideHillTune();
         public readonly CDeadZoneTune deadZoneTune = new CDeadZoneTune();
         public readonly CLookAheadSpeedTune lookAheadSpeedTune = new CLookAheadSpeedTune();
@@ -160,6 +161,7 @@ namespace AgOpenGPS
             // (without the learnt centre's shift: the tuners judge where the tractor really runs)
             double offLineM = hasOffset ? guidanceLineDistanceOff * 0.001 - centreShiftM : 0;
             // holding the line, not coming onto it (that is the acquire tuner's): what the line tuners and the change check judge
+            if (trk.LineMoves != lineMovesSeen) { lineMovesSeen = trk.LineMoves; lineSettle.LineMoved(); }
             bool held = lineSettle.Update(pivotAxlePos.easting, pivotAxlePos.northing, offLineM, onLine);
 
             // the steering motor and the dead zone: only while the line is held, never while it is being lost (the wheels

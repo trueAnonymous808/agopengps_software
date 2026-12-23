@@ -231,6 +231,9 @@ namespace AgOpenGPS
                         // the front remembered from the last time, if the tractor is where it was left
                         if (!isFirstHeadingSet && TryRestoreForward()) return;
 
+                        // "reversing" at road speed: the front was taken the wrong way round
+                        if (isFirstHeadingSet) CorrectWrongForward();
+
                         if (Math.Abs(avgSpeed) < 1.5 && !isFirstHeadingSet)
                             goto byPass;
 
@@ -462,7 +465,9 @@ namespace AgOpenGPS
                             if (newGPSHeading < 0) newGPSHeading += glm.twoPI;
                             else if (newGPSHeading >= glm.twoPI) newGPSHeading -= glm.twoPI;
 
-                            gpsHeading = newGPSHeading;
+                            // (a change of direction still being counted: the course may point backwards, and the roll and
+                            // antenna offset taken by it put the tractor on the wrong side of the antenna)
+                            gpsHeading = reversePending ? reverseDebounce.Heading(newGPSHeading, imuCorrected) : newGPSHeading;
 
                             #region IMU Fusion
 

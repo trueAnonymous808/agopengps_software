@@ -967,6 +967,7 @@ namespace AgOpenGPS
                     int count = ReverseHeading ? 1 : -1;
                     vec3 start = new vec3(rEastCu, rNorthCu, 0);
                     double distSoFar = 0;
+                    bool isPastEnd = false;   // the goal went over the end: a closed line goes on, an open one stops there
 
                     for (int i = ReverseHeading ? B : A; i < curList.Count && i >= 0;)
                     {
@@ -985,8 +986,8 @@ namespace AgOpenGPS
                         else distSoFar += tempDist;
                         start = curList[i];
                         i += count;
-                        if (i < 0) i = curList.Count - 1;
-                        if (i > curList.Count - 1) i = 0;
+                        if (i < 0) { i = curList.Count - 1; isPastEnd = true; }
+                        if (i > curList.Count - 1) { i = 0; isPastEnd = true; }
                     }
 
                     if (mf.trk.gArr[mf.trk.idx].mode <= TrackMode.Curve)
@@ -995,7 +996,7 @@ namespace AgOpenGPS
                         {
                             if (isHeadingSameWay)
                             {
-                                if (glm.Distance(goalPointCu, curList[(curList.Count - 1)]) < 0.5)
+                                if (isPastEnd || glm.Distance(goalPointCu, curList[(curList.Count - 1)]) < 0.5)
                                 {
                                     mf.btnAutoSteer.PerformClick();
                                     mf.TimedMessageBox(2000, gStr.gsGuidanceStopped, gStr.gsPastEndOfCurve);
@@ -1005,7 +1006,7 @@ namespace AgOpenGPS
                             }
                             else
                             {
-                                if (glm.Distance(goalPointCu, curList[0]) < 0.5)
+                                if (isPastEnd || glm.Distance(goalPointCu, curList[0]) < 0.5)
                                 {
                                     mf.btnAutoSteer.PerformClick();
                                     mf.TimedMessageBox(2000, gStr.gsGuidanceStopped, gStr.gsPastEndOfCurve);

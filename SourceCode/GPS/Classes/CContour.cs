@@ -1,4 +1,6 @@
-﻿using OpenTK.Graphics.OpenGL;
+﻿using AgLibrary.Logging;
+using AgOpenGPS.Core.Translations;
+using OpenTK.Graphics.OpenGL;
 using System;
 using System.Collections.Generic;
 
@@ -513,27 +515,8 @@ namespace AgOpenGPS
 
                     bool ReverseHeading = mf.isReverse ? !isHeadingSameWay : isHeadingSameWay;
 
-                    int count = ReverseHeading ? 1 : -1;
-                    vec3 start = new vec3(rEastCT, rNorthCT, 0);
-                    double distSoFar = 0;
-
-                    for (int i = ReverseHeading ? B : A; i < ptCount && i >= 0; i += count)
-                    {
-                        // used for calculating the length squared of next segment.
-                        double tempDist = glm.Distance(start, ctList[i]);
-
-                        //will we go too far?
-                        if ((tempDist + distSoFar) > goalPointDistance)
-                        {
-                            double j = (goalPointDistance - distSoFar) / tempDist; // the remainder to yet travel
-
-                            goalPointCT.easting = (((1 - j) * start.easting) + (j * ctList[i].easting));
-                            goalPointCT.northing = (((1 - j) * start.northing) + (j * ctList[i].northing));
-                            break;
-                        }
-                        else distSoFar += tempDist;
-                        start = ctList[i];
-                    }
+                    goalPointCT = CPathGoal.Find(i => new vec2(ctList[i].easting, ctList[i].northing), ptCount, A, B,
+                        new vec2(rEastCT, rNorthCT), ReverseHeading, goalPointDistance);
 
                     //calc "D" the distance from pivot axle to lookahead point
                     double goalPointDistanceSquared = glm.DistanceSquared(goalPointCT.northing, goalPointCT.easting, pivot.northing, pivot.easting);
@@ -563,9 +546,16 @@ namespace AgOpenGPS
             }
             else
             {
-                //invalid distance so tell AS module
+                // no strip to follow (any more): no distance to show, and the steering must not go on with the last
+                // angle asked - it did, and the screen said 0 cm off the line
                 distanceFromCurrentLinePivot = 0;
-                mf.guidanceLineDistanceOff = 0;
+                mf.guidanceLineDistanceOff = 32000;
+                if (mf.isBtnAutoSteerOn)
+                {
+                    mf.btnAutoSteer.PerformClick();
+                    mf.TimedMessageBox(2000, gStr.gsGuidanceStopped, gStr.gsNoGuidanceLines);
+                    Log.EventWriter("Autosteer Stop, No Contour To Follow");
+                }
             }
         }
 

@@ -1072,6 +1072,7 @@ namespace AgOpenGPS
             else if (isJobStarted)
             {
                 recPath.recList.Clear();
+                recPath.currentPositonIndex = 0;   // the place reached on the path before may lie beyond this one's end
                 recPath.isRecordOn = true;
                 btnPathRecordStop.Image = Properties.Resources.boundaryStop;
                 btnPathGoStop.Enabled = false;

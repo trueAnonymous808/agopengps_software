@@ -36,13 +36,13 @@ namespace AgOpenGPS.IO
                     var words = (reader.ReadLine() ?? string.Empty).Split(',');
                     if (words.Length < 5) continue;
 
-                    var pt = new CRecPathPt(
-                        double.Parse(words[0], CultureInfo.InvariantCulture), // easting
-                        double.Parse(words[1], CultureInfo.InvariantCulture), // northing
-                        double.Parse(words[2], CultureInfo.InvariantCulture), // heading
-                        double.Parse(words[3], CultureInfo.InvariantCulture), // speed
-                        bool.Parse(words[4]));
-                    list.Add(pt);
+                    // one point that cannot be read is left out, not the whole path
+                    if (!double.TryParse(words[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double easting)
+                        || !double.TryParse(words[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double northing)
+                        || !double.TryParse(words[2], NumberStyles.Float, CultureInfo.InvariantCulture, out double heading)
+                        || !double.TryParse(words[3], NumberStyles.Float, CultureInfo.InvariantCulture, out double speed)
+                        || !bool.TryParse(words[4], out bool autoOn)) continue;
+                    list.Add(new CRecPathPt(easting, northing, heading, speed, autoOn));
                 }
             }
 

@@ -12,6 +12,7 @@ namespace AgOpenGPS.Forms.Navigation
         private readonly FormGPS mf;
         private readonly Label lblRoads;
         private readonly Button btnDownload;
+        private string downloadError;   // stays on screen until the next download
         private readonly Timer refresh = new Timer { Interval = 500 };
 
         public FormNavMenu(FormGPS mf)
@@ -173,10 +174,11 @@ namespace AgOpenGPS.Forms.Navigation
         private void Download()
         {
             if (!mf.isFirstFixPositionSet) return;
+            downloadError = null;
             mf.DownloadRoadMap(mf.AppModel.CurrentLatLon.Latitude, mf.AppModel.CurrentLatLon.Longitude, FormGPS.RoadMapRadiusKm, (ok, message) =>
             {
-                if (!ok && !IsDisposed) lblRoads.Text = message ?? "";
-                else ShowRoadStatus();
+                if (!ok) downloadError = message;
+                ShowRoadStatus();
             });
             ShowRoadStatus();
         }
@@ -187,6 +189,7 @@ namespace AgOpenGPS.Forms.Navigation
             string status = mf.RoadDownloadStatus;
             btnDownload.Enabled = status == null && mf.isFirstFixPositionSet;
             if (status != null) { lblRoads.Text = status; return; }
+            if (!string.IsNullOrEmpty(downloadError)) { lblRoads.Text = downloadError; return; }
             RoadNetwork net = mf.Roads;
             if (net == null) { lblRoads.Text = NavUi.Tr("No road map yet"); return; }
             bool here = mf.isFirstFixPositionSet && net.Covers(mf.AppModel.CurrentLatLon.Latitude, mf.AppModel.CurrentLatLon.Longitude);

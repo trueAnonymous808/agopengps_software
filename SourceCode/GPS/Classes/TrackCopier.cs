@@ -135,7 +135,7 @@ namespace AgOpenGPS
                 else
                 {
                     // Last point: use same heading as previous point
-                    heading = convertedCurvePts[i - 1].heading;
+                    heading = i > 0 ? convertedCurvePts[i - 1].heading : NormalizeHeading(sourceCurvePts[i].heading);
                 }
 
                 convertedCurvePts.Add(new vec3(convertedPositions[i].easting, convertedPositions[i].northing, heading));

@@ -410,8 +410,10 @@ namespace AgOpenGPS
             }
 
             // Has sections - proceed with section control (backward compatible with old TCs)
+            bool implementAppeared = numberOfSections == 0;
             this.numberOfSections = newNumberOfSections;
             this.SectionControlEnabled = newSectionControlEnabled;
+            if (implementAppeared) UpdateButtonImage();   // on or off as before: still not "no implement" any more
             this.actualSectionStates = Enumerable.Range(0, newNumberOfSections)
                 .Select(i => ReadBit(data[2 + (i / 8)], i % 8)) // Section states starts at the 2nd byte
                 .ToArray();

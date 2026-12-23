@@ -27,6 +27,7 @@ namespace AgOpenGPS
         private Destination navDestination;
         private int navPlanning;              // 1 while a route is being planned on a worker thread
         private int roadDownloading;          // 1 while the road map is being downloaded
+        private bool navWaitsForRoads;        // the destination was chosen while another road map was being downloaded
 
         /// <summary>Progress text of the road map download, or null when none runs. Read by the menu.</summary>
         public string RoadDownloadStatus { get; private set; }
@@ -92,10 +93,13 @@ namespace AgOpenGPS
 
         // ---- road map download ----
 
-        /// <summary>Downloads the roads within radiusKm of a point on a worker thread, then stores them.</summary>
-        public void DownloadRoadMap(double lat, double lon, double radiusKm, Action<bool, string> done)
+        /// <summary>
+        /// Downloads the roads within radiusKm of a point on a worker thread, then stores them. False: one is already
+        /// being downloaded, and done is not called.
+        /// </summary>
+        public bool DownloadRoadMap(double lat, double lon, double radiusKm, Action<bool, string> done)
         {
-            if (Interlocked.CompareExchange(ref roadDownloading, 1, 0) != 0) return;
+            if (Interlocked.CompareExchange(ref roadDownloading, 1, 0) != 0) return false;
             RoadDownloadStatus = AgLibrary.Localization.UiTranslator.TrText("Downloading road map...");
             ThreadPool.QueueUserWorkItem(_ =>
             {
@@ -138,8 +142,20 @@ namespace AgOpenGPS
                     RoadDownloadStatus = null;
                     Interlocked.Exchange(ref roadDownloading, 0);
                 }
-                try { BeginInvoke(new Action(() => done?.Invoke(ok, message))); } catch (Exception) { }
+                try
+                {
+                    BeginInvoke(new Action(() =>
+                    {
+                        done?.Invoke(ok, message);
+                        if (!navWaitsForRoads) return;
+                        // a destination chosen meanwhile: it may lie on this map, or need its own
+                        navWaitsForRoads = false;
+                        if (navDestination != null) StartNavigation(navDestination);
+                    }));
+                }
+                catch (Exception) { }
             });
+            return true;
         }
 
         /// <summary>The default radius of the road map: about 6 MB and a minute or two in the countryside.</summary>
@@ -198,23 +214,30 @@ namespace AgOpenGPS
             {
                 DialogResult answer = FormDialog.ShowQuestion(AgLibrary.Localization.UiTranslator.TrText("Navigation"),
                     AgLibrary.Localization.UiTranslator.TrText("The road map does not cover this trip. Download it now?"));
-                if (answer != DialogResult.OK) return;
+                if (answer != DialogResult.OK)
+                {
+                    if (navDestination == destination) StopNavigation();   // it waited for another map
+                    return;
+                }
+                StopNavigation();   // the old route must not be followed, steered or "arrived at" while the new one is planned
                 // a circle round both ends with a few km to spare (a smaller area is a much quicker download)
                 double midLat = (here.Latitude + destination.Lat) / 2, midLon = (here.Longitude + destination.Lon) / 2;
                 double half = RoadNetwork.DistanceM(here.Latitude, here.Longitude, destination.Lat, destination.Lon) / 2000;
                 navDestination = destination;
                 UpdateNavigationMapVisibility();   // the street map comes on at once
-                DownloadRoadMap(midLat, midLon, OverpassParser.TripRadiusKm(2 * half), (ok, message) =>
+                navWaitsForRoads = !DownloadRoadMap(midLat, midLon, OverpassParser.TripRadiusKm(2 * half), (ok, message) =>
                 {
+                    if (navDestination != destination) return;   // stopped or changed meanwhile
                     if (ok) PlanRoute();
                     else
                     {
-                        navDestination = null;
+                        StopNavigation();
                         TimedMessageBox(3000, AgLibrary.Localization.UiTranslator.TrText("Navigation"), message ?? "");
                     }
                 });
                 return;
             }
+            StopNavigation();   // the old route must not be followed, steered or "arrived at" while the new one is planned
             navDestination = destination;
             UpdateNavigationMapVisibility();   // the street map comes on at once
             PlanRoute();
@@ -225,6 +248,7 @@ namespace AgOpenGPS
             bool was = IsNavigating;
             SetRouteSteer(false);
             navDestination = null;
+            navWaitsForRoads = false;
             navGuide = null;
             navState = null;
             if (was) UpdateNavigationMapVisibility();   // the display settings decide about the map again
@@ -248,7 +272,12 @@ namespace AgOpenGPS
                 {
                     BeginInvoke(new Action(() =>
                     {
-                        if (navDestination != target) return;   // stopped or changed meanwhile
+                        if (navDestination != target)
+                        {
+                            // stopped or changed meanwhile; the new one could not be planned while this one was
+                            if (navDestination != null && Roads.Covers(navDestination.Lat, navDestination.Lon) && roadDownloading == 0) PlanRoute();
+                            return;
+                        }
                         if (route == null)
                         {
                             StopNavigation();

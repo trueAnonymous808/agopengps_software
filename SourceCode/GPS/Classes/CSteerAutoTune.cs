@@ -274,14 +274,27 @@ namespace AgOpenGPS
     public sealed class CLineSettle
     {
         public const double JumpM = 0.25, OnM = 0.05, MaxWaitM = 30;
+        public const double MovedM = 1;   // the line moved by hand: the first metre still has the old distance in it
 
         private double waited, lastE = double.NaN, lastN, lastOff;
 
         public bool Settled { get; private set; }
 
+        /// <summary>The driver moved the line and the tractor is not on it yet: that distance is no steering error.</summary>
+        public bool Moved { get; private set; }
+
+        /// <summary>The driver moved the line (nudged it, snapped it to the tractor): coming onto it starts again.</summary>
+        public void LineMoved()
+        {
+            Settled = false;
+            Moved = true;
+            waited = 0;
+        }
+
         public void Reset()
         {
             Settled = false;
+            Moved = false;
             waited = 0;
             lastE = double.NaN;
         }
@@ -311,7 +324,11 @@ namespace AgOpenGPS
             else
             {
                 waited += step;
-                if (off < OnM || waited >= MaxWaitM) Settled = true;
+                if ((off < OnM && (!Moved || waited >= MovedM)) || waited >= MaxWaitM)
+                {
+                    Settled = true;
+                    Moved = false;
+                }
             }
             return Settled;
         }

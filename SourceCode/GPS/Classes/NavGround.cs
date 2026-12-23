@@ -21,6 +21,7 @@ namespace AgOpenGPS
         private readonly Control owner;      // the UI thread: textures are made there, where the OpenGL context is
         private GMapProvider provider;
         private string source;
+        private const double RetryS = 60;
         private int generation;              // a newer request (other source, cleared) makes an older result useless
 
         private readonly Layer wide = new Layer(NavMapRules.Zoom, -0.05);
@@ -58,9 +59,11 @@ namespace AgOpenGPS
         {
             GPoint pixel = provider.Projection.FromLatLngToPixel(position.Latitude, position.Longitude, layer.Zoom);
             long tileX = pixel.X / 256, tileY = pixel.Y / 256;
-            if (layer.CentreX != long.MinValue && !NavMapRules.NeedsNewMosaic(layer.CentreX, layer.CentreY, tileX, tileY)) return;
+            if (layer.CentreX != long.MinValue && !NavMapRules.NeedsNewMosaic(layer.CentreX, layer.CentreY, tileX, tileY)
+                && DateTime.UtcNow < layer.RetryAt) return;
             if (Interlocked.CompareExchange(ref layer.Building, 1, 0) != 0) return;
 
+            layer.RetryAt = DateTime.MaxValue;
             layer.CentreX = tileX;
             layer.CentreY = tileY;
             GMapProvider p = provider;
@@ -73,7 +76,7 @@ namespace AgOpenGPS
             Bitmap bitmap = null;
             try
             {
-                int n = NavMapRules.MosaicTiles, zoom = layer.Zoom;
+                int n = NavMapRules.MosaicTiles, zoom = layer.Zoom, got = 0;
                 long x0 = NavMapRules.MosaicStart(tileX), y0 = NavMapRules.MosaicStart(tileY);
                 bitmap = new Bitmap(256 * n, 256 * n);
                 using (Graphics g = Graphics.FromImage(bitmap))
@@ -87,11 +90,17 @@ namespace AgOpenGPS
                             Exception error;
                             PureImage tile = GMaps.Instance.GetImageFrom(p, new GPoint(x0 + i, y0 + j), zoom, out error);
                             var image = tile as GMap.NET.WindowsForms.GMapImage;
-                            if (image != null && image.Img != null) g.DrawImage(image.Img, i * 256, j * 256, 256, 256);
+                            if (image != null && image.Img != null)
+                            {
+                                g.DrawImage(image.Img, i * 256, j * 256, 256, 256);
+                                got++;
+                            }
                             tile?.Dispose();
                         }
                     }
                 }
+                // tiles missing (no internet): once more in a minute, also when the tractor stands still
+                bool retry = got < n * n;
                 PointLatLng tl = p.Projection.FromPixelToLatLng(x0 * 256, y0 * 256, zoom);
                 PointLatLng br = p.Projection.FromPixelToLatLng((x0 + n) * 256, (y0 + n) * 256, zoom);
 
@@ -100,6 +109,8 @@ namespace AgOpenGPS
                 owner.BeginInvoke(new Action(() =>
                 {
                     if (gen != generation) { done.Dispose(); return; }
+                    layer.RetryAt = retry ? DateTime.UtcNow.AddSeconds(RetryS) : DateTime.MaxValue;
+                    if (got == 0 && layer.Texture != null) { done.Dispose(); return; }   // all grey: the map shown is better
                     // the texture is made on the UI thread on its first use (Texture2D.Bind), where the GL context is
                     layer.Texture?.Dispose();
                     layer.Texture = new GeoTexture2D(done);
@@ -155,6 +166,7 @@ namespace AgOpenGPS
             public PointLatLng TopLeft, BottomRight;
             public long CentreX = long.MinValue, CentreY = long.MinValue;
             public int Building;
+            public DateTime RetryAt = DateTime.MaxValue;
 
             public Layer(int zoom, double z)
             {

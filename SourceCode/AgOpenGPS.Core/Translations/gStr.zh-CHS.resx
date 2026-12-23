@@ -8346,4 +8346,10 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2280" xml:space="preserve">
     <value>现在记录的部分可能偏差很大。请暂停记录并停车，直到RTK固定解恢复。</value>
   </data>
+  <data name="UiS_2281" xml:space="preserve">
+    <value>行驶方向已修正</value>
+  </data>
+  <data name="UiS_2282" xml:space="preserve">
+    <value>启动时车头方向被认反了。现在已正确。</value>
+  </data>
 </root>

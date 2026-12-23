@@ -79,8 +79,8 @@ namespace AgOpenGPS.Tests
             for (; t < 60; t += Dt) bridge.Step(t, true, 4, 0, t * Speed, Speed, 0, double.NaN, 0, 3, out _, out _);
             for (; t < 200; t += Dt) bridge.Step(t, false, 2, 0, t * Speed, Speed, 0, double.NaN, 0, 3, out _, out _);
             Assert.That(bridge.Now, Is.EqualTo(CRtkBridge.Phase.Expired));
-            // DGPS without an IMU: 1 cm + 0.3 cm/s reaches 5 cm after about 13 s
-            Assert.That(bridge.LastBridgeS, Is.EqualTo(13.3).Within(0.5));
+            // DGPS without an IMU: 1 cm + 2.4 cm/s reaches 5 cm in under 2 s
+            Assert.That(bridge.LastBridgeS, Is.EqualTo(1.7).Within(0.3));
         }
 
         [Test]
@@ -92,6 +92,32 @@ namespace AgOpenGPS.Tests
             Assert.That(e, Is.EqualTo(0));                    // RTK again: the raw position
             Assert.That(bridge.LastErrorAtEndCm, Is.LessThan(5));
             Assert.That(bridge.Bridges, Is.EqualTo(1));
+        }
+
+        [TestCase(60.0)]   // lost on the straight, the turn comes while bridging
+        [TestCase(72.0)]   // lost just after the turn
+        public void Bridge_ATurnDoesNotThrowItOff(double lostAt)
+        {
+            // north, a U-turn to the right from 62 to 70 s, south. The antenna stands 1.5 m ahead of the axle, and the GPS
+            // heading arrives a second late, as a course measured over the last metres does.
+            const double ahead = 1.5;
+            var bridge = new CRtkBridge { MaxSeconds = 1e9, MaxErrorCm = 1e9, BlendGnss = false, AntennaAheadM = ahead };
+            var late = new System.Collections.Generic.Queue<double>();
+            double e = 0, n = 0, h = 0, worst = 0;
+            for (double t = 0; t < lostAt + 20; t += 0.1)
+            {
+                if (t > 62 && h < Math.PI) h = Math.Min(Math.PI, h + Math.PI / 80);
+                e += Speed * Dt * Math.Sin(h);
+                n += Speed * Dt * Math.Cos(h);
+                late.Enqueue(h);
+                double course = late.Count > 10 ? late.Dequeue() : 0, imu = h * 180 / Math.PI + 40;
+                double ae = e + ahead * Math.Sin(h), an = n + ahead * Math.Cos(h);
+                bool rtk = t < lostAt;
+                if (rtk) bridge.Learn(t, course, imu);
+                bridge.Step(t, rtk, rtk ? 4 : 1, ae, an, Speed, h, imu, double.NaN, 2.8, out double be, out double bn);
+                worst = Math.Max(worst, Math.Sqrt((be - ae) * (be - ae) + (bn - an) * (bn - an)));
+            }
+            Assert.That(worst, Is.LessThan(0.1));
         }
 
         [Test]
@@ -132,7 +158,7 @@ namespace AgOpenGPS.Tests
         public void Setup_ADualAntennaHeadingIsUsedLikeAnImu()
         {
             // a dual antenna reads the true heading (no offset): learnt offset 0, bridge holds
-            var bridge = new CRtkBridge();
+            var bridge = new CRtkBridge { MaxErrorCm = 50 };
             double t = 0, n = 0;
             for (; t < 60; t += Dt, n += Speed * Dt)
             {

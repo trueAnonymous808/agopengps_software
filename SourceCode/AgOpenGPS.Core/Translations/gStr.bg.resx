@@ -8348,4 +8348,10 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2280" xml:space="preserve">
     <value>Записваната сега част може да е далеч от истинското място. Поставете записа на пауза и спрете, докато RTK fix се върне.</value>
   </data>
+  <data name="UiS_2281" xml:space="preserve">
+    <value>Посоката на движение е поправена</value>
+  </data>
+  <data name="UiS_2282" xml:space="preserve">
+    <value>При тръгване предницата беше приета наобратно. Сега е правилно.</value>
+  </data>
 </root>

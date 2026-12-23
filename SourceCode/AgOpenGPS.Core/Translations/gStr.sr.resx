@@ -8345,4 +8345,10 @@ Učitavanje iz oblaka: pri otvaranju uvek preuzima najnoviju verziju sa AgShare<
   <data name="UiS_2280" xml:space="preserve">
     <value>Део који се сада снима може бити далеко од правог места. Паузирајте снимање и станите док се RTK fix не врати.</value>
   </data>
+  <data name="UiS_2281" xml:space="preserve">
+    <value>Смер вожње исправљен</value>
+  </data>
+  <data name="UiS_2282" xml:space="preserve">
+    <value>При покретању је предња страна узета наопако. Сада је исправно.</value>
+  </data>
 </root>

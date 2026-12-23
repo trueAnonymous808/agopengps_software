@@ -76,6 +76,11 @@ namespace AgOpenGPS.Forms.Config
                     break;
             }
 
+            // all three also with the triangle shown: leaving the page saves the make of the vehicle type
+            TractorBrand = Properties.VehicleSettings.Default.setBrand_TBrand;
+            HarvesterBrand = Properties.VehicleSettings.Default.setBrand_HBrand;
+            ArticulatedBrand = Properties.VehicleSettings.Default.setBrand_WDBrand;
+
             UpdateImage();
         }
 
@@ -114,21 +119,21 @@ namespace AgOpenGPS.Forms.Config
                 {
                     panelTractorBrands.Visible = true;
 
-                    TractorBrand = Properties.VehicleSettings.Default.setBrand_TBrand;
+                    TractorBrand = _tractorBrand;   // (shows its picture)
                     UpdateTractorBrand();
                 }
                 else if (_vehicleConfig.Type == VehicleType.Harvester)
                 {
                     panelHarvesterBrands.Visible = true;
 
-                    HarvesterBrand = Properties.VehicleSettings.Default.setBrand_HBrand;
+                    HarvesterBrand = _harvesterBrand;
                     UpdateHarvesterBrand();
                 }
                 else if (_vehicleConfig.Type == VehicleType.Articulated)
                 {
                     panelArticulatedBrands.Visible = true;
 
-                    ArticulatedBrand = Properties.VehicleSettings.Default.setBrand_WDBrand;
+                    ArticulatedBrand = _articulatedBrand;
                     UpdateArticulatedBrand();
                 }
 

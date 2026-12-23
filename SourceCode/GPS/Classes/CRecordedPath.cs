@@ -306,6 +306,12 @@ namespace AgOpenGPS
             }
         }
 
+        /// <summary>The goal point on a recorded path, see CPathGoal.</summary>
+        public static vec2 GoalPoint(IList<CRecPathPt> path, int a, int b, vec2 from, bool forwards, double distance)
+        {
+            return CPathGoal.Find(i => new vec2(path[i].easting, path[i].northing), path.Count, a, b, from, forwards, distance);
+        }
+
         private void PurePursuitRecPath(int ptCount)
         {
             //find the closest 2 points to current fix
@@ -412,30 +418,7 @@ namespace AgOpenGPS
             //update base on autosteer settings and distance from line
             double goalPointDistance = mf.vehicle.UpdateGoalPointDistance();
 
-            bool ReverseHeading = !mf.isReverse;
-
-            int count = ReverseHeading ? 1 : -1;
-            CRecPathPt start = new CRecPathPt(rEastRP, rNorthRP, 0, 0, false);
-            double distSoFar = 0;
-
-            for (int i = ReverseHeading ? B : A; i < ptCount && i >= 0; i += count)
-            {
-                // used for calculating the length squared of next segment.
-                double tempDist = Math.Sqrt((start.easting - recList[i].easting) * (start.easting - recList[i].easting)
-                    + (start.northing - recList[i].northing) * (start.northing - recList[i].northing));
-
-                //will we go too far?
-                if ((tempDist + distSoFar) > goalPointDistance)
-                {
-                    double j = (goalPointDistance - distSoFar) / tempDist; // the remainder to yet travel
-
-                    goalPointRP.easting = (((1 - j) * start.easting) + (j * recList[i].easting));
-                    goalPointRP.northing = (((1 - j) * start.northing) + (j * recList[i].northing));
-                    break;
-                }
-                else distSoFar += tempDist;
-                start = recList[i];
-            }
+            goalPointRP = GoalPoint(recList, A, B, new vec2(rEastRP, rNorthRP), !mf.isReverse, goalPointDistance);
 
             //calc "D" the distance from pivotAxlePosRP axle to lookahead point
             double goalPointDistanceSquared = glm.DistanceSquared(goalPointRP.northing, goalPointRP.easting, pivotAxlePosRP.northing, pivotAxlePosRP.easting);
@@ -559,30 +542,7 @@ namespace AgOpenGPS
             //update base on autosteer settings and distance from line
             double goalPointDistance = mf.vehicle.UpdateGoalPointDistance();
 
-            bool ReverseHeading = !mf.isReverse;
-
-            int count = ReverseHeading ? 1 : -1;
-            CRecPathPt start = new CRecPathPt(rEastRP, rNorthRP, 0, 0, false);
-            double distSoFar = 0;
-
-            for (int i = ReverseHeading ? B : A; i < ptCount && i >= 0; i += count)
-            {
-                // used for calculating the length squared of next segment.
-                double tempDist = Math.Sqrt((start.easting - shuttleDubinsList[i].easting) * (start.easting - shuttleDubinsList[i].easting)
-                    + (start.northing - shuttleDubinsList[i].northing) * (start.northing - shuttleDubinsList[i].northing));
-
-                //will we go too far?
-                if ((tempDist + distSoFar) > goalPointDistance)
-                {
-                    double j = (goalPointDistance - distSoFar) / tempDist; // the remainder to yet travel
-
-                    goalPointRP.easting = (((1 - j) * start.easting) + (j * shuttleDubinsList[i].easting));
-                    goalPointRP.northing = (((1 - j) * start.northing) + (j * shuttleDubinsList[i].northing));
-                    break;
-                }
-                else distSoFar += tempDist;
-                start = shuttleDubinsList[i];
-            }
+            goalPointRP = GoalPoint(shuttleDubinsList, A, B, new vec2(rEastRP, rNorthRP), !mf.isReverse, goalPointDistance);
 
             //calc "D" the distance from pivotAxlePosRP axle to lookahead point
             double goalPointDistanceSquared = glm.DistanceSquared(goalPointRP.northing, goalPointRP.easting, pivotAxlePosRP.northing, pivotAxlePosRP.easting);
@@ -642,7 +602,8 @@ namespace AgOpenGPS
                 //GL.Vertex(rEast, rNorth, 0.0);
 
                 GL.Color3(1.0f, 0.5f, 0.95f);
-                GL.Vertex3(recList[currentPositonIndex].easting, recList[currentPositonIndex].northing, 0);
+                CRecPathPt here = recList[Math.Min(currentPositonIndex, ptCount - 1)];
+                GL.Vertex3(here.easting, here.northing, 0);
                 GL.End();
                 GL.PointSize(1.0f);
             }

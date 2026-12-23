@@ -21,6 +21,12 @@ namespace AgOpenGPS
 
         public double MaxSeconds = 120, MaxErrorCm = 10;
 
+        /// <summary>
+        /// How far ahead of the rear axle the antenna stands (m; behind: negative). The axle goes where the tractor points,
+        /// the antenna swings sideways too as it turns: a U-turn moves it by twice this.
+        /// </summary>
+        public double AntennaAheadM;
+
         /// <summary>Blend the degraded GPS position in (off for a virtual outage: there is no degraded position then).</summary>
         public bool BlendGnss = true;
 
@@ -117,9 +123,80 @@ namespace AgOpenGPS
         private double startT, prevT, drE, drN, heading, offE, offN, offSum, imuOffset, imuDrift;
         private int offCount, startQuality;
 
+        // the way just driven forwards on RTK: t, the position, and the same way summed up along the heading sensor's own
+        // heading; and what each stretch of it said of the sensor's offset: t, deg
+        public const double WayS = 10, WayMaxS = 30, WayMinM = 8, WayMinSpeedMs = 0.6, WayKeepS = 180, WayMaxBendDeg = 30;
+        private readonly List<double[]> way = new List<double[]>(), wayOffsets = new List<double[]>();
+
+        private void FollowWay(double t, double e, double n, double speedMs, double sensorDeg)
+        {
+            double all = e + n + speedMs + sensorDeg;
+            double[] last = way.Count > 0 ? way[way.Count - 1] : null;
+            if (last != null && t == last[0]) return;
+            // standing, reversing, a gap: a new stretch (what the ones before said stays)
+            if (double.IsNaN(all) || double.IsInfinity(all) || speedMs < WayMinSpeedMs) { way.Clear(); return; }
+            if (last != null && (t < last[0] || t - last[0] > 1)) { way.Clear(); last = null; }
+            double d = last == null ? 0 : speedMs * (t - last[0]), h = sensorDeg * Math.PI / 180;
+            way.Add(new[] { t, e, n, last == null ? 0 : last[3] + d * Math.Sin(h), last == null ? 0 : last[4] + d * Math.Cos(h), h });
+            while (way.Count > 2 && t - way[1][0] >= WayMaxS) way.RemoveAt(0);
+
+            // the last ten seconds, longer when slow: where RTK says it went against where the sensor would have taken it
+            double[] now = way[way.Count - 1];
+            for (int i = way.Count - 2; i >= 0; i--)
+            {
+                double[] a = way[i];
+                if (t - a[0] < WayS) continue;
+                if (Math.Abs(Wrap((now[5] - a[5]) * 180 / Math.PI)) > WayMaxBendDeg) return;   // (a turn: the wheels slip)
+                double we = now[1] - a[1], wn = now[2] - a[2], se = now[3] - a[3] + AntennaAheadM * (Math.Sin(now[5]) - Math.Sin(a[5])), sn = now[4] - a[4] + AntennaAheadM * (Math.Cos(now[5]) - Math.Cos(a[5]));
+                if (we * we + wn * wn < WayMinM * WayMinM || se * se + sn * sn < WayMinM * WayMinM) continue;
+                double off = (Math.Atan2(we, wn) - Math.Atan2(se, sn)) * 180 / Math.PI;
+                // (continuous across the 0/360 seam)
+                off = wayOffsets.Count > 0 ? wayOffsets[wayOffsets.Count - 1][1] + Wrap(off - wayOffsets[wayOffsets.Count - 1][1]) : Wrap(off);
+                wayOffsets.Add(new[] { t, off });
+                while (wayOffsets.Count > 2 && t - wayOffsets[0][0] > LearnSpanS) wayOffsets.RemoveAt(0);
+                return;
+            }
+        }
+
+        /// <summary>
+        /// The heading sensor's offset (deg) and drift (deg/s) now, from the way just driven: twice as true as the GPS
+        /// heading's average over two minutes, which has every turn's lag in it. The drift only as far as it stands out
+        /// of the noise. False: nothing driven lately.
+        /// </summary>
+        public bool WayLearnt(double t, out double offsetDeg, out double driftDegPerS)
+        {
+            offsetDeg = driftDegPerS = 0;
+            int n = wayOffsets.Count;
+            if (n == 0) return false;
+            double lastT = wayOffsets[n - 1][0], span = lastT - wayOffsets[0][0];
+            if (t - lastT > WayKeepS || t < lastT) return false;
+            offsetDeg = wayOffsets[n - 1][1];
+            if (n < 10 || span < MinLearnSpanS) return true;
+            double mt = 0, md = 0, stt = 0, std = 0, left = 0;
+            foreach (double[] o in wayOffsets) { mt += o[0] / n; md += o[1] / n; }
+            foreach (double[] o in wayOffsets)
+            {
+                stt += (o[0] - mt) * (o[0] - mt);
+                std += (o[0] - mt) * (o[1] - md);
+            }
+            double slope = std / stt;
+            foreach (double[] o in wayOffsets) left += Math.Pow(o[1] - md - slope * (o[0] - mt), 2) / n;
+            // the stretches overlap: only one in WayS says something new. And with a wide margin: on the Dec 2026 recordings
+            // what looked like drift was mostly the ground
+            double noise = 10 * left / (stt / n) / Math.Max(1, span / WayS);
+            double trust = slope * slope / (slope * slope + noise + 1e-12);
+            driftDegPerS = Math.Max(-MaxDriftDegPerS, Math.Min(MaxDriftDegPerS, slope * trust));
+            offsetDeg += driftDegPerS * (t - lastT + WayS / 2);   // (a stretch tells of its middle)
+            return true;
+        }
+
         /// <summary>Takes over what another bridge has learnt about the heading sensor (for a virtual outage).</summary>
         public void CopyLearningFrom(CRtkBridge other)
         {
+            way.Clear();
+            way.AddRange(other.way);
+            wayOffsets.Clear();
+            wayOffsets.AddRange(other.wayOffsets);
             learnT.Clear();
             learnDiff.Clear();
             learnT.AddRange(other.learnT);
@@ -129,6 +206,8 @@ namespace AgOpenGPS
         /// <summary>Forget what was learnt (the heading sensor changed: IMU, dual antenna or none).</summary>
         public void ResetLearning()
         {
+            way.Clear();
+            wayOffsets.Clear();
             learnT.Clear();
             learnDiff.Clear();
         }
@@ -208,6 +287,8 @@ namespace AgOpenGPS
                         anchorN += rawN - drN;
                     }
                 }
+                if (Now != Phase.Idle) way.Clear();   // (what lies between was not driven on RTK)
+                FollowWay(t, rawE, rawN, speedMs, imuHeadingDeg);
                 Now = Phase.Idle;
                 hadGood = true;
                 lastGoodT = t;
@@ -258,6 +339,12 @@ namespace AgOpenGPS
                 pendE = anchorKnown ? lastE - anchorE : 0;
                 pendN = anchorKnown ? lastN - anchorN : 0;
                 Learnt(out imuOffset, out imuDrift, out bool ready);
+                if (WayLearnt(lastGoodT, out double wayOffset, out double wayDrift))
+                {
+                    imuOffset = wayOffset;
+                    imuDrift = wayDrift;
+                    ready = true;
+                }
                 UsesImu = !double.IsNaN(imuHeadingDeg) && ready;
                 if (!UsesImu) imuDrift = 0;
             }
@@ -266,6 +353,7 @@ namespace AgOpenGPS
             prevT = t;
             Seconds = t - startT;
 
+            double headingWas = heading;
             // the heading: the IMU with its learnt offset and drift, or the steering geometry
             if (UsesImu && !double.IsNaN(imuHeadingDeg))
                 heading = (imuHeadingDeg + imuOffset + imuDrift * Seconds) * Math.PI / 180;
@@ -275,7 +363,8 @@ namespace AgOpenGPS
             steps++;
             if (UseExternal && (extValid || waitingFresh)) extSteps++;
             bool epochFix = false;   // a fix the next measured movement counts from
-            double sE = speedMs * dt * Math.Sin(heading), sN = speedMs * dt * Math.Cos(heading);
+            double sE = speedMs * dt * Math.Sin(heading) + AntennaAheadM * (Math.Sin(heading) - Math.Sin(headingWas));
+            double sN = speedMs * dt * Math.Cos(heading) + AntennaAheadM * (Math.Cos(heading) - Math.Cos(headingWas));
             if (UseExternal && extValid)
             {
                 // the measured movement: it covers the fixes dead-reckoned since the last epoch, so it replaces them.
@@ -345,11 +434,13 @@ namespace AgOpenGPS
 
         /// <summary>
         /// The bridge's own error estimate (cm) after some seconds: dead reckoning grows about linearly (heading
-        /// error times distance); with float the blend holds it better than with DGPS; without an IMU it doubles.
+        /// error times distance); with float the blend holds it better than with DGPS; without an IMU it doubles. Half of
+        /// 750 outages tried on the Dec 2026 recordings (IMU, nothing blended in) were 25 cm off to the side after 20 s:
+        /// it used to say 4 cm.
         /// </summary>
         public static double EstimateCm(double seconds, bool isFloat, bool imu)
         {
-            double perS = isFloat ? 0.08 : 0.15;
+            double perS = isFloat ? 0.6 : 1.2;
             if (!imu) perS *= 2;
             return 1 + perS * seconds;
         }
@@ -358,8 +449,7 @@ namespace AgOpenGPS
         public void Reset()
         {
             ResetPosition();
-            learnT.Clear();
-            learnDiff.Clear();
+            ResetLearning();
         }
 
         /// <summary>
@@ -372,6 +462,7 @@ namespace AgOpenGPS
             if (Now == Phase.Bridging) LastBridgeS = Seconds;
             Now = Phase.Idle;
             hadGood = false;
+            way.Clear();   // (in the old frame)
             pendE = pendN = 0;
             extValid = extWaiting = false;
             anchorKnown = false;   // the old frame's anchor means nothing now

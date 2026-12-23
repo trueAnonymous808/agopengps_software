@@ -109,6 +109,66 @@ namespace AgOpenGPS.Tests
             Assert.That(worst, Is.LessThan(0.05));
         }
 
+        // a bend tighter than the tractor can turn: 90 degrees to the right with a radius of 6 m, straight on after it
+        private static double TightBend(double knownMaxDeg, out double endOff)
+        {
+            const double r = 6, v = 2.1, wb = 2.8, realMax = 22, rate = 17;
+            var line = new List<vec2>();
+            for (double n = 0; n < 40; n += 1) line.Add(new vec2(0, n));
+            for (double a = 0; a < Math.PI / 2; a += 0.1) line.Add(new vec2(r - r * Math.Cos(a), 40 + r * Math.Sin(a)));
+            for (double e = 0; e < 60; e += 1) line.Add(new vec2(r + e, 40 + r));
+            var mpc = new CSteerMpc { HorizonS = 4.5 };
+            double x = 0, y = 15, h = 0, wheel = 0, last = 0, worst = 0;
+            endOff = double.NaN;
+            var sent = new List<double> { 0, 0, 0 };
+            for (int k = 0; k < 250; k++)
+            {
+                int near = 0;
+                double best = 1e9, off = 0;
+                for (int i = 0; i + 1 < line.Count; i++)
+                {
+                    double de = line[i + 1].easting - line[i].easting, dn = line[i + 1].northing - line[i].northing, len2 = de * de + dn * dn;
+                    double t = Math.Max(0, Math.Min(1, ((x - line[i].easting) * de + (y - line[i].northing) * dn) / len2));
+                    double ex = x - line[i].easting - t * de, ey = y - line[i].northing - t * dn, d = Math.Sqrt(ex * ex + ey * ey);
+                    if (d < best) { best = d; near = i; off = d; }
+                }
+                worst = Math.Max(worst, off);
+                endOff = off;
+                var pending = new double[4];
+                for (int i = 0; i < 4; i++) pending[i] = sent[sent.Count - 2 + i / 2];
+                last = mpc.Solve(new CSteerMpc.State
+                {
+                    East = x,
+                    North = y,
+                    HeadingRad = h,
+                    SpeedMs = v,
+                    WheelbaseM = wb,
+                    WheelDeg = wheel,
+                    MaxDeg = 30,
+                    MaxRightDeg = knownMaxDeg,
+                    RateDegS = rate,
+                    LastDeg = last,
+                    Pending = pending
+                }, line.GetRange(near, Math.Min(30, line.Count - near)));
+                last = Math.Min(realMax, last);   // the steering takes no more
+                sent.Add(last);
+                wheel += Math.Max(-rate * 0.1, Math.Min(rate * 0.1, sent[sent.Count - 3] - wheel));
+                h += v * Math.Tan(wheel * Math.PI / 180) / wb * 0.1;
+                x += v * Math.Sin(h) * 0.1;
+                y += v * Math.Cos(h) * 0.1;
+            }
+            return worst;
+        }
+
+        [Test]
+        public void ATightBendIsBegunEarlier_WhenTheRealLimitIsKnown()
+        {
+            double before = TightBend(0, out double endBefore), known = TightBend(22, out double endKnown);
+            Console.WriteLine($"off the line at most {before * 100:0} -> {known * 100:0} cm, at the end {endBefore * 100:0} / {endKnown * 100:0} cm loop");
+            Assert.That(known, Is.LessThan(before));
+            Assert.That(endKnown, Is.LessThan(0.05));
+        }
+
         [Test]
         public void AKnownOffsetIsSteeredOut()
         {

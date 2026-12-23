@@ -263,6 +263,7 @@ namespace AgOpenGPS
             mpcBiasDeg = CHybridBias.AfterZeroButton(mpcBiasDeg, oldCounts, newCounts, cpd, ackermann, WasOffsetScale, out bool sensorMoved);
             mpcBiasLearned = true;   // kept by the once-a-minute save and on close
             MpcLearnQuickly();
+            TellShortSensorSide(newCounts, cpd, ackermann);
             if (!sensorMoved) return;
 
             turnShare.Forget();
@@ -367,9 +368,13 @@ namespace AgOpenGPS
                     WheelbaseM = wheelbase,
                     WheelDeg = WheelsToModel(wheels, bias),   // (what they are worth in turning)
                     MaxDeg = vehicle.maxSteerAngle,
+                    // (what the steering's limit is worth in turning: planned with more, a tight bend is begun too late)
+                    MaxRightDeg = WheelsToModel(vehicle.maxSteerAngle, bias),
+                    MaxLeftDeg = -WheelsToModel(-vehicle.maxSteerAngle, bias),
                     RateDegS = PlanRateDegS(double.NaN),
                     RateRightDegS = PlanRateDegS(GearKnown ? gearMemory.RightDegS : steerDynamics.MaxRateRightDegS),
                     RateLeftDegS = PlanRateDegS(GearKnown ? gearMemory.LeftDegS : steerDynamics.MaxRateLeftDegS),
+                    AnswerPerS = LongEntryOn && GearKnown ? CSteerMpc.PlanAnswer(gearMemory.AnswerPerS) : 0,
                     // the state estimator's offset (its steer offset plus the side-hill part the guidance adds) and
                     // slip once it is ready; its own simpler learning until then
                     BiasDeg = bias,

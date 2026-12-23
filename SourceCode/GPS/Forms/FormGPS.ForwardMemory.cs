@@ -64,6 +64,50 @@ namespace AgOpenGPS
             return move < 0;
         }
 
+        private readonly CWrongForward wrongForward = new CWrongForward();
+
+        // every fix (single antenna, before the heading): turned round when the "reversing" cannot be true. Not while
+        // autosteer holds the line: the wheel would be thrown over.
+        private void CorrectWrongForward()
+        {
+            if (timerSim.Enabled || !RememberForward || isBtnAutoSteerOn || RouteSteerArmed)
+            {
+                wrongForward.Reset();
+                return;
+            }
+            if (!wrongForward.Step(secondsSinceStart, isReverse, Math.Abs(avgSpeed))) return;
+
+            // the points the heading is measured from stand on the wrong side by the antenna's offset and the roll
+            double side = 2 * (vehicle.VehicleConfig.AntennaOffset + (ahrs.imuRoll != 88888 ? rollCorrectionDistance : 0));
+            for (int i = 0; i < totalFixSteps; i++)
+            {
+                stepFixPts[i].easting -= Math.Cos(-gpsHeading) * side;
+                stepFixPts[i].northing -= Math.Sin(-gpsHeading) * side;
+            }
+
+            gpsHeading = TurnedRound(gpsHeading);
+            fixHeading = TurnedRound(fixHeading);
+            imuGPS_Offset = TurnedRound(imuGPS_Offset);
+            imuCorrected = TurnedRound(imuCorrected);
+            smoothCamHeading = TurnedRound(smoothCamHeading);
+            camHeading = glm.toDegrees(smoothCamHeading);
+            isReverse = false;
+            isReverseWithIMU = false;
+            reverseDebounce.Reset();
+            RealignEstimatorHeading(fixHeading);
+            forwardDirty = true;   // the remembered front is wrong too
+
+            Log.EventWriter("Forward was the wrong way round (reversing at " + Math.Abs(avgSpeed).ToString("0") + " km/h): turned round");
+            TimedMessageBox(4000, AgLibrary.Localization.UiTranslator.TrText("Driving direction corrected"),
+                AgLibrary.Localization.UiTranslator.TrText("The front was taken the wrong way round at the start. It is right now."));
+        }
+
+        private static double TurnedRound(double rad)
+        {
+            rad = (rad + Math.PI) % glm.twoPI;
+            return rad < 0 ? rad + glm.twoPI : rad;
+        }
+
         public bool RememberForward => Properties.VehicleSettings.Default.setDir_RememberForward;
 
         public void SetRememberForward(bool on)

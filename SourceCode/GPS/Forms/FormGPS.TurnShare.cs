@@ -24,6 +24,9 @@ namespace AgOpenGPS
         // (the simulator's tractor turns as its wheels stand)
         private bool TurnShareUsed => TurnShareOn && !timerSim.Enabled && turnShareProfile == RegistrySettings.vehicleProfileName;
 
+        // the model based steerings learn the straight ahead by themselves (mpcBiasDeg); pure pursuit and Stanley do not
+        private bool OwnOffsetLearns => MpcActive || LqrActive || HybridActive;
+
         // an angle of the wheels (straight ahead at -bias) as the turning it makes, on the same scale; and back
         private double WheelsToModel(double wheelsDeg, double biasDeg)
             => TurnShareUsed ? turnShare.Turning(wheelsDeg + biasDeg, avgSpeed) - biasDeg : wheelsDeg;
@@ -58,7 +61,8 @@ namespace AgOpenGPS
             }
             double reading = mc.actualSteerAngleDegrees;
             double sideHill = ahrs.imuRoll != 88888 ? ahrs.imuRoll * -gyd.sideHillCompFactor : 0;
-            double bias = MpcUsesKalman ? estimator.SteerOffsetDeg + sideHill : mpcBiasDeg;
+            // (not the estimator's offset where that one is worked out with this share: they would go round in a circle)
+            double bias = MpcUsesKalman && !OwnOffsetLearns ? estimator.SteerOffsetDeg + sideHill : mpcBiasDeg;
             double wheels = reading * CWasLinearity.Factor(reading, vs.setAS_WasLinMiddle, vs.setAS_WasLinBig) - sideHill + bias;
             bool usable = !isReverse && avgSpeed > 3 && steerModuleConnectedCounter <= 30 && ahrs.imuHeading != 99999
                 && FixDataGood && pn.fixQuality == CGpsGuard.RtkFix;

@@ -8351,4 +8351,10 @@ Sicherung: {1}</value>
   <data name="UiS_2280" xml:space="preserve">
     <value>Der jetzt aufgezeichnete Teil kann weit daneben liegen. Pausieren Sie die Aufzeichnung und halten Sie an, bis der RTK-Fix zurück ist.</value>
   </data>
+  <data name="UiS_2281" xml:space="preserve">
+    <value>Fahrtrichtung korrigiert</value>
+  </data>
+  <data name="UiS_2282" xml:space="preserve">
+    <value>Beim Start wurde vorne und hinten verwechselt. Jetzt stimmt es.</value>
+  </data>
 </root>

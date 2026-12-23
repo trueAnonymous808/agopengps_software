@@ -31,6 +31,12 @@ namespace AgOpenGPS
         public double RightSeenDegS { get; private set; } = double.NaN;
         public double LeftSeenDegS { get; private set; } = double.NaN;
         public double BacklashDeg { get; private set; } = double.NaN;
+        /// <summary>
+        /// How firmly the wheels go for a small angle still to go (deg/s per degree): the motor is driven by the error, so
+        /// near the angle asked it slows down. NaN: not enough seen.
+        /// </summary>
+        public double AnswerPerS { get; private set; } = double.NaN;
+        public const double AnswerFromDeg = 2, AnswerToDeg = 5;   // above the play and the dead zone, below the motor's limit
         public int Moving { get; private set; }
         public bool Ready => Moving >= MinMoving && !double.IsNaN(DelayS);
 
@@ -38,7 +44,7 @@ namespace AgOpenGPS
         {
             s.Clear();
             lastT = -1e9;
-            DelayS = MaxRateDegS = BacklashDeg = MaxRateRightDegS = MaxRateLeftDegS = RightMeasuredDegS = LeftMeasuredDegS = RightSeenDegS = LeftSeenDegS = double.NaN;
+            DelayS = MaxRateDegS = BacklashDeg = MaxRateRightDegS = MaxRateLeftDegS = RightMeasuredDegS = LeftMeasuredDegS = RightSeenDegS = LeftSeenDegS = AnswerPerS = double.NaN;
             Moving = 0;
         }
 
@@ -121,6 +127,17 @@ namespace AgOpenGPS
             MaxRateRightDegS = double.IsNaN(RightMeasuredDegS) ? MaxRateDegS : RightMeasuredDegS;
             MaxRateLeftDegS = double.IsNaN(LeftMeasuredDegS) ? MaxRateDegS : LeftMeasuredDegS;
 
+            var answers = new List<double>();
+            for (int i = best + 1; i < n; i++)
+            {
+                if (!Joined(i, best + 1)) continue;
+                double gap = s[i - best][1] - s[i - 1][2];
+                if (Math.Abs(gap) < AnswerFromDeg || Math.Abs(gap) > AnswerToDeg) continue;
+                answers.Add((s[i][2] - s[i - 1][2]) / StepS / gap);
+            }
+            answers.Sort();
+            AnswerPerS = answers.Count >= 30 ? answers[answers.Count / 2] : double.NaN;
+
             // the tenth fastest third of a second (a jump of the signal alone does not make ten)
             var seenRight = new List<double>();
             var seenLeft = new List<double>();
@@ -174,18 +191,21 @@ namespace AgOpenGPS
         public const int KeptWeight = 20;            // what the figure kept from before counts for
         public const double SaveChange = 0.1;        // saved when a figure moved by so much of itself
 
-        private readonly List<double> delays = new List<double>(), rights = new List<double>(), lefts = new List<double>();
+        private readonly List<double> delays = new List<double>(), rights = new List<double>(), lefts = new List<double>(), answers = new List<double>();
 
         /// <summary>The figures (s, deg/s, deg/s); NaN: never measured.</summary>
         public double DelayS { get; private set; } = double.NaN;
         public double RightDegS { get; private set; } = double.NaN;
         public double LeftDegS { get; private set; } = double.NaN;
 
+        /// <summary>How firmly the wheels go for a small angle still to go (deg/s per degree); NaN: never measured.</summary>
+        public double AnswerPerS { get; private set; } = double.NaN;
+
         /// <summary>The slower side, or the one side known (NaN: neither).</summary>
         public double SlowerDegS => double.IsNaN(RightDegS) ? LeftDegS : double.IsNaN(LeftDegS) ? RightDegS : Math.Min(RightDegS, LeftDegS);
 
         /// <summary>From the vehicle's settings (0 or less: not measured yet).</summary>
-        public void Load(double delayS, double rightDegS, double leftDegS)
+        public void Load(double delayS, double rightDegS, double leftDegS, double answerPerS = 0)
         {
             double Kept(List<double> all, double v, double max)
             {
@@ -197,6 +217,7 @@ namespace AgOpenGPS
             DelayS = Kept(delays, delayS, 1.5);
             RightDegS = Kept(rights, rightDegS, 100);
             LeftDegS = Kept(lefts, leftDegS, 100);
+            AnswerPerS = Kept(answers, answerPerS, 50);
         }
 
         public void Take(CSteerDynamics gear)
@@ -207,6 +228,7 @@ namespace AgOpenGPS
             // measured: a figure once too slow would stay for good. Seen faster, it is faster
             RightDegS = Middle(rights, gear.RightMeasuredDegS, gear.RightSeenDegS);
             LeftDegS = Middle(lefts, gear.LeftMeasuredDegS, gear.LeftSeenDegS);
+            AnswerPerS = Middle(answers, gear.AnswerPerS, double.NaN);
         }
 
         private static double Middle(List<double> all, double now, double seen)

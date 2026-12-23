@@ -116,18 +116,7 @@ namespace AgOpenGPS
                     }
 
                     string dir = Path.Combine(RegistrySettings.fieldsDirectory, field.Name);
-                    string agsharePath = Path.Combine(dir, "agshare.txt");
-
-                    bool alreadyExists = false;
-                    if (File.Exists(agsharePath))
-                    {
-                        try
-                        {
-                            var id = File.ReadAllText(agsharePath).Trim();
-                            alreadyExists = Guid.TryParse(id, out Guid guid) && guid == field.Id;
-                        }
-                        catch { }
-                    }
+                    bool alreadyExists = HasLocalField(dir, field.Id);
 
                     if (alreadyExists && !forceOverwrite)
                     {
@@ -177,6 +166,23 @@ namespace AgOpenGPS
             return (downloaded, skipped, failed);
         }
 
+        /// <summary>
+        /// Whether the folder already holds a field: this one, or another of the same name (made here and never
+        /// shared, for instance). Only "force overwrite" may replace that one's boundary, lines and origin.
+        /// </summary>
+        public static bool HasLocalField(string dir, Guid id)
+        {
+            if (File.Exists(Path.Combine(dir, "Field.txt"))) return true;
+            string agsharePath = Path.Combine(dir, "agshare.txt");
+            try
+            {
+                return File.Exists(agsharePath) && Guid.TryParse(File.ReadAllText(agsharePath).Trim(), out Guid guid) && guid == id;
+            }
+            catch (IOException)
+            {
+                return true;
+            }
+        }
 
     }
 

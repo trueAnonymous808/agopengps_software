@@ -8351,4 +8351,10 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_2280" xml:space="preserve">
     <value>La partie enregistrée maintenant peut être très décalée. Mettez l'enregistrement en pause et arrêtez-vous jusqu'au retour du fix RTK.</value>
   </data>
+  <data name="UiS_2281" xml:space="preserve">
+    <value>Sens de marche corrigé</value>
+  </data>
+  <data name="UiS_2282" xml:space="preserve">
+    <value>Au démarrage, l'avant a été pris à l'envers. C'est maintenant correct.</value>
+  </data>
 </root>

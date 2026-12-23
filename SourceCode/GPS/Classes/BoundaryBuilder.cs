@@ -75,6 +75,9 @@ namespace AgOpenGPS.Classes
 
         public List<vec3> BuildTrimmedBoundary()
         {
+            // a build that fails must not leave the one before it to be drawn or saved
+            FinalizedBoundary = null;
+            FinalBoundary = new List<vec3>();
             try
             {
                 if (InputTracks.Count == 0)
@@ -118,9 +121,9 @@ namespace AgOpenGPS.Classes
                     return false;
                 }
 
-                string path = Path.Combine(RegistrySettings.fieldsDirectory, fieldDirectory, "Boundary.txt");
-                File.WriteAllLines(path, GetBoundaryFileLines(FinalizedBoundary));
-                Log.EventWriter($"Boundary successfully saved to {path}");
+                string dir = Path.Combine(RegistrySettings.fieldsDirectory, fieldDirectory);
+                IO.BoundaryFiles.Save(dir, new[] { FinalizedBoundary });   // (kept whole through a power cut)
+                Log.EventWriter($"Boundary successfully saved to {dir}");
                 return true;
             }
             catch (Exception ex)
@@ -371,6 +374,14 @@ namespace AgOpenGPS.Classes
                 current = next;
             }
 
+            // it has to come round to where it began: a side that crosses only one other leaves a gap, and the
+            // straight line over the gap would pass for a field edge
+            if (glm.Distance(current.End, segments[0].Start) > INTERSECTION_TOLERANCE)
+            {
+                Log.EventWriter("The tracks do not go all the way round");
+                return new List<vec3>();
+            }
+
             return polygon;
         }
 
@@ -445,15 +456,17 @@ namespace AgOpenGPS.Classes
             var intersectionDistances = new List<double>();
             foreach (var pt in intersections)
             {
+                // the piece the crossing lies on: the nearest one (on a curve it can lie level with others too)
+                double nearest = double.MaxValue, along = 0;
                 for (int i = 0; i < points.Count - 1; i++)
                 {
-                    if (vec2.IsPointOnSegment(points[i], points[i + 1], pt))
-                    {
-                        vec2.ProjectOnSegment(points[i], points[i + 1], pt, out double t);
-                        intersectionDistances.Add(distances[i] + glm.Distance(points[i], pt));
-                        break;
-                    }
+                    vec2 on = vec2.ProjectOnSegment(points[i], points[i + 1], pt, out double t);
+                    double off = glm.Distance(on, pt);
+                    if (off >= nearest) continue;
+                    nearest = off;
+                    along = distances[i] + t * (distances[i + 1] - distances[i]);
                 }
+                intersectionDistances.Add(along);
             }
 
             return (intersectionDistances.Min(), intersectionDistances.Max());
@@ -546,19 +559,6 @@ namespace AgOpenGPS.Classes
                 }
             }
             return null;
-        }
-
-        private IEnumerable<string> GetBoundaryFileLines(CBoundaryList bnd)
-        {
-            yield return "$Boundary";
-            yield return bnd.isDriveThru.ToString();
-            yield return bnd.fenceLine.Count.ToString();
-
-            foreach (vec3 pt in bnd.fenceLine)
-            {
-                yield return FormattableString.Invariant(
-                    $"{pt.easting:F6},{pt.northing:F6},{pt.heading:F6}");
-            }
         }
 
         #endregion

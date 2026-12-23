@@ -8346,4 +8346,10 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2280" xml:space="preserve">
     <value>Частина, що записується зараз, може бути далеко від справжнього місця. Призупиніть запис і стійте, доки не повернеться RTK fix.</value>
   </data>
+  <data name="UiS_2281" xml:space="preserve">
+    <value>Напрямок руху виправлено</value>
+  </data>
+  <data name="UiS_2282" xml:space="preserve">
+    <value>Під час старту перед було визначено навпаки. Тепер усе правильно.</value>
+  </data>
 </root>

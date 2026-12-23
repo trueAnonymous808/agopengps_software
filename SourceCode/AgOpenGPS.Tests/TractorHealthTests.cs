@@ -79,6 +79,34 @@ namespace AgOpenGPS.Tests
             Assert.That(r.Item(HealthCheck.SensorAgrees).State, Is.EqualTo(SetupItem.Ok));
         }
 
+        // a sensor turned 26 degrees off centre: its left end as read in the Dec 2026 field, the side factor tuned from 90 to 84
+        [TestCase(90, 23.67)]
+        [TestCase(87, 22.88)]
+        [TestCase(84, 22.09)]
+        public void TheEndOfTheSensor_IsKnownFromItsValues(int ackermann, double left)
+        {
+            Assert.That(CWasZeroMath.EndDeg(false, 3754, 116, ackermann, 1), Is.EqualTo(left).Within(0.02));
+            Assert.That(CWasZeroMath.EndDeg(true, 3754, 116, ackermann, 1), Is.GreaterThan(80));
+        }
+
+        [Test]
+        public void AnotherKindOfSensor_HasNoKnownEnd()
+        {
+            Assert.That(CWasZeroMath.EndDeg(false, 3754, 116, 90, 10), Is.NaN, "a CAN tractor's own sensor");
+            Assert.That(CWasZeroMath.EndDeg(false, 3754, 0, 90, 1), Is.NaN);
+        }
+
+        [Test]
+        public void ATurnedSensor_IsToldAtOnce_AndACentredOneIsNot()
+        {
+            var health = new CTractorHealth();
+            HealthItem Range(double left, double right) => health.Items(0, double.NaN, double.NaN, null, left, right).Single(i => i.Check == HealthCheck.SensorRange);
+            Assert.That(Range(18, 90).State, Is.EqualTo(SetupItem.Attention));
+            Assert.That(Range(18, 90).A, Is.EqualTo(18));
+            Assert.That(Range(62, 62).State, Is.EqualTo(SetupItem.Learning));
+            Assert.That(Range(62, 62).A, Is.NaN, "far enough: not worth a figure");
+        }
+
         [Test]
         public void OneLongSteadyCircle_IsNoSensorEnd()
         {

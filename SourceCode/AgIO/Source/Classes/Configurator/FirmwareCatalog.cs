@@ -175,6 +175,9 @@ namespace AgIO.Configurator
                 if (s.Wanted(path)) files.Add(new KeyValuePair<string, string>(path, m.Groups[2].Value));
             }
 
+            // an answer that is no file list (a hotspot's sign-in page) must not empty the list of what is cached
+            if (files.Count == 0) throw new IOException("no firmware list received");
+
             Dictionary<string, string> cached = ReadIndex(s);
             Directory.CreateDirectory(CacheDir);
             int done = 0, downloaded = 0;

@@ -60,6 +60,21 @@ namespace AgOpenGPS
             return (int)Math.Round((to - from) * CountsPerDegree(cpd, scale));
         }
 
+        /// <summary>The module's reading of the sensor in the middle of its 0 to 5 V (the firmwares' own figure).</summary>
+        public const int MiddleCounts = 6805;
+
+        /// <summary>
+        /// The furthest an analog sensor can read on this side (degrees, absolute): its signal ends at 0 and at 5 V, and a
+        /// zero set far off the middle leaves little of it on one side. The sensor may end sooner, never later. NaN: another
+        /// kind of sensor (a CAN tractor's), or no scale.
+        /// </summary>
+        public static double EndDeg(bool right, int offsetCounts, int cpd, int ackPercent, int scale)
+        {
+            if (cpd <= 0 || scale > 1) return double.NaN;
+            double deg = Math.Max(0, MiddleCounts + (right ? offsetCounts : -offsetCounts)) / (double)cpd;
+            return right ? deg : deg * AckFactor(ackPercent);
+        }
+
         /// <summary>PGN 250 byte 6: how many times finer the module's offset counts are (0 or 1 on every other board).</summary>
         public static int ScaleFromPgn250(byte value) => value < 2 ? 1 : Math.Min(100, (int)value);
     }

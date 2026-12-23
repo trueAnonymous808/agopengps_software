@@ -89,6 +89,9 @@ namespace AgOpenGPS.Forms.Field
             // Download and parse field for preview
             var previewDto = await downloader.DownloadFieldPreviewAsync(dto.Id);
 
+            // closed meanwhile, or another field chosen: this picture is not wanted any more
+            if (IsDisposed || lbFields.SelectedItems.Count == 0 || lbFields.SelectedItems[0].Tag != dto) return;
+
             if (previewDto == null)
             {
                 FormDialog.Show("AgShare", "Failed to download field preview. Check logs for details.", DialogSeverity.Error);
@@ -162,7 +165,7 @@ namespace AgOpenGPS.Forms.Field
 
             // Get list of fields to determine max for progress bar
             var fields = await downloader.GetOwnFieldsAsync();
-            progressBarDownloadAll.Maximum = fields.Count;
+            progressBarDownloadAll.Maximum = fields?.Count ?? 0;   // (no list without internet: the result below says 0)
 
             // Prepare progress reporting
             var progress = new Progress<int>(v =>

@@ -8338,4 +8338,10 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_2280" xml:space="preserve">
     <value>今記録している部分は大きくずれている可能性があります。記録を一時停止し、RTK Fixが戻るまで停車してください。</value>
   </data>
+  <data name="UiS_2281" xml:space="preserve">
+    <value>進行方向を修正しました</value>
+  </data>
+  <data name="UiS_2282" xml:space="preserve">
+    <value>開始時に前後が逆に認識されていました。今は正しくなりました。</value>
+  </data>
 </root>

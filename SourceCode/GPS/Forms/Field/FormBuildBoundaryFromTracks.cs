@@ -78,6 +78,9 @@ namespace AgOpenGPS.Forms.Field
             _trackList.Clear();
             var tempTrackList = new List<CTrk>();
             var originalTrackList = _mf.trk.gArr;
+            // loading also deselects the line in use and forgets that a nudge is still to be saved
+            int originalIdx = _mf.trk.idx;
+            bool unsavedNudge = _mf.trk.HasUnsavedNudge;
 
             try
             {
@@ -98,6 +101,8 @@ namespace AgOpenGPS.Forms.Field
             finally
             {
                 _mf.trk.gArr = originalTrackList;
+                _mf.trk.idx = originalIdx;
+                _mf.trk.HasUnsavedNudge = unsavedNudge;
             }
         }
         #endregion
@@ -732,8 +737,9 @@ namespace AgOpenGPS.Forms.Field
         {
             try
             {
-                ValidateSaveConditions();
-                _builder.SaveToBoundaryFile(_mf.currentFieldDirectory);
+                if (!ValidateSaveConditions()) return;
+                if (!_builder.SaveToBoundaryFile(_mf.currentFieldDirectory))
+                    FormDialog.Show("Save Error", "The boundary could not be saved.", DialogSeverity.Error);
             }
             catch (Exception ex)
             {

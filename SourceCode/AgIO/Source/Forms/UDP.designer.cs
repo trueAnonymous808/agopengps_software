@@ -93,18 +93,10 @@ namespace AgIO
         {
             helloFromAgIO[5] = 56;
 
-            lblIP.Text = "";
+            // (from the network adapters: a DNS lookup that failed or hung at start left AgIO without its modules)
+            lblIP.Text = LocalIPv4Text();
             try //udp network
             {
-                foreach (IPAddress IPA in Dns.GetHostAddresses(Dns.GetHostName()))
-                {
-                    if (IPA.AddressFamily == AddressFamily.InterNetwork)
-                    {
-                        string  data = IPA.ToString();
-                        lblIP.Text += IPA.ToString().Trim() + "\r\n";
-                    }
-                }
-
                 // Initialise the socket
                 UDPSocket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
                 UDPSocket.SetSocketOption(SocketOptionLevel.Socket, SocketOptionName.Broadcast, true);

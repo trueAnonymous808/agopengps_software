@@ -168,6 +168,13 @@ namespace AgOpenGPS
             bool module = timerSim.Enabled || steerModuleConnectedCounter <= 30;
             double reading = mc.actualSteerAngleDegrees;
             double steerDeg = reading * CWasLinearity.Factor(reading, vs.setAS_WasLinMiddle, vs.setAS_WasLinBig);
+            // what the wheels are worth in turning, as far as it is learnt (else the turns spoil the offset). Only where the
+            // straight ahead is learnt apart from the estimator: with that unknown the share itself is wrong
+            if (TurnShareUsed && OwnOffsetLearns)
+            {
+                double hill = ahrs.imuRoll != 88888 ? ahrs.imuRoll * -gyd.sideHillCompFactor : 0;
+                steerDeg = turnShare.ForEstimator(steerDeg, steerDeg - hill + mpcBiasDeg, avgSpeed);
+            }
             bool dual = headingFromSource == "Dual";
             bool imu = ahrs.imuHeading != 99999 && !ahrs.isDualAsIMU;
 
@@ -190,7 +197,7 @@ namespace AgOpenGPS
             });
 
             // a line in the log now and then: what it found, for a look after a day in the field
-            if (estimator.Started && secondsSinceStart - estimatorLoggedS > 60)
+            if (estimator.Started && secondsSinceStart - estimatorLoggedS > 600)
             {
                 estimatorLoggedS = secondsSinceStart;
                 Log.EventWriter("State estimator: steer offset " + estimator.SteerOffsetDeg.ToString("0.00") + " deg (+-" +

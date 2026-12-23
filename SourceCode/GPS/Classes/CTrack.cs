@@ -24,6 +24,9 @@ namespace AgOpenGPS
         /// the line back and the next passes would not fit the worked ones.</summary>
         public bool HasUnsavedNudge;
 
+        /// <summary>Counts the moves of the line by the driver: the steering is not judged by the step in the distance.</summary>
+        public int LineMoves { get; private set; }
+
         public bool isAutoTrack = false, isAutoSnapToPivot = false, isAutoSnapped;
 
         public CTrack(FormGPS _f)
@@ -203,6 +206,7 @@ namespace AgOpenGPS
         {
             if (idx > -1)
             {
+                LineMoves++;
                 if (gArr[idx].mode == TrackMode.AB)
                 {
                     mf.ABLine.isABValid = false;
@@ -228,6 +232,7 @@ namespace AgOpenGPS
         {
             if (idx > -1 && gArr.Count > 0)
             {
+                LineMoves++;
                 if (gArr[idx].mode == TrackMode.AB)
                 {
                     mf.ABLine.isABValid = false;
@@ -257,6 +262,7 @@ namespace AgOpenGPS
         {
             if (idx > -1)
             {
+                LineMoves++;
                 if (gArr[idx].mode == TrackMode.AB)
                 {
                     mf.ABLine.isABValid = false;
