@@ -364,6 +364,33 @@ namespace AgOpenGPS
     }
 
     /// <summary>
+    /// The angles the steering is on its way to, for the dead time the models look back over. Only what was really sent to
+    /// be steered counts: with autosteer off the guidance goes on working out angles, but the wheels stand where the driver
+    /// holds them. Taken for sent, the first moments after switching on were planned with a turn that never came.
+    /// </summary>
+    public sealed class CSteerAsked
+    {
+        public const double KeepS = 2;
+        private readonly List<double[]> all = new List<double[]>();   // time, angle (degrees)
+
+        /// <summary>One fix: the angle sent while autosteer steers, else where the wheels stand.</summary>
+        public void Note(double t, double askedDeg, bool steering, double wheelsDeg)
+        {
+            double deg = steering || double.IsNaN(wheelsDeg) ? askedDeg : wheelsDeg;
+            all.Add(new[] { t, deg });
+            while (t - all[0][0] > KeepS) all.RemoveAt(0);
+        }
+
+        /// <summary>The angle at time t (the one before it; the fallback when nothing is kept).</summary>
+        public double At(double t, double fallback)
+        {
+            for (int i = all.Count - 1; i >= 0; i--)
+                if (all[i][0] <= t) return all[i][1];
+            return all.Count > 0 ? all[0][1] : fallback;
+        }
+    }
+
+    /// <summary>
     /// Calmer steering: small, quick wobbles of the asked angle (GPS noise) are smoothed, real moves pass at once, and
     /// the angle never moves faster than the wheels can follow (asked faster, the motor only runs into its limit).
     /// </summary>

@@ -183,7 +183,7 @@ namespace AgOpenGPS
         // ---- model predictive steering ----
 
         private readonly CSteerMpc mpc = new CSteerMpc();
-        private readonly List<double[]> steerAskedHistory = new List<double[]>();   // t, angle asked (degrees)
+        private readonly CSteerAsked steerAskedHistory = new CSteerAsked();
         private double mpcBiasDeg, mpcLastDeg, mpcLastS = -1e9, mpcLastHeading = double.NaN;
         private double mpcSolvedS = -1e9;   // MPC's own last solve (in the hybrid it does not solve every fix)
 
@@ -431,19 +431,16 @@ namespace AgOpenGPS
         }
 
         // the angle that was asked for at time t (the one before it; the fallback when nothing is kept)
-        private double AskedAt(double t, double fallback)
-        {
-            for (int i = steerAskedHistory.Count - 1; i >= 0; i--)
-                if (steerAskedHistory[i][0] <= t) return steerAskedHistory[i][1];
-            return steerAskedHistory.Count > 0 ? steerAskedHistory[0][1] : fallback;
-        }
+        private double AskedAt(double t, double fallback) => steerAskedHistory.At(t, fallback);
 
-        // every fix: the angle asked for, for the dead time MPC looks back over
-        private void NoteSteerAsked(double deg)
+        // every fix: the angle asked for, for the dead time MPC looks back over (not steering: where the wheels are)
+        private void NoteSteerAsked(double deg, bool steering)
         {
-            double t = secondsSinceStart;
-            steerAskedHistory.Add(new[] { t, deg });
-            while (steerAskedHistory.Count > 0 && t - steerAskedHistory[0][0] > 2) steerAskedHistory.RemoveAt(0);
+            var vs = Properties.VehicleSettings.Default;
+            double reading = mc.actualSteerAngleDegrees;
+            double wheels = reading * CWasLinearity.Factor(reading, vs.setAS_WasLinMiddle, vs.setAS_WasLinBig) / ModelWheelShare;
+            steerAskedHistory.Note(secondsSinceStart, deg, steering, wheels);
+            if (!steering && !double.IsNaN(wheels)) mpcLastDeg = wheels - (ahrs.imuRoll != 88888 ? ahrs.imuRoll * -gyd.sideHillCompFactor : 0);
         }
 
         // driving straight on: the angle the wheels needed for the heading change that really came is the offset
