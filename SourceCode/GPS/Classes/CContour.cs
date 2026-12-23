@@ -322,6 +322,12 @@ namespace AgOpenGPS
             }
         }
 
+        /// <summary>
+        /// Whether the tractor is at the end of the strip it drives towards. The end behind it does not count: locked and
+        /// engaged right after the headland, the lock was dropped there and the steering let go within two seconds.
+        /// </summary>
+        public static bool AtStripEnd(bool headingSameWay, int a, int b, int count) => headingSameWay ? b > count - 3 : a < 2;
+
         //determine distance from contour guidance line
         public void DistanceFromContourLine(vec3 pivot, vec3 steer)
         {
@@ -447,7 +453,9 @@ namespace AgOpenGPS
                     //just need to make sure the points continue ascending in list order or heading switches all over the place
                     if (A > B) { C = A; A = B; B = C; }
 
-                    if (isLocked && (A < 2 || B > ptCount - 3))
+                    isHeadingSameWay = Math.PI - Math.Abs(Math.Abs(pivot.heading - ctList[A].heading) - Math.PI) < glm.PIBy2;
+
+                    if (isLocked && AtStripEnd(isHeadingSameWay, A, B, ptCount))
                     {
                         isLocked = false;
                         mf.SetContourLockImage(isLocked);
@@ -506,8 +514,6 @@ namespace AgOpenGPS
                     else inty = 0;
 
                     if (mf.isReverse) inty = 0;
-
-                    isHeadingSameWay = Math.PI - Math.Abs(Math.Abs(pivot.heading - ctList[A].heading) - Math.PI) < glm.PIBy2;
 
                     if (!isHeadingSameWay)
                         distanceFromCurrentLinePivot *= -1.0;

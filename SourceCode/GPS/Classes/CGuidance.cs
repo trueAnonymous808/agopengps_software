@@ -144,15 +144,10 @@ namespace AgOpenGPS
             mf.ABLine.rNorthAB = rNorthPivot;
 
             //get the distance from currently active AB segment of steer axle //////// steer /////////////
-            vec3 steerA = new vec3(curPtA);
-            vec3 steerB = new vec3(curPtB);
-
-            //create the AB segment to offset
-            steerA.easting += (Math.Sin(steerA.heading + glm.PIBy2) * (inty));
-            steerA.northing += (Math.Cos(steerA.heading + glm.PIBy2) * (inty));
-
-            steerB.easting += (Math.Sin(steerB.heading + glm.PIBy2) * (inty));
-            steerB.northing += (Math.Cos(steerB.heading + glm.PIBy2) * (inty));
+            // the integral is the driver's (as the distance it is made from): driven against the line it moved the line the
+            // wrong way, and a sensor 1 degree out held the tractor 14-18 cm off instead of on the line (simulated)
+            vec3 steerA = CLineOffset.MovedRight(curPtA, mf.ABLine.isHeadingSameWay, inty);
+            vec3 steerB = CLineOffset.MovedRight(curPtB, mf.ABLine.isHeadingSameWay, inty);
 
             dx = steerB.easting - steerA.easting;
             dy = steerB.northing - steerA.northing;

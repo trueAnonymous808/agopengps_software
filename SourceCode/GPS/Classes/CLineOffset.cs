@@ -28,6 +28,16 @@ namespace AgOpenGPS
         public static bool RearPiece(IReadOnlyList<vec3> line, vec3 pivot, int frontA, int frontB, bool sameWay, out int a, out int b) =>
             Nearest(line, pivot, sameWay ? frontB - Behind : frontA, sameWay ? frontB : frontA + Behind, out a, out b);
 
+        /// <summary>
+        /// A point of the line moved sideways: to the driver's right for more than 0. A point's heading is the line's own;
+        /// driven the other way, the driver's right is the line's left.
+        /// </summary>
+        public static vec3 MovedRight(vec3 p, bool sameWay, double byM)
+        {
+            double across = p.heading + glm.PIBy2, m = sameWay ? byM : -byM;
+            return new vec3(p.easting + Math.Sin(across) * m, p.northing + Math.Cos(across) * m, p.heading);
+        }
+
         /// <summary>The distance of p from the line through a and b (m), right of a to b positive; NaN on one spot.</summary>
         public static double Distance(vec3 a, vec3 b, vec3 p)
         {

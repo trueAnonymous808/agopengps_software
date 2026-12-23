@@ -56,6 +56,56 @@ namespace AgOpenGPS.Tests
             Assert.That(CLineOffset.Distance(a, a, b), Is.NaN);
         }
 
+        // Stanley's integral moves the line; what it is made from is the distance as the driver sees it
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TheLineMovedToTheDriversRightLeavesTheTractorOnItsLeft(bool sameWay)
+        {
+            var a = CLineOffset.MovedRight(new vec3(0, 0, 0.7), sameWay, 0.1);
+            var b = CLineOffset.MovedRight(new vec3(Math.Sin(0.7) * 50, Math.Cos(0.7) * 50, 0.7), sameWay, 0.1);
+            double off = CLineOffset.Distance(a, b, new vec3(Math.Sin(0.7) * 20, Math.Cos(0.7) * 20, 0));
+            Assert.That(sameWay ? off : -off, Is.EqualTo(-0.1).Within(1e-9));
+        }
+
+        // the wheel sensor 1 degree out, the integral on: Stanley as CGuidance drives an AB line, both ways
+        [TestCase(true, 1)]
+        [TestCase(false, 1)]
+        [TestCase(true, -1)]
+        [TestCase(false, -1)]
+        public void StanleysIntegralBringsTheTractorOntoTheLineBothWays(bool sameWay, double sensorOutDeg)
+        {
+            const double wheelbase = 2.8, dt = 0.1, v = 8 / 3.6, gain = 0.5;
+            var a = new vec3(0, -1000, 0);
+            var b = new vec3(0, 3000, 0);
+            double x = 0, y = 0, heading = sameWay ? 0 : Math.PI, wheels = 0, inty = 0, off = 0;
+            for (double t = 0; t < 180; t += dt)
+            {
+                double Off(vec3 p, vec3 from, vec3 to) => (sameWay ? 1 : -1) * CLineOffset.Distance(from, to, p);
+                off = Off(new vec3(x, y, 0), a, b);
+                var front = new vec3(x + Math.Sin(heading) * wheelbase, y + Math.Cos(heading) * wheelbase, 0);
+                double atFront = Off(front, CLineOffset.MovedRight(a, sameWay, inty), CLineOffset.MovedRight(b, sameWay, inty));
+                double asked = -(Math.Atan(atFront / 2.9) + heading - (sameWay ? 0 : Math.PI));
+                inty -= off * gain * 0.01;
+                wheels += Math.Max(-0.03, Math.Min(0.03, (asked - wheels) * 0.3));
+                x += v * Math.Sin(heading) * dt;
+                y += v * Math.Cos(heading) * dt;
+                heading += v / wheelbase * Math.Tan(wheels + glm.toRadians(sensorOutDeg)) * dt;
+            }
+            Assert.That(Math.Abs(off), Is.LessThan(0.01));
+        }
+
+        // a locked contour: only the end ahead lets go, not the one the tractor has just come from
+        [TestCase(true, 0, 1, false)]
+        [TestCase(true, 45, 46, false)]
+        [TestCase(true, 48, 49, true)]
+        [TestCase(false, 48, 49, false)]
+        [TestCase(false, 0, 1, true)]
+        public void ALockedContourEndsOnlyAheadOfTheTractor(bool sameWay, int a, int b, bool ended)
+        {
+            Assert.That(CContour.AtStripEnd(sameWay, a, b, 50), Is.EqualTo(ended));
+            Assert.That(Source("GPS/Classes/CContour.cs"), Does.Contain("isLocked && AtStripEnd(isHeadingSameWay, A, B, ptCount)"));
+        }
+
         private static string Source(string relative)
         {
             string dir = TestContext.CurrentContext.TestDirectory;
@@ -68,6 +118,7 @@ namespace AgOpenGPS.Tests
         {
             string stanley = Source("GPS/Classes/CGuidance.cs"), contour = Source("GPS/Classes/CContour.cs");
             Assert.That(stanley, Does.Contain("CLineOffset.RearPiece(curList, pivot,"));
+            Assert.That(stanley, Does.Contain("CLineOffset.MovedRight(curPtA, mf.ABLine.isHeadingSameWay, inty)"));
             Assert.That(contour, Does.Not.Contain("mf.pn.fix"), "the antenna can sit metres from the axle");
             Assert.That(contour.Split(new[] { "sideHillCompFactor" }, StringSplitOptions.None).Length - 1, Is.EqualTo(2), "side-hill compensation with Stanley too");
         }
