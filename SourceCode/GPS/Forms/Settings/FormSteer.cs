@@ -1375,9 +1375,12 @@ namespace AgOpenGPS
                 wasZeroKnown = Properties.VehicleSettings.Default.setAS_wasOffset;
                 mf.SaveHybridBiasForSwitch();
 
-                //save current vehicle and tool
-                Properties.VehicleSettings.Default.Save();
-                Properties.ToolSettings.Default.Save();
+                //save current vehicle and tool (nothing is saved in Easy Drive)
+                if (!mf.isEasyDriveMode)
+                {
+                    Properties.VehicleSettings.Default.Save();
+                    Properties.ToolSettings.Default.Save();
+                }
 
                 mf.vehicle = new CVehicle(mf);
 

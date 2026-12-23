@@ -42,7 +42,7 @@ namespace AgOpenGPS
         private void MoveOldSteerBaseline()
         {
             string old = Properties.Settings.Default.setSteerAuto_Baseline;
-            if (string.IsNullOrEmpty(old)) return;
+            if (string.IsNullOrEmpty(old) || isEasyDriveMode) return;   // (nothing is saved in Easy Drive: after it)
             if (string.IsNullOrEmpty(Properties.VehicleSettings.Default.setSteerAuto_Baseline))
             {
                 Properties.VehicleSettings.Default.setSteerAuto_Baseline = old;

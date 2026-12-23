@@ -616,6 +616,16 @@ namespace AgOpenGPS
             if (!isEasyDriveMode) vs.Save();
         }
 
+        public void SetRollZero(double rollZero)
+        {
+            SteerBaseline before = CurrentSteerValues(), after = CurrentSteerValues();
+            after.RollZero = rollZero;
+            MpcValuesChanging(before, after);   // the slope's part is learnt again quickly, as when fully automatic moves it
+            var vs = Properties.VehicleSettings.Default;
+            vs.setIMU_rollZero = ahrs.rollZero = rollZero;
+            if (!isEasyDriveMode) vs.Save();
+        }
+
         public void SetFusionWeight(double weight)
         {
             var vs = Properties.VehicleSettings.Default;

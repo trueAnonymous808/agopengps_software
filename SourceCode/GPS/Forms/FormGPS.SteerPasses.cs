@@ -32,6 +32,7 @@ namespace AgOpenGPS
                 line = trk.idx + (same ? "+" : "-");
             }
             string method = PassMethodName + (KalmanPositionInUse ? KalmanSuffix : "");
+            if (holding && counts) NoteMethodUse();
             // (where the tractor really is: the guidance's position may be moved sideways by learning or the implement;
             // and the distance off the line without that shift)
             PassResult done = passTracker.Feed(secondsSinceStart, holding, line, method, rawPivotE, rawPivotN, offLineM - (guidanceShiftM - centreShiftM), counts);
@@ -141,7 +142,33 @@ namespace AgOpenGPS
             public Func<double> Get;
             public Action<double> Set;
             public double Min, Max, Step;
+            public Func<double, double, bool> HasSay;   // (now, new) whether the step changes anything while the line is held as lately
         }
+
+        // which of the settings had a say on the passes lately: only those are worth comparing
+        private readonly CMethodUse methodUse = new CMethodUse(7);
+        private const int UseMpc = 0, UseCurveUp = 1, UseFloorUp = 3, UseWeaveUp = 5;   // (down: the next one)
+        private string methodUseOf = "";
+
+        // every fix holding the line
+        private void NoteMethodUse()
+        {
+            if (methodUseOf != PassMethodName)
+            {
+                methodUseOf = PassMethodName;
+                methodUse.Reset();
+            }
+            double Say(bool on) => on ? 1 : 0;
+            CAdaptiveLookAhead a = adaptiveLook;
+            methodUse.Add(HybridActive ? HybridMpcShare : Say(MpcActive),
+                Say(a.CurveUp), Say(a.CurveDown), Say(a.FloorUp), Say(a.FloorDown), Say(a.WeaveUp), Say(a.WeaveDown));
+        }
+
+        private bool AdaptiveSay(int up, double now, double next) => methodUse.Matters(next > now ? up : up + 1);
+
+        // (the hybrid's LQR holds the line: its weight has a lightest value the sharp styles all come to)
+        private bool StyleSay(double now, double next) => (!LqrActive && methodUse.Matters(UseMpc))
+            || (!MpcActive && CMethodUse.StyleMovesLqr((int)Math.Round(now), (int)Math.Round(next), FirmHoldOn && HybridActive, Math.Round(SteerDeadTimeS, 1)));
 
         private int methodTuneNext;
         private readonly Dictionary<string, int> methodTuneDir = new Dictionary<string, int>();
@@ -159,20 +186,20 @@ namespace AgOpenGPS
             if (LqrActive)
                 return new[]
                 {
-                    new MethodSetting { Name = "LQR steering style", Get = () => ts.setMpc_Calm, Set = v => ts.setMpc_Calm = (int)Math.Round(v), Min = 1, Max = 10, Step = 1 },
+                    new MethodSetting { Name = "LQR steering style", Get = () => ts.setMpc_Calm, Set = v => ts.setMpc_Calm = (int)Math.Round(v), Min = 1, Max = 10, Step = 1, HasSay = StyleSay },
                 };
             if (MpcActive || HybridActive)
                 return new[]
                 {
-                    new MethodSetting { Name = "MPC steering style", Get = () => ts.setMpc_Calm, Set = v => ts.setMpc_Calm = (int)Math.Round(v), Min = 1, Max = 10, Step = 1 },
-                    new MethodSetting { Name = "MPC looks ahead", Get = () => ts.setMpc_HorizonS, Set = v => ts.setMpc_HorizonS = v, Min = 2, Max = 5, Step = 0.5 },
+                    new MethodSetting { Name = "MPC steering style", Get = () => ts.setMpc_Calm, Set = v => ts.setMpc_Calm = (int)Math.Round(v), Min = 1, Max = 10, Step = 1, HasSay = StyleSay },
+                    new MethodSetting { Name = "MPC looks ahead", Get = () => ts.setMpc_HorizonS, Set = v => ts.setMpc_HorizonS = v, Min = 2, Max = 5, Step = 0.5, HasSay = (now, next) => methodUse.Matters(UseMpc) },
                 };
             if (PurePursuitSteers && AdaptivePpOn)
                 return new[]
                 {
-                    new MethodSetting { Name = "Adaptive: shorter in curves", Get = () => ts.setApp_Curve, Set = v => ts.setApp_Curve = (int)Math.Round(v), Min = 0, Max = 10, Step = 1 },
-                    new MethodSetting { Name = "Adaptive: room for the dead time", Get = () => ts.setApp_Floor, Set = v => ts.setApp_Floor = (int)Math.Round(v), Min = 10, Max = 40, Step = 3 },
-                    new MethodSetting { Name = "Adaptive: longer when weaving", Get = () => ts.setApp_Weave, Set = v => ts.setApp_Weave = (int)Math.Round(v), Min = 0, Max = 60, Step = 10 },
+                    new MethodSetting { Name = "Adaptive: shorter in curves", Get = () => ts.setApp_Curve, Set = v => ts.setApp_Curve = (int)Math.Round(v), Min = 0, Max = 10, Step = 1, HasSay = (now, next) => AdaptiveSay(UseCurveUp, now, next) },
+                    new MethodSetting { Name = "Adaptive: room for the dead time", Get = () => ts.setApp_Floor, Set = v => ts.setApp_Floor = (int)Math.Round(v), Min = 10, Max = 40, Step = 3, HasSay = (now, next) => AdaptiveSay(UseFloorUp, now, next) },
+                    new MethodSetting { Name = "Adaptive: longer when weaving", Get = () => ts.setApp_Weave, Set = v => ts.setApp_Weave = (int)Math.Round(v), Min = 0, Max = 60, Step = 10, HasSay = (now, next) => AdaptiveSay(UseWeaveUp, now, next) },
                 };
             return new MethodSetting[0];
         }
@@ -196,7 +223,7 @@ namespace AgOpenGPS
                     if (RecentlyUndone(name)) continue;
                     double old = s.Get();
                     double now = Math.Max(s.Min, Math.Min(s.Max, old + dir * s.Step));
-                    if (Math.Abs(now - old) < 1e-9) continue;
+                    if (Math.Abs(now - old) < 1e-9 || !s.HasSay(old, now)) continue;
                     methodTuneDir[s.Name] = dir;
                     turnsTrial.Begin();
                     turnsSetting = s;

@@ -1038,8 +1038,7 @@ namespace AgOpenGPS
         private void ApplyRollZero()
         {
             double old = mf.ahrs.rollZero;
-            Properties.VehicleSettings.Default.setIMU_rollZero = mf.ahrs.rollZero = newRollZero;
-            Properties.VehicleSettings.Default.Save();
+            mf.SetRollZero(newRollZero);
             mf.ResetLineTuners();
             Done(Tr("Roll zero") + " " + old.ToString("0.00") + " → " + newRollZero.ToString("0.00"));
         }

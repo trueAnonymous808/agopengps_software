@@ -59,10 +59,8 @@ namespace AgOpenGPS
             NoteWeaving(t, offLineM, onLine);
 
             // (the cap first: the dead-time floor must hold even above it)
-            double want = baseM * CurveFactor(baseM, curvature, CurveGain) * weave;
-            want = Math.Min(want, baseM * Math.Max(1, MaxWeaveFactor));
-            want = Math.Max(want, DeadTimeFloorM(speedMs, deadTimeS, FloorGain));
-            want = Math.Max(2, want);
+            double want = Want(baseM, speedMs, deadTimeS, curvature, CurveGain, FloorGain, weave, MaxWeaveFactor);
+            NoteSay(baseM, speedMs, deadTimeS, curvature);
 
             if (double.IsNaN(last))
             {
@@ -75,6 +73,42 @@ namespace AgOpenGPS
             double step = ChangePerS * dt;
             last += Math.Max(-step, Math.Min(step, want - last));
             return last;
+        }
+
+        private static double Want(double baseM, double speedMs, double deadTimeS, double curvature, double curveGain, double floorGain, double weave, double maxWeave)
+        {
+            double want = baseM * CurveFactor(baseM, curvature, curveGain) * weave;
+            want = Math.Min(want, baseM * Math.Max(1, maxWeave));
+            want = Math.Max(want, DeadTimeFloorM(speedMs, deadTimeS, floorGain));
+            return Math.Max(2, want);
+        }
+
+        // one step of each setting in the steer settings
+        private const double CurveStep = 0.4, FloorStep = 0.3, WeaveStep = 0.1;
+
+        /// <summary>
+        /// Whether a step of each setting would change the look-ahead on this fix (by more than 1 %), up and down: on a
+        /// straight line the curve's has no say, above the dead time's floor the floor's has none, without weaving weaving's has none.
+        /// </summary>
+        public bool CurveUp, CurveDown, FloorUp, FloorDown, WeaveUp, WeaveDown;
+
+        private void NoteSay(double baseM, double speedMs, double deadTimeS, double curvature)
+        {
+            bool weaving = crossings.Count >= WeaveCrossings;
+            double maxWeave = Math.Max(1, MaxWeaveFactor), now = weaving ? maxWeave : 1;
+            double set = Want(baseM, speedMs, deadTimeS, curvature, CurveGain, FloorGain, now, maxWeave);
+            bool Moves(double curve, double floor, double weaveStep)
+            {
+                double max = Math.Max(1, maxWeave + weaveStep);
+                double other = Want(baseM, speedMs, deadTimeS, curvature, Math.Max(0, CurveGain + curve), Math.Max(0, FloorGain + floor), weaving ? max : 1, max);
+                return Math.Abs(other - set) > 0.01 * set;
+            }
+            CurveUp = Moves(CurveStep, 0, 0);
+            CurveDown = Moves(-CurveStep, 0, 0);
+            FloorUp = Moves(0, FloorStep, 0);
+            FloorDown = Moves(0, -FloorStep, 0);
+            WeaveUp = Moves(0, 0, WeaveStep);
+            WeaveDown = Moves(0, 0, -WeaveStep);
         }
 
         // crossing the line again and again: the look-ahead grows towards a third longer; calm again, it shrinks back
