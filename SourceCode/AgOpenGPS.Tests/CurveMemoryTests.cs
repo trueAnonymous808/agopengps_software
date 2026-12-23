@@ -147,6 +147,51 @@ namespace AgOpenGPS.Tests
             Assert.That(worst, Is.LessThan(0.10));
         }
 
+        // pure pursuit into a bend of 15 m radius: the preview must bring it closer, not further off
+        [TestCase(2.2)]
+        [TestCase(3.3)]
+        [TestCase(5.0)]
+        public void TheCurvePreviewHelpsPurePursuit(double v)
+        {
+            double without = PurePursuit(v, false), with = PurePursuit(v, true);
+            Assert.That(with, Is.LessThan(without * 0.8), $"{without * 100:0.0} -> {with * 100:0.0} cm");
+        }
+
+        private static double PurePursuit(double v, bool preview)
+        {
+            const double dead = 0.2, gain = 2, rate = 25, rad = Math.PI / 180;
+            var line = Bend(30, 15, 75);
+            var memory = new CCurveMemory();
+            var sent = new List<double[]>();
+            double Asked(double t) { for (int i = sent.Count - 1; i >= 0; i--) if (sent[i][0] <= t) return sent[i][1]; return 0; }
+            double x = 0, y = 5, h = 0, wheel = 0, sum = 0;
+            int at = 5, count = 0;
+            for (double t = 0; at < 60; t += 0.1)
+            {
+                while (at + 1 < line.Count - 1 && Ahead(line, at, x, y) >= 1) at++;
+                var path = From(line, at + Math.Max(0, Math.Min(0.999, Ahead(line, at, x, y))));
+                double he = Math.Atan2(line[at + 1].easting - line[at].easting, line[at + 1].northing - line[at].northing);
+                double off = (x - line[at].easting) * Math.Cos(he) - (y - line[at].northing) * Math.Sin(he);
+                sum += off * off;
+                count++;
+                memory.Step(t, v, path);
+                double goalM = 2 + v;
+                vec2 goal = CPathAhead.PointAt(path, goalM);
+                double dx = goal.easting - x, dy = goal.northing - y;
+                double u = Math.Atan(2 * L * (dx * Math.Cos(h) - dy * Math.Sin(h)) / (dx * dx + dy * dy)) / rad;
+                if (preview) u += CPathAhead.CurvePreviewDeg(path, memory, goalM, v, dead + 0.55 / gain, CCurveMemory.LagS(gain), L);
+                sent.Add(new[] { t, u });
+                for (int i = 0; i < 10; i++)
+                {
+                    wheel += Math.Max(-rate, Math.Min(rate, gain * (Asked(t + i * 0.01 - dead) - wheel))) * 0.01;
+                    h += v * Math.Tan(wheel * rad) / L * 0.01;
+                    x += v * Math.Sin(h) * 0.01;
+                    y += v * Math.Cos(h) * 0.01;
+                }
+            }
+            return Math.Sqrt(sum / count);
+        }
+
         private static double Ahead(List<vec2> line, int i, double x, double y)
         {
             double de = line[i + 1].easting - line[i].easting, dn = line[i + 1].northing - line[i].northing;

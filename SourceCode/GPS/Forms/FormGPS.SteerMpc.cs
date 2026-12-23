@@ -132,7 +132,8 @@ namespace AgOpenGPS
         public double CurvePreviewDeg(double goalDistanceM)
         {
             if (!PurePursuitSteers || !AdaptivePpOn || isReverse || avgSpeed < 1 || pathAhead.Count < 2) return 0;
-            return CPathAhead.CurvePreviewDeg(pathAhead, goalDistanceM, avgSpeed / 3.6, SteerDeadTimeS, ModelWheelbaseM, SteerTurnRateDegS);
+            curveMemory.Step(secondsSinceStart, avgSpeed / 3.6, pathAhead);
+            return CPathAhead.CurvePreviewDeg(pathAhead, curveMemory, goalDistanceM, avgSpeed / 3.6, SteerDeadTimeS, WheelLagS, ModelWheelbaseM, SteerTurnRateDegS);
         }
 
         // ---- adaptive pure pursuit ----

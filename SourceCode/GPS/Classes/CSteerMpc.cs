@@ -44,26 +44,29 @@ namespace AgOpenGPS
         }
 
         /// <summary>
-        /// For pure pursuit on curves: it steers with the path's mean curvature out to its goal point, so it turns in
-        /// before a curve as early as the look-ahead and cuts it. The correction (degrees) swaps that for the curvature
-        /// where the wheels will be when they have answered: after the dead time and the time they need to turn half
-        /// way to the curve's angle (a slow steering must start earlier). On a straight or an even arc it is 0.
+        /// For pure pursuit on curves: it steers with the path's curvature between the tractor and its goal point, so it
+        /// turns in before a curve as early as the look-ahead and cuts it. The correction (degrees) swaps that for the
+        /// curvature where the wheels will have come round: after the dead time and the time they lag behind (lagS), or
+        /// need to turn half way to the curve's angle, if that is longer (a slow motor). On a straight or an even arc it is 0.
         /// </summary>
-        public static double CurvePreviewDeg(IList<vec2> path, double goalDistanceM, double speedMs, double deadTimeS, double wheelbaseM,
-            double turnRateDegS = 25, double limitDeg = 5)
+        public static double CurvePreviewDeg(IList<vec2> path, CCurveMemory curve, double goalDistanceM, double speedMs, double deadTimeS, double lagS,
+            double wheelbaseM, double turnRateDegS = 25, double limitDeg = 5)
         {
             if (path == null || path.Count < 2 || goalDistanceM < 1 || wheelbaseM < 0.5) return 0;
-            // the wheels' answer: the dead time, and half the swing to the tightest angle ahead at their turning speed
-            double tightest = 0;
-            for (double s = 1; s + 3 <= goalDistanceM + 1e-9; s += 1) tightest = Math.Max(tightest, Math.Abs(MeanCurvature(path, s, s + 3)));
+            // what it sees: the goal point's distance to the side comes from each curvature on the way times the rest of the
+            // way to it, so the near ones count most (an even mean took too much of the far end off: worse than no preview)
+            const double step = 0.5;
+            double sees = 0, weights = 0, tightest = 0;
+            for (double s = step / 2; s < goalDistanceM; s += step)
+            {
+                double c = curve.At(path, s);
+                tightest = Math.Max(tightest, Math.Abs(c));
+                sees += c * (goalDistanceM - s);
+                weights += goalDistanceM - s;
+            }
             double swingS = Math.Atan(wheelbaseM * tightest) * 180 / Math.PI / 2 / Math.Max(1, turnRateDegS);
-            // (headings from 1 m on: at the very start the 2 m chord would reach behind the path)
-            double at = Math.Max(0, speedMs * (deadTimeS + swingS));
-            if (at >= goalDistanceM) return 0;   // pure pursuit's own turn-in is not even early enough
-            double from = Math.Max(1, at - 1.5);
-            double ahead = MeanCurvature(path, from, from + 3);
-            double ppSees = MeanCurvature(path, 1, Math.Max(2, goalDistanceM));
-            double deg = (Math.Atan(wheelbaseM * ahead) - Math.Atan(wheelbaseM * ppSees)) * 180 / Math.PI;
+            double ahead = curve.At(path, speedMs * (deadTimeS + Math.Max(lagS, swingS)));
+            double deg = (Math.Atan(wheelbaseM * ahead) - Math.Atan(wheelbaseM * sees / weights)) * 180 / Math.PI;
             return Math.Max(-limitDeg, Math.Min(limitDeg, deg));
         }
 

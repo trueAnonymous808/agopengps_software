@@ -183,8 +183,8 @@ namespace AgOpenGPS.Tests
         {
             List<vec2> arc = Circle(0, 0);
             Assert.That(CPathAhead.MeanCurvature(arc, 2, 20), Is.EqualTo(1 / 30.0).Within(0.002));
-            Assert.That(Math.Abs(CPathAhead.CurvePreviewDeg(arc, 5, Speed, DeadTime, Wheelbase)), Is.LessThan(0.3));
-            Assert.That(CPathAhead.CurvePreviewDeg(Straight(0, 0), 5, Speed, DeadTime, Wheelbase), Is.EqualTo(0).Within(1e-9));
+            Assert.That(Math.Abs(CPathAhead.CurvePreviewDeg(arc, new CCurveMemory(), 5, Speed, DeadTime, 0.15, Wheelbase)), Is.LessThan(0.3));
+            Assert.That(CPathAhead.CurvePreviewDeg(Straight(0, 0), new CCurveMemory(), 5, Speed, DeadTime, 0.15, Wheelbase), Is.EqualTo(0).Within(1e-9));
         }
 
         [Test]
@@ -198,7 +198,7 @@ namespace AgOpenGPS.Tests
                 double a = k / 20.0;
                 path.Add(new vec2(20 - 20 * Math.Cos(a), 3 + 20 * Math.Sin(a)));
             }
-            double deg = CPathAhead.CurvePreviewDeg(path, 6, Speed, DeadTime, Wheelbase);
+            double deg = CPathAhead.CurvePreviewDeg(path, new CCurveMemory(), 6, Speed, DeadTime, 0.15, Wheelbase);
             Assert.That(deg, Is.LessThan(-0.5));
         }
 

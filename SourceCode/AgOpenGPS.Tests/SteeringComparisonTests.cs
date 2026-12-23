@@ -168,6 +168,11 @@ namespace AgOpenGPS.Tests
                         double FfAt(int i) => Math.Atan(Wheelbase * curve.At(ahead, speedMs * (nSteps - i) * controlDt));
                         return lqr.Steer(side, psi, chain, speedMs, Wheelbase, FfAt, 35 * Math.PI / 180) * 180 / Math.PI;
                     }
+                    double Preview(double goalM)
+                    {
+                        curve.Step(t, speedMs, ahead);
+                        return CPathAhead.CurvePreviewDeg(ahead, curve, goalM, speedMs, deadTimeS, 0, Wheelbase, rateDegS);
+                    }
                     double MpcU()
                     {
                         if (mpcCold) mpc.ForgetWarmStart();
@@ -214,9 +219,9 @@ namespace AgOpenGPS.Tests
                         u = Math.Atan(2 * Wheelbase * lateral / (dx * dx + dy * dy)) * 180 / Math.PI;
                         // (in a U-turn the program has no curve preview: only the adaptive look-ahead)
                         if (method == Method.RouteAdaptive && Math.Abs(CAdaptiveLookAhead.TightestCurvature(ahead, ld + speedMs * (deadTimeS + 1) + 3)) < 1 / 25.0)
-                            u += CPathAhead.CurvePreviewDeg(ahead, ld, speedMs, deadTimeS, Wheelbase, rateDegS);
+                            u += Preview(ld);
                         else if (method != Method.PurePursuit && method != Method.AdaptiveTurn && method != Method.RouteFixed && method != Method.RouteAdaptive)
-                            u += CPathAhead.CurvePreviewDeg(ahead, ld, speedMs, deadTimeS, Wheelbase, rateDegS);
+                            u += Preview(ld);
                         u = Math.Max(-35, Math.Min(35, u));
                     }
                     if (t > 3) busy += Math.Abs(u - last);

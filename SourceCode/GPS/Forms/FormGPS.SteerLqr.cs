@@ -38,6 +38,8 @@ namespace AgOpenGPS
 
         private readonly CSteerLqr lqr = new CSteerLqr();
         private readonly CCurveMemory curveMemory = new CCurveMemory();
+        // (the simulator's wheels do not lag)
+        private double WheelLagS => timerSim.Enabled ? 0 : CCurveMemory.LagS(GearKnown ? gearMemory.AnswerPerS : steerDynamics.AnswerPerS);
         private const double LqrStepS = 0.1;
 
         /// <summary>The angle the model based method steers with (degrees, without the side-hill part); NaN: keep pure pursuit's.</summary>
@@ -112,9 +114,9 @@ namespace AgOpenGPS
                 var ts = Properties.ToolSettings.Default;
                 lqr.WeightSteer = CSteerLqr.StyleWeight(ts.setMpc_Calm, FirmHoldOn && HybridActive, Math.Round(SteerDeadTimeS, 1));
 
-                // (the path's angle where each one acts; the simulator's wheels do not lag)
+                // (the path's angle where each one acts)
                 curveMemory.Step(t, v, pathAhead);
-                double lag = timerSim.Enabled ? 0 : CCurveMemory.LagS(GearKnown ? gearMemory.AnswerPerS : steerDynamics.AnswerPerS);
+                double lag = WheelLagS;
                 double FfAt(int i) => Math.Atan(L * curveMemory.At(pathAhead, v * ((n - i) * LqrStepS + lag)));
                 double u = lqr.Steer(offLine, headingOff, chain, v, L, FfAt, glm.toRadians(vehicle.maxSteerAngle));
                 mpcLastS = t;
