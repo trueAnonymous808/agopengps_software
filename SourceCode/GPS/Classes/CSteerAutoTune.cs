@@ -45,15 +45,20 @@ namespace AgOpenGPS
         // at any Kp). Kept over Reset (that only drops the samples); forgotten when the values change by hand.
         private int swungAtKp = int.MaxValue;
 
-        // the lowest minimum PWM the motor may go back to: under it it stopped short of the angle (-1: none known)
-        private int minPwmFloor = -1;
+        // the lowest minimum PWM the motor may go back to: under it it stopped short of the angle (-1: none known). One for
+        // the slow and the fast Kp's tuner: it is the same motor
+        private sealed class MinPwmLimit { public int Floor = -1; }
+        private readonly MinPwmLimit minPwmLimit;
+
+        /// <param name="sameMotor">the other tuner of the same motor (the Kp above 12 km/h beside the plain one); null: alone</param>
+        public CMotorTune(CMotorTune sameMotor = null) { minPwmLimit = sameMotor?.minPwmLimit ?? new MinPwmLimit(); }
 
         public int Count { get { lock (sync) return samples.Count; } }
 
         public void Reset() { lock (sync) samples.Clear(); }
 
         /// <summary>Another tractor or values changed by hand: the Kp that swung says nothing any more.</summary>
-        public void ForgetKpLimit() { lock (sync) { swungAtKp = int.MaxValue; minPwmFloor = -1; } }
+        public void ForgetKpLimit() { lock (sync) { swungAtKp = int.MaxValue; minPwmLimit.Floor = -1; } }
 
         /// <summary>The dead zone in use (degrees): the wheels may stand that far from the angle by design.</summary>
         public double DeadZoneDeg { get; set; }
@@ -226,9 +231,8 @@ namespace AgOpenGPS
         /// What to change: the new Kp and minimum PWM (the same values when nothing should change). highPwm: the
         /// minimum PWM is raised only while 1.2 x it stays within it - the firmware drives small errors with 1.2 x the
         /// minimum, above the high PWM it drove small errors harder than big ones.
-        /// minPwmToo: false where only the Kp is this tuner's (the Kp above 12 km/h).
         /// </summary>
-        public TuneVerdict Recommend(int kp, int minPwm, out int newKp, out int newMinPwm, int highPwm = 255, bool minPwmToo = true)
+        public TuneVerdict Recommend(int kp, int minPwm, out int newKp, out int newMinPwm, int highPwm = 255)
         {
             int minPwmTop = Math.Min(100, CSteerAutoGuard.MinPwmCap(highPwm));
             newKp = kp;
@@ -246,9 +250,9 @@ namespace AgOpenGPS
                 // with any Kp, and the Kp went down to its limit without a cure. Not back to where the motor stopped short.
                 lock (sync)
                 {
-                    if (minPwmToo && minPwm > kp * swingRms && minPwm > Math.Max(0, minPwmFloor))
+                    if (minPwm > kp * swingRms && minPwm > Math.Max(0, minPwmLimit.Floor))
                     {
-                        newMinPwm = Math.Max(Math.Max(0, minPwmFloor), minPwm - MinPwmStep);
+                        newMinPwm = Math.Max(Math.Max(0, minPwmLimit.Floor), minPwm - MinPwmStep);
                         swungAtKp = int.MaxValue;   // that Kp swung with the bigger minimum
                         return TuneVerdict.Oscillates;
                     }
@@ -265,7 +269,7 @@ namespace AgOpenGPS
             if ((shortfall > ShortDeg || stuck > stuckLimit || (late && stuck > stuckLimit * 0.5)) && minPwm < minPwmTop)
             {
                 newMinPwm = Math.Min(minPwmTop, minPwm + MinPwmStep);
-                lock (sync) minPwmFloor = Math.Max(minPwmFloor, newMinPwm);
+                lock (sync) minPwmLimit.Floor = Math.Max(minPwmLimit.Floor, newMinPwm);
                 return TuneVerdict.DeadBand;
             }
             if (loop < LoopWeak || (late && !(loop > LoopEnough)))

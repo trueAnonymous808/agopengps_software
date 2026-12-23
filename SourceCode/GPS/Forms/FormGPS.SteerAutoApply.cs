@@ -662,7 +662,18 @@ namespace AgOpenGPS
                 return text + "  -  " + SteerVerdicts.Text(mv);
             }
 
-            TuneVerdict kfv = FastKpRecommend(out int kpFast);
+            TuneVerdict kfv = FastKpRecommend(out int kpFast, out int fastMinPwm);
+            // (a name of its own: under the plain tuner's, each would take away the other's note of being held back)
+            if (Allowed(TrA("Minimum PWM"), fastMinPwm != now.MinPwm && (kfv == TuneVerdict.Oscillates || kfv == TuneVerdict.DeadBand),
+                CSteerAutoGuard.MinPwmOk(b, fastMinPwm), b.MinPwm.ToString(), fastMinPwm.ToString()))
+            {
+                string text = TrA("Minimum PWM") + " " + now.MinPwm + " → " + fastMinPwm;
+                now.MinPwm = fastMinPwm;
+                WriteSteerValues(now);
+                motorTuneFast.Reset();
+                motorTune.Reset();
+                return text + "  -  " + SteerVerdicts.Text(kfv);
+            }
             if (Allowed(TrA("Kp above 12 km/h"), (kfv == TuneVerdict.Oscillates || kfv == TuneVerdict.Slow) && kpFast != (int)now.KpFast,
                 CSteerAutoGuard.KpFastOk(b, kpFast), "Kp " + b.Kp, kpFast.ToString()))
             {

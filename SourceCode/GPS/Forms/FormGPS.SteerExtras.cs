@@ -16,7 +16,7 @@ namespace AgOpenGPS
     {
         public readonly CGpsGuard gpsGuard = new CGpsGuard();
         public readonly CFusionTune fusionTune = new CFusionTune();
-        public readonly CMotorTune motorTuneFast = new CMotorTune();   // the Kp above 11 km/h
+        public readonly CMotorTune motorTuneFast;   // the Kp above 11 km/h (made in the constructor: it shares the motor's limits with motorTune)
         public readonly CRtkBridge rtkBridge = new CRtkBridge();
         private readonly System.Diagnostics.Stopwatch bridgeClock = System.Diagnostics.Stopwatch.StartNew();
         private double dualHeadingSeenS = -1e9;
@@ -597,13 +597,21 @@ namespace AgOpenGPS
             return TuneVerdict.SensorNotLinear;
         }
 
-        /// <summary>The fast Kp (from 12 km/h) the fast-side motor measurements ask for.</summary>
-        public TuneVerdict FastKpRecommend(out int kpFast)
+        /// <summary>
+        /// The fast Kp (from 12 km/h) the fast-side motor measurements ask for. With a fast Kp the plain tuner sees no fast
+        /// driving at all: on a field worked only fast nobody else would put a wrong minimum PWM right, and the fast Kp
+        /// would go down to its limit for it. So then the minimum PWM (the one value for both) is this one's too.
+        /// </summary>
+        public TuneVerdict FastKpRecommend(out int kpFast, out int minPwm)
         {
             var vs = Properties.VehicleSettings.Default;
             int now = vs.setAS_KpFast > 0 ? vs.setAS_KpFast : vs.setAS_Kp;
-            TuneVerdict v = motorTuneFast.Recommend(now, vs.setAS_minSteerPWM, out kpFast, out _, minPwmToo: false);
-            if (v == TuneVerdict.DeadBand) { kpFast = now; return TuneVerdict.Good; }   // the minimum PWM is the slow card's
+            TuneVerdict v = motorTuneFast.Recommend(now, vs.setAS_minSteerPWM, out kpFast, out minPwm, vs.setAS_highSteerPWM);
+            if (vs.setAS_KpFast <= 0 && minPwm != vs.setAS_minSteerPWM)
+            {
+                minPwm = vs.setAS_minSteerPWM;   // the plain tuner sees the same driving and does it
+                return TuneVerdict.Good;
+            }
             if (v == TuneVerdict.Good && vs.setAS_KpFast <= 0) kpFast = now;
             return v;
         }

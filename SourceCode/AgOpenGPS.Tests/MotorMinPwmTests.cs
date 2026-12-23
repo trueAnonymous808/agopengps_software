@@ -124,12 +124,20 @@ namespace AgOpenGPS.Tests
         }
 
         [Test]
-        public void TheFastKp_LeavesTheMinimumPwmAlone()
+        public void TheFastTuner_LowersTheMinimumPwmToo_ButNotWhereTheSlowOneSawTheMotorStopShort()
         {
-            var tune = new CMotorTune();
-            Feed(tune, t => Wanted(t) + 0.8 * Math.Sin(2 * Math.PI * 1.5 * t));
-            Assert.That(tune.Recommend(10, 25, out int kp, out int min, minPwmToo: false), Is.EqualTo(TuneVerdict.Oscillates));
+            var slow = new CMotorTune();
+            var fast = new CMotorTune(slow);
+            Feed(fast, t => Wanted(t) + 0.8 * Math.Sin(2 * Math.PI * 1.5 * t));
+            Assert.That(fast.Recommend(10, 25, out int kp, out int min), Is.EqualTo(TuneVerdict.Oscillates));
+            Assert.That(min, Is.EqualTo(20));
+            Assert.That(kp, Is.EqualTo(10));
+
+            Feed(slow, t => Wanted(t - 0.2) * (2.0 / 3));
+            Assert.That(slow.Recommend(5, 20, out _, out min), Is.EqualTo(TuneVerdict.DeadBand));
             Assert.That(min, Is.EqualTo(25));
+            Assert.That(fast.Recommend(10, 25, out kp, out min), Is.EqualTo(TuneVerdict.Oscillates));
+            Assert.That(min, Is.EqualTo(25), "the same motor");
             Assert.That(kp, Is.EqualTo(8));
         }
     }

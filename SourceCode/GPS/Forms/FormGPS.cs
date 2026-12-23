@@ -362,6 +362,8 @@ namespace AgOpenGPS
 
         public FormGPS()
         {
+            motorTuneFast = new CMotorTune(motorTune);
+
             //winform initialization
             InitializeComponent();
 

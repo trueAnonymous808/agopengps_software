@@ -78,7 +78,7 @@ namespace AgOpenGPS
         private int? geoNewCpd, geoNewAckermann;
 
         private readonly Tuner motor, deadZone, lookAhead, speedFactor, sideHill, rollZero, acquire, integral, uTurn, linearity, fusion, fastKp;
-        private int newKp, newMinPwm, newDelay, newKpFast;
+        private int newKp, newMinPwm, newDelay, newKpFast, newFastMinPwm;
         private double newHold, newSideHill, newZone, newFactor, newRollZero, newAcquire, newIntegral, newUTurn, newLinMiddle, newLinBig, newFusion;
         private readonly Label gpsStatus, gpsStats, gpsOffAfter, fixSmoothText, fixSmoothValue;
         private readonly CheckBox gpsSwitch, fixSmoothSwitch, baseWatchSwitch, headingLeadSwitch, longEntrySwitch, lineCentreSwitch, turnShareSwitch, firmHoldSwitch;
@@ -810,12 +810,14 @@ namespace AgOpenGPS
                 Tr("Big") + ": " + vsx.setAS_WasLinBig.ToString("0.00") + " → " + newLinBig.ToString("0.00"));
 
             // fast Kp
-            TuneVerdict kfv = mf.FastKpRecommend(out newKpFast);
+            TuneVerdict kfv = mf.FastKpRecommend(out newKpFast, out newFastMinPwm);
+            int minPwmNow = values.MinPwm();
             mf.motorTuneFast.Measure(out double fDelay, out double fSwing, out _, out _, out int fHeld);
             Show(fastKp, kfv,
                 Tr("Delay") + ": " + (double.IsNaN(fDelay) ? "-" : fDelay.ToString("0.0") + " s") + "   " + Tr("Swing") + ": " + fSwing.ToString("0.0") + "/s   " +
                 Tr("Samples") + ": " + fHeld,
-                Tr("Kp above 12 km/h") + ": " + (vsx.setAS_KpFast > 0 ? vsx.setAS_KpFast.ToString() : "-") + " → " + newKpFast);
+                Tr("Kp above 12 km/h") + ": " + (vsx.setAS_KpFast > 0 ? vsx.setAS_KpFast.ToString() : "-") + " → " + newKpFast +
+                (newFastMinPwm != minPwmNow ? "    " + Tr("Minimum PWM") + ": " + minPwmNow + " → " + newFastMinPwm : ""));
 
             // IMU fusion
             mf.fusionTune.Measure(out double headingNoise, out double drift);
@@ -1029,9 +1031,16 @@ namespace AgOpenGPS
 
         private void ApplyFastKp()
         {
-            int old = Properties.VehicleSettings.Default.setAS_KpFast;
-            mf.SetKpFast(newKpFast);
+            int old = Properties.VehicleSettings.Default.setAS_KpFast, pwm = values.MinPwm();
             mf.motorTuneFast.Reset();
+            if (newFastMinPwm != pwm)
+            {
+                values.SetMotor(values.Kp(), newFastMinPwm);
+                mf.motorTune.Reset();
+                Done(Tr("Minimum PWM") + " " + pwm + " → " + newFastMinPwm);
+                return;
+            }
+            mf.SetKpFast(newKpFast);
             Done(Tr("Kp above 12 km/h") + " " + (old > 0 ? old.ToString() : "-") + " → " + newKpFast);
         }
 
