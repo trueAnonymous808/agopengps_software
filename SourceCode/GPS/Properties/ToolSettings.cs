@@ -155,8 +155,36 @@ namespace AgOpenGPS.Properties
         public double setVehicle_hydraulicLiftLookAhead = 2;
         public bool setF_isSteerWorkSwitchEnabled = false;
 
+        private string heldField;
+        private object heldTrial, heldKept;
+
+        /// <summary>
+        /// The value a setting has now is only being tried out: whatever saves the profile meanwhile writes the kept one.
+        /// A value set by hand over the tried one is saved as it is. field null: nothing is being tried any more.
+        /// </summary>
+        public void HoldBack(string field, double kept)
+        {
+            heldField = field;
+            if (field == null) return;
+            var info = GetType().GetField(field);
+            heldTrial = info.GetValue(this);
+            heldKept = System.Convert.ChangeType(kept, info.FieldType, System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>The settings as they belong in the file.</summary>
+        public ToolSettings AsSaved()
+        {
+            if (heldField == null) return this;
+            var info = GetType().GetField(heldField);
+            if (!info.GetValue(this).Equals(heldTrial)) return this;
+            var copy = (ToolSettings)MemberwiseClone();
+            info.SetValue(copy, heldKept);
+            return copy;
+        }
+
         public LoadResult Load(string toolFileName)
         {
+            HoldBack(null, 0);   // (it was another profile's value)
             // Mark the U-turn values as unread, so a profile saved before they moved here does not keep
             // the values of the previously loaded profile (missing keys leave the fields untouched).
             set_youTurnDistanceFromBoundary = double.NaN;
@@ -277,7 +305,7 @@ namespace AgOpenGPS.Properties
                 File.Copy(path, backupPath, true);
             }
 
-            XmlSettingsHandler.SaveXMLFile(path, this);
+            XmlSettingsHandler.SaveXMLFile(path, AsSaved());
             RegistrySettings.toolProfileLoadedFromBackup = false;
         }
 
@@ -297,7 +325,7 @@ namespace AgOpenGPS.Properties
                 File.Copy(path, backupPath, true);
             }
 
-            XmlSettingsHandler.SaveXMLFile(path, this);
+            XmlSettingsHandler.SaveXMLFile(path, AsSaved());
         }
 
         public void Reset()

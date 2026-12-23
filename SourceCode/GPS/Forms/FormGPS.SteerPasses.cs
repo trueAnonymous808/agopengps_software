@@ -138,7 +138,7 @@ namespace AgOpenGPS
 
         private sealed class MethodSetting
         {
-            public string Name;
+            public string Name, Field;
             public Func<double> Get;
             public Action<double> Set;
             public double Min, Max, Step;
@@ -186,20 +186,20 @@ namespace AgOpenGPS
             if (LqrActive)
                 return new[]
                 {
-                    new MethodSetting { Name = "LQR steering style", Get = () => ts.setMpc_Calm, Set = v => ts.setMpc_Calm = (int)Math.Round(v), Min = 1, Max = 10, Step = 1, HasSay = StyleSay },
+                    new MethodSetting { Name = "LQR steering style", Field = nameof(ts.setMpc_Calm), Get = () => ts.setMpc_Calm, Set = v => ts.setMpc_Calm = (int)Math.Round(v), Min = 1, Max = 10, Step = 1, HasSay = StyleSay },
                 };
             if (MpcActive || HybridActive)
                 return new[]
                 {
-                    new MethodSetting { Name = "MPC steering style", Get = () => ts.setMpc_Calm, Set = v => ts.setMpc_Calm = (int)Math.Round(v), Min = 1, Max = 10, Step = 1, HasSay = StyleSay },
-                    new MethodSetting { Name = "MPC looks ahead", Get = () => ts.setMpc_HorizonS, Set = v => ts.setMpc_HorizonS = v, Min = 2, Max = 5, Step = 0.5, HasSay = (now, next) => methodUse.Matters(UseMpc) },
+                    new MethodSetting { Name = "MPC steering style", Field = nameof(ts.setMpc_Calm), Get = () => ts.setMpc_Calm, Set = v => ts.setMpc_Calm = (int)Math.Round(v), Min = 1, Max = 10, Step = 1, HasSay = StyleSay },
+                    new MethodSetting { Name = "MPC looks ahead", Field = nameof(ts.setMpc_HorizonS), Get = () => ts.setMpc_HorizonS, Set = v => ts.setMpc_HorizonS = v, Min = 2, Max = 5, Step = 0.5, HasSay = (now, next) => methodUse.Matters(UseMpc) },
                 };
             if (PurePursuitSteers && AdaptivePpOn)
                 return new[]
                 {
-                    new MethodSetting { Name = "Adaptive: shorter in curves", Get = () => ts.setApp_Curve, Set = v => ts.setApp_Curve = (int)Math.Round(v), Min = 0, Max = 10, Step = 1, HasSay = (now, next) => AdaptiveSay(UseCurveUp, now, next) },
-                    new MethodSetting { Name = "Adaptive: room for the dead time", Get = () => ts.setApp_Floor, Set = v => ts.setApp_Floor = (int)Math.Round(v), Min = 10, Max = 40, Step = 3, HasSay = (now, next) => AdaptiveSay(UseFloorUp, now, next) },
-                    new MethodSetting { Name = "Adaptive: longer when weaving", Get = () => ts.setApp_Weave, Set = v => ts.setApp_Weave = (int)Math.Round(v), Min = 0, Max = 60, Step = 10, HasSay = (now, next) => AdaptiveSay(UseWeaveUp, now, next) },
+                    new MethodSetting { Name = "Adaptive: shorter in curves", Field = nameof(ts.setApp_Curve), Get = () => ts.setApp_Curve, Set = v => ts.setApp_Curve = (int)Math.Round(v), Min = 0, Max = 10, Step = 1, HasSay = (now, next) => AdaptiveSay(UseCurveUp, now, next) },
+                    new MethodSetting { Name = "Adaptive: room for the dead time", Field = nameof(ts.setApp_Floor), Get = () => ts.setApp_Floor, Set = v => ts.setApp_Floor = (int)Math.Round(v), Min = 10, Max = 40, Step = 3, HasSay = (now, next) => AdaptiveSay(UseFloorUp, now, next) },
+                    new MethodSetting { Name = "Adaptive: longer when weaving", Field = nameof(ts.setApp_Weave), Get = () => ts.setApp_Weave, Set = v => ts.setApp_Weave = (int)Math.Round(v), Min = 0, Max = 60, Step = 10, HasSay = (now, next) => AdaptiveSay(UseWeaveUp, now, next) },
                 };
             return new MethodSetting[0];
         }
@@ -242,7 +242,7 @@ namespace AgOpenGPS
         {
             if (turnsSetting == null) return;
             // changed by hand meanwhile: the driver's value stays
-            if (Math.Abs(turnsSetting.Get() - turnsNow) > 1e-9) { turnsSetting = null; return; }
+            if (Math.Abs(turnsSetting.Get() - turnsNow) > 1e-9) { DropTurns(); return; }
             double cm = done.LengthM < CTurnsTrial.MinPassM ? double.NaN : CTurnsTrial.HeldRmsCm(done.Track);
             if (double.IsNaN(cm)) return;   // the same setting's turn again
             TurnsVerdict v = turnsTrial.Add(cm);
@@ -255,7 +255,7 @@ namespace AgOpenGPS
             string figures = ": " + TrP(s.Name) + " " + turnsOld.ToString("0.#") + " / " + turnsNew.ToString("0.#") +
                 " (" + turnsTrial.OldCm.ToString("0.0") + " / " + turnsTrial.NewCm.ToString("0.0") + " cm)";
             SetTurnsValue(v == TurnsVerdict.Better ? turnsNew : turnsOld);
-            turnsSetting = null;
+            DropTurns();
             SaveMethodSettings();
             if (v != TurnsVerdict.Better)
             {
@@ -265,10 +265,12 @@ namespace AgOpenGPS
             NoteTurns(TrP(v == TurnsVerdict.Better ? "Better, kept" : "No better, left as it was") + figures);
         }
 
-        // (not saved while they take turns: only the outcome is)
+        // (not saved while they take turns, whatever else saves the profile: a tablet losing its power would keep the value
+        // being tried for good. Only the outcome is saved)
         private void SetTurnsValue(double value)
         {
             turnsSetting.Set(value);
+            Properties.ToolSettings.Default.HoldBack(turnsSetting.Field, turnsOld);
             turnsNow = value;
             steerAutoSeen = SteerAutoSeenValues();   // its own change, not one by hand
         }
@@ -277,12 +279,16 @@ namespace AgOpenGPS
         private void EndMethodTurns(bool restore)
         {
             if (turnsSetting == null) return;
-            if (restore && Math.Abs(turnsSetting.Get() - turnsNow) < 1e-9 && turnsNow != turnsOld)
-            {
-                turnsSetting.Set(turnsOld);
-                SaveMethodSettings();
-            }
+            bool back = restore && Math.Abs(turnsSetting.Get() - turnsNow) < 1e-9 && turnsNow != turnsOld;
+            if (back) turnsSetting.Set(turnsOld);
+            DropTurns();
+            if (back) SaveMethodSettings();
+        }
+
+        private void DropTurns()
+        {
             turnsSetting = null;
+            Properties.ToolSettings.Default.HoldBack(null, 0);
         }
 
         private void NoteTurns(string text)
