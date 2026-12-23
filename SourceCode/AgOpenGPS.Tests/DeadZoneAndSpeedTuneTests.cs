@@ -8,14 +8,19 @@ namespace AgOpenGPS.Tests
         // a wanted angle held at 3°, the sensor reading it with noise (sigma 0.2°), plus an optional extra movement
         private static CDeadZoneTune Held(Func<double, double> extra, Func<double, bool> inZone, double sigma = 0.2)
         {
-            var rnd = new Random(7);
             var tune = new CDeadZoneTune();
+            Fill(tune, extra, inZone, sigma);
+            return tune;
+        }
+
+        private static void Fill(CDeadZoneTune tune, Func<double, double> extra, Func<double, bool> inZone, double sigma = 0.2)
+        {
+            var rnd = new Random(7);
             for (double t = 0; t < 60; t += 0.1)
             {
                 double gauss = Math.Sqrt(-2 * Math.Log(1 - rnd.NextDouble())) * Math.Cos(2 * Math.PI * rnd.NextDouble());
                 tune.AddSample(t, 3, 3 + sigma * gauss + extra(t), inZone(t), 6, true);
             }
-            return tune;
         }
 
         [Test]
@@ -59,6 +64,26 @@ namespace AgOpenGPS.Tests
             CDeadZoneTune tune = Held(t => ((int)(t / 0.3)) % 2 == 0 ? 0.5 : -0.5, t => false);
             Assert.That(tune.Recommend(0.6, 5, 0.1, 5, 1, 10, out _, out int delay), Is.EqualTo(TuneVerdict.MotorHunts));
             Assert.That(delay, Is.EqualTo(4));
+        }
+
+        [Test]
+        public void DeadZone_ADelayThatFlickeredDoesNotComeBack()
+        {
+            CDeadZoneTune tune = Held(t => 0, t => ((int)t) % 2 == 0);
+            tune.Recommend(0.6, 3, 0.1, 5, 1, 10, out _, out int delay);
+            Assert.That(delay, Is.EqualTo(5));
+
+            // then the motor hunts: one less is tried, but not the one that flickered
+            tune.Reset();
+            Fill(tune, t => ((int)(t / 0.3)) % 2 == 0 ? 0.5 : -0.5, t => false);
+            Assert.That(tune.Recommend(0.6, 5, 0.1, 5, 1, 10, out _, out delay), Is.EqualTo(TuneVerdict.MotorHunts));
+            Assert.That(delay, Is.EqualTo(4));
+            Assert.That(tune.Recommend(0.6, 4, 0.1, 5, 1, 10, out _, out delay), Is.EqualTo(TuneVerdict.Good));
+            Assert.That(delay, Is.EqualTo(4));
+
+            // other steering values: tried again
+            tune.ForgetDelayLimit();
+            Assert.That(tune.Recommend(0.6, 4, 0.1, 5, 1, 10, out _, out delay), Is.EqualTo(TuneVerdict.MotorHunts));
         }
 
         [Test]

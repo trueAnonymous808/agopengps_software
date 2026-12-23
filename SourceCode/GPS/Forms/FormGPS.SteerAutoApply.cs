@@ -200,6 +200,7 @@ namespace AgOpenGPS
         private void ForgetMotorLimits()
         {
             motorTune.ForgetKpLimit();
+            deadZoneTune.ForgetDelayLimit();
             motorTuneFast.ForgetKpLimit();
             lostLineRaises.Reset();   // and the row of look-ahead raises for a lost line
         }

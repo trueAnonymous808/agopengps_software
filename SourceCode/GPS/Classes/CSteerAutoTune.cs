@@ -821,6 +821,14 @@ namespace AgOpenGPS
         public const double FlickerPerMin = 30, HuntPerS = 1.5, QuietPerMin = 5;
         private const double WindowS = 60;
 
+        // a delay the zone flickered with, and that zone: the motor hunting later does not bring it back (on the Dec 2026
+        // recordings the two took turns all day, 17 changes on one of them). Kept over a Reset.
+        private int flickeredAt = -1;
+        private double flickeredZone;
+
+        /// <summary>Other steering values, another tractor: every delay may be tried again.</summary>
+        public void ForgetDelayLimit() { lock (sync) flickeredAt = -1; }
+
         private struct Sample { public double T, Set, Act; public bool Zone; }
         private readonly List<Sample> samples = new List<Sample>();
         private readonly object sync = new object();
@@ -970,12 +978,23 @@ namespace AgOpenGPS
                 newZoneDeg = target;
                 return TuneVerdict.ZoneAboveNoise;
             }
+            int tooShort;
+            lock (sync)
+            {
+                if (Math.Abs(zoneDeg - flickeredZone) > 0.05) flickeredAt = -1;
+                if (switches > FlickerPerMin && delay > flickeredAt)
+                {
+                    flickeredAt = delay;
+                    flickeredZone = zoneDeg;
+                }
+                tooShort = flickeredAt;
+            }
             if (switches > FlickerPerMin && delay < delayMax)
             {
                 newDelay = Math.Min(delayMax, delay + 2);
                 return TuneVerdict.ZoneFlickers;
             }
-            if (hunts > HuntPerS && switches < QuietPerMin && delay > delayMin)
+            if (hunts > HuntPerS && switches < QuietPerMin && delay > delayMin && delay - 1 > tooShort)
             {
                 newDelay = Math.Max(delayMin, delay - 1);
                 return TuneVerdict.MotorHunts;
