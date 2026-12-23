@@ -410,6 +410,16 @@ namespace AgOpenGPS
 
                     steerAngleCT = glm.toDegrees((steerAngleCT + abFixHeadingDelta) * -1.0);
 
+                    if (mf.ahrs.imuRoll != 88888)
+                        steerAngleCT += mf.ahrs.imuRoll * -mf.gyd.sideHillCompFactor;
+
+                    // steered by the front axle, but shown and judged by the rear one, where the implement hangs
+                    if (CLineOffset.Nearest(ctList, pivot, 0, ptCount - 1, out int rearA, out int rearB) && rearB > rearA)
+                    {
+                        double rear = CLineOffset.Distance(ctList[rearA], ctList[rearB], pivot);
+                        if (!double.IsNaN(rear)) distanceFromCurrentLinePivot = isHeadingSameWay ? rear : -rear;
+                    }
+
                     if (steerAngleCT < -mf.vehicle.maxSteerAngle) steerAngleCT = -mf.vehicle.maxSteerAngle;
                     if (steerAngleCT > mf.vehicle.maxSteerAngle) steerAngleCT = mf.vehicle.maxSteerAngle;
                 }
@@ -454,7 +464,7 @@ namespace AgOpenGPS
                     if (Math.Abs(dx) < Double.Epsilon && Math.Abs(dy) < Double.Epsilon) return;
 
                     //how far from current AB Line is fix
-                    distanceFromCurrentLinePivot = ((dy * mf.pn.fix.easting) - (dx * mf.pn.fix.northing) + (ctList[B].easting
+                    distanceFromCurrentLinePivot = ((dy * pivot.easting) - (dx * pivot.northing) + (ctList[B].easting
                                 * ctList[A].northing) - (ctList[B].northing * ctList[A].easting))
                                     / Math.Sqrt((dy * dy) + (dx * dx));
 

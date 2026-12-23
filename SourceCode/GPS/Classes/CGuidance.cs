@@ -260,44 +260,9 @@ namespace AgOpenGPS
                 //currentLocationIndex = sA;
                 if (sA > ptCount - 1 || sB > ptCount - 1) return;
 
-                minDistA = minDistB = 1000000;
-
-                if (mf.curve.isHeadingSameWay)
-                {
-                    dd = sB; cc = dd - 12; if (cc < 0) cc = 0;
-                }
-                else
-                {
-                    cc = sA; dd = sA + 12; if (dd >= ptCount) dd = ptCount - 1;
-                }
-
-                //find the closest 2 points of pivot back from steer
-                for (int j = cc; j < dd; j++)
-                {
-                    double dist = ((steer.easting - curList[j].easting) * (steer.easting - curList[j].easting))
-                                    + ((steer.northing - curList[j].northing) * (steer.northing - curList[j].northing));
-                    if (dist < minDistA)
-                    {
-                        minDistB = minDistA;
-                        pB = pA;
-                        minDistA = dist;
-                        pA = j;
-                    }
-                    else if (dist < minDistB)
-                    {
-                        minDistB = dist;
-                        pB = j;
-                    }
-                }
-
-                //just need to make sure the points continue ascending or heading switches all over the place
-                if (pA > pB) { C = pA; pA = pB; pB = C; }
-
-                if (pA > ptCount - 1 || pB > ptCount - 1)
-                {
-                    pA = ptCount - 2;
-                    pB = ptCount - 1;
-                }
+                // the piece beside the rear axle: the implement hangs there. (It was the front axle's distance, 1-7 cm on
+                // bends where the rear axle ran 4-20 cm inside)
+                if (!CLineOffset.RearPiece(curList, pivot, sA, sB, mf.curve.isHeadingSameWay, out pA, out pB)) return;
 
                 vec3 pivA = new vec3(curList[pA]);
                 vec3 pivB = new vec3(curList[pB]);
@@ -320,13 +285,11 @@ namespace AgOpenGPS
                 if (Math.Abs(dx) < Double.Epsilon && Math.Abs(dz) < Double.Epsilon) return;
 
                 //how far from current AB Line is fix
-                distanceFromCurrentLinePivot = ((dz * steer.easting) - (dx * steer.northing) + (pivB.easting
-                            * pivA.northing) - (pivB.northing * pivA.easting))
-                                / Math.Sqrt((dz * dz) + (dx * dx));
+                distanceFromCurrentLinePivot = CLineOffset.Distance(pivA, pivB, pivot);
 
                 mf.curve.distanceFromCurrentLinePivot = distanceFromCurrentLinePivot;
-                double U = (((steer.easting - pivA.easting) * dx)
-                                + ((steer.northing - pivA.northing) * dz))
+                double U = (((pivot.easting - pivA.easting) * dx)
+                                + ((pivot.northing - pivA.northing) * dz))
                                 / ((dx * dx) + (dz * dz));
 
                 rEastPivot = pivA.easting + (U * dx);

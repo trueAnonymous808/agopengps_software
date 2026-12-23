@@ -228,6 +228,10 @@ namespace AgOpenGPS
                 // the counts and the Ackermann change together, under one name: neither comes again on its own
                 if (SensorChange(name) == HeldValue.WasScale)
                     undoneUntil[TrA("Counts per degree")] = undoneUntil[TrA("Ackermann")] = secondsSinceStart + 1800;
+                // two tuners set the minimum PWM: what the one had to take back the other does not try either
+                string motor = "Kp / " + TrA("Minimum PWM");
+                if (name == TrA("Minimum PWM") || name == motor)
+                    undoneUntil[TrA("Minimum PWM")] = undoneUntil[motor] = secondsSinceStart + 1800;
                 text = (takeOversRose ? TrA("Undone, the driver took over more often") : TrA("Undone, it steered worse")) + ": " + name + figures;
                 lostLineRaises.Undone(lookAheadUndone);   // another tuner's undo does not end the row
                 // an undone change is shown as each applied one is (not blocking)
@@ -260,7 +264,9 @@ namespace AgOpenGPS
             var current = new CSteerSim.Look { Hold = now.Hold, Mult = now.SpeedFactor, Acquire = now.AcquireFactor };
             var candidate = new CSteerSim.Look { Hold = hold, Mult = mult, Acquire = acquire };
             double speed = avgSpeed > 3 ? avgSpeed : 8;
-            bool ok = CSteerSim.NotWorse(current, candidate, vehicle.VehicleConfig.Wheelbase, speed, steerDynamics.DelayS - SteerLeadS * 0.8,
+            // (the simulated wheels do not ease onto the angle: that time is in the delay, or a weak motor's weaving is missed)
+            double delay = CSteerDynamics.PlannedDelayS(steerDynamics.DelayS, steerDynamics.AnswerPerS) - SteerLeadS * 0.8;
+            bool ok = CSteerSim.NotWorse(current, candidate, vehicle.VehicleConfig.Wheelbase, speed, delay,
                 steerDynamics.MaxRateDegS, steerDynamics.BacklashDeg, vehicle.maxSteerAngle, out double nowCm, out double candCm);
             if (!ok)
                 steerAutoHeld[name] = name + ": " + TrA("worse in the simulation") + " (" + nowCm.ToString("0.0") + " → " + candCm.ToString("0.0") + " cm)";

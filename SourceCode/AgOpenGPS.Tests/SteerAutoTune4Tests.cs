@@ -103,6 +103,18 @@ namespace AgOpenGPS.Tests
         }
 
         [Test]
+        public void ALookAheadTooShortForTheMotorIsRefusedInTheSimulatedTryOut()
+        {
+            // a motor like the one on the recordings: at 12 km/h it holds the line with 2.5 and swings with 2 (simulated with
+            // its easing on). With the delay as measured, without that, the try-out let the 2 through
+            CSteerDynamics d = Motor(0.2, 2.5, 20, 0.2);
+            var holds = new CSteerSim.Look { Hold = 2.5, Mult = 1, Acquire = 0.9 };
+            var swings = new CSteerSim.Look { Hold = 2, Mult = 1, Acquire = 0.9 };
+            Assert.That(CSteerSim.NotWorse(holds, swings, 2.8, 12, CSteerDynamics.PlannedDelayS(d.DelayS, d.AnswerPerS), d.MaxRateDegS,
+                d.BacklashDeg, 35, out double holdsCm, out double swingsCm), Is.False, holdsCm + " / " + swingsCm);
+        }
+
+        [Test]
         public void Dynamics_AGoodSteeringHasNothingToReport()
         {
             CSteerDynamics d = Measure(0.1, 60, 0.1);

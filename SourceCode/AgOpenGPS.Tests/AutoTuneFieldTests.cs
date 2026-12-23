@@ -562,7 +562,7 @@ namespace AgOpenGPS.Tests
             {
                 if (!dyn.Ready) return true;
                 return CSteerSim.NotWorse(new CSteerSim.Look { Hold = v.Hold, Mult = v.Mult, Acquire = v.Acquire },
-                    new CSteerSim.Look { Hold = hold, Mult = mult, Acquire = acq }, tr.WheelbaseM, speedKmh, dyn.DelayS, dyn.MaxRateDegS,
+                    new CSteerSim.Look { Hold = hold, Mult = mult, Acquire = acq }, tr.WheelbaseM, speedKmh, CSteerDynamics.PlannedDelayS(dyn.DelayS, dyn.AnswerPerS), dyn.MaxRateDegS,
                     dyn.BacklashDeg, 35, out _, out _);
             }
         }
