@@ -1058,7 +1058,6 @@ namespace AgOpenGPS
                 steerAimDeg = aimSteerAngle * 0.01;   // what the wheels should reach, for the tuners on the next fix
                 // the play made up for: half of it ahead in the direction the angle moves
                 short sentSteerAngle = (short)Math.Max(short.MinValue, Math.Min(short.MaxValue, Math.Round(SteerSentDeg(Math.Max(-maxDeg, Math.Min(maxDeg, SteerPlay(askedDeg, steeringForward)))) * 100)));
-                steerSentLastDeg = sentSteerAngle * 0.01;
 
                 // delay on dead zone. (Smaller the faster: how far a held angle error carries the tractor sideways
                 // grows with the square of the speed - the dead zone as set holds up to 10 km/h.)
@@ -1084,6 +1083,8 @@ namespace AgOpenGPS
                 {
                     p_254.pgn[p_254.steerAngleHi] = unchecked((byte)(sentSteerAngle >> 8));
                     p_254.pgn[p_254.steerAngleLo] = unchecked((byte)(sentSteerAngle));
+                    // (in the dead zone the module keeps the one before: what the steering gear is measured by)
+                    steerSentLastDeg = sentSteerAngle * 0.01;
 
                     // Smart WAS sample collection - guidance steer angle in degrees
                     // nothing learnt in the simulator, nor on a curve (its angle is no zero error)

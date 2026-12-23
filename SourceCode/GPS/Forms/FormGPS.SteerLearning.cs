@@ -212,7 +212,8 @@ namespace AgOpenGPS
                 // (a shift still easing out after the implement switch went off is applied too)
                 bool implementShifting = tool.isToolTrailing && (ImplementKeeperOn || implementShiftM != 0);
                 double centre = LineCentreShift(HoldingLine);
-                if (!HoldingLine || (!FieldLearningOn && !implementShifting && centre == 0)) return;
+                if (!HoldingLine) fieldLearning.EaseAnew();
+                if (!HoldingLine || (!FieldLearningOn && !fieldLearning.Easing && !implementShifting && centre == 0)) return;
 
                 double learnt = 0;
                 if (FieldLearningOn)
@@ -221,6 +222,7 @@ namespace AgOpenGPS
                     double ahead = Math.Max(1, avgSpeed / 3.6 * (SteerDeadTimeS + 0.5));
                     learnt = fieldLearning.ShiftAt(rawPivotE + Math.Sin(rawHeading) * ahead, rawPivotN + Math.Cos(rawHeading) * ahead, rawHeading);
                 }
+                learnt = fieldLearning.Eased(secondsSinceStart, learnt);   // (switched off: eased out)
                 double shift = CFieldLearning.Together(learnt, implementShifting ? implementShiftM : 0, 2.5, out learntShiftM) + centre;
                 if (Math.Abs(shift) < 1e-4) return;
 

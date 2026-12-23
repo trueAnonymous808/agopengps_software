@@ -44,6 +44,32 @@ namespace AgOpenGPS
             return cells.TryGetValue(Key(east, north, headingRad), out double[] c) ? c[0] : 0;
         }
 
+        public const double EaseMs = 0.1;      // how fast the learnt shift may change (m/s)
+        private double eased, easedT = double.NaN;
+
+        /// <summary>
+        /// The learnt shift as the guidance gets it on this fix (m): the places are learnt each on its own, and from one to the
+        /// next it may differ by centimetres - moved over evenly, never a jerk at the edge of a place.
+        /// </summary>
+        public double Eased(double t, double shiftM)
+        {
+            double dt = double.IsNaN(easedT) ? 0 : Math.Max(0, Math.Min(0.5, t - easedT));
+            easedT = t;
+            double step = EaseMs * dt;
+            eased += Math.Max(-step, Math.Min(step, shiftM - eased));
+            return eased;
+        }
+
+        /// <summary>No line held: the next one begins without a shift.</summary>
+        public void EaseAnew()
+        {
+            eased = 0;
+            easedT = double.NaN;
+        }
+
+        /// <summary>The shift the guidance gets now, still easing out after it was switched off.</summary>
+        public bool Easing => eased != 0;
+
         /// <summary>
         /// The shift the guidance gets (m, + right): the learnt one and what the trailed implement wants, within the limit.
         /// learntPartM is what the learnt one makes up of it: the guidance's distance less this is the error left to learn.
