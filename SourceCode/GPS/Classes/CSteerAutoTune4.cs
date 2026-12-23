@@ -105,6 +105,13 @@ namespace AgOpenGPS
                 errs[k] = cnt > 50 ? sum / cnt : double.MaxValue;
                 if (errs[k] < bestErr) { bestErr = errs[k]; best = k; }
             }
+            if (bestErr == double.MaxValue)
+            {
+                // the wheels hardly moved for the angles asked (the motor does not start, or is off): that is no dead time of
+                // 0 seconds, which the steering would then be planned with and the vehicle would keep
+                DelayS = double.NaN;
+                return;
+            }
             double frac = 0;
             if (best > 0 && best < 12 && errs[best - 1] < double.MaxValue && errs[best + 1] < double.MaxValue)
             {

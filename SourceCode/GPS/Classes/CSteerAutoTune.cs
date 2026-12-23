@@ -900,6 +900,13 @@ namespace AgOpenGPS
                     gate = quantum * 1.01;
                     stepDeg = quantum;
                 }
+                else
+                {
+                    // the wheels turning are in those steps too: the motor working under the angle looked like 0.15 degrees
+                    // of noise on a sensor of 0.01, and the zone grew to 0.3 for it
+                    double alone = NoiseWithoutMotion();
+                    if (alone < noiseDeg) noiseDeg = alone;
+                }
 
                 // the motor reverses: a real step (beyond the noise) the other way than the last real step
                 int reversals = 0, lastSign = 0;
@@ -914,6 +921,24 @@ namespace AgOpenGPS
                 }
                 huntsPerS = heldTime > 0 ? reversals / heldTime : 0;
             }
+        }
+
+        // The noise from the fourth differences of five readings in a row: what turns smoothly (up to about 1.5 Hz) all but
+        // falls out of them, while noise that differs from reading to reading grows by the square root of 70. NaN: too few.
+        private double NoiseWithoutMotion()
+        {
+            var d = new List<double>();
+            int back = 0;
+            for (int i = 4; i < samples.Count; i++)
+            {
+                while (back < i && samples[i].T - samples[back + 1].T >= 1) back++;
+                bool held = samples[i].T - samples[back].T >= 0.9 && Math.Abs(samples[i].Set - samples[back].Set) < HeldDeg;
+                if (!held || samples[i].T - samples[i - 4].T > 0.8) continue;
+                d.Add(Math.Abs(samples[i].Act - 4 * samples[i - 1].Act + 6 * samples[i - 2].Act - 4 * samples[i - 3].Act + samples[i - 4].Act));
+            }
+            if (d.Count < 50) return double.NaN;
+            d.Sort();
+            return d[d.Count / 2] / (0.674 * Math.Sqrt(70));
         }
 
         /// <summary>The dead zone (degrees, one decimal) and delay to use; the same values when nothing should change.</summary>
