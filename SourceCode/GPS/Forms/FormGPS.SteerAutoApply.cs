@@ -623,10 +623,8 @@ namespace AgOpenGPS
             }
 
             // the sensor's linearity right after its scale (counts per degree, Ackermann)
-            // (not where the turning share is learnt by angle: the tyres lose more at small angles than at big ones, which
-            // looks just like a sensor that is not linear)
             TuneVerdict linv = LinearityRecommend(out double linMiddle, out double linBig);
-            if (Allowed(TrA("Sensor linearity"), zeroKnown && !LostTurningMadeUpFor && linv == TuneVerdict.SensorNotLinear,
+            if (Allowed(TrA("Sensor linearity"), zeroKnown && linv == TuneVerdict.SensorNotLinear,
                 CSteerAutoGuard.LinearityOk(b, linMiddle, linBig),
                 b.LinMiddle.ToString("0.00") + "/" + b.LinBig.ToString("0.00"), linMiddle.ToString("0.00") + "/" + linBig.ToString("0.00")))
             {

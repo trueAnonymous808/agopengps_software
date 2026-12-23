@@ -585,6 +585,14 @@ namespace AgOpenGPS
             middle = double.IsNaN(m) ? vs.setAS_WasLinMiddle : Math.Round(CWasLinearity.Clamp(m), 3);
             big = double.IsNaN(b) ? vs.setAS_WasLinBig : Math.Round(CWasLinearity.Clamp(b), 3);
             if (double.IsNaN(m) && double.IsNaN(b)) return TuneVerdict.Collecting;
+            if (LostTurningMadeUpFor)
+            {
+                // the turning share is learnt by angle: the tyres lose more at small angles than at big ones, which looks
+                // just like a sensor that is not linear
+                middle = vs.setAS_WasLinMiddle;
+                big = vs.setAS_WasLinBig;
+                return TuneVerdict.Good;
+            }
             if (Math.Abs(middle - vs.setAS_WasLinMiddle) < 0.02 && Math.Abs(big - vs.setAS_WasLinBig) < 0.02) return TuneVerdict.Good;
             return TuneVerdict.SensorNotLinear;
         }

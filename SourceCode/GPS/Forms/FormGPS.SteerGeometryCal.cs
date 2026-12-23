@@ -34,7 +34,9 @@ namespace AgOpenGPS
             bool goodFix = (FixDataGood && !rtkBridge.Active) || timerSim.Enabled;
             // from the straight ahead as the steering has learnt it: a zero a little off reads one side's angles too big and the
             // other's too small, which would pass for an Ackermann error
-            double straightAhead = OwnOffsetLearns && mpcBiasLearned ? mpcBiasDeg : 0;
+            // (the learnt offset is without the side-hill compensation's part, as everywhere it is used)
+            double sideHill = ahrs.imuRoll != 88888 ? ahrs.imuRoll * -gyd.sideHillCompFactor : 0;
+            double straightAhead = OwnOffsetLearns && mpcBiasLearned ? mpcBiasDeg - sideHill : 0;
             steerGeometryCal.AddFix(secondsSinceStart, fixPivotE, fixPivotN, rawFixHeading,
                 mc.actualSteerAngleDegrees + straightAhead, avgSpeed, isReverse, goodFix, vehicle.VehicleConfig.Wheelbase);
         }

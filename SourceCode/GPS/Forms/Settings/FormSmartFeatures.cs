@@ -736,8 +736,8 @@ namespace AgOpenGPS
             geoRight.ForeColor = cal.RightReady ? Color.ForestGreen : Color.DarkOrange;
             geoLeft.ForeColor = cal.LeftReady ? Color.ForestGreen : Color.DarkOrange;
             int cpd = values.Cpd(), ack = values.Ackermann();
-            geoNewCpd = cal.RecommendedCpd(cpd);
-            geoNewAckermann = cal.RecommendedAckermann(ack);
+            geoNewCpd = cal.RecommendedCpd(cpd, mf.LostTurningMadeUpFor);   // the same as the automatic would do
+            geoNewAckermann = cal.RecommendedAckermann(ack, mf.LostTurningMadeUpFor);
             geoCpd.Text = Tr("Counts per degree") + ": " + cpd + (geoNewCpd.HasValue ? "  →  " + geoNewCpd.Value : "  (" + Tr("collecting...") + ")");
             geoAckermann.Text = Tr("Ackermann") + ": " + ack + (geoNewAckermann.HasValue ? "  →  " + geoNewAckermann.Value : "  (" + Tr("collecting...") + ")");
             geoConfidence.Text = Tr("Confidence") + ": " + cal.Confidence.ToString("0") + " %";

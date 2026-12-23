@@ -32,7 +32,7 @@ namespace AgOpenGPS
         /// What the tyres lose is made up for already, side by side, angle by angle, speed by speed: the sensor's scale and
         /// linearity must not be moved for it as well (on worked ground they were measured at half to three quarters).
         /// </summary>
-        private bool LostTurningMadeUpFor => TurnShareUsed && OwnOffsetLearns;
+        public bool LostTurningMadeUpFor => TurnShareUsed && OwnOffsetLearns;
 
         // an angle of the wheels (straight ahead at -bias) as the turning it makes, on the same scale; and back
         private double WheelsToModel(double wheelsDeg, double biasDeg)

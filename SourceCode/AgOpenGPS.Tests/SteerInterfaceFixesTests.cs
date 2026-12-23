@@ -118,6 +118,21 @@ namespace AgOpenGPS.Tests
             Assert.That(src, Does.Contain("Record(steerAngleDegrees);"));
         }
 
+        // ---- the slip of worked ground is no wrong sensor scale, whoever applies it ----
+
+        [Test]
+        public void Geometry_TheWindowOffersWhatTheAutomaticWouldDo()
+        {
+            foreach (string file in new[] { "GPS/Forms/FormGPS.SteerAutoApply.cs", "GPS/Forms/Settings/FormSmartFeatures.cs" })
+            {
+                string src = Source(file);
+                Assert.That(src, Does.Match(@"RecommendedCpd\([^)]*LostTurningMadeUpFor\)"), file);
+                Assert.That(src, Does.Match(@"RecommendedAckermann\([^)]*LostTurningMadeUpFor\)"), file);
+                Assert.That(src, Does.Not.Match(@"Recommended(Cpd|Ackermann)\((?![^)]*LostTurningMadeUpFor)"), file);
+            }
+            Assert.That(Source("GPS/Forms/FormGPS.SteerExtras.cs"), Does.Contain("if (LostTurningMadeUpFor)"), "the linearity");
+        }
+
         // ---- recheck A3: the WAS offset stays inside the settings range (-5000..5000) ----
 
         [Test]
