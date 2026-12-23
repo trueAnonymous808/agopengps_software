@@ -157,10 +157,28 @@ namespace AgOpenGPS.Tests
             Assert.That(with, Is.LessThan(without * 0.8), $"{without * 100:0.0} -> {with * 100:0.0} cm");
         }
 
-        private static double PurePursuit(double v, bool preview)
+        // as the program steers (the adaptive look-ahead), from a quick motor to a slow one that eases onto the angle
+        [Test]
+        public void TheCurvePreviewIsNowhereAHarm()
         {
-            const double dead = 0.2, gain = 2, rate = 25, rad = Math.PI / 180;
-            var line = Bend(30, 15, 75);
+            double sumWithout = 0, sumWith = 0;
+            foreach (var g in new[] { (0.15, 4.0, 30.0), (0.2, 2.0, 14.0), (0.3, 2.5, 20.0), (0.3, 1.5, 10.0) })
+                foreach (double radius in new[] { 8.0, 12, 15, 20, 35, 60 })
+                    foreach (double kmh in new[] { 5.0, 8, 12, 18 })
+                    {
+                        double without = PurePursuit(kmh / 3.6, false, g.Item1, g.Item2, g.Item3, radius, true), with = PurePursuit(kmh / 3.6, true, g.Item1, g.Item2, g.Item3, radius, true);
+                        Assert.That(with, Is.LessThan(without * 1.1 + 0.002), g + ", radius " + radius + " m, " + kmh + " km/h");
+                        sumWithout += Math.Log(without);
+                        sumWith += Math.Log(with);
+                    }
+            Assert.That(Math.Exp((sumWith - sumWithout) / 96), Is.LessThan(0.7), "the usual distance off the line, with against without");
+        }
+
+        private static double PurePursuit(double v, bool preview, double dead = 0.2, double gain = 2, double rate = 25, double radius = 15, bool adapt = false)
+        {
+            const double rad = Math.PI / 180;
+            var look = new CAdaptiveLookAhead();
+            var line = Bend(30, radius, 75);
             var memory = new CCurveMemory();
             var sent = new List<double[]>();
             double Asked(double t) { for (int i = sent.Count - 1; i >= 0; i--) if (sent[i][0] <= t) return sent[i][1]; return 0; }
@@ -175,11 +193,16 @@ namespace AgOpenGPS.Tests
                 sum += off * off;
                 count++;
                 memory.Step(t, v, path);
-                double goalM = 2 + v;
+                double goalM = 2 + v, answerS = dead + 0.55 / gain;
+                if (adapt)
+                {
+                    double plain = v * 3.6 * 0.05 * 1.5 * 3 + 3;
+                    goalM = look.Adapt(t, plain, v, answerS, CAdaptiveLookAhead.TightestCurvature(path, plain + v * answerS), off, t > 1);
+                }
                 vec2 goal = CPathAhead.PointAt(path, goalM);
                 double dx = goal.easting - x, dy = goal.northing - y;
                 double u = Math.Atan(2 * L * (dx * Math.Cos(h) - dy * Math.Sin(h)) / (dx * dx + dy * dy)) / rad;
-                if (preview) u += CPathAhead.CurvePreviewDeg(path, memory, goalM, v, dead + 0.55 / gain, CCurveMemory.LagS(gain), L);
+                if (preview) u += CPathAhead.CurvePreviewDeg(path, memory, goalM, v, answerS, CCurveMemory.LagS(gain), L, rate);
                 sent.Add(new[] { t, u });
                 for (int i = 0; i < 10; i++)
                 {

@@ -340,6 +340,22 @@ namespace AgOpenGPS.Tests
                 else Assert.That(q.Now.RmsCm, Is.LessThan(q.Plain.RmsCm + 3), sb.ToString());
         }
 
+        // the curve preview in tight bends: never clearly worse than without it (a slow steering went 68 cm off instead of
+        // 18 on an 8 m bend at 12 km/h), and still a help where the wheels can follow
+        [TestCase(0.15, 30.0, 12.0, 8.0, true)]
+        [TestCase(0.3, 20.0, 20.0, 8.0, true)]
+        [TestCase(0.6, 12.0, 30.0, 5.0, true)]
+        [TestCase(0.3, 20.0, 8.0, 12.0, false)]
+        [TestCase(0.6, 12.0, 8.0, 12.0, false)]
+        [TestCase(0.6, 12.0, 12.0, 8.0, false)]
+        public void TheCurvePreviewHelpsOrLetsBe(double dead, double rate, double radius, double kmh, bool helps)
+        {
+            Result without = Drive(Method.AdaptiveTurn, UTurn(radius), 0, 25 + radius, kmh / 3.6, dead, rate, routeRadius: radius);
+            Result with = Drive(Method.Adaptive, UTurn(radius), 0, 25 + radius, kmh / 3.6, dead, rate, routeRadius: radius);
+            // (0.6 s of dead time and 12 degrees a second is hardly a steering any more: there not more than half worse)
+            Assert.That(with.MaxCm, Is.LessThan(without.MaxCm * (helps ? 0.6 : 1.5) + 1));
+        }
+
         [Test, Explicit("U-turns, run by name")]
         public void CompareInUTurns()
         {

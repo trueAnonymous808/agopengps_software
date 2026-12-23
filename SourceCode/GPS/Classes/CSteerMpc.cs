@@ -65,10 +65,18 @@ namespace AgOpenGPS
                 weights += goalDistanceM - s;
             }
             double swingS = Math.Atan(wheelbaseM * tightest) * 180 / Math.PI / 2 / Math.Max(1, turnRateDegS);
+            // (the way driven until the wheels have come all the way round: most of the way to the goal point, and the swap
+            // only makes it later - 68 cm off instead of 18 on an 8 m bend with a slow motor)
+            double wayM = speedMs * (deadTimeS + Math.Max(lagS, 2 * swingS));
+            double share = Math.Max(0, Math.Min(1, (NoPreviewPart - wayM / goalDistanceM) / (NoPreviewPart - FullPreviewPart)));
+            if (share <= 0) return 0;
             double ahead = curve.At(path, speedMs * (deadTimeS + Math.Max(lagS, swingS)));
             double deg = (Math.Atan(wheelbaseM * ahead) - Math.Atan(wheelbaseM * sees / weights)) * 180 / Math.PI;
-            return Math.Max(-limitDeg, Math.Min(limitDeg, deg));
+            return Math.Max(-limitDeg, Math.Min(limitDeg, deg * share));
         }
+
+        /// <summary>The preview counts fully while the wheels come round within the first part of the look-ahead, not at all from the second.</summary>
+        public const double FullPreviewPart = 0.5, NoPreviewPart = 0.75;
 
         /// <summary>
         /// The path's heading beside the tractor (rad). A curve is a row of points a metre apart: its first stretch has one
