@@ -108,12 +108,16 @@ namespace AgOpenGPS
     /// <summary>
     /// IMU fusion (single antenna): how fast the IMU heading is pulled to the GPS heading. Too fast, the GPS heading's
     /// noise comes through; too slow, the IMU's drift stays in. Measured straight on a line above 5 km/h: the noise of
-    /// the GPS heading from fix to fix, and how far the fused heading stays off the GPS heading on average.
+    /// the GPS heading from fix to fix, and how far the fused heading stays off the GPS heading on average. A step up lets
+    /// more noise through and a step down more drift, so it is made only where the two together clearly get smaller:
+    /// judged each by its own limit they took turns (up to 44 steps in a day on the Dec 2026 recordings, about the best value).
     /// </summary>
     public class CFusionTune
     {
-        public const int MinSamples = 300, MaxSamples = 1200;
-        public const double DriftDeg = 0.3, NoiseInDeg = 0.15;
+        public const int MinSamples = 600, MaxSamples = 1200;
+        public const double WorthDeg = 0.15;     // the heading's error from both together: smaller is left alone
+        public const double WorthShare = 0.9;    // and a step must leave at most this much of it
+        public const double MuchNoiseDeg = 0.3, WorthShareNoisy = 0.95;   // this much noise getting through: less will do
 
         private readonly List<double> steps = new List<double>(), offsets = new List<double>();
         private double lastGps = double.NaN;
@@ -140,7 +144,7 @@ namespace AgOpenGPS
             }
         }
 
-        /// <summary>GPS heading noise (degrees, one fix), and the drift: the mean fused-minus-GPS offset over 10 s blocks.</summary>
+        /// <summary>GPS heading noise (degrees, one fix), and the drift: the RMS of the fused-minus-GPS offset's means over 10 s blocks.</summary>
         public void Measure(out double noiseDeg, out double driftDeg)
         {
             lock (sync)
@@ -153,12 +157,15 @@ namespace AgOpenGPS
                     noiseDeg = Math.Sqrt(sq / steps.Count) / Math.Sqrt(2);
                 }
                 const int block = 100;
-                for (int i = 0; i + block <= offsets.Count; i += block)
+                double sumSq = 0;
+                int blocks = 0;
+                for (int i = 0; i + block <= offsets.Count; i += block, blocks++)
                 {
                     double sum = 0;
                     for (int j = i; j < i + block; j++) sum += offsets[j];
-                    driftDeg = Math.Max(driftDeg, Math.Abs(sum / block));
+                    sumSq += sum / block * (sum / block);
                 }
+                if (blocks > 0) driftDeg = Math.Sqrt(sumSq / blocks);
             }
         }
 
@@ -167,15 +174,26 @@ namespace AgOpenGPS
             newWeight = weight;
             if (Count < MinSamples) return TuneVerdict.Collecting;
             Measure(out double noise, out double drift);
-            if (drift > DriftDeg && weight < max)
+            // the error with another weight: the drift stays in so much longer the smaller it is; of the GPS noise about
+            // the square root of half the weight gets through the filter
+            double Error(double w)
             {
-                newWeight = Math.Min(max, Math.Max(weight + 0.001, Math.Round(weight * 1.25, 3)));   // (0.002 would round to itself)
+                double stays = drift * weight / w;
+                return Math.Sqrt(stays * stays + noise * noise * w / 2);
+            }
+            double now = Error(weight);
+            if (weight <= 0 || now <= WorthDeg) return TuneVerdict.Good;
+            double faster = Math.Min(max, Math.Max(weight + 0.001, Math.Round(weight * 1.25, 3)));   // (0.002 would round to itself)
+            double slower = Math.Max(min, Math.Round(weight * 0.8, 3));
+            if (faster > weight && Error(faster) < WorthShare * now)
+            {
+                newWeight = faster;
                 return TuneVerdict.FusionDrifts;
             }
-            // what of the GPS noise gets through the filter: about the noise times the square root of half the weight
-            if (noise * Math.Sqrt(weight / 2) > NoiseInDeg && weight > min)
+            bool muchNoise = noise * Math.Sqrt(weight / 2) > MuchNoiseDeg;
+            if (slower < weight && Error(slower) < (muchNoise ? WorthShareNoisy : WorthShare) * now)
             {
-                newWeight = Math.Max(min, Math.Round(weight * 0.8, 3));
+                newWeight = slower;
                 return TuneVerdict.FusionNoisy;
             }
             return TuneVerdict.Good;

@@ -112,7 +112,7 @@ namespace AgOpenGPS.Tests
         public void Fusion_ADriftingImuWantsFasterFusion()
         {
             var tune = new CFusionTune();
-            for (int i = 0; i < 400; i++) tune.AddSample(0, 0.5 * Math.PI / 180, true);   // fused heading half a degree off
+            for (int i = 0; i < 700; i++) tune.AddSample(0, 0.5 * Math.PI / 180, true);   // fused heading half a degree off
             Assert.That(tune.Recommend(0.06, 0.002, 0.4, out double w), Is.EqualTo(TuneVerdict.FusionDrifts));
             Assert.That(w, Is.EqualTo(0.075).Within(1e-9));
         }
@@ -131,7 +131,7 @@ namespace AgOpenGPS.Tests
         {
             var rnd = new Random(3);
             var tune = new CFusionTune();
-            for (int i = 0; i < 400; i++) tune.AddSample((rnd.NextDouble() - 0.5) * 4 * Math.PI / 180, 0, true);   // +-2 degrees of noise
+            for (int i = 0; i < 700; i++) tune.AddSample((rnd.NextDouble() - 0.5) * 4 * Math.PI / 180, 0, true);   // +-2 degrees of noise
             Assert.That(tune.Recommend(0.2, 0.002, 0.4, out double w), Is.EqualTo(TuneVerdict.FusionNoisy));
             Assert.That(w, Is.EqualTo(0.16).Within(1e-9));
         }
@@ -140,8 +140,35 @@ namespace AgOpenGPS.Tests
         public void Fusion_ACalmHeadingIsLeftAlone()
         {
             var tune = new CFusionTune();
-            for (int i = 0; i < 400; i++) tune.AddSample(0.0005 * Math.Sin(i), 0, true);
+            for (int i = 0; i < 700; i++) tune.AddSample(0.0005 * Math.Sin(i), 0, true);
             Assert.That(tune.Recommend(0.06, 0.002, 0.4, out _), Is.EqualTo(TuneVerdict.Good));
+        }
+
+        [Test]
+        public void Fusion_NoiseAndDriftInBalance_NoStepUpAndDownForEver()
+        {
+            // a course that wanders under a noisy GPS heading, driven for hours with the weight as the tuner sets it
+            var rnd = new Random(7);
+            double G() => Math.Sqrt(-2 * Math.Log(1 - rnd.NextDouble())) * Math.Cos(2 * Math.PI * rnd.NextDouble());
+            foreach (double start in new[] { 0.01, 0.06, 0.3 })
+            {
+                var tune = new CFusionTune();
+                double weight = start, drift = 0, off = 0;
+                int late = 0;
+                for (int i = 0; i < 200000; i++)
+                {
+                    drift += (0.02 * G()) - drift * 0.001;   // the IMU's (degrees)
+                    double gps = 0.6 * G();
+                    off -= (drift + off - gps) * weight;
+                    tune.AddSample(gps * Math.PI / 180, (drift + off) * Math.PI / 180, true);
+                    if (i % 3000 != 2999 || tune.Recommend(weight, 0.002, 0.4, out double next) == TuneVerdict.Good) continue;
+                    weight = next;
+                    tune.Reset();
+                    if (i > 100000) late++;
+                }
+                Assert.That(weight, Is.InRange(0.01, 0.13), "from " + start);
+                Assert.That(late, Is.LessThanOrEqualTo(3), "from " + start + ": it settles");
+            }
         }
 
         // ---- speed dependent Kp ----
