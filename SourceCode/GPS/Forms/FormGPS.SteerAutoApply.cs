@@ -609,7 +609,7 @@ namespace AgOpenGPS
             int? ackermann = zeroKnown ? steerGeometryCal.RecommendedAckermann(now.Ackermann, LostTurningMadeUpFor) : null;
             bool cpdGo = Allowed(TrA("Counts per degree"), cpd.HasValue && CSteerAutoGuard.ScaleStepWorth(now.Cpd, cpd.Value), cpd.HasValue && CSteerAutoGuard.CpdOk(b, cpd.Value),
                 b.Cpd.ToString(), cpd.HasValue ? cpd.Value.ToString() : "");
-            bool ackGo = Allowed(TrA("Ackermann"), ackermann.HasValue && CSteerAutoGuard.ScaleStepWorth(now.Ackermann, ackermann.Value),
+            bool ackGo = Allowed(TrA("Ackermann"), ackermann.HasValue && CSteerAutoGuard.ScaleStepWorth(now.Ackermann, ackermann.Value, LostTurningMadeUpFor ? CSteerAutoGuard.MinAckermannStepShareLearnt : 0.03),
                 ackermann.HasValue && CSteerAutoGuard.AckermannOk(b, ackermann.Value), b.Ackermann.ToString(), ackermann.HasValue ? ackermann.Value.ToString() : "");
             if (cpdGo || ackGo)
             {

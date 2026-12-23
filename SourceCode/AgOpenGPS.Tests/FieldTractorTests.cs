@@ -288,7 +288,7 @@ namespace AgOpenGPS.Tests
             if (!smart.HasValidCalibration || Math.Abs(smart.RecommendedOffset) >= CSteerAutoGuard.MinWasStepOwnOffsetDeg) return null;
             int cpd = geometry.RecommendedCpd(s.Cpd, slipKnown) ?? s.Cpd, ack = geometry.RecommendedAckermann(s.Ack, slipKnown) ?? s.Ack;
             if (!CSteerAutoGuard.CpdOk(start, cpd) || !CSteerAutoGuard.ScaleStepWorth(s.Cpd, cpd)) cpd = s.Cpd;
-            if (!CSteerAutoGuard.AckermannOk(start, ack) || !CSteerAutoGuard.ScaleStepWorth(s.Ack, ack)) ack = s.Ack;
+            if (!CSteerAutoGuard.AckermannOk(start, ack) || !CSteerAutoGuard.ScaleStepWorth(s.Ack, ack, slipKnown ? CSteerAutoGuard.MinAckermannStepShareLearnt : 0.03)) ack = s.Ack;
             if (cpd == s.Cpd && ack == s.Ack) return null;
             string text = "cpd " + s.Cpd + " > " + cpd + ", ackermann " + s.Ack + " > " + ack;
             hybrid.Bias = CHybridBias.AfterScaleChange(hybrid.Bias, s.Cpd, cpd, s.Ack, ack, 1);

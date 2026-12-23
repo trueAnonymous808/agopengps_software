@@ -114,7 +114,10 @@ namespace AgOpenGPS
         public static int MinPwmCap(int highPwm) => Math.Max(0, highPwm) * 10 / 12;
 
         /// <summary>A step of the sensor's scale (counts per degree, Ackermann) worth a change: under 3 % is the measurement's own noise.</summary>
-        public static bool ScaleStepWorth(int now, int suggested) => suggested != now && Math.Abs(suggested - now) >= now * 0.03;
+        public static bool ScaleStepWorth(int now, int suggested, double least = 0.03) => suggested != now && Math.Abs(suggested - now) >= now * least;
+
+        /// <summary>The same for the Ackermann where the turning share is learnt side by side: it takes up what is left, and on soft ground the sides differ by so much by chance.</summary>
+        public const double MinAckermannStepShareLearnt = 0.06;
 
         public static bool CpdOk(SteerBaseline b, int cpd) => Math.Abs(cpd - b.Cpd) <= b.Cpd * 0.5 + 1;
         public static bool AckermannOk(SteerBaseline b, int ackermann) => Math.Abs(ackermann - b.Ackermann) <= 50;

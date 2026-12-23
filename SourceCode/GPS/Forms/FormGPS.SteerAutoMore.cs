@@ -137,7 +137,7 @@ namespace AgOpenGPS
             if (v == ChangeVerdict.Worse && trialBefore != null && !UndoMayApplyNow(name))
             {
                 // the verdict is kept; the undo comes at the next pass change
-                heldZeroUndo.Hold(name, name == TrA("Smart WAS"), trialBefore, CurrentSteerValues(), RegistrySettings.vehicleProfileName,
+                heldZeroUndo.Hold(name, SensorChange(name) ?? HeldValue.WasZero, trialBefore, CurrentSteerValues(), RegistrySettings.vehicleProfileName,
                     beforeCm, afterCm, takeOversRose);
                 SteerAutoStatus = TrA("Waiting for a pass change");
                 Log.EventWriter("Steering auto-tune (automatic): " + name + " steered worse, undone at the next pass change");
@@ -149,10 +149,19 @@ namespace AgOpenGPS
         // a held undo of a sensor zero (CTunerGate.UndoMayApply)
         private readonly CHeldZeroUndo heldZeroUndo = new CHeldZeroUndo();
 
-        private bool IsSensorZeroChange(string name) => name == TrA("Smart WAS") || name == TrA("Roll zero");
+        // what of a sensor a change moved; null: nothing of a sensor
+        private HeldValue? SensorChange(string name)
+        {
+            if (name == TrA("Smart WAS")) return HeldValue.WasZero;
+            if (name == TrA("Roll zero")) return HeldValue.RollZero;
+            if (name == TrA("Counts per degree") || name == TrA("Ackermann")) return HeldValue.WasScale;
+            if (name == TrA("Sensor linearity")) return HeldValue.WasLinearity;
+            if (name == TrA("Roll compensation")) return HeldValue.RollCompensation;
+            return null;
+        }
 
         private bool UndoMayApplyNow(string name)
-            => CTunerGate.UndoMayApply(IsSensorZeroChange(name), isBtnAutoSteerOn, yt.isYouTurnTriggered, secondsSinceStart - uTurnEndedS);
+            => CTunerGate.UndoMayApply(SensorChange(name) != null, isBtnAutoSteerOn, yt.isYouTurnTriggered, secondsSinceStart - uTurnEndedS);
 
         /// <summary>
         /// On close a held sensor-zero undo is carried out (autosteer is off there, so the gate is open): the zero kept
@@ -191,6 +200,8 @@ namespace AgOpenGPS
                 return false;
             }
             var vs = Properties.VehicleSettings.Default;
+            if (timerSim.Enabled && (undo.Cpd != vs.setAS_countsPerDegree || undo.Ackermann != vs.setAS_ackerman))
+                vs.setAS_HybridBiasDeg = Math.Round(CHybridBias.AfterScaleChange(vs.setAS_HybridBiasDeg, vs.setAS_countsPerDegree, undo.Cpd, vs.setAS_ackerman, undo.Ackermann, WasOffsetScale), 3);
             if (timerSim.Enabled && undo.WasOffset != vs.setAS_wasOffset)
             {
                 // forced in the simulator: the write moves only the simulated offset, the real tractor's kept one moves
@@ -214,6 +225,9 @@ namespace AgOpenGPS
                 ResetAllTuners(keepLostLine: !lookAheadUndone, keepLearnGate: true);
                 changeTrial.Forget();
                 undoneUntil[name] = secondsSinceStart + 1800;
+                // the counts and the Ackermann change together, under one name: neither comes again on its own
+                if (SensorChange(name) == HeldValue.WasScale)
+                    undoneUntil[TrA("Counts per degree")] = undoneUntil[TrA("Ackermann")] = secondsSinceStart + 1800;
                 text = (takeOversRose ? TrA("Undone, the driver took over more often") : TrA("Undone, it steered worse")) + ": " + name + figures;
                 lostLineRaises.Undone(lookAheadUndone);   // another tuner's undo does not end the row
                 // an undone change is shown as each applied one is (not blocking)

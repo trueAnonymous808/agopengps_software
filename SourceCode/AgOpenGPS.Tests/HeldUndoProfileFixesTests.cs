@@ -65,7 +65,7 @@ namespace AgOpenGPS.Tests
         public void ABaselineWhileAnUndoIsHeldHasTheOldZero()
         {
             var u = new CHeldZeroUndo();
-            u.Hold("Smart WAS", true, Values(10, 0.5), Values(40, 0.5), "TractorA", 2, 3, false);
+            u.Hold("Smart WAS", HeldValue.WasZero, Values(10, 0.5), Values(40, 0.5), "TractorA", 2, 3, false);
             SteerBaseline b = u.WithOldZero("TractorA", Values(40, 0.5, kp: 70));
             Assert.That(b.WasOffset, Is.EqualTo(10));
             Assert.That(b.Kp, Is.EqualTo(70));
@@ -77,7 +77,7 @@ namespace AgOpenGPS.Tests
             Assert.That(new CHeldZeroUndo().WithOldZero("TractorA", Values(40, 0.5)).WasOffset, Is.EqualTo(40));
 
             var roll = new CHeldZeroUndo();
-            roll.Hold("Roll zero", false, Values(10, 0.5), Values(10, 1.5), "TractorA", 2, 3, false);
+            roll.Hold("Roll zero", HeldValue.RollZero, Values(10, 0.5), Values(10, 1.5), "TractorA", 2, 3, false);
             Assert.That(roll.WithOldZero("TractorA", Values(10, 1.5)).RollZero, Is.EqualTo(0.5));
         }
 

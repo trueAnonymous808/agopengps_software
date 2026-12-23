@@ -432,6 +432,35 @@ namespace AgOpenGPS.Tests
         }
 
         [Test]
+        public void HeldUndo_OfTheSensorsScaleAndOthers_PutsBackJustThat_WhileItIsStillThere()
+        {
+            SteerBaseline V(int cpd, int ack, double lin, double gain)
+            {
+                var b = new SteerBaseline { Kp = 20, Cpd = cpd, Ackermann = ack, WasOffset = 50, RollZero = 1, AcquireFactor = 1, UTurnComp = 1 };
+                b.Integral = b.KpFast = b.RollShift = 0;
+                b.FusionWeight = 0.05;
+                b.LinMiddle = lin;
+                b.LinBig = 1;
+                b.RollGain = gain;
+                b.PitRate = 5;
+                return b;
+            }
+            SteerBaseline Undo(HeldValue what, SteerBaseline before, SteerBaseline bad, SteerBaseline now)
+            {
+                var u = new CHeldZeroUndo();
+                u.Hold("x", what, before, bad, "A", 2, 5, false);
+                return u.Take("A", now);
+            }
+            SteerBaseline later = V(77, 80, 1, 1);
+            later.Kp = 33;
+            SteerBaseline back = Undo(HeldValue.WasScale, V(110, 100, 1, 1), V(77, 80, 1, 1), later);
+            Assert.That(new[] { back.Cpd, back.Ackermann, back.Kp }, Is.EqualTo(new[] { 110, 100, 33 }));
+            Assert.That(Undo(HeldValue.WasScale, V(110, 100, 1, 1), V(77, 80, 1, 1), V(90, 80, 1, 1)), Is.Null, "set by hand since");
+            Assert.That(Undo(HeldValue.WasLinearity, V(110, 100, 1, 1), V(110, 100, 1.1, 1), V(110, 100, 1.1, 1)).LinMiddle, Is.EqualTo(1));
+            Assert.That(Undo(HeldValue.RollCompensation, V(110, 100, 1, 1), V(110, 100, 1, 1.2), V(110, 100, 1, 1.2)).RollGain, Is.EqualTo(1));
+        }
+
+        [Test]
         public void TheMountingWarningComesForABigStepOrABigDriftSinceTheLastOne()
         {
             // 100 counts per degree

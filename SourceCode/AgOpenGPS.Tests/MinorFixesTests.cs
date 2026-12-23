@@ -405,7 +405,7 @@ namespace AgOpenGPS.Tests
         public void AHeldZeroUndoPutsBackOnlyTheZero()
         {
             var u = new CHeldZeroUndo();
-            u.Hold("Smart WAS", true, Values(10, 0.5), Values(40, 0.5), "TractorA", 2, 3, false);
+            u.Hold("Smart WAS", HeldValue.WasZero, Values(10, 0.5), Values(40, 0.5), "TractorA", 2, 3, false);
             Assert.That(u.Held, Is.True);
             // Kp changed since (another change, or by hand): only the zero goes back
             SteerBaseline undo = u.Take("TractorA", Values(40, 0.5, kp: 70));
@@ -415,7 +415,7 @@ namespace AgOpenGPS.Tests
             Assert.That(u.Held, Is.False);
 
             var roll = new CHeldZeroUndo();
-            roll.Hold("Roll zero", false, Values(10, 0.5), Values(10, 1.5), "TractorA", 2, 3, false);
+            roll.Hold("Roll zero", HeldValue.RollZero, Values(10, 0.5), Values(10, 1.5), "TractorA", 2, 3, false);
             SteerBaseline r = roll.Take("TractorA", Values(10, 1.5));
             Assert.That(r.RollZero, Is.EqualTo(0.5));
             Assert.That(r.WasOffset, Is.EqualTo(10));
@@ -425,7 +425,7 @@ namespace AgOpenGPS.Tests
         public void AHeldZeroUndoIsNeverWrittenIntoAnotherVehicle()
         {
             var u = new CHeldZeroUndo();
-            u.Hold("Smart WAS", true, Values(10, 0.5), Values(40, 0.5), "TractorA", 2, 3, false);
+            u.Hold("Smart WAS", HeldValue.WasZero, Values(10, 0.5), Values(40, 0.5), "TractorA", 2, 3, false);
             Assert.That(u.Take("TractorB", Values(40, 0.5)), Is.Null);
             Assert.That(u.Held, Is.False, "dropped");
         }
@@ -434,7 +434,7 @@ namespace AgOpenGPS.Tests
         public void AHeldZeroUndoIsDroppedWhenTheZeroWasMovedSince()
         {
             var u = new CHeldZeroUndo();
-            u.Hold("Smart WAS", true, Values(10, 0.5), Values(40, 0.5), "TractorA", 2, 3, false);
+            u.Hold("Smart WAS", HeldValue.WasZero, Values(10, 0.5), Values(40, 0.5), "TractorA", 2, 3, false);
             Assert.That(u.Take("TractorA", Values(25, 0.5)), Is.Null, "set by hand since: the hand's value stays");
         }
 
