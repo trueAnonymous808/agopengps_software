@@ -452,5 +452,35 @@ namespace AgOpenGPS.Tests
             foreach (string l in lines) sb.AppendLine(l);
             System.IO.File.WriteAllText(System.IO.Path.Combine(TestContext.CurrentContext.WorkDirectory, "field-hold.txt"), sb.ToString());
         }
+
+        /// <summary>Slow wheels, far turned away from the line: it went from lock to lock over it, metres wide, without end.</summary>
+        [TestCase(7.9, -1.0, -50, 0.27, 1.6, 6, 0.57)]
+        [TestCase(5.4, 1.0, 49, 0.23, 1.5, 5, 0.62)]
+        [TestCase(4.3, 2.2, 54, 0.11, 3.6, 6, 0.75)]
+        [TestCase(6.2, 2.7, 58, 0.23, 2.8, 6, 0.97)]
+        public void ASlowSteeringTurnedFarAway_DoesNotSwingOverTheLine(double kmh, double off, double headDeg, double dead, double gain, double rate, double share)
+        {
+            var p = new Plant { Dead = dead, Gain = gain, Rate = rate, Share = share, YawLag = 0.2, Play = 0.5, Push = 0.4 };
+            Out o = Drive(p, new Set(), new Start { Off = off, HeadDeg = headDeg, Kmh = kmh }, 60, 3);
+            Assert.That(o.RmsCm, Is.LessThan(40), "from 20 s on: the end of coming in, no swinging over it (150-470 cm)");
+        }
+
+        /// <summary>A sensor that reads far too little one way: more turning than it says is learnt as well, not cut off.</summary>
+        [Test]
+        public void WheelsThatTurnMoreThanTheyRead_AreLearntWhole()
+        {
+            var s = new CTurnShare();
+            double heading = 0;
+            for (int i = 0; i < 900; i++)
+            {
+                s.Learn(i * 0.1, -15, heading, 2, 2.8, true);
+                heading -= 2 * Math.Tan(15 * 1.5 * Math.PI / 180) / 2.8 * 0.1 * 180 / Math.PI;
+            }
+            Assert.That(s.Measured(-15, 7.2), Is.EqualTo(1.5).Within(0.05));
+            var again = new CTurnShare();
+            again.Load(s.Save());
+            Assert.That(again.Measured(-15, 7.2), Is.EqualTo(1.5).Within(0.05), "kept with the vehicle");
+            Assert.That(again.Turning(again.WheelsFor(-15, 7.2), 7.2), Is.EqualTo(-15).Within(0.01), "there and back");
+        }
     }
 }
