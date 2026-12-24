@@ -125,6 +125,13 @@ namespace AgOpenGPS
             return extended;
         }
 
+        /// <summary>Waits for an older build to end, however it ends. One cancelled before it began throws when awaited:
+        /// that ended the newer build as well, and the line of the pass before stayed as the valid one.</summary>
+        public static async Task Ended(Task older)
+        {
+            if (older != null) await Task.WhenAny(older);
+        }
+
         // Called without await on every fix. An exception escaping an async void method cannot be caught by the
         // caller, so catch and log here instead of letting it reach the unhandled-exception path.
         public async void BuildCurveCurrentList(vec3 pivot)
@@ -268,7 +275,7 @@ namespace AgOpenGPS
                 // this build's own token: a newer build replaces the field while this one runs
                 CancellationToken token = cts.Token;
 
-                if (build != null) await build;
+                await Ended(build);
 
                 build = Task.Run(() => BuildNewOffsetList(distAway, track, token), token);
                 List<vec3> built = await build;
@@ -279,15 +286,14 @@ namespace AgOpenGPS
 
                 if (mf.isSideGuideLines && mf.camera.camSetDistance > mf.tool.width * -400)
                 {
-                    if (buildList != null)
-                        await buildList;
+                    await Ended(buildList);
                     //build the list list of guide lines
                     buildList = Task.Run(() => BuildCurveGuidelines(distAway, mf.ABLine.numGuideLines, track, token), token);
                     guideArr = await buildList;
                 }
                 else
                 {
-                    if (buildList != null) await buildList;
+                    await Ended(buildList);
                     guideArr?.Clear();
                 }
             }

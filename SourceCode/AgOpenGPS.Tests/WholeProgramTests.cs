@@ -250,6 +250,24 @@ namespace AgOpenGPS.Tests
             Assert.That(up, Does.Not.Contain("// Invalid agshare.txt, use cloud ID"));
         }
 
+        // ---- a line build that was cancelled ----
+
+        [Test]
+        public void ALineBuildCancelledBeforeItBegan_DoesNotEndTheNextOne()
+        {
+            var cancelled = System.Threading.Tasks.Task.FromCanceled<int>(new System.Threading.CancellationToken(true));
+            var failed = System.Threading.Tasks.Task.FromException(new InvalidOperationException());
+            Assert.That(async () => await cancelled, Throws.InstanceOf<OperationCanceledException>());
+            Assert.That(async () => await CABCurve.Ended(cancelled), Throws.Nothing);
+            Assert.That(async () => await CABCurve.Ended(failed), Throws.Nothing);
+            Assert.That(async () => await CABCurve.Ended(null), Throws.Nothing);
+
+            string source = Src("GPS/Classes/CABCurve.cs");
+            Assert.That(source, Does.Contain("await Ended(build);"));
+            Assert.That(source, Does.Not.Contain("if (build != null) await build;"));
+            Assert.That(source, Does.Not.Contain("if (buildList != null)"));
+        }
+
         // ---- wiring ----
 
         [Test]
