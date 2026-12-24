@@ -23,6 +23,7 @@ namespace AgOpenGPS
 
         //used throughout to acces the master Track list
         private int idx;
+        private int idxBefore;
 
         public FormQuickAB(Form _mf)
         {
@@ -41,6 +42,7 @@ namespace AgOpenGPS
 
         private void FormQuickAB_Load(object sender, EventArgs e)
         {
+            idxBefore = mf.trk.idx;
             panelCurve.Top = 3; panelCurve.Left = 3;
             panelName.Top = 3; panelName.Left = 3;
             panelChoose.Top = 3; panelChoose.Left = 3;
@@ -218,13 +220,13 @@ namespace AgOpenGPS
 
                 if (isRefRightSide)
                 {
-                    dist = (mf.tool.width - mf.tool.overlap) * 0.5 + mf.tool.offset;
+                    dist = mf.tool.SwathWidth * 0.5 + mf.tool.offset;
                     mf.trk.idx = idx;
                     mf.trk.NudgeRefCurve(dist);
                 }
                 else
                 {
-                    dist = (mf.tool.width - mf.tool.overlap) * -0.5 + mf.tool.offset;
+                    dist = mf.tool.SwathWidth * -0.5 + mf.tool.offset;
                     mf.trk.idx = idx;
                     mf.trk.NudgeRefCurve(dist);
                 }
@@ -280,16 +282,7 @@ namespace AgOpenGPS
             btnALine.Enabled = false;
             btnEnter_AB.Enabled = false;
 
-            mf.ABLine.desPtA = new vec2(mf.pivotAxlePos.easting, mf.pivotAxlePos.northing);
-
-            mf.ABLine.desPtB.easting = mf.ABLine.desPtA.easting - (Math.Sin(mf.pivotAxlePos.heading) * 1);
-            mf.ABLine.desPtB.northing = mf.ABLine.desPtA.northing - (Math.Cos(mf.pivotAxlePos.heading) * 1);
-
-            mf.ABLine.desLineEndA.easting = mf.ABLine.desPtA.easting - (Math.Sin(mf.pivotAxlePos.heading) * 1000);
-            mf.ABLine.desLineEndA.northing = mf.ABLine.desPtA.northing - (Math.Cos(mf.pivotAxlePos.heading) * 1000);
-
-            mf.ABLine.desLineEndB.easting = mf.ABLine.desPtA.easting + (Math.Sin(mf.pivotAxlePos.heading) * 1000);
-            mf.ABLine.desLineEndB.northing = mf.ABLine.desPtA.northing + (Math.Cos(mf.pivotAxlePos.heading) * 1000);
+            mf.ABLine.DesignFrom(mf.pivotAxlePos);
 
             timer1.Enabled = true;
 
@@ -302,19 +295,10 @@ namespace AgOpenGPS
         {
             mf.CheckPointFix();
             timer1.Enabled = false;
-            mf.ABLine.desPtB = new vec2(mf.pivotAxlePos.easting, mf.pivotAxlePos.northing);
+            mf.ABLine.DesignTo(mf.pivotAxlePos);
             btnBLine.BackColor = System.Drawing.Color.Teal;
             btnEnter_AB.Enabled = true;
 
-            mf.ABLine.desHeading = Math.Atan2(mf.ABLine.desPtB.easting - mf.ABLine.desPtA.easting,
-               mf.ABLine.desPtB.northing - mf.ABLine.desPtA.northing);
-            if (mf.ABLine.desHeading < 0) mf.ABLine.desHeading += glm.twoPI;
-
-            mf.ABLine.desLineEndA.easting = mf.ABLine.desPtA.easting - (Math.Sin(mf.ABLine.desHeading) * 1000);
-            mf.ABLine.desLineEndA.northing = mf.ABLine.desPtA.northing - (Math.Cos(mf.ABLine.desHeading) * 1000);
-
-            mf.ABLine.desLineEndB.easting = mf.ABLine.desPtA.easting + (Math.Sin(mf.ABLine.desHeading) * 1000);
-            mf.ABLine.desLineEndB.northing = mf.ABLine.desPtA.northing + (Math.Cos(mf.ABLine.desHeading) * 1000);
             mf.Activate();
         }
 
@@ -342,14 +326,14 @@ namespace AgOpenGPS
             double dist;
             if (isRefRightSide)
             {
-                dist = (mf.tool.width - mf.tool.overlap) * 0.5 + mf.tool.offset;
+                dist = mf.tool.SwathWidth * 0.5 + mf.tool.offset;
                 mf.trk.idx = idx;
                 mf.trk.NudgeRefABLine(dist);
 
             }
             else
             {
-                dist = (mf.tool.width - mf.tool.overlap) * -0.5 + mf.tool.offset;
+                dist = mf.tool.SwathWidth * -0.5 + mf.tool.offset;
                 mf.trk.idx = idx;
                 mf.trk.NudgeRefABLine(dist);
             }
@@ -361,17 +345,9 @@ namespace AgOpenGPS
         #endregion
         private void timer1_Tick(object sender, EventArgs e)
         {
-            mf.ABLine.desPtB = new vec2(mf.pivotAxlePos.easting, mf.pivotAxlePos.northing);
-
-            mf.ABLine.desHeading = Math.Atan2(mf.ABLine.desPtB.easting - mf.ABLine.desPtA.easting,
-               mf.ABLine.desPtB.northing - mf.ABLine.desPtA.northing);
-            if (mf.ABLine.desHeading < 0) mf.ABLine.desHeading += glm.twoPI;
-
-            mf.ABLine.desLineEndA.easting = mf.ABLine.desPtA.easting - (Math.Sin(mf.ABLine.desHeading) * 1000);
-            mf.ABLine.desLineEndA.northing = mf.ABLine.desPtA.northing - (Math.Cos(mf.ABLine.desHeading) * 1000);
-
-            mf.ABLine.desLineEndB.easting = mf.ABLine.desPtA.easting + (Math.Sin(mf.ABLine.desHeading) * 1000);
-            mf.ABLine.desLineEndB.northing = mf.ABLine.desPtA.northing + (Math.Cos(mf.ABLine.desHeading) * 1000);
+            // (the heading shown for A+ is the one the line gets)
+            if (mf.ABLine.DesignTo(mf.pivotAxlePos) && panelAPlus.Visible)
+                nudHeading.Value = Math.Min(nudHeading.Maximum, (decimal)glm.toDegrees(mf.ABLine.desHeading));
         }
 
         #region A Plus
@@ -389,18 +365,7 @@ namespace AgOpenGPS
             mf.CheckPointFix();
             mf.ABLine.isMakingABLine = true;
 
-            mf.ABLine.desPtA = new vec2(mf.pivotAxlePos.easting, mf.pivotAxlePos.northing);
-
-            mf.ABLine.desPtB.easting = mf.ABLine.desPtA.easting + (Math.Sin(mf.pivotAxlePos.heading) * 1);
-            mf.ABLine.desPtB.northing = mf.ABLine.desPtA.northing + (Math.Cos(mf.pivotAxlePos.heading) * 1);
-
-            mf.ABLine.desLineEndA.easting = mf.ABLine.desPtA.easting - (Math.Sin(mf.pivotAxlePos.heading) * 1000);
-            mf.ABLine.desLineEndA.northing = mf.ABLine.desPtA.northing - (Math.Cos(mf.pivotAxlePos.heading) * 1000);
-
-            mf.ABLine.desLineEndB.easting = mf.ABLine.desPtA.easting + (Math.Sin(mf.pivotAxlePos.heading) * 1000);
-            mf.ABLine.desLineEndB.northing = mf.ABLine.desPtA.northing + (Math.Cos(mf.pivotAxlePos.heading) * 1000);
-
-            mf.ABLine.desHeading = mf.pivotAxlePos.heading;
+            mf.ABLine.DesignFrom(mf.pivotAxlePos);
 
             btnEnter_AB.Enabled = true;
             nudHeading.Enabled = true;
@@ -455,14 +420,14 @@ namespace AgOpenGPS
             double dist;
             if (isRefRightSide)
             {
-                dist = (mf.tool.width - mf.tool.overlap) * 0.5 + mf.tool.offset;
+                dist = mf.tool.SwathWidth * 0.5 + mf.tool.offset;
                 mf.trk.idx = idx;
                 mf.trk.NudgeRefABLine(dist);
 
             }
             else
             {
-                dist = (mf.tool.width - mf.tool.overlap) * -0.5 + mf.tool.offset;
+                dist = mf.tool.SwathWidth * -0.5 + mf.tool.offset;
                 mf.trk.idx = idx;
                 mf.trk.NudgeRefABLine(dist);
             }
@@ -483,6 +448,17 @@ namespace AgOpenGPS
 
         private void btnCancelCurve_Click(object sender, EventArgs e)
         {
+            timer1.Enabled = false;
+
+            // cancelled at its name: the line that waited for it goes too, and the one before is in use again
+            if (panelName.Visible && mf.trk.gArr.Count > 0)
+            {
+                mf.trk.gArr.RemoveAt(mf.trk.gArr.Count - 1);
+                mf.trk.idx = Math.Min(idxBefore, mf.trk.gArr.Count - 1);
+                mf.ABLine.isABValid = false;
+                mf.curve.isCurveValid = false;
+            }
+
             mf.curve.desList?.Clear();
 
             mf.ABLine.isMakingABLine = false;

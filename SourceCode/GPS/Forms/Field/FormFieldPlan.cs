@@ -50,7 +50,11 @@ namespace AgOpenGPS
             ClientSize = new Size(W, H);
 
             map = new DoubleBufferedPanel { Location = new Point(Pad, Pad), Size = new Size(W - SideW - 3 * Pad, H - 2 * Pad), BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
-            map.Paint += (s, e) => DrawPlan(e.Graphics);
+            map.Paint += (s, e) =>
+            {
+                try { DrawPlan(e.Graphics); }
+                catch (Exception ex) { Program.ReportPaintError("field plan", ex); }   // (else a red cross stays there)
+            };
             map.MouseUp += (s, e) => TapMap(e.Location);
             Controls.Add(map);
 

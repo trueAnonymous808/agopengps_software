@@ -361,7 +361,7 @@ namespace AgOpenGPS
                 {
                     vec3 point;
 
-                    double step = (mf.tool.width - mf.tool.overlap) * 0.48;
+                    double step = mf.tool.SwathWidth * 0.48;
                     if (step > 4) step = 4;
                     if (step < 1) step = 1;
 
@@ -585,13 +585,13 @@ namespace AgOpenGPS
                     double nextGuideDist = 0;
                     if (isHeadingSameWay)
                     {
-                        nextGuideDist = (mf.tool.width - mf.tool.overlap) * numGuides;
+                        nextGuideDist = mf.tool.SwathWidth * numGuides;
                         nextGuideDist += (isSwitch ? mf.tool.offset * 2 : 0);
                         isSwitch = !isSwitch;
                     }
                     else
                     {
-                        nextGuideDist = (mf.tool.width - mf.tool.overlap) * -numGuides;
+                        nextGuideDist = mf.tool.SwathWidth * -numGuides;
                         nextGuideDist += (isSwitch ? 0 : -mf.tool.offset * 2);
                         isSwitch = !isSwitch;
                     }
@@ -599,7 +599,7 @@ namespace AgOpenGPS
                     // distAway already includes track.nudgeDistance
                     nextGuideDist += distAway;
 
-                    double step = (mf.tool.width - mf.tool.overlap) * 0.48;
+                    double step = mf.tool.SwathWidth * 0.48;
                     if (step > 4) step = 4;
                     if (step < 1) step = 1;
 
@@ -670,13 +670,13 @@ namespace AgOpenGPS
                     double nextGuideDist = 0;
                     if (isHeadingSameWay)
                     {
-                        nextGuideDist = (mf.tool.width - mf.tool.overlap) * numGuides;
+                        nextGuideDist = mf.tool.SwathWidth * numGuides;
                         nextGuideDist += (isSwitch ? mf.tool.offset * 2 : 0);
                         isSwitch = !isSwitch;
                     }
                     else
                     {
-                        nextGuideDist = (mf.tool.width - mf.tool.overlap) * -numGuides;
+                        nextGuideDist = mf.tool.SwathWidth * -numGuides;
                         nextGuideDist += (isSwitch ? 0 : -mf.tool.offset * 2);
                         isSwitch = !isSwitch;
                     }
@@ -684,7 +684,7 @@ namespace AgOpenGPS
                     // distAway already includes track.nudgeDistance
                     nextGuideDist += distAway;
 
-                    double step = (mf.tool.width - mf.tool.overlap) * 0.48;
+                    double step = mf.tool.SwathWidth * 0.48;
                     if (step > 4) step = 4;
                     if (step < 1) step = 1;
 
@@ -1408,6 +1408,7 @@ namespace AgOpenGPS
 
             //just go back if not very long
             if (cnt < 100) return;
+            if (smPts > cnt / 2) smPts = cnt / 4 * 2;   // a short curve has not as many points to take together
 
             //the temp array
             vec3[] arr = new vec3[cnt];
@@ -1657,6 +1658,7 @@ namespace AgOpenGPS
             if (cnt == 0) return;
 
             //eek
+            isCurveValid = false;   // the line driven is made again from the smoothed one
             mf.trk.gArr[mf.trk.idx].curvePts?.Clear();
 
             //copy to an array to calculate all the new headings

@@ -35,12 +35,14 @@ namespace AgOpenGPS
             {
                 mf.TimedMessageBox(2000, gStr.gsFieldIsOpen, gStr.gsCloseFieldFirst);
                 Close();
+                return;
             }
 
             if (!mf.timerSim.Enabled)
             {
                 mf.TimedMessageBox(3000, "Simulator is off", "Simulator can't work while using real Antenna");
                 Close();
+                return;
             }
             mf.pn.DefineLocalPlane(new Wgs84((double)nudLatitude.Value, (double)nudLongitude.Value), true);
             Close();

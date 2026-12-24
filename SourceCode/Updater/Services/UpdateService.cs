@@ -366,7 +366,7 @@ namespace AgOpenGPS.Updater.Services
                     var rootDirs = Directory.GetDirectories(tempExtractPath);
                     string sourcePath = tempExtractPath;
 
-                    if (rootDirs.Length == 1)
+                    if (rootDirs.Length == 1 && Directory.GetFiles(tempExtractPath).Length == 0)
                     {
                         // Use the subfolder as source
                         sourcePath = rootDirs[0];

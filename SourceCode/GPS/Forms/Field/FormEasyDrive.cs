@@ -29,7 +29,7 @@ namespace AgOpenGPS
                 lblUnitPivot.Text = "m";
                 nudWidth.DecimalPlaces = 1;
                 nudWidth.Minimum = 0.5m;
-                nudWidth.Maximum = 100m;
+                nudWidth.Maximum = 50m;    // the section control sees no wider
                 nudWidth.Value = 6.0m;
                 nudPivotDistance.DecimalPlaces = 2;
                 nudPivotDistance.Minimum = 0m;
@@ -42,7 +42,7 @@ namespace AgOpenGPS
                 lblUnitPivot.Text = "ft";
                 nudWidth.DecimalPlaces = 1;
                 nudWidth.Minimum = 1m;
-                nudWidth.Maximum = 330m;
+                nudWidth.Maximum = 164m;
                 nudWidth.Value = 20.0m;
                 nudPivotDistance.DecimalPlaces = 1;
                 nudPivotDistance.Minimum = 0m;

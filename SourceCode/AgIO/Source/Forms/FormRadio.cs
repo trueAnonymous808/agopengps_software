@@ -133,18 +133,18 @@ namespace AgIO
                 mf.spRadio = null;
             }
 
-            // Setup and open serial port
-            mf.spRadio = new SerialPort(cboxRadioPort.Text, int.Parse(cboxBaud.Text))
-            {
-                NewLine = "\r\n"
-            };
-
             btnOpenSerial.Enabled = false;
             btnSetChannel.Enabled = true;
             btnCloseSerial.Enabled = true;
 
             try
             {
+                // Setup and open serial port (in here: with no port chosen yet this fails too)
+                mf.spRadio = new SerialPort(cboxRadioPort.Text, FormLoop.RadioBaud(cboxBaud.Text))
+                {
+                    NewLine = "\r\n",
+                    WriteTimeout = 1000
+                };
                 mf.spRadio.Open();
 
                 lblCurrentPort.Text = Properties.Settings.Default.setPort_portNameRadio;
@@ -188,7 +188,23 @@ namespace AgIO
                 var selectedChannel = (CRadioChannel)lvChannels.SelectedItems[0].Tag;
 
                 // SL&F=nnn.nnnnn
-                mf.spRadio.WriteLine($"SL&F={selectedChannel.Frequency}");
+                Send($"SL&F={selectedChannel.Frequency}");
+            }
+        }
+
+        // The radio can be unplugged, or not take anything
+        private bool Send(string command)
+        {
+            try
+            {
+                mf.spRadio.WriteLine(command);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log.EventWriter("Radio command not sent: " + ex.Message);
+                mf.TimedMessageBox(3000, "Error", ex.Message);
+                return false;
             }
         }
 
@@ -196,7 +212,7 @@ namespace AgIO
         {
             if (mf.spRadio != null && mf.spRadio.IsOpen)
             {
-                mf.spRadio.WriteLine(tbCommand.Text);
+                if (!Send(tbCommand.Text)) return;
                 System.Threading.Thread.Sleep(0);
 
                 int bytesToRead = mf.spRadio.BytesToRead;

@@ -89,16 +89,16 @@ namespace AgOpenGPS
 
         private void btnHalfToolRight_Click(object sender, EventArgs e)
         {
-            mf.trk.NudgeRefTrack((mf.tool.width - mf.tool.overlap) * 0.5);
-            distanceMoved += (mf.tool.width - mf.tool.overlap) * 0.5;
+            mf.trk.NudgeRefTrack(mf.tool.SwathWidth * 0.5);
+            distanceMoved += mf.tool.SwathWidth * 0.5;
             DistanceMovedLabel();
             mf.Activate();
         }
 
         private void btnHalfToolLeft_Click(object sender, EventArgs e)
         {
-            mf.trk.NudgeRefTrack((mf.tool.width - mf.tool.overlap) * -0.5);
-            distanceMoved += (mf.tool.width - mf.tool.overlap) * -0.5;
+            mf.trk.NudgeRefTrack(mf.tool.SwathWidth * -0.5);
+            distanceMoved += mf.tool.SwathWidth * -0.5;
             DistanceMovedLabel();
             mf.Activate();
         }

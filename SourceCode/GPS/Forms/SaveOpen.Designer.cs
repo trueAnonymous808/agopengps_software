@@ -45,6 +45,8 @@ namespace AgOpenGPS
                 // Must finish before the next field is loaded: the save reads currentFieldDirectory and the field
                 // data, both of which the loading below replaces
                 await FileSaveEverythingBeforeClosingField();
+                // the save failed and the field is still open: do not open another over it
+                if (isJobStarted) return;
             }
 
             // Resolve Field.txt path
@@ -1047,8 +1049,22 @@ namespace AgOpenGPS
             string idText = File.ReadAllText(agshareFile).Trim();
             if (!Guid.TryParse(idText, out Guid fieldId)) return;
 
+            bool changedHere;
+            try { changedHere = AgShareUploader.HasLocalChanges(fieldDir, fieldId); }
+            catch (Exception ex)   // damaged files here: the cloud copy is the better one
+            {
+                changedHere = false;
+                Log.EventWriter("AgShare: local field not read: " + ex.Message);
+            }
+            if (changedHere)
+            {
+                Log.EventWriter("AgShare: changes not uploaded yet, the field on this computer is kept: " + Path.GetFileName(fieldDir));
+                TimedMessageBox(3000, "AgShare", gStr.gsAgShareLocalOnly);
+                return;
+            }
+
             var downloader = new AgShareDownloader(agShareClient);
-            bool success = await downloader.DownloadAndSaveAsync(fieldId);
+            bool success = await downloader.DownloadAndSaveAsync(fieldId, fieldDir);
 
             if (success)
                 TimedMessageBox(3000, gStr.gsAgShareFieldLoaded, Path.GetFileName(fieldDir));
@@ -1067,6 +1083,7 @@ namespace AgOpenGPS
             catch (Exception ex)
             {
                 Log.EventWriter($"[Load:{fileLabel}] failed: {ex}");
+                KeepUnreadableCopy(fileLabel);   // the next save writes over it
                 if (criticality == LoadCriticality.Required)
                 {
                     FormDialog.Show(gStr.gsFieldFileIsCorrupt, $"{fileLabel} is required and could not be processed.", DialogSeverity.Error);

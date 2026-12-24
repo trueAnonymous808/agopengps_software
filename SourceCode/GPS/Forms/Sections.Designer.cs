@@ -41,7 +41,10 @@ namespace AgOpenGPS
         {
             //System.Media.SystemSounds.Asterisk.Play();
             if (sounds.isSectionsSoundOn && (!mc.isSteerWorkSwitchEnabled || !mc.isSteerWorkSwitchManualSections))
-                sounds.sndSectionOff.Play();
+            {
+                if (manualBtnState == btnStates.Off) sounds.sndSectionOn.Play();
+                else sounds.sndSectionOff.Play();
+            }
 
             //if Auto is on, turn it off
             autoBtnState = btnStates.Off;
@@ -96,7 +99,7 @@ namespace AgOpenGPS
                     autoBtnState = btnStates.Off;
                     btnSectionMasterAuto.Image = Properties.Resources.SectionMasterOff;
                     if (sounds.isSectionsSoundOn && (!mc.isSteerWorkSwitchEnabled || !mc.isSteerWorkSwitchManualSections))
-                        sounds.sndSectionOn.Play();
+                        sounds.sndSectionOff.Play();
                     break;
             }
 
@@ -689,7 +692,8 @@ namespace AgOpenGPS
                     {
                         if ((tool.zoneRanges[i + 1] > 0) && ((mc.ss[mc.swOnGr0] & (1 << i)) == (1 << i)))
                         {
-                            if (section[tool.zoneRanges[i + 1] - 1].sectionBtnState != btnStates.Auto)
+                            // from any state, as with single sections: a zone in Auto could not be switched on by hand
+                            if (section[tool.zoneRanges[i + 1] - 1].sectionBtnState != btnStates.On)
                             {
                                 section[tool.zoneRanges[i + 1] - 1].sectionBtnState = btnStates.Auto;
                                 PerformZoneClick(i);

@@ -63,12 +63,6 @@ namespace AgOpenGPS
                 dirs = Array.Empty<string>();
             }
 
-            if (dirs == null || dirs.Length < 1)
-            {
-                ShowNoFieldsMessage();
-                return;
-            }
-
             foreach (string dir in dirs)
             {
                 string fieldDirectory = Path.GetFileName(dir);
@@ -83,11 +77,6 @@ namespace AgOpenGPS
 
                 // Append area (or neutral placeholder on failure)
                 AppendBoundaryArea(dir);
-            }
-
-            if (fileList.Count < 1)
-            {
-                ShowNoFieldsMessage();
             }
         }
 
@@ -406,6 +395,7 @@ namespace AgOpenGPS
             catch (Exception ex)
             {
                 Log.EventWriter("Field delete failed: " + ex);
+                FormDialog.Show(gStr.gsError, ex.Message, DialogSeverity.Error);
             }
 
             LoadFieldList();

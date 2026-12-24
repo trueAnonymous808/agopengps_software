@@ -54,7 +54,7 @@ namespace AgIO
         // the ports the user wants open (connected by hand, or open at the last run). A port that drops (USB hiccup, a
         // device slow to show up at boot) stays wanted and is opened again by ReconnectSerialPorts; only the user's
         // own disconnect clears it
-        public bool wantGPSPort, wantIMUPort, wantSteerPort, wantMachinePort;
+        public bool wantGPSPort, wantIMUPort, wantSteerPort, wantMachinePort, wantRtcmPort;
 
         //serial port gps is connected to
         public SerialPort spGPS = new SerialPort(portNameGPS, baudRateGPS, Parity.None, 8, StopBits.One);
@@ -1046,7 +1046,7 @@ namespace AgIO
             if (spRtcm.IsOpen)
             {
                 //close it first
-                CloseRtcmPort();
+                CloseRtcmPort(false);
             }
 
             if (!spRtcm.IsOpen)
@@ -1073,11 +1073,13 @@ namespace AgIO
                 Properties.Settings.Default.setPort_wasRtcmConnected = true;
                 Properties.Settings.Default.Save();
                 wasRtcmConnectedLastRun = true;
+                wantRtcmPort = true;
             }
         }
 
-        public void CloseRtcmPort()
+        public void CloseRtcmPort(bool byUser = true)
         {
+            if (byUser) wantRtcmPort = false;
             try { spRtcm.Close(); }
             catch (Exception e)
             {

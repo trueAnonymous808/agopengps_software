@@ -113,6 +113,7 @@ namespace AgOpenGPS
                     files.Add((f.FullName, "logs"));
             // the vehicle profile and the environment
             files.Add((Path.Combine(RegistrySettings.vehiclesDirectory ?? "", (RegistrySettings.vehicleProfileName ?? "") + ".xml"), "settings"));
+            files.Add((Path.Combine(RegistrySettings.toolsDirectory ?? "", (RegistrySettings.toolProfileName ?? "") + ".xml"), "settings"));
             files.Add((Path.Combine(RegistrySettings.environmentDirectory ?? "", "environment.xml"), "settings"));
             // the two newest drive recordings (the steering gear and the estimator can be replayed from them)
             if (Directory.Exists(RecordingsFolder))
@@ -135,11 +136,21 @@ namespace AgOpenGPS
             });
         }
 
+        /// <summary>The settings without the user's AgShare key: the bundle is given to others.</summary>
+        public static string WithoutKeys(string settingsXml) => System.Text.RegularExpressions.Regex.Replace(settingsXml,
+            @"(<setting\s[^>]*name=""AgShareApiKey""[^>]*>\s*<value>)[^<]*(</value>)", "$1$2");
+
         private static void AddFile(ZipArchive zip, string file, string folder)
         {
             try
             {
                 if (string.IsNullOrEmpty(file) || !File.Exists(file)) return;
+                if (Path.GetFileName(file).Equals("environment.xml", StringComparison.OrdinalIgnoreCase))
+                {
+                    using (var w = new StreamWriter(zip.CreateEntry(folder + "/environment.xml", CompressionLevel.Optimal).Open(), new UTF8Encoding(false)))
+                        w.Write(WithoutKeys(File.ReadAllText(file)));
+                    return;
+                }
                 // shared reading: a log or a recording may still be open
                 using (var src = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
                 using (Stream dst = zip.CreateEntry(folder + "/" + Path.GetFileName(file), CompressionLevel.Optimal).Open())

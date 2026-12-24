@@ -155,7 +155,7 @@ namespace AgOpenGPS.Forms.Profiles
             if (result == DialogResult.OK)
             {
                 string path = Path.Combine(RegistrySettings.vehiclesDirectory, _selectedVehicle + ".xml");
-                if (File.Exists(path)) File.Delete(path);
+                if (!TryFile(() => { if (File.Exists(path)) File.Delete(path); })) return;
                 Log.EventWriter($"Vehicle deleted: {_selectedVehicle}");
                 RefreshVehicleList();
                 UpdateSelectedLabels();
@@ -199,7 +199,7 @@ namespace AgOpenGPS.Forms.Profiles
                 _formGPS.SaveHybridBiasForSwitch();
             }
 
-            File.Move(oldPath, newPath);
+            if (!TryFile(() => File.Move(oldPath, newPath))) return;
             Log.EventWriter($"Vehicle renamed: {oldName} -> {newName}");
 
             // If we renamed the active profile, update registry
@@ -283,7 +283,7 @@ namespace AgOpenGPS.Forms.Profiles
             if (result == DialogResult.OK)
             {
                 string path = Path.Combine(RegistrySettings.toolsDirectory, _selectedTool + ".xml");
-                if (File.Exists(path)) File.Delete(path);
+                if (!TryFile(() => { if (File.Exists(path)) File.Delete(path); })) return;
                 Log.EventWriter($"Tool deleted: {_selectedTool}");
                 RefreshToolList();
                 UpdateSelectedLabels();
@@ -309,8 +309,9 @@ namespace AgOpenGPS.Forms.Profiles
                 return;
             }
 
-            File.Move(oldPath, newPath);
+            if (!TryFile(() => File.Move(oldPath, newPath))) return;
             Log.EventWriter($"Tool renamed: {oldName} -> {newName}");
+            _formGPS.ToolProfileRenamed(oldName, newName);
 
             // If we renamed the active profile, update registry
             if (oldName == RegistrySettings.toolProfileName)
@@ -530,6 +531,7 @@ namespace AgOpenGPS.Forms.Profiles
 
         private void buttonResetVehicle_Click(object sender, EventArgs e)
         {
+            if (IsFieldOpen()) return;
             var result = FormDialog.ShowQuestion(gStr.gsCreateDefaultVehicle,
                 gStr.gsCreateDefaultVehicleConfirm + Environment.NewLine + Environment.NewLine + AgLibrary.Localization.UiTranslator.TrText("This will create and load the new profile."),
                 DialogSeverity.Info);
@@ -581,6 +583,7 @@ namespace AgOpenGPS.Forms.Profiles
 
         private void buttonResetTool_Click(object sender, EventArgs e)
         {
+            if (IsFieldOpen()) return;
             var result = FormDialog.ShowQuestion(gStr.gsCreateDefaultTool,
                 gStr.gsCreateDefaultToolConfirm + Environment.NewLine + Environment.NewLine + AgLibrary.Localization.UiTranslator.TrText("This will create and load the new profile."),
                 DialogSeverity.Info);
@@ -598,6 +601,7 @@ namespace AgOpenGPS.Forms.Profiles
             }
 
             _formGPS.BeforeProfileSwitch();   // the steering values settled into the profiles still loaded
+            ToolSettings.Default.Save();
             var fresh = new ToolSettings();
             XmlSettingsHandler.SaveXMLFile(path, fresh);
             Log.EventWriter($"Default tool profile created: {defaultName}");
@@ -639,6 +643,30 @@ namespace AgOpenGPS.Forms.Profiles
         #endregion
 
         #region Helpers
+
+        // the sections and the hitch are not changed under an open field
+        private bool IsFieldOpen()
+        {
+            if (!_formGPS.isJobStarted) return false;
+            _formGPS.TimedMessageBox(2000, gStr.gsFieldIsOpen, gStr.gsCloseFieldFirst);
+            return true;
+        }
+
+        // a file held by another program (a cloud copy, an editor) is told, nothing is half done
+        private static bool TryFile(Action change)
+        {
+            try
+            {
+                change();
+                return true;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                Log.EventWriter("Profile file: " + ex.Message);
+                FormDialog.Show(gStr.gsError, ex.Message, DialogSeverity.Error);
+                return false;
+            }
+        }
 
         private string PromptForName(string title, string prompt)
         {

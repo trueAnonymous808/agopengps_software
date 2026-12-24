@@ -343,6 +343,19 @@ namespace AgOpenGPS
             if (!isEasyDriveMode) vs.Save();
         }
 
+        /// <summary>The implement profile was renamed: it is the same implement, its steering values stay with it.</summary>
+        public void ToolProfileRenamed(string from, string to)
+        {
+            var vs = Properties.VehicleSettings.Default;
+            Dictionary<string, string> map = ToolTunes.Read(vs.setSteerAuto_ToolTunes);
+            ToolTunes.Rename(map, from, to);
+            if (steerToolProfile == from) steerToolProfile = to;
+            string text = ToolTunes.Write(map);
+            if (text == vs.setSteerAuto_ToolTunes) return;
+            vs.setSteerAuto_ToolTunes = text;
+            if (!isEasyDriveMode) vs.Save();
+        }
+
         /// <summary>
         /// Another implement loaded: the steering values used with the one before are kept for it, and the ones kept for
         /// the new one (if any) come back. The tuners start again: they learnt the other implement.

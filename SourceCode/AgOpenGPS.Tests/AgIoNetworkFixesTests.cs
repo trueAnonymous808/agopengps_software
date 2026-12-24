@@ -32,6 +32,17 @@ namespace AgOpenGPS.Tests
             throw new AssertionException("no end of " + signature);
         }
 
+        // a pulled plug: every port that was in use is opened again, on a new port object (the old one keeps the port taken)
+        [Test]
+        public void SerialPorts_AfterAPulledPlug_AreAllOpenedAgain_TheCorrectionsPortToo()
+        {
+            string body = Body(Src("AgIO/Source/Forms/FormLoop.cs"), "private void ReconnectSerialPorts()");
+            foreach (string port in new[] { "spGPS", "spIMU", "spSteerModule", "spMachineModule", "spRtcm" })
+                Assert.That(body, Does.Contain(port + " = LetGo(" + port + ");"), port);
+            Assert.That(body, Does.Contain("OpenRtcmPort();"));
+            Assert.That(body.IndexOf("LetGo(", StringComparison.Ordinal), Is.LessThan(body.IndexOf("OpenGPSPort", StringComparison.Ordinal)));
+        }
+
         [Test]
         public void UdpStream_TheRestOfAFrameGoesToTheFrameParser_BeforeAnythingElse()
         {

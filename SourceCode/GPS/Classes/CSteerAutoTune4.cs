@@ -755,6 +755,19 @@ namespace AgOpenGPS
             else map[OwnKey] = tool;
         }
 
+        /// <summary>An implement profile got another name: what was kept for it goes along.</summary>
+        public static void Rename(Dictionary<string, string> map, string from, string to)
+        {
+            if (string.IsNullOrEmpty(from) || string.IsNullOrEmpty(to) || from == to) return;
+            bool own = OwnTool(map) == from;
+            if (map.TryGetValue(from, out string kept))
+            {
+                map.Remove(from);
+                map[to] = kept;
+            }
+            if (own) SetOwnTool(map, to);
+        }
+
         /// <summary>How many implements have values kept (the mark is not one).</summary>
         public static int Count(Dictionary<string, string> map) => map.Count - (map.ContainsKey(OwnKey) ? 1 : 0);
 

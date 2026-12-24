@@ -37,6 +37,9 @@ namespace AgOpenGPS
             };
         }
 
+        /// <summary>An error while drawing: logged and told like any other, but it does not leave the paint handler.</summary>
+        internal static void ReportPaintError(string what, Exception ex) => ReportException("painting, " + what, ex, true);
+
         private static void ReportException(string where, Exception ex, bool showDialog)
         {
             try { Log.EventWriter("UNHANDLED EXCEPTION (" + where + "): " + (ex?.ToString() ?? "unknown")); }

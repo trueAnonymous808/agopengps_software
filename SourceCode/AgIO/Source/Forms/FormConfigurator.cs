@@ -45,6 +45,8 @@ namespace AgIO
 
         private readonly TextBox log = new TextBox();
 
+        private bool writing;
+
         // the answer the sender waits for
         private readonly object answerLock = new object();
         private Func<int, byte[], bool> awaited;
@@ -158,6 +160,13 @@ namespace AgIO
             netUpdater = new NetFirmwareUpdater(mf.SendToFirmwareUpdate);
             mf.GnssReply += OnReply;
             mf.FirmwareUpdateReply += netUpdater.Answer;
+            // closed in the middle of writing, the module would be left with half a firmware
+            FormClosing += (s, e) =>
+            {
+                if (!writing || e.CloseReason != CloseReason.UserClosing) return;
+                e.Cancel = true;
+                AddLog(Tr("Do not unplug it or switch it off while writing."));
+            };
             FormClosed += (s, e) =>
             {
                 mf.GnssReply -= OnReply;
@@ -340,6 +349,7 @@ namespace AgIO
                 IntelHex hex = IntelHex.Load(fw.LocalPath);
                 if (!TeensyLoader.BootloaderPresent() && cboCom.SelectedItem != null)
                     TeensyLoader.RebootToBootloader(cboCom.SelectedItem.ToString());
+                writing = true;
                 await Task.Run(() => TeensyLoader.Program(hex, (p, msg) => BeginInvoke((Action)(() =>
                 {
                     progress.Maximum = 1000;
@@ -355,6 +365,7 @@ namespace AgIO
             }
             finally
             {
+                writing = false;
                 Busy(false);
             }
         }
@@ -396,12 +407,14 @@ namespace AgIO
                 IntelHex hex = IntelHex.Load(fw.LocalPath);
                 string sentName = NetFirmwareUpdater.EmbeddedName(hex);
                 System.Net.IPAddress module = netUpdater.Module;
+                writing = true;
                 await Task.Run(() => netUpdater.Update(hex, (p, msg) => BeginInvoke((Action)(() =>
                 {
                     progress.Maximum = 1000;
                     progress.Value = (int)(Math.Max(0, Math.Min(1, p)) * 1000);
                     lblFirmware.Text = msg.StartsWith("Sending ", StringComparison.Ordinal) ? Tr("Sending") + msg.Substring(7) : Tr(msg);
                 })), work.Token));
+                writing = false;
                 AddLog(Tr("Sent and checked; the module installs it and restarts") + ": " + fw);
                 Log.EventWriter("Configurator: firmware sent over the network " + fw);
                 // back with the new one? (the same module asked: another module on the subnet must not answer for it)
@@ -431,6 +444,7 @@ namespace AgIO
             }
             finally
             {
+                writing = false;
                 Busy(false);
             }
         }

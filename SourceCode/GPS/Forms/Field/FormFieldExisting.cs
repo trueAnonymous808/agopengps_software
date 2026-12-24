@@ -198,15 +198,8 @@ namespace AgOpenGPS
                 }
                 else
                 {
-                    fileList.Add("Error");
-
-                    // Show error about missing Boundary.txt
-                    FormDialog.Show(gStr.gsFileError,
-                        fieldDirectory + " is Damaged, Missing Boundary.Txt \r\n Delete Field or Fix",
-                        DialogSeverity.Error);
-
-                    // Log the missing boundary file
-                    Log.EventWriter(fieldDirectory + " is Damaged, Missing Boundary.Txt");
+                    fileList.Add("No Bndry");   // a field without a boundary is a whole one
+                    Log.EventWriter(fieldDirectory + " has no Boundary.txt");
                 }
 
 
@@ -317,19 +310,12 @@ namespace AgOpenGPS
                 return;
             }
 
-            else
-            {
-                //create the new directory
-                if ((!string.IsNullOrEmpty(directoryName)) && (!Directory.Exists(directoryName)))
-                { Directory.CreateDirectory(directoryName); }
-            }
-
             string line;
             string offsets, convergence, startFix;
 
-            using (StreamReader reader = new StreamReader(fileStr))
+            try
             {
-                try
+                using (StreamReader reader = new StreamReader(fileStr))
                 {
                     line = reader.ReadLine();
                     line = reader.ReadLine();
@@ -345,164 +331,182 @@ namespace AgOpenGPS
                     line = reader.ReadLine();
                     startFix = reader.ReadLine();
                 }
-                catch (Exception ex)
-                {
-                    Log.EventWriter("While Opening Field" + ex);
-
-                    FormDialog.Show(gStr.gsFieldFileIsCorrupt, gStr.gsChooseADifferentField, DialogSeverity.Error);
-                    mf.JobClose();
-                    return;
-                }
-
-                const string myFileName = "Field.txt";
-
-                using (StreamWriter writer = new StreamWriter(Path.Combine(directoryName, myFileName)))
-                {
-                    //Write out the date
-                    writer.WriteLine(DateTime.Now.ToString("yyyy-MMMM-dd hh:mm:ss tt", CultureInfo.InvariantCulture));
-
-                    writer.WriteLine("$FieldDir");
-                    writer.WriteLine("FromExisting");
-
-                    //write out the easting and northing Offsets
-                    writer.WriteLine("$Offsets");
-                    writer.WriteLine(offsets);
-
-                    writer.WriteLine("$Convergence");
-                    writer.WriteLine(convergence);
-
-                    writer.WriteLine("StartFix");
-                    writer.WriteLine(startFix);
-                }
-
-                //create txt file copies
-                string templateDirectoryName = Path.Combine(RegistrySettings.fieldsDirectory, lblTemplateChosen.Text);
-                string fileToCopy = "";
-                string destinationDirectory = "";
-
-                if (chkApplied.Checked)
-                {
-                    fileToCopy = Path.Combine(templateDirectoryName, "Contour.txt");
-                    destinationDirectory = Path.Combine(directoryName, "Contour.txt");
-                    if (File.Exists(fileToCopy))
-                        File.Copy(fileToCopy, destinationDirectory);
-
-                    fileToCopy = Path.Combine(templateDirectoryName, "Sections.txt");
-                    destinationDirectory = Path.Combine(directoryName, "Sections.txt");
-                    if (File.Exists(fileToCopy))
-                        File.Copy(fileToCopy, destinationDirectory);
-                }
-                else
-                {
-                    //create blank Contour and Section files
-                    using (StreamWriter writer = new StreamWriter(Path.Combine(directoryName, "Sections.txt")))
-                    {
-                        //blank
-                    }
-
-                    using (StreamWriter writer = new StreamWriter(Path.Combine(directoryName, "Contour.txt")))
-                    {
-                        writer.WriteLine("$Contour");
-                    }
-                }
-
-                fileToCopy = Path.Combine(templateDirectoryName, "BackPic.txt");
-                destinationDirectory = Path.Combine(directoryName, "BackPic.txt");
-                if (File.Exists(fileToCopy))
-                    File.Copy(fileToCopy, destinationDirectory);
-
-                fileToCopy = Path.Combine(templateDirectoryName, "BackPic.png");
-                destinationDirectory = Path.Combine(directoryName, "BackPic.png");
-                if (File.Exists(fileToCopy))
-                    File.Copy(fileToCopy, destinationDirectory);
-
-                fileToCopy = Path.Combine(templateDirectoryName, "Boundary.txt");
-                destinationDirectory = Path.Combine(directoryName, "Boundary.txt");
-                if (File.Exists(fileToCopy))
-                    File.Copy(fileToCopy, destinationDirectory);
-
-                fileToCopy = Path.Combine(templateDirectoryName, "Elevation.txt");
-                destinationDirectory = Path.Combine(directoryName, "Elevation.txt");
-                if (File.Exists(fileToCopy))
-                    File.Copy(fileToCopy, destinationDirectory);
-
-
-                fileToCopy = Path.Combine(templateDirectoryName, "Headlines.txt");
-                destinationDirectory = Path.Combine(directoryName, "Headlines.txt");
-                if (File.Exists(fileToCopy))
-                    File.Copy(fileToCopy, destinationDirectory);
-                else
-                    using (StreamWriter writer = new StreamWriter(Path.Combine(directoryName, "Headlines.txt")))
-                    {
-                        writer.WriteLine("$Headlines");
-                    }
-
-                if (chkFlags.Checked)
-                {
-                    fileToCopy = Path.Combine(templateDirectoryName, "Flags.txt");
-                    destinationDirectory = Path.Combine(directoryName, "Flags.txt");
-                    if (File.Exists(fileToCopy))
-                        File.Copy(fileToCopy, destinationDirectory);
-                }
-                else
-                {
-                    using (StreamWriter writer = new StreamWriter(Path.Combine(directoryName, "Flags.txt")))
-                    {
-                        writer.WriteLine("$Flags");
-                        writer.WriteLine("0");
-                    }
-                }
-
-                if (chkGuidanceLines.Checked)
-                {
-                    fileToCopy = Path.Combine(templateDirectoryName, "ABLines.txt");
-                    destinationDirectory = Path.Combine(directoryName, "ABLines.txt");
-                    if (File.Exists(fileToCopy))
-                        File.Copy(fileToCopy, destinationDirectory);
-
-                    fileToCopy = Path.Combine(templateDirectoryName, "RecPath.txt");
-                    destinationDirectory = Path.Combine(directoryName, "RecPath.txt");
-                    if (File.Exists(fileToCopy))
-                        File.Copy(fileToCopy, destinationDirectory);
-
-                    fileToCopy = Path.Combine(templateDirectoryName, "CurveLines.txt");
-                    destinationDirectory = Path.Combine(directoryName, "CurveLines.txt");
-                    if (File.Exists(fileToCopy))
-                        File.Copy(fileToCopy, destinationDirectory);
-
-                    fileToCopy = Path.Combine(templateDirectoryName, "Tram.txt");
-                    destinationDirectory = Path.Combine(directoryName, "Tram.txt");
-                    if (File.Exists(fileToCopy))
-                        File.Copy(fileToCopy, destinationDirectory);
-
-                    fileToCopy = Path.Combine(templateDirectoryName, "TrackLines.txt");
-                    destinationDirectory = Path.Combine(directoryName, "TrackLines.txt");
-                    if (File.Exists(fileToCopy))
-                        File.Copy(fileToCopy, destinationDirectory);
-                }
-                else
-                {
-                    using (StreamWriter writer = new StreamWriter(Path.Combine(directoryName, "RecPath.txt")))
-                    {
-                        writer.WriteLine("$RecPath");
-                        writer.WriteLine("0");
-                    }
-                }
-
-                if (chkHeadland.Checked)
-                {
-                    fileToCopy = Path.Combine(templateDirectoryName, "Headland.txt");
-                    destinationDirectory = Path.Combine(directoryName, "Headland.txt");
-                    if (File.Exists(fileToCopy))
-                        File.Copy(fileToCopy, destinationDirectory);
-                }
-
-                //now open the newly cloned field
-                await mf.FileOpenField(Path.Combine(directoryName, myFileName));
+                if (string.IsNullOrWhiteSpace(startFix)) throw new InvalidDataException("no start position");
             }
+            catch (Exception ex)
+            {
+                Log.EventWriter("While Opening Field" + ex);
+                FormDialog.Show(gStr.gsFieldFileIsCorrupt, gStr.gsChooseADifferentField, DialogSeverity.Error);
+                return;
+            }
+
+            // all of it or nothing: a half copied field is not left behind
+            try
+            {
+                Directory.CreateDirectory(directoryName);
+                WriteClone(directoryName, offsets, convergence, startFix);
+            }
+            catch (Exception ex)
+            {
+                Log.EventWriter("Field not copied: " + ex);
+                try
+                {
+                    if (Directory.Exists(directoryName)) Directory.Delete(directoryName, true);   // (made just above)
+                }
+                catch (Exception del) { Log.EventWriter("Half copied field not removed: " + del.Message); }
+                FormDialog.Show(gStr.gsFileError, ex.Message, DialogSeverity.Error);
+                return;
+            }
+
+            //now open the newly cloned field
+            await mf.FileOpenField(Path.Combine(directoryName, "Field.txt"));
 
             DialogResult = DialogResult.OK;
             Close();
+        }
+
+        private void WriteClone(string directoryName, string offsets, string convergence, string startFix)
+        {
+            using (StreamWriter writer = new StreamWriter(Path.Combine(directoryName, "Field.txt")))
+            {
+                //Write out the date
+                writer.WriteLine(DateTime.Now.ToString("yyyy-MMMM-dd hh:mm:ss tt", CultureInfo.InvariantCulture));
+
+                writer.WriteLine("$FieldDir");
+                writer.WriteLine("FromExisting");
+
+                //write out the easting and northing Offsets
+                writer.WriteLine("$Offsets");
+                writer.WriteLine(offsets);
+
+                writer.WriteLine("$Convergence");
+                writer.WriteLine(convergence);
+
+                writer.WriteLine("StartFix");
+                writer.WriteLine(startFix);
+            }
+
+            //create txt file copies
+            string templateDirectoryName = Path.Combine(RegistrySettings.fieldsDirectory, lblTemplateChosen.Text);
+            string fileToCopy = "";
+            string destinationDirectory = "";
+
+            if (chkApplied.Checked)
+            {
+                fileToCopy = Path.Combine(templateDirectoryName, "Contour.txt");
+                destinationDirectory = Path.Combine(directoryName, "Contour.txt");
+                if (File.Exists(fileToCopy))
+                    File.Copy(fileToCopy, destinationDirectory);
+
+                fileToCopy = Path.Combine(templateDirectoryName, "Sections.txt");
+                destinationDirectory = Path.Combine(directoryName, "Sections.txt");
+                if (File.Exists(fileToCopy))
+                    File.Copy(fileToCopy, destinationDirectory);
+            }
+            else
+            {
+                //create blank Contour and Section files
+                using (StreamWriter writer = new StreamWriter(Path.Combine(directoryName, "Sections.txt")))
+                {
+                    //blank
+                }
+
+                using (StreamWriter writer = new StreamWriter(Path.Combine(directoryName, "Contour.txt")))
+                {
+                    writer.WriteLine("$Contour");
+                }
+            }
+
+            fileToCopy = Path.Combine(templateDirectoryName, "BackPic.txt");
+            destinationDirectory = Path.Combine(directoryName, "BackPic.txt");
+            if (File.Exists(fileToCopy))
+                File.Copy(fileToCopy, destinationDirectory);
+
+            fileToCopy = Path.Combine(templateDirectoryName, "BackPic.png");
+            destinationDirectory = Path.Combine(directoryName, "BackPic.png");
+            if (File.Exists(fileToCopy))
+                File.Copy(fileToCopy, destinationDirectory);
+
+            fileToCopy = Path.Combine(templateDirectoryName, "Boundary.txt");
+            destinationDirectory = Path.Combine(directoryName, "Boundary.txt");
+            if (File.Exists(fileToCopy))
+                File.Copy(fileToCopy, destinationDirectory);
+
+            fileToCopy = Path.Combine(templateDirectoryName, "Elevation.txt");
+            destinationDirectory = Path.Combine(directoryName, "Elevation.txt");
+            if (File.Exists(fileToCopy))
+                File.Copy(fileToCopy, destinationDirectory);
+
+
+            fileToCopy = Path.Combine(templateDirectoryName, "Headlines.txt");
+            destinationDirectory = Path.Combine(directoryName, "Headlines.txt");
+            if (File.Exists(fileToCopy))
+                File.Copy(fileToCopy, destinationDirectory);
+            else
+                using (StreamWriter writer = new StreamWriter(Path.Combine(directoryName, "Headlines.txt")))
+                {
+                    writer.WriteLine("$Headlines");
+                }
+
+            if (chkFlags.Checked)
+            {
+                fileToCopy = Path.Combine(templateDirectoryName, "Flags.txt");
+                destinationDirectory = Path.Combine(directoryName, "Flags.txt");
+                if (File.Exists(fileToCopy))
+                    File.Copy(fileToCopy, destinationDirectory);
+            }
+            else
+            {
+                using (StreamWriter writer = new StreamWriter(Path.Combine(directoryName, "Flags.txt")))
+                {
+                    writer.WriteLine("$Flags");
+                    writer.WriteLine("0");
+                }
+            }
+
+            if (chkGuidanceLines.Checked)
+            {
+                fileToCopy = Path.Combine(templateDirectoryName, "ABLines.txt");
+                destinationDirectory = Path.Combine(directoryName, "ABLines.txt");
+                if (File.Exists(fileToCopy))
+                    File.Copy(fileToCopy, destinationDirectory);
+
+                fileToCopy = Path.Combine(templateDirectoryName, "RecPath.txt");
+                destinationDirectory = Path.Combine(directoryName, "RecPath.txt");
+                if (File.Exists(fileToCopy))
+                    File.Copy(fileToCopy, destinationDirectory);
+
+                fileToCopy = Path.Combine(templateDirectoryName, "CurveLines.txt");
+                destinationDirectory = Path.Combine(directoryName, "CurveLines.txt");
+                if (File.Exists(fileToCopy))
+                    File.Copy(fileToCopy, destinationDirectory);
+
+                fileToCopy = Path.Combine(templateDirectoryName, "Tram.txt");
+                destinationDirectory = Path.Combine(directoryName, "Tram.txt");
+                if (File.Exists(fileToCopy))
+                    File.Copy(fileToCopy, destinationDirectory);
+
+                fileToCopy = Path.Combine(templateDirectoryName, "TrackLines.txt");
+                destinationDirectory = Path.Combine(directoryName, "TrackLines.txt");
+                if (File.Exists(fileToCopy))
+                    File.Copy(fileToCopy, destinationDirectory);
+            }
+            else
+            {
+                using (StreamWriter writer = new StreamWriter(Path.Combine(directoryName, "RecPath.txt")))
+                {
+                    writer.WriteLine("$RecPath");
+                    writer.WriteLine("0");
+                }
+            }
+
+            if (chkHeadland.Checked)
+            {
+                fileToCopy = Path.Combine(templateDirectoryName, "Headland.txt");
+                destinationDirectory = Path.Combine(directoryName, "Headland.txt");
+                if (File.Exists(fileToCopy))
+                    File.Copy(fileToCopy, destinationDirectory);
+            }
         }
 
         private void tboxFieldName_Click(object sender, EventArgs e)

@@ -64,6 +64,7 @@ namespace ModSim
                 {
                     UDPSocket.Shutdown(SocketShutdown.Both);
                 }
+                catch (SocketException) { /* a socket without a partner cannot be shut down */ }
                 finally { UDPSocket.Close(); }
             }
         }

@@ -15,7 +15,12 @@ namespace AgDiag
             _pgns = new Pgns();
             _udpCommunication = new UdpCommunication(_pgns);
 
-            _udpCommunication.DefaultSendsUpdated += (s, e) => BeginInvoke((MethodInvoker)(() => UpdateDefaultSends(e)));
+            _udpCommunication.DefaultSendsUpdated += (s, e) =>
+            {
+                // (closing the window must not end the receiving with a message)
+                try { if (IsHandleCreated) BeginInvoke((MethodInvoker)(() => UpdateDefaultSends(e))); }
+                catch (InvalidOperationException) { }
+            };
 
             InitializeComponent();
         }

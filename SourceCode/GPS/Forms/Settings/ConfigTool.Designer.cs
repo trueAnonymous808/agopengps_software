@@ -502,7 +502,7 @@ namespace AgOpenGPS
         {
             if (((NudlessNumericUpDown)sender).ShowKeypad(this))
             {
-                if (rbtnPivotBehindPos.Checked)
+                if (!rbtnPivotAheadNeg.Checked)
                     mf.tool.trailingToolToPivotLength = (double)nudTrailingToolToPivotLength.Value * mf.inchOrCm2m;
                 else
                     mf.tool.trailingToolToPivotLength = (double)nudTrailingToolToPivotLength.Value * -mf.inchOrCm2m;
@@ -680,7 +680,6 @@ namespace AgOpenGPS
                 cboxNumberOfZones.Text = mf.tool.zones.ToString();
                 cboxNumberOfZones.SelectedIndexChanged += cboxNumberOfZones_SelectedIndexChanged;
 
-                words = Properties.ToolSettings.Default.setTool_zones.Split(',');
                 lblVehicleToolWidth.Text = Convert.ToString((int)(numberOfSections * defaultSectionWidth * 100 * mf.cm2CmOrIn));
 
                 mf.LineUpAllZoneButtons();
@@ -755,6 +754,15 @@ namespace AgOpenGPS
                 for (int i = 0; i < 9; i++)
                 {
                     mf.tool.zoneRanges[i] = 0;
+                }
+
+                // each zone ends after the one before it, and the last one with the last section
+                NudlessNumericUpDown[] ends = { nudZone1To, nudZone2To, nudZone3To, nudZone4To, nudZone5To, nudZone6To, nudZone7To, nudZone8To };
+                for (int i = 0; i < mf.tool.zones && i < ends.Length; i++)
+                {
+                    int least = i == 0 ? 1 : (int)ends[i - 1].Value + 1;
+                    int most = numberOfSections - (mf.tool.zones - 1 - i);
+                    ends[i].Value = i == mf.tool.zones - 1 ? numberOfSections : Math.Max(least, Math.Min(most, (int)ends[i].Value));
                 }
 
                 mf.tool.zoneRanges[0] = mf.tool.zones;
@@ -1097,7 +1105,7 @@ namespace AgOpenGPS
 
         private void cboxSectionBoundaryControl_Click(object sender, EventArgs e)
         {
-            Properties.ToolSettings.Default.setTool_isSectionOffWhenOut = !Properties.ToolSettings.Default.setTool_isSectionOffWhenOut;
+            mf.tool.isSectionOffWhenOut = Properties.ToolSettings.Default.setTool_isSectionOffWhenOut = !Properties.ToolSettings.Default.setTool_isSectionOffWhenOut;
             Properties.ToolSettings.Default.Save();
 
             cboxSectionBoundaryControl.Checked = Properties.ToolSettings.Default.setTool_isSectionOffWhenOut;
@@ -1118,6 +1126,15 @@ namespace AgOpenGPS
             tabTSections_Enter(this, e);
         }
 
+        // the section control looks at a picture 50 m wide: the same limit as for single sections
+        private bool IsTooWide(int sections, double sectionWidthM)
+        {
+            if (sections * sectionWidthM <= 50.0 + 0.001) return false;
+            FormDialog.Show("Too Wide", mf.isMetric ? "Max 50 Meters" : "Max 164 Feet", DialogSeverity.Error);
+            Log.EventWriter("Zones, Tool Set Too Wide");
+            return true;
+        }
+
         private void nudNumberOfSections_Click(object sender, EventArgs e)
         {
             if (((NudlessNumericUpDown)sender).ShowKeypad(this))
@@ -1128,6 +1145,11 @@ namespace AgOpenGPS
                     nudNumberOfSections.Value = numberOfSections;
                     return;
                 }
+                if (IsTooWide((int)nudNumberOfSections.Value, defaultSectionWidth))
+                {
+                    nudNumberOfSections.Value = numberOfSections;
+                    return;
+                }
                 numberOfSections = (int)nudNumberOfSections.Value;
                 SetNudZoneMinMax();
 
@@ -1135,7 +1157,7 @@ namespace AgOpenGPS
                 Properties.ToolSettings.Default.Save();
 
                 lblVehicleToolWidth.Text = Convert.ToString((int)(numberOfSections * defaultSectionWidth * 100 * mf.cm2CmOrIn));
-                SectionFeetInchesTotalWidthLabelUpdate(mf.isMetric, mf.tool.width);
+                SectionFeetInchesTotalWidthLabelUpdate(mf.isMetric, numberOfSections * defaultSectionWidth);
                 FillZoneNudsWithDefaultValues();
                 SetNudZoneVisibility();
             }
@@ -1145,7 +1167,13 @@ namespace AgOpenGPS
         {
             if (((NudlessNumericUpDown)sender).ShowKeypad(this))
             {
-                defaultSectionWidth = (double)nudDefaultSectionWidth.Value * mf.inchOrCm2m;
+                double width = (double)nudDefaultSectionWidth.Value * mf.inchOrCm2m;
+                if (!mf.tool.isSectionsNotZones && IsTooWide(numberOfSections, width))
+                {
+                    nudDefaultSectionWidth.Value = (decimal)(defaultSectionWidth * mf.m2InchOrCm);
+                    return;
+                }
+                defaultSectionWidth = width;
 
                 if (mf.tool.isSectionsNotZones)
                     Properties.ToolSettings.Default.setTool_defaultSectionWidth = defaultSectionWidth;
@@ -1221,8 +1249,15 @@ namespace AgOpenGPS
 
         private void NudSection1_Click(object sender, EventArgs e)
         {
-            ((NudlessNumericUpDown)sender).ShowKeypad(this);
+            var box = (NudlessNumericUpDown)sender;
+            decimal before = box.Value;
+            box.ShowKeypad(this);
             UpdateSpinners();
+            if (lblVehicleToolWidth.Text == "0")
+            {
+                box.Value = before;   // an implement without any width cannot be guided
+                UpdateSpinners();
+            }
         }
 
         private void nudCutoffSpeed_Click(object sender, EventArgs e)
@@ -1266,58 +1301,6 @@ namespace AgOpenGPS
                             item2.Enabled = true;
                             item2.Visible = true;
                             toolWidth += item2.Value;
-
-                            if (mf.isMetric)
-                            {
-                                if (toolWidth > 5000)
-                                {
-                                    FormDialog.Show("Too Wide", "Set to 99, Max 50 Meters", DialogSeverity.Error);
-                                    Log.EventWriter("Sections, Tool Set Too Wide");
-                                    toolWidth = 0;
-                                    nudSection01.Value = 99;
-                                    nudSection02.Value = 99;
-                                    nudSection03.Value = 99;
-                                    nudSection04.Value = 99;
-                                    nudSection05.Value = 99;
-                                    nudSection06.Value = 99;
-                                    nudSection07.Value = 99;
-                                    nudSection08.Value = 99;
-                                    nudSection09.Value = 99;
-                                    nudSection10.Value = 99;
-                                    nudSection11.Value = 99;
-                                    nudSection12.Value = 99;
-                                    nudSection13.Value = 99;
-                                    nudSection14.Value = 99;
-                                    nudSection15.Value = 99;
-                                    nudSection16.Value = 99;
-                                }
-                            }
-                            else
-                            {
-                                if (toolWidth > 1900)
-                                {
-                                    FormDialog.Show("Too Wide", "Set to 99, Max 164 Feet", DialogSeverity.Error);
-                                    Log.EventWriter("Sections, Tool Set Too Wide");
-                                    toolWidth = 0;
-                                    nudSection01.Value = 99;
-                                    nudSection02.Value = 99;
-                                    nudSection03.Value = 99;
-                                    nudSection04.Value = 99;
-                                    nudSection05.Value = 99;
-                                    nudSection06.Value = 99;
-                                    nudSection07.Value = 99;
-                                    nudSection08.Value = 99;
-                                    nudSection09.Value = 99;
-                                    nudSection10.Value = 99;
-                                    nudSection11.Value = 99;
-                                    nudSection12.Value = 99;
-                                    nudSection13.Value = 99;
-                                    nudSection14.Value = 99;
-                                    nudSection15.Value = 99;
-                                    nudSection16.Value = 99;
-                                }
-                            }
-
                         }
                         else
                         {
@@ -1328,9 +1311,20 @@ namespace AgOpenGPS
                 }
             }
 
+            if (toolWidth > (mf.isMetric ? 5000 : 1900))
+            {
+                FormDialog.Show("Too Wide", mf.isMetric ? "Set to 99, Max 50 Meters" : "Set to 99, Max 164 Feet", DialogSeverity.Error);
+                Log.EventWriter("Sections, Tool Set Too Wide");
+                foreach (var item in tab1.TabPages[9].Controls)
+                {
+                    if (item is NudlessNumericUpDown nud && nud.Name.StartsWith("nudSec")) nud.Value = 99;
+                }
+                toolWidth = 99 * i;
+            }
+
             lblVehicleToolWidth.Text = Convert.ToString((int)toolWidth);
 
-            SectionFeetInchesTotalWidthLabelUpdate(mf.isMetric, mf.tool.width);
+            SectionFeetInchesTotalWidthLabelUpdate(mf.isMetric, (double)toolWidth * mf.inchOrCm2m);
         }
 
         //update tool width label at bottom of window

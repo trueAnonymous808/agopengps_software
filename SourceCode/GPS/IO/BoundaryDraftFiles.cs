@@ -21,11 +21,11 @@ namespace AgOpenGPS.IO
                 if (File.Exists(path)) File.Delete(path);
                 return;
             }
-            using (var writer = AtomicStreamWriter.Create(path))
+            AtomicStreamWriter.Write(path, writer =>
             {
                 foreach (vec3 p in points)
                     writer.WriteLine($"{FileIoUtils.FormatDouble(p.easting, 3)},{FileIoUtils.FormatDouble(p.northing, 3)},{FileIoUtils.FormatDouble(p.heading, 5)}");
-            }
+            });
         }
 
         public static List<vec3> Load(string fieldDirectory)

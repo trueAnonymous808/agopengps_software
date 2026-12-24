@@ -283,36 +283,34 @@ namespace AgOpenGPS
 
             public CPGN_EC()
             {
-                string[] words;
+                int[] pins = AgOpenGPS.IO.FileIoUtils.ParseIntList(Properties.ToolSettings.Default.setRelay_pinConfig, 24);
 
-                words = Properties.ToolSettings.Default.setRelay_pinConfig.Split(',');
+                pgn[pin0] = (byte)pins[0];
+                pgn[pin1] = (byte)pins[1];
+                pgn[pin2] = (byte)pins[2];
+                pgn[pin3] = (byte)pins[3];
+                pgn[pin4] = (byte)pins[4];
+                pgn[pin5] = (byte)pins[5];
+                pgn[pin6] = (byte)pins[6];
+                pgn[pin7] = (byte)pins[7];
+                pgn[pin8] = (byte)pins[8];
+                pgn[pin9] = (byte)pins[9];
 
-                pgn[pin0] = (byte)int.Parse(words[0]);
-                pgn[pin1] = (byte)int.Parse(words[1]);
-                pgn[pin2] = (byte)int.Parse(words[2]);
-                pgn[pin3] = (byte)int.Parse(words[3]);
-                pgn[pin4] = (byte)int.Parse(words[4]);
-                pgn[pin5] = (byte)int.Parse(words[5]);
-                pgn[pin6] = (byte)int.Parse(words[6]);
-                pgn[pin7] = (byte)int.Parse(words[7]);
-                pgn[pin8] = (byte)int.Parse(words[8]);
-                pgn[pin9] = (byte)int.Parse(words[9]);
+                pgn[pin10] = (byte)pins[10];
+                pgn[pin11] = (byte)pins[11];
+                pgn[pin12] = (byte)pins[12];
+                pgn[pin13] = (byte)pins[13];
+                pgn[pin14] = (byte)pins[14];
+                pgn[pin15] = (byte)pins[15];
+                pgn[pin16] = (byte)pins[16];
+                pgn[pin17] = (byte)pins[17];
+                pgn[pin18] = (byte)pins[18];
+                pgn[pin19] = (byte)pins[19];
 
-                pgn[pin10] = (byte)int.Parse(words[10]);
-                pgn[pin11] = (byte)int.Parse(words[11]);
-                pgn[pin12] = (byte)int.Parse(words[12]);
-                pgn[pin13] = (byte)int.Parse(words[13]);
-                pgn[pin14] = (byte)int.Parse(words[14]);
-                pgn[pin15] = (byte)int.Parse(words[15]);
-                pgn[pin16] = (byte)int.Parse(words[16]);
-                pgn[pin17] = (byte)int.Parse(words[17]);
-                pgn[pin18] = (byte)int.Parse(words[18]);
-                pgn[pin19] = (byte)int.Parse(words[19]);
-
-                pgn[pin20] = (byte)int.Parse(words[20]);
-                pgn[pin21] = (byte)int.Parse(words[21]);
-                pgn[pin22] = (byte)int.Parse(words[22]);
-                pgn[pin23] = (byte)int.Parse(words[23]);
+                pgn[pin20] = (byte)pins[20];
+                pgn[pin21] = (byte)pins[21];
+                pgn[pin22] = (byte)pins[22];
+                pgn[pin23] = (byte)pins[23];
 
             }
 

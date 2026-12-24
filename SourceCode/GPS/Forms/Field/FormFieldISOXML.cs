@@ -58,13 +58,13 @@ namespace AgOpenGPS
 
             xmlFilename = ofd.FileName;
             iso = new XmlDocument { PreserveWhitespace = false };
-            iso.Load(xmlFilename);
-
-            pfd = iso.GetElementsByTagName("PFD");
             int index = 0;
 
             try
             {
+                iso.Load(xmlFilename);
+                pfd = iso.GetElementsByTagName("PFD");
+
                 const double SqmToHectares = 0.0001;
 
                 foreach (XmlNode nodePFD in pfd)
@@ -235,7 +235,7 @@ namespace AgOpenGPS
 
             if (enabled)
             {
-                string fieldName = pfd[idxFieldSelected].Attributes["C"].Value;
+                string fieldName = pfd[idxFieldSelected].Attributes["C"]?.Value ?? "Unnamed";
                 labelField.Text = $"{idxFieldSelected} {fieldName}";
                 tboxFieldName.Text = fieldName;
             }
@@ -249,6 +249,12 @@ namespace AgOpenGPS
 
         private void btnBuildFields_Click(object sender, EventArgs e)
         {
+            if (tboxFieldName.Text.Trim().Length == 0)
+            {
+                FormDialog.Show(gStr.gsError, gStr.gsChooseADifferentName, DialogSeverity.Error);
+                return;
+            }
+
             mf.currentFieldDirectory = tboxFieldName.Text.Trim();
             string directoryPath = Path.Combine(RegistrySettings.fieldsDirectory, mf.currentFieldDirectory);
 
@@ -264,6 +270,7 @@ namespace AgOpenGPS
 
             if (!importer.TryGetOrigin(out _origin))
             {
+                mf.currentFieldDirectory = "";
                 mf.YesMessageBox("Can't calculate center of field. Missing Outer Boundary or AB line.");
                 return;
             }
@@ -398,20 +405,22 @@ namespace AgOpenGPS
                 var pts = lsg.SelectNodes("PNT");
                 if (pts.Count < 3) continue;
 
-                var vecs = new vec2[pts.Count];
+                var vecs = new List<vec2>();
+                LocalPlane plane = null;   // (its own: before the first GPS fix the program has none yet)
                 for (int i = 0; i < pts.Count; i++)
                 {
                     double lat, lon;
                     if (!double.TryParse(pts[i].Attributes["C"]?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out lat)) continue;
                     if (!double.TryParse(pts[i].Attributes["D"]?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out lon)) continue;
 
-                    GeoCoord geo = appModel.LocalPlane.ConvertWgs84ToGeoCoord(new Wgs84(lat, lon));
-                    vecs[i] = new vec2(geo.Easting, geo.Northing);
+                    var point = new Wgs84(lat, lon);
+                    if (plane == null) plane = new LocalPlane(point, appModel.SharedFieldProperties);
+                    vecs.Add(new vec2(plane.ConvertWgs84ToGeoCoord(point)));
                 }
 
                 // Shoelace formula to compute area (in m²)
                 double area = 0;
-                for (int i = 0, j = vecs.Length - 1; i < vecs.Length; j = i++)
+                for (int i = 0, j = vecs.Count - 1; i < vecs.Count; j = i++)
                 {
                     area += (vecs[j].easting + vecs[i].easting) * (vecs[j].northing - vecs[i].northing);
                 }

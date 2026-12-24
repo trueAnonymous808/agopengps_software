@@ -269,7 +269,7 @@ namespace AgOpenGPS.Properties
             if (result == LoadResult.MissingFile)
             {
                 // Try loading from old format and migrate
-                return CSettingsMigration.MigrateTool(toolFileName, this);
+                return RegistrySettings.toolProfileLoadResult = CSettingsMigration.MigrateTool(toolFileName, this);
             }
 
             // Update registry with the loaded tool file name

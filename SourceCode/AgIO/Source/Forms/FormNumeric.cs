@@ -128,7 +128,12 @@ namespace AgIO
                 if (tboxNumber.Text == "") return;
 
                 //culture invariant parse to double
-                double tryNumber = double.Parse(tboxNumber.Text, CultureInfo.CurrentCulture);
+                if (!double.TryParse(tboxNumber.Text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out double tryNumber))
+                {
+                    //not a number (for example just a minus sign)
+                    tboxNumber.Text = "Error";
+                    return;
+                }
 
                 //test if above or below min/max
                 if (tryNumber < min)
@@ -159,7 +164,7 @@ namespace AgIO
         private void BtnDistanceUp_MouseDown(object sender, MouseEventArgs e)
         {
             if (tboxNumber.Text == "" || tboxNumber.Text == "-" || tboxNumber.Text == "Error") tboxNumber.Text = "0";
-            double tryNumber = double.Parse(tboxNumber.Text, CultureInfo.CurrentCulture);
+            double.TryParse(tboxNumber.Text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out double tryNumber);
 
             tryNumber++;
             if (tryNumber > max) tryNumber = max;
@@ -170,7 +175,7 @@ namespace AgIO
         private void BtnDistanceDn_MouseDown(object sender, MouseEventArgs e)
         {
             if (tboxNumber.Text == "" || tboxNumber.Text == "-" || tboxNumber.Text == "Error") tboxNumber.Text = "0";
-            double tryNumber = double.Parse(tboxNumber.Text, CultureInfo.CurrentCulture);
+            double.TryParse(tboxNumber.Text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out double tryNumber);
 
             tryNumber--;
             if (tryNumber < min) tryNumber = min;

@@ -93,7 +93,8 @@ namespace AgOpenGPS
                 {
                     TimeSpan timeSpan = TimeSpan.FromHours(((areaBoundaryOuterLessInner - workedAreaTotal) * glm.m2ha
                         / (mf.tool.width * mf.avgSpeed * 0.1)));
-                    return timeSpan.Hours.ToString("00:") + timeSpan.Minutes.ToString("00") + '"';
+                    if (timeSpan < TimeSpan.Zero) timeSpan = TimeSpan.Zero;   // more worked than the field is
+                    return ((int)timeSpan.TotalHours).ToString("00") + ":" + timeSpan.Minutes.ToString("00") + '"';   // over a day too
                 }
                 else return AgLibrary.Localization.UiTranslator.TrText("\u221E Hrs");
             }

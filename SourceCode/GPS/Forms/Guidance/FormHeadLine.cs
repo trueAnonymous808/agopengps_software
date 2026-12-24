@@ -53,7 +53,7 @@ namespace AgOpenGPS
             mf.hdl.idx = -1;
             //label3.Text = mf.unitsFtM +"       Tool: ";
 
-            lblToolWidth.Text = "( " + mf.unitsFtM + " )           Tool: " + ((mf.tool.width - mf.tool.overlap) * mf.m2FtOrM).ToString("N1") + " " + mf.unitsFtM;
+            lblToolWidth.Text = "( " + mf.unitsFtM + " )           Tool: " + (mf.tool.SwathWidth * mf.m2FtOrM).ToString("N1") + " " + mf.unitsFtM;
 
             start = 99999; end = 99999;
             isA = true;
@@ -973,7 +973,7 @@ namespace AgOpenGPS
 
         private void cboxToolWidths_SelectedIndexChanged(object sender, EventArgs e)
         {
-            nudSetDistance.Value = (decimal)((Math.Round((mf.tool.width - mf.tool.overlap) * cboxToolWidths.SelectedIndex, 1)) * mf.m2FtOrM);
+            nudSetDistance.Value = Math.Min(nudSetDistance.Maximum, (decimal)((Math.Round(mf.tool.SwathWidth * cboxToolWidths.SelectedIndex, 1)) * mf.m2FtOrM));
         }
 
         private void btnALength_Click(object sender, EventArgs e)

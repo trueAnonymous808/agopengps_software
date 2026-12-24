@@ -1,8 +1,8 @@
 ﻿using AgLibrary.Logging;
 using AgOpenGPS.Core.Translations;
+using AgOpenGPS.IO;
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Windows.Forms;
 
@@ -78,45 +78,20 @@ namespace AgOpenGPS.Forms.Pickers
 
                 // Copy the selected record file to the original record name inside the field dir:
                 // ( this will load the last selected path automatically when this field is opened again)
-                File.Copy(selectedRecordPath, Path.Combine(RegistrySettings.fieldsDirectory, mf.currentFieldDirectory, "RecPath.txt"), true);
-                // and load the selected path into the recPath object:
-                string line;
-                if (File.Exists(selectedRecordPath))
+                try
                 {
-                    using (StreamReader reader = new StreamReader(selectedRecordPath))
-                    {
-                        try
-                        {
-                            //read header
-                            line = reader.ReadLine();
-                            line = reader.ReadLine();
-                            int numPoints = int.Parse(line);
-                            mf.recPath.recList.Clear();
-
-                            while (!reader.EndOfStream)
-                            {
-                                for (int v = 0; v < numPoints; v++)
-                                {
-                                    line = reader.ReadLine();
-                                    string[] words = line.Split(',');
-                                    CRecPathPt point = new CRecPathPt(
-                                        double.Parse(words[0], CultureInfo.InvariantCulture),
-                                        double.Parse(words[1], CultureInfo.InvariantCulture),
-                                        double.Parse(words[2], CultureInfo.InvariantCulture),
-                                        double.Parse(words[3], CultureInfo.InvariantCulture),
-                                        bool.Parse(words[4]));
-
-                                    //add the point
-                                    mf.recPath.recList.Add(point);
-                                }
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            FormDialog.Show(gStr.gsRecordedPathFileIsCorrupt, gStr.gsButFieldIsLoaded, DialogSeverity.Error);
-                            Log.EventWriter("Load Recorded Path" + ex.ToString());
-                        }
-                    }
+                    File.Copy(selectedRecordPath, Path.Combine(RegistrySettings.fieldsDirectory, mf.currentFieldDirectory, "RecPath.txt"), true);
+                    // and load the selected path into the recPath object, read as it is when the field is opened:
+                    List<CRecPathPt> points = RecPathFiles.Load(Path.Combine(RegistrySettings.fieldsDirectory, mf.currentFieldDirectory));
+                    mf.recPath.recList.Clear();
+                    mf.recPath.recList.AddRange(points);
+                    if (points.Count == 0)
+                        FormDialog.Show(gStr.gsRecordedPathFileIsCorrupt, gStr.gsButFieldIsLoaded, DialogSeverity.Error);
+                }
+                catch (Exception ex)
+                {
+                    FormDialog.Show(gStr.gsRecordedPathFileIsCorrupt, gStr.gsButFieldIsLoaded, DialogSeverity.Error);
+                    Log.EventWriter("Load Recorded Path" + ex.ToString());
                 }
             }
         }

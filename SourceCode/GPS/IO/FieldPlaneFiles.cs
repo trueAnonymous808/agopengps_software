@@ -59,7 +59,7 @@ namespace AgOpenGPS.IO
         public static void Save(string fieldDirectory, DateTime timestamp, Wgs84 startFix)
         {
             var path = Path.Combine(fieldDirectory, "Field.txt");
-            using (var writer = AtomicStreamWriter.Create(path))
+            AtomicStreamWriter.Write(path, writer =>
             {
                 writer.WriteLine(timestamp.ToString("yyyy-MMMM-dd hh:mm:ss tt", CultureInfo.InvariantCulture));
                 writer.WriteLine("$FieldDir");
@@ -72,7 +72,7 @@ namespace AgOpenGPS.IO
                 writer.WriteLine(
                     startFix.Latitude.ToString(CultureInfo.InvariantCulture) + "," +
                     startFix.Longitude.ToString(CultureInfo.InvariantCulture));
-            }
+            });
         }
     }
 }

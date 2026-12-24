@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text.RegularExpressions;
+using AgOpenGPS.Updater.Models;
 
 namespace AgOpenGPS.Updater.Services
 {
@@ -45,13 +47,8 @@ namespace AgOpenGPS.Updater.Services
                     var rootFiles = Directory.GetFiles(drive.Name, "*.zip")
                         .Where(f => Path.GetFileName(f).StartsWith(FilePrefix, StringComparison.OrdinalIgnoreCase));
 
-                    foreach (var file in rootFiles.OrderBy(f => f))
-                    {
-                        if (IsValidUpdateFile(file, out string version))
-                        {
-                            return (file, version);
-                        }
-                    }
+                    (string FilePath, string Version) found = Newest(rootFiles);
+                    if (found.FilePath != null) return found;
 
                     // Also check subdirectories
                     try
@@ -59,13 +56,8 @@ namespace AgOpenGPS.Updater.Services
                         var allZipFiles = Directory.GetFiles(drive.Name, "*.zip", SearchOption.AllDirectories)
                             .Where(f => Path.GetFileName(f).StartsWith(FilePrefix, StringComparison.OrdinalIgnoreCase));
 
-                        foreach (var file in allZipFiles.OrderBy(f => f))
-                        {
-                            if (IsValidUpdateFile(file, out string version))
-                            {
-                                return (file, version);
-                            }
-                        }
+                        found = Newest(allZipFiles);
+                        if (found.FilePath != null) return found;
                     }
                     catch { }
                 }
@@ -76,6 +68,23 @@ namespace AgOpenGPS.Updater.Services
             {
                 return (null, null);
             }
+        }
+
+        // several versions on the stick: the newest one
+        private static (string FilePath, string Version) Newest(IEnumerable<string> files)
+        {
+            string best = null, bestVersion = null;
+            SemanticVersion bestParsed = null;
+            foreach (string file in files.OrderBy(f => f))
+            {
+                if (!IsValidUpdateFile(file, out string version)) continue;
+                SemanticVersion.TryParse(version, out SemanticVersion parsed);
+                if (best != null && (parsed == null || !parsed.IsNewerThan(bestParsed))) continue;
+                best = file;
+                bestVersion = version;
+                bestParsed = parsed;
+            }
+            return (best, bestVersion);
         }
 
         /// <summary>

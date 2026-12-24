@@ -212,6 +212,7 @@ namespace AgIO
             baudRateRtcm = Settings.Default.setPort_baudRateRtcm;
             portNameRtcm = Settings.Default.setPort_portNameRtcm;
             wasRtcmConnectedLastRun = Settings.Default.setPort_wasRtcmConnected;
+            wantRtcmPort = wasRtcmConnectedLastRun;
 
             if (wasRtcmConnectedLastRun)
             {
@@ -323,7 +324,7 @@ namespace AgIO
             Settings.Default.setPort_wasIMUConnected = wantIMUPort;   // wanted, even if it dropped just now
             Settings.Default.setPort_wasSteerModuleConnected = wantSteerPort;   // wanted, even if it dropped just now
             Settings.Default.setPort_wasMachineModuleConnected = wantMachinePort;   // wanted, even if it dropped just now
-            Settings.Default.setPort_wasRtcmConnected = wasRtcmConnectedLastRun;
+            Settings.Default.setPort_wasRtcmConnected = wantRtcmPort;
 
             if (RegistrySettings.profileLoadResult == AgLibrary.Settings.LoadResult.Ok)
             {
@@ -566,27 +567,50 @@ namespace AgIO
             try
             {
                 if (!(wantGPSPort && !spGPS.IsOpen) && !(wantIMUPort && !spIMU.IsOpen)
-                    && !(wantSteerPort && !spSteerModule.IsOpen) && !(wantMachinePort && !spMachineModule.IsOpen)) return;
+                    && !(wantSteerPort && !spSteerModule.IsOpen) && !(wantMachinePort && !spMachineModule.IsOpen)
+                    && !(wantRtcmPort && !spRtcm.IsOpen)) return;
 
                 string[] present = System.IO.Ports.SerialPort.GetPortNames();
                 bool Here(string name) => !string.IsNullOrEmpty(name) && present.Contains(name, StringComparer.OrdinalIgnoreCase);
 
-                if (wantGPSPort && !spGPS.IsOpen && Here(portNameGPS))
+                bool gps = wantGPSPort && !spGPS.IsOpen && Here(portNameGPS);
+                bool imu = wantIMUPort && !spIMU.IsOpen && Here(portNameIMU);
+                bool steer = wantSteerPort && !spSteerModule.IsOpen && Here(portNameSteerModule);
+                bool machine = wantMachinePort && !spMachineModule.IsOpen && Here(portNameMachineModule);
+                bool rtcm = wantRtcmPort && !spRtcm.IsOpen && Here(portNameRtcm);
+                if (!gps && !imu && !steer && !machine && !rtcm) return;
+
+                // A device that was pulled out leaves its old handle in the port object, which then says closed but is
+                // not: Windows keeps the port in use for it. A new object, and the old one is let go for good.
+                if (gps) spGPS = LetGo(spGPS);
+                if (imu) spIMU = LetGo(spIMU);
+                if (steer) spSteerModule = LetGo(spSteerModule);
+                if (machine) spMachineModule = LetGo(spMachineModule);
+                if (rtcm) spRtcm = LetGo(spRtcm);
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+
+                if (gps)
                 {
                     Log.EventWriter("Serial: GPS port " + portNameGPS + " back, opening again");
                     OpenGPSPort();
                 }
-                if (wantIMUPort && !spIMU.IsOpen && Here(portNameIMU))
+                if (imu)
                 {
                     Log.EventWriter("Serial: IMU port " + portNameIMU + " back, opening again");
                     OpenIMUPort(true);
                 }
-                if (wantSteerPort && !spSteerModule.IsOpen && Here(portNameSteerModule))
+                if (steer)
                 {
                     Log.EventWriter("Serial: steer port " + portNameSteerModule + " back, opening again");
                     OpenSteerModulePort(true);
                 }
-                if (wantMachinePort && !spMachineModule.IsOpen && Here(portNameMachineModule))
+                if (rtcm)
+                {
+                    Log.EventWriter("Serial: corrections port " + portNameRtcm + " back, opening again");
+                    OpenRtcmPort();
+                }
+                if (machine)
                 {
                     Log.EventWriter("Serial: machine port " + portNameMachineModule + " back, opening again");
                     OpenMachineModulePort(true);
@@ -596,6 +620,13 @@ namespace AgIO
             {
                 Log.EventWriter("Serial reconnect: " + ex.Message);
             }
+        }
+
+        private static System.IO.Ports.SerialPort LetGo(System.IO.Ports.SerialPort old)
+        {
+            try { old.Dispose(); }
+            catch (Exception) { /* the device is gone */ }
+            return new System.IO.Ports.SerialPort();
         }
 
         private void TenSecondLoop()

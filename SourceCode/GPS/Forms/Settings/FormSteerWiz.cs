@@ -20,6 +20,11 @@ namespace AgOpenGPS
         private double diameter, steerAngleRight, steerAngleLeft, dist, startAngleLeft;
         private bool isWizardStarted = false;
 
+        // a circle counts only when the tractor went round one, with the wheels turned
+        private const double MinCircleM = 3, MinCircleAngleDeg = 5;
+
+        private int gainBefore = -1;   // the gain from before the minimum gain page set it to 1
+
         //Form stuff
         private static void TranslateComboItems(ComboBox box)
         {
@@ -138,7 +143,6 @@ namespace AgOpenGPS
 
             lblRollZeroOffset.Text = ((double)Properties.VehicleSettings.Default.setIMU_rollZero).ToString("N2");
             mf.ahrs.rollZero = Properties.VehicleSettings.Default.setIMU_rollZero;
-            lblRollZeroOffset.Text = "0.00";
 
             //make sure free drive is off
             btnFreeDrive.Image = Properties.Resources.SteerDriveOff;
@@ -247,7 +251,6 @@ namespace AgOpenGPS
                 pbarSensor.Visible = false;
                 hsbarSensor.Visible = false;
                 lblhsbarSensor.Visible = false;
-                return;
             }
 
             if (!ScreenHelper.IsOnScreen(Bounds))
@@ -259,6 +262,7 @@ namespace AgOpenGPS
 
         private void FormSteer_FormClosing(object sender, FormClosingEventArgs e)
         {
+            RestoreGain();   // closed on the minimum gain page
             mf.vehicle.isInFreeDriveMode = false;
 
             Properties.ToolSettings.Default.stanleyHeadingErrorGain = mf.vehicle.stanleyHeadingErrorGain;
@@ -287,10 +291,23 @@ namespace AgOpenGPS
             Properties.VehicleSettings.Default.setIMU_invertRoll = mf.ahrs.isRollInvert;
 
             //save current vehicle and tool
-            mf.SaveHybridBiasForSwitch();   // a hand-moved zero shifted the offset: both are kept together
-            Properties.VehicleSettings.Default.Save();
-            Properties.ToolSettings.Default.Save();
-            Properties.Settings.Default.Save();
+            if (!mf.isEasyDriveMode)
+            {
+                mf.SaveHybridBiasForSwitch();   // a hand-moved zero shifted the offset: both are kept together
+                SaveVehicle();
+                Properties.ToolSettings.Default.Save();
+                Properties.Settings.Default.Save();
+            }
+
+            // what was changed last goes to the module too, before its turn came
+            mf.SendPgnToLoop(mf.p_252.pgn);
+            if (toSend251) SendSteerConfig();
+        }
+
+        // nothing is kept in the profiles in Easy Drive
+        private void SaveVehicle()
+        {
+            if (!mf.isEasyDriveMode) Properties.VehicleSettings.Default.Save();
         }
 
         private void Timer1_Tick(object sender, EventArgs e)
@@ -306,7 +323,7 @@ namespace AgOpenGPS
                 }
                 lblDiameter.Text = diameter.ToString("N2") + " m";
 
-                if (cntr > 9)
+                if (cntr > 9 && diameter > MinCircleM)
                 {
                     steerAngleRight = Math.Atan(mf.vehicle.VehicleConfig.Wheelbase / ((diameter - mf.vehicle.VehicleConfig.TrackWidth * 0.5) / 2));
                     steerAngleRight = glm.toDegrees(steerAngleRight);
@@ -316,19 +333,24 @@ namespace AgOpenGPS
                     btnStartSA.Image = Properties.Resources.BoundaryRecord;
                     isSARight = false;
 
-                    try
+                    if (Math.Abs(mf.mc.actualSteerAngleDegrees) < MinCircleAngleDeg)
+                        lblCPDError.Text = AgLibrary.Localization.UiTranslator.TrText("Steer Angle Too Low");
+                    else
                     {
-                        //force cpd a bit on the low side
-                        double cpd = (mf.mc.actualSteerAngleDegrees / steerAngleRight * hsbarCountsPerDegree.Value);
-                        cpd *= 0.9;
-                        hsbarCountsPerDegree.Value = FitBar(hsbarCountsPerDegree, (int)((int)cpd));
-                        lblCPDError.Text = AgLibrary.Localization.UiTranslator.TrText("CPD set to: ") + hsbarCountsPerDegree.Value.ToString();
-                    }
-                    catch (Exception ed)
-                    {
-                        hsbarCountsPerDegree.Value = FitBar(hsbarCountsPerDegree, 100);
-                        lblCPDError.Text = AgLibrary.Localization.UiTranslator.TrText("Error, CPD set to 100");
-                        Log.EventWriter("Error, CPD set to 100" + ed.ToString());
+                        try
+                        {
+                            //force cpd a bit on the low side
+                            double cpd = (Math.Abs(mf.mc.actualSteerAngleDegrees) / steerAngleRight * hsbarCountsPerDegree.Value);
+                            cpd *= 0.9;
+                            hsbarCountsPerDegree.Value = FitBar(hsbarCountsPerDegree, (int)((int)cpd));
+                            lblCPDError.Text = AgLibrary.Localization.UiTranslator.TrText("CPD set to: ") + hsbarCountsPerDegree.Value.ToString();
+                        }
+                        catch (Exception ed)
+                        {
+                            hsbarCountsPerDegree.Value = FitBar(hsbarCountsPerDegree, 100);
+                            lblCPDError.Text = AgLibrary.Localization.UiTranslator.TrText("Error, CPD set to 100");
+                            Log.EventWriter("Error, CPD set to 100" + ed.ToString());
+                        }
                     }
                 }
             }
@@ -344,7 +366,7 @@ namespace AgOpenGPS
                 }
                 lblDiameterLeft.Text = diameter.ToString("N2") + " m";
 
-                if (cntr > 9)
+                if (cntr > 9 && diameter > MinCircleM)
                 {
                     steerAngleLeft = Math.Atan(mf.vehicle.VehicleConfig.Wheelbase / ((diameter - mf.vehicle.VehicleConfig.TrackWidth * 0.5) / 2));
                     steerAngleLeft = glm.toDegrees(steerAngleLeft);
@@ -354,16 +376,21 @@ namespace AgOpenGPS
                     btnStartSA_Left.Image = Properties.Resources.BoundaryRecord;
                     isSALeft = false;
 
-                    try
+                    if (Math.Abs(startAngleLeft) < MinCircleAngleDeg)
+                        lblAckermannError.Text = AgLibrary.Localization.UiTranslator.TrText("Steer Angle Too Low");
+                    else
                     {
-                        hsbarAckerman.Value = FitBar(hsbarAckerman, (int)((steerAngleLeft / Math.Abs(startAngleLeft)) * 100));
-                        lblAckermannError.Text = AgLibrary.Localization.UiTranslator.TrText("Ackermann Set to: ") + hsbarAckerman.Value.ToString();
-                    }
-                    catch (Exception eh)
-                    {
-                        hsbarAckerman.Value = FitBar(hsbarAckerman, 100);
-                        lblAckermannError.Text = AgLibrary.Localization.UiTranslator.TrText("Error, Ackermann set to 100");
-                        Log.EventWriter("Error, Ackermann set to 100" + eh.ToString());
+                        try
+                        {
+                            hsbarAckerman.Value = FitBar(hsbarAckerman, (int)((steerAngleLeft / Math.Abs(startAngleLeft)) * 100));
+                            lblAckermannError.Text = AgLibrary.Localization.UiTranslator.TrText("Ackermann Set to: ") + hsbarAckerman.Value.ToString();
+                        }
+                        catch (Exception eh)
+                        {
+                            hsbarAckerman.Value = FitBar(hsbarAckerman, 100);
+                            lblAckermannError.Text = AgLibrary.Localization.UiTranslator.TrText("Error, Ackermann set to 100");
+                            Log.EventWriter("Error, Ackermann set to 100" + eh.ToString());
+                        }
                     }
                 }
             }
@@ -412,7 +439,7 @@ namespace AgOpenGPS
                 Properties.VehicleSettings.Default.setAS_Kp = mf.p_252.pgn[mf.p_252.gainProportional] = unchecked((byte)hsbarProportionalGain.Value);
                 Properties.VehicleSettings.Default.setAS_minSteerPWM = mf.p_252.pgn[mf.p_252.minPWM] = unchecked((byte)hsbarMinPWM.Value);
 
-                Properties.VehicleSettings.Default.Save();
+                SaveVehicle();
 
                 mf.SendPgnToLoop(mf.p_252.pgn);
                 toSend252 = false;
@@ -421,106 +448,7 @@ namespace AgOpenGPS
             //*************************************************************
             else if (toSend251 && counter251 > 3)
             {
-                int set = 1;
-                int reset = 2046;
-                int sett = 0;
-
-                if (chkInvertWAS.Checked) sett |= set;
-                else sett &= reset;
-
-                set <<= 1;
-                reset <<= 1;
-                reset += 1;
-                if (chkSteerInvertRelays.Checked) sett |= set;
-                else sett &= reset;
-
-                set <<= 1;
-                reset <<= 1;
-                reset += 1;
-                if (chkInvertSteer.Checked) sett |= set;
-                else sett &= reset;
-
-                set <<= 1;
-                reset <<= 1;
-                reset += 1;
-                if (cboxConv.Text == AgLibrary.Localization.UiTranslator.TrText("Single")) sett |= set;
-                else sett &= reset;
-
-                set <<= 1;
-                reset <<= 1;
-                reset += 1;
-                if (cboxMotorDrive.Text == AgLibrary.Localization.UiTranslator.TrText("Cytron")) sett |= set;
-                else sett &= reset;
-
-                set <<= 1;
-                reset <<= 1;
-                reset += 1;
-                if (cboxSteerEnable.Text == AgLibrary.Localization.UiTranslator.TrText("Switch")) sett |= set;
-                else sett &= reset;
-
-                set <<= 1;
-                reset <<= 1;
-                reset += 1;
-                if (cboxSteerEnable.Text == AgLibrary.Localization.UiTranslator.TrText("Button")) sett |= set;
-                else sett &= reset;
-
-                set <<= 1;
-                reset <<= 1;
-                reset += 1;
-                if (cboxEncoder.Checked) sett |= set;
-                else sett &= reset;
-
-                //set = (set << 1);
-                //reset = (reset << 1);
-                //reset = (reset + 1);
-                //if ( ) sett |= set;
-                //else sett &= reset;
-
-                Properties.VehicleSettings.Default.setArdSteer_setting0 = (byte)sett;
-                Properties.VehicleSettings.Default.setArdMac_isDanfoss = cboxDanfoss.Checked;
-
-                if (cboxCurrentSensor.Checked || cboxPressureSensor.Checked)
-                {
-                    Properties.VehicleSettings.Default.setArdSteer_maxPulseCounts = (byte)hsbarSensor.Value;
-                }
-                else
-                {
-                    Properties.VehicleSettings.Default.setArdSteer_maxPulseCounts = (byte)nudMaxCounts.Value;
-                }
-
-                // Settings1
-                set = 1;
-                reset = 2046;
-                sett = 0;
-
-                if (cboxDanfoss.Checked) sett |= set;
-                else sett &= reset;
-
-                set <<= 1;
-                reset <<= 1;
-                reset += 1;
-                if (cboxPressureSensor.Checked) sett |= set;
-                else sett &= reset;
-
-                set <<= 1;
-                reset <<= 1;
-                reset += 1;
-                if (cboxCurrentSensor.Checked) sett |= set;
-                else sett &= reset;
-
-                Properties.VehicleSettings.Default.setArdSteer_setting1 = (byte)sett;
-
-                Properties.VehicleSettings.Default.Save();
-
-                mf.p_251.pgn[mf.p_251.set0] = Properties.VehicleSettings.Default.setArdSteer_setting0;
-                mf.p_251.pgn[mf.p_251.set1] = Properties.VehicleSettings.Default.setArdSteer_setting1;
-                mf.p_251.pgn[mf.p_251.maxPulse] = Properties.VehicleSettings.Default.setArdSteer_maxPulseCounts;
-                mf.p_251.pgn[mf.p_251.minSpeed] = unchecked((byte)(Properties.VehicleSettings.Default.setAS_minSteerSpeed * 10)); //0.5 kmh
-
-                mf.SendPgnToLoop(mf.p_251.pgn);
-
-                toSend251 = false;
-                counter251 = 0;
+                SendSteerConfig();
             }
 
             if (hsbarMinPWM.Value > hsbarLowSteerPWM.Value) lblMinPWM.ForeColor = Color.OrangeRed;
@@ -546,6 +474,112 @@ namespace AgOpenGPS
             {
                 btnSteerStatus.BackColor = Color.Magenta;
             }
+        }
+
+        private void SendSteerConfig()
+        {
+            int set = 1;
+            int reset = 2046;
+            int sett = 0;
+
+            if (chkInvertWAS.Checked) sett |= set;
+            else sett &= reset;
+
+            set <<= 1;
+            reset <<= 1;
+            reset += 1;
+            if (chkSteerInvertRelays.Checked) sett |= set;
+            else sett &= reset;
+
+            set <<= 1;
+            reset <<= 1;
+            reset += 1;
+            if (chkInvertSteer.Checked) sett |= set;
+            else sett &= reset;
+
+            set <<= 1;
+            reset <<= 1;
+            reset += 1;
+            if (cboxConv.Text == AgLibrary.Localization.UiTranslator.TrText("Single")) sett |= set;
+            else sett &= reset;
+
+            set <<= 1;
+            reset <<= 1;
+            reset += 1;
+            if (cboxMotorDrive.Text == AgLibrary.Localization.UiTranslator.TrText("Cytron")) sett |= set;
+            else sett &= reset;
+
+            set <<= 1;
+            reset <<= 1;
+            reset += 1;
+            if (cboxSteerEnable.Text == AgLibrary.Localization.UiTranslator.TrText("Switch")) sett |= set;
+            else sett &= reset;
+
+            set <<= 1;
+            reset <<= 1;
+            reset += 1;
+            if (cboxSteerEnable.Text == AgLibrary.Localization.UiTranslator.TrText("Button")) sett |= set;
+            else sett &= reset;
+
+            set <<= 1;
+            reset <<= 1;
+            reset += 1;
+            if (cboxEncoder.Checked) sett |= set;
+            else sett &= reset;
+
+            //set = (set << 1);
+            //reset = (reset << 1);
+            //reset = (reset + 1);
+            //if ( ) sett |= set;
+            //else sett &= reset;
+
+            Properties.VehicleSettings.Default.setArdSteer_setting0 = (byte)sett;
+            Properties.VehicleSettings.Default.setArdMac_isDanfoss = cboxDanfoss.Checked;
+
+            if (cboxCurrentSensor.Checked || cboxPressureSensor.Checked)
+            {
+                Properties.VehicleSettings.Default.setArdSteer_maxPulseCounts = (byte)hsbarSensor.Value;
+            }
+            else
+            {
+                Properties.VehicleSettings.Default.setArdSteer_maxPulseCounts = (byte)nudMaxCounts.Value;
+            }
+
+            // Settings1
+            set = 1;
+            reset = 2046;
+            sett = 0;
+
+            if (cboxDanfoss.Checked) sett |= set;
+            else sett &= reset;
+
+            set <<= 1;
+            reset <<= 1;
+            reset += 1;
+            if (cboxPressureSensor.Checked) sett |= set;
+            else sett &= reset;
+
+            set <<= 1;
+            reset <<= 1;
+            reset += 1;
+            if (cboxCurrentSensor.Checked) sett |= set;
+            else sett &= reset;
+
+            // the roll axis (8) is set in the steer settings, not here
+            sett |= Properties.VehicleSettings.Default.setArdSteer_setting1 & ~7;
+            Properties.VehicleSettings.Default.setArdSteer_setting1 = (byte)sett;
+
+            SaveVehicle();
+
+            mf.p_251.pgn[mf.p_251.set0] = Properties.VehicleSettings.Default.setArdSteer_setting0;
+            mf.p_251.pgn[mf.p_251.set1] = Properties.VehicleSettings.Default.setArdSteer_setting1;
+            mf.p_251.pgn[mf.p_251.maxPulse] = Properties.VehicleSettings.Default.setArdSteer_maxPulseCounts;
+            mf.p_251.pgn[mf.p_251.minSpeed] = unchecked((byte)(Properties.VehicleSettings.Default.setAS_minSteerSpeed * 10)); //0.5 kmh
+
+            mf.SendPgnToLoop(mf.p_251.pgn);
+
+            toSend251 = false;
+            counter251 = 0;
         }
 
         private void sideBarTimer_Tick(object sender, EventArgs e)
@@ -612,7 +646,7 @@ namespace AgOpenGPS
             //Cytron (16) + Single (8) + Steer Enable Button (64)
             Properties.VehicleSettings.Default.setArdSteer_setting0 = 88;
             //Current turn sensor on (4)
-            Properties.VehicleSettings.Default.setArdSteer_setting1 = 4;
+            Properties.VehicleSettings.Default.setArdSteer_setting1 = (byte)((Properties.VehicleSettings.Default.setArdSteer_setting1 & ~7) | 4);   // (which roll axis: how the board is mounted, kept)
             Properties.VehicleSettings.Default.setArdMac_isDanfoss = false;
 
             //Current sensor "off at" 40% (102 * 0.392 = 40%)
@@ -642,16 +676,26 @@ namespace AgOpenGPS
 
             Properties.VehicleSettings.Default.setIMU_rollZero = mf.ahrs.rollZero;
 
+            // the vehicle on the screen and in the calculations is the same one
+            var config = mf.vehicle.VehicleConfig;
+            config.Wheelbase = Properties.VehicleSettings.Default.setVehicle_wheelbase;
+            config.TrackWidth = Properties.VehicleSettings.Default.setVehicle_trackWidth;
+            config.AntennaPivot = Properties.VehicleSettings.Default.setVehicle_antennaPivot;
+            config.AntennaHeight = Properties.VehicleSettings.Default.setVehicle_antennaHeight;
+            config.AntennaOffset = Properties.VehicleSettings.Default.setVehicle_antennaOffset;
+            mf.tram.halfWheelTrack = config.TrackWidth * 0.5;
+
+            //save current vehicle and tool
+            SaveVehicle();
+            if (!mf.isEasyDriveMode) Properties.ToolSettings.Default.Save();
+
+            FormSteer_Load(this, e);
+
+            // loading the window clears these: the module gets the defaults too
             toSend252 = true;
             counter252 = 3;
             toSend251 = true;
             counter251 = 2;
-
-            //save current vehicle and tool
-            Properties.VehicleSettings.Default.Save();
-            Properties.ToolSettings.Default.Save();
-
-            FormSteer_Load(this, e);
         }
 
         private void btnStartWizard_Click(object sender, EventArgs e)
@@ -1180,7 +1224,7 @@ namespace AgOpenGPS
         private void btnMinGainLeft_Click(object sender, EventArgs e)
         {
             if (CheckSteerSwitch())
-                mf.vehicle.driveFreeSteerAngle -= 2;
+                mf.vehicle.driveFreeSteerAngle = Math.Max(-40, mf.vehicle.driveFreeSteerAngle - 2);
             else
                 FormDialog.Show("Steering Disabled", "Enable Steer Switch", DialogSeverity.Error);
         }
@@ -1188,7 +1232,7 @@ namespace AgOpenGPS
         private void btnMinGainRight_Click(object sender, EventArgs e)
         {
             if (CheckSteerSwitch())
-                mf.vehicle.driveFreeSteerAngle += 2;
+                mf.vehicle.driveFreeSteerAngle = Math.Min(40, mf.vehicle.driveFreeSteerAngle + 2);
             else
                 FormDialog.Show("Steering Disabled", "Enable Steer Switch", DialogSeverity.Error);
         }
@@ -1203,6 +1247,7 @@ namespace AgOpenGPS
 
         private void tab_MinimumGain_Enter(object sender, EventArgs e)
         {
+            if (gainBefore < 0) gainBefore = hsbarProportionalGain.Value;
             hsbarProportionalGain.Value = FitBar(hsbarProportionalGain, 1);
             FreeDrive(true);
             mf.TimedMessageBox(2000, "P Gain Change", "Proportional Gain set to 1");
@@ -1211,7 +1256,16 @@ namespace AgOpenGPS
         private void tab_MinimumGain_Leave(object sender, EventArgs e)
         {
             FreeDrive(false);
-            hsbarProportionalGain.Value = FitBar(hsbarProportionalGain, 15);
+            RestoreGain();
+        }
+
+        private void RestoreGain()
+        {
+            if (gainBefore < 0) return;
+            hsbarProportionalGain.Value = FitBar(hsbarProportionalGain, gainBefore);
+            gainBefore = -1;
+            toSend252 = true;   // also when the wizard was stopped on that page
+            counter252 = 0;
         }
 
         private void tabPGain_Enter(object sender, EventArgs e)
@@ -1249,7 +1303,7 @@ namespace AgOpenGPS
             {
                 Properties.VehicleSettings.Default.setVehicle_wheelbase = (double)nudWheelbase.Value * mf.inchOrCm2m;
                 mf.vehicle.VehicleConfig.Wheelbase = Properties.VehicleSettings.Default.setVehicle_wheelbase;
-                Properties.VehicleSettings.Default.Save();
+                SaveVehicle();
             }
         }
 
@@ -1260,7 +1314,7 @@ namespace AgOpenGPS
                 Properties.VehicleSettings.Default.setVehicle_trackWidth = (double)nudVehicleTrack.Value * mf.inchOrCm2m;
                 mf.vehicle.VehicleConfig.TrackWidth = Properties.VehicleSettings.Default.setVehicle_trackWidth;
                 mf.tram.halfWheelTrack = mf.vehicle.VehicleConfig.TrackWidth * 0.5;
-                Properties.VehicleSettings.Default.Save();
+                SaveVehicle();
             }
         }
 
@@ -1270,7 +1324,7 @@ namespace AgOpenGPS
             {
                 Properties.VehicleSettings.Default.setVehicle_antennaPivot = (double)nudAntennaPivot.Value * mf.inchOrCm2m;
                 mf.vehicle.VehicleConfig.AntennaPivot = Properties.VehicleSettings.Default.setVehicle_antennaPivot;
-                Properties.VehicleSettings.Default.Save();
+                SaveVehicle();
             }
         }
 
@@ -1314,7 +1368,7 @@ namespace AgOpenGPS
             {
                 Properties.VehicleSettings.Default.setVehicle_antennaHeight = (double)nudAntennaHeight.Value * mf.inchOrCm2m;
                 mf.vehicle.VehicleConfig.AntennaHeight = Properties.VehicleSettings.Default.setVehicle_antennaHeight;
-                Properties.VehicleSettings.Default.Save();
+                SaveVehicle();
             }
         }
 
@@ -1324,7 +1378,7 @@ namespace AgOpenGPS
             {
                 Properties.VehicleSettings.Default.setVehicle_antennaOffset = (double)nudAntennaOffset.Value * mf.inchOrCm2m;
                 mf.vehicle.VehicleConfig.AntennaOffset = Properties.VehicleSettings.Default.setVehicle_antennaOffset;
-                Properties.VehicleSettings.Default.Save();
+                SaveVehicle();
             }
         }
 

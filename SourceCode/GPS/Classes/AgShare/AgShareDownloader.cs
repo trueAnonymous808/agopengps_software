@@ -22,8 +22,17 @@ namespace AgOpenGPS
             _client = client;
         }
 
-        // Downloads a field and saves it to disk
-        public async Task<bool> DownloadAndSaveAsync(Guid fieldId)
+        /// <summary>The folder a cloud field gets here: its name without the characters a folder cannot have.</summary>
+        public static string LocalDir(string name) => Path.Combine(RegistrySettings.fieldsDirectory, FolderName(name));
+
+        public static string FolderName(string name)
+        {
+            string safe = string.Concat((name ?? "").Split(Path.GetInvalidFileNameChars())).Trim().TrimEnd('.', ' ');
+            return safe.Length > 0 ? safe : "AgShare";
+        }
+
+        // Downloads a field and saves it to disk: into the given folder, or one of its own name
+        public async Task<bool> DownloadAndSaveAsync(Guid fieldId, string intoDir = null)
         {
             try
             {
@@ -38,8 +47,10 @@ namespace AgOpenGPS
                 // Parse DTO - validation is now done inside Parse method
                 var model = AgShareFieldParser.Parse(result.Data);
 
-                string fieldDir = Path.Combine(RegistrySettings.fieldsDirectory, model.Name);
+                string fieldDir = intoDir ?? LocalDir(model.Name);
                 FieldFileWriter.WriteAllFiles(model, fieldDir);
+                // from here on a change made on this computer shows
+                AgShareSyncStore.Save(fieldDir, AgShareUploader.LocalState(fieldDir, model.FieldId));
                 return true;
             }
             catch (Exception ex)
@@ -115,7 +126,7 @@ namespace AgOpenGPS
                         continue;
                     }
 
-                    string dir = Path.Combine(RegistrySettings.fieldsDirectory, field.Name);
+                    string dir = LocalDir(field.Name);
                     bool alreadyExists = HasLocalField(dir, field.Id);
 
                     if (alreadyExists && !forceOverwrite)

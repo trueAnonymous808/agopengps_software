@@ -53,7 +53,7 @@ namespace AgOpenGPS.IO
         {
             var filename = Path.Combine(fieldDirectory, fileName ?? "RecPath.txt");
 
-            using (var writer = AtomicStreamWriter.Create(filename))
+            AtomicStreamWriter.Write(filename, writer =>
             {
                 writer.WriteLine("$RecPath");
                 var list = recList ?? new List<CRecPathPt>();
@@ -64,7 +64,7 @@ namespace AgOpenGPS.IO
                     var p = list[i];
                     writer.WriteLine($"{FileIoUtils.FormatDouble(p.easting, 3)},{FileIoUtils.FormatDouble(p.northing, 3)},{FileIoUtils.FormatDouble(p.heading, 3)},{FileIoUtils.FormatDouble(p.speed, 1)},{p.autoBtnState}");
                 }
-            }
+            });
         }
 
         /// <summary>

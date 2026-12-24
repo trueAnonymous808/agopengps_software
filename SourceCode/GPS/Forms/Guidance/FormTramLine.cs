@@ -40,6 +40,11 @@ namespace AgOpenGPS
 
         private int passes, startPass;
 
+        // The tram lines as they were, for Cancel (which used to delete the ones the field had)
+        private readonly List<List<vec2>> oldList = new List<List<vec2>>();
+        private readonly List<vec2> oldOuter = new List<vec2>(), oldInner = new List<vec2>();
+        private int oldDisplayMode;
+
         #region Form
         public FormTramLine(Form callingForm)
         {
@@ -52,11 +57,16 @@ namespace AgOpenGPS
 
         private void FormTramLine_Load(object sender, EventArgs e)
         {
+            foreach (List<vec2> line in mf.tram.tramList) oldList.Add(new List<vec2>(line));
+            oldOuter.AddRange(mf.tram.tramBndOuterArr);
+            oldInner.AddRange(mf.tram.tramBndInnerArr);
+            oldDisplayMode = (int)mf.tram.displayMode;
+
             //translate all the controls
             Text = gStr.gsAdvancedTramLines;
             lblAplha.Text = ((int)(mf.tram.alpha * 100)).ToString();
 
-            mf.tool.halfWidth = (mf.tool.width - mf.tool.overlap) / 2.0;
+            mf.tool.halfWidth = mf.tool.SwathWidth / 2.0;
 
             FixLabelsCurve();
 
@@ -105,12 +115,15 @@ namespace AgOpenGPS
         {
             if (isCancel)
             {
-                mf.tram.tramArr?.Clear();
-                mf.tram.tramList?.Clear();
-                mf.tram.tramBndOuterArr?.Clear();
-                mf.tram.tramBndInnerArr?.Clear();
+                mf.tram.tramArr = new List<vec2>();
+                mf.tram.tramList.Clear();
+                mf.tram.tramList.AddRange(oldList);
+                mf.tram.tramBndOuterArr.Clear();
+                mf.tram.tramBndOuterArr.AddRange(oldOuter);
+                mf.tram.tramBndInnerArr.Clear();
+                mf.tram.tramBndInnerArr.AddRange(oldInner);
 
-                mf.tram.displayMode = 0;
+                mf.tram.displayMode = oldDisplayMode;
             }
 
             for (int i = 0; i < mf.tram.tramList.Count; i++)
@@ -135,7 +148,7 @@ namespace AgOpenGPS
 
             foreach (var item in mf.trk.gArr)
             {
-                if ((item.mode == TrackMode.AB || item.mode == TrackMode.Curve) && item.isVisible)
+                if ((item.mode == TrackMode.AB || item.mode == TrackMode.Curve && item.curvePts.Count > 1) && item.isVisible)
                 {
                     //default side assuming built in AB Draw - isVisible is used for side to draw
                     gTemp.Add(new CTrk(item));
@@ -151,6 +164,7 @@ namespace AgOpenGPS
                 mf.YesMessageBox(gStr.gsNoGuidanceLines + "\r\n\r\n  Exiting");
                 isCancel = true;
                 Close();
+                return;   // (no line to build on)
             }
             else
             {

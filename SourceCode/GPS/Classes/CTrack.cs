@@ -183,7 +183,7 @@ namespace AgOpenGPS
             if (diff > AutoTrackGate) return false;
 
             //same pass geometry as CABLine / CABCurve: W * k + W/2 + offset + nudge, right of the track
-            double w = mf.tool.width - mf.tool.overlap;
+            double w = mf.tool.SwathWidth;
             double xte = Math.Abs(lateral), firstPass = Math.Abs(lateral);
             if (w > 0.1)
             {
@@ -449,6 +449,33 @@ namespace AgOpenGPS
             endPtB = new vec2();
             mode = _trk.mode;
             nudgeDistance = _trk.nudgeDistance;
+            workedTracks = new HashSet<int>(_trk.workedTracks);
+        }
+
+        private static double Opposite(double heading) => heading < Math.PI ? heading + Math.PI : heading - Math.PI;
+
+        /// <summary>
+        /// Turns the line round, A for B. Every point stays (the two ends used to be lost each time), and so do the
+        /// passes: a nudge to the right is one to the left of the line that runs the other way.
+        /// </summary>
+        public void Reverse()
+        {
+            if (mode != TrackMode.AB && curvePts.Count == 0) return;
+
+            vec2 a = ptA;
+            ptA = ptB;
+            ptB = a;
+            heading = Opposite(heading);
+            nudgeDistance = -nudgeDistance;
+            workedTracks.Clear();   // (the passes are numbered from the other side now)
+
+            curvePts.Reverse();
+            for (int i = 0; i < curvePts.Count; i++)
+            {
+                vec3 pt = curvePts[i];
+                pt.heading = Opposite(pt.heading);
+                curvePts[i] = pt;
+            }
         }
     }
 }

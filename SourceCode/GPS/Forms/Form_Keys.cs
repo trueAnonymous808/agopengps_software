@@ -23,8 +23,21 @@ namespace AgOpenGPS
             EditShortcut((Button)sender);
         }
 
+        private Button editing;     // the button waiting for its key
+        private string editingOld;  // the key it had
+
+        private Button[] KeyButtons => new[]
+        {
+            btnAutosteer, btnCycleLines, btnFieldMenu, btnNewFlag, btnManualSection, btnAutoSection, btnSnapToPivot,
+            btnMoveLineLeft, btnMoveLineRight, btnVehicleSettings, btnSteerWizard, btnSection1, btnSection2, btnSection3,
+            btnSection4, btnSection5, btnSection6, btnSection7, btnSection8
+        };
+
         private void EditShortcut(Button btn)
         {
+            if (editing != null) editing.Text = editingOld;   // another one was waiting: it keeps its key
+            editing = btn;
+            editingOld = btn.Text;
             lblAutosteer.Text = AgLibrary.Localization.UiTranslator.TrText("Press New Shortcut Key");
             btn.Text = "...";
             tboxKey.TextChanged -= tboxKey_TextChanged;
@@ -49,25 +62,14 @@ namespace AgOpenGPS
                 lblAutosteer.Text = AgLibrary.Localization.UiTranslator.TrText("Press Button to Edit Shortcut");
                 string but = tboxKey.Text.ToUpper();
 
-                if (btnAutosteer.Text == "...") { btnAutosteer.Text = but; }
-                else if (btnCycleLines.Text == "...") { btnCycleLines.Text = but; }
-                else if (btnFieldMenu.Text == "...") { btnFieldMenu.Text = but; }
-                else if (btnNewFlag.Text == "...") { btnNewFlag.Text = but; }
-                else if (btnManualSection.Text == "...") { btnManualSection.Text = but; }
-                else if (btnAutoSection.Text == "...") { btnAutoSection.Text = but; }
-                else if (btnSnapToPivot.Text == "...") { btnSnapToPivot.Text = but; }
-                else if (btnMoveLineLeft.Text == "...") { btnMoveLineLeft.Text = but; }
-                else if (btnMoveLineRight.Text == "...") { btnMoveLineRight.Text = but; }
-                else if (btnVehicleSettings.Text == "...") { btnVehicleSettings.Text = but; }
-                else if (btnSteerWizard.Text == "...") { btnSteerWizard.Text = but; }
-                else if (btnSection1.Text == "...") { btnSection1.Text = but; }
-                else if (btnSection2.Text == "...") { btnSection2.Text = but; }
-                else if (btnSection3.Text == "...") { btnSection3.Text = but; }
-                else if (btnSection4.Text == "...") { btnSection4.Text = but; }
-                else if (btnSection5.Text == "...") { btnSection5.Text = but; }
-                else if (btnSection6.Text == "...") { btnSection6.Text = but; }
-                else if (btnSection7.Text == "...") { btnSection7.Text = but; }
-                else if (btnSection8.Text == "...") { btnSection8.Text = but; }
+                if (editing != null)
+                {
+                    // a key does one thing: the button that had it gets this one's old key
+                    foreach (Button other in KeyButtons)
+                        if (other != editing && other.Text == but) other.Text = editingOld;
+                    editing.Text = but;
+                    editing = null;
+                }
                 tboxKey.Text = but;
             }
             else
@@ -91,6 +93,7 @@ namespace AgOpenGPS
 
         private void Form_Keys_FormClosing(object sender, FormClosingEventArgs e)
         {
+            if (editing != null) editing.Text = editingOld;   // closed while waiting for a key
 
             Properties.Settings.Default.setKey_hotkeys =
                 btnAutosteer.Text + btnCycleLines.Text + btnFieldMenu.Text +
@@ -114,6 +117,7 @@ namespace AgOpenGPS
 
         private void LoadButtonText()
         {
+            editing = null;
             btnAutosteer.Text = mf.hotkeys[0].ToString();
             btnCycleLines.Text = mf.hotkeys[1].ToString();
             btnFieldMenu.Text = mf.hotkeys[2].ToString();

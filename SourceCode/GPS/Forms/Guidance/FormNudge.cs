@@ -128,14 +128,14 @@ namespace AgOpenGPS
 
         private void btnHalfToolRight_Click(object sender, EventArgs e)
         {
-            mf.trk.NudgeTrack((mf.tool.width - mf.tool.overlap) * 0.5);
+            mf.trk.NudgeTrack(mf.tool.SwathWidth * 0.5);
             UpdateMoveLabel();
             mf.Activate();
         }
 
         private void btnHalfToolLeft_Click(object sender, EventArgs e)
         {
-            mf.trk.NudgeTrack((mf.tool.width - mf.tool.overlap) * -0.5);
+            mf.trk.NudgeTrack(mf.tool.SwathWidth * -0.5);
             UpdateMoveLabel();
             mf.Activate();
         }

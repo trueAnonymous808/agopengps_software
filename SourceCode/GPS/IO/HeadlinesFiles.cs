@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using AgOpenGPS.Core.Models;
@@ -16,37 +17,44 @@ namespace AgOpenGPS.IO
             using (var reader = new StreamReader(path))
             {
                 reader.ReadLine(); // optional header
-                while (!reader.EndOfStream)
+                try
                 {
-                    var hp = new CHeadPath();
-                    hp.name = reader.ReadLine() ?? string.Empty;
-
-                    var line = reader.ReadLine(); if (line == null) break;
-                    hp.moveDistance = double.Parse(line, CultureInfo.InvariantCulture);
-
-                    line = reader.ReadLine(); if (line == null) break;
-                    hp.mode = int.Parse(line, CultureInfo.InvariantCulture);
-
-                    line = reader.ReadLine(); if (line == null) break;
-                    hp.a_point = int.Parse(line, CultureInfo.InvariantCulture);
-
-                    line = reader.ReadLine(); if (line == null) break;
-                    int numPoints = int.Parse(line, CultureInfo.InvariantCulture);
-
-                    for (int i = 0; i < numPoints && !reader.EndOfStream; i++)
+                    while (!reader.EndOfStream)
                     {
-                        var words = (reader.ReadLine() ?? string.Empty).Split(',');
-                        if (words.Length < 3) continue;
+                        var hp = new CHeadPath();
+                        hp.name = reader.ReadLine() ?? string.Empty;
 
-                        if (double.TryParse(words[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double easting) &&
-                            double.TryParse(words[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double northing) &&
-                            double.TryParse(words[2], NumberStyles.Float, CultureInfo.InvariantCulture, out double heading))
+                        var line = reader.ReadLine(); if (line == null) break;
+                        hp.moveDistance = double.Parse(line, CultureInfo.InvariantCulture);
+
+                        line = reader.ReadLine(); if (line == null) break;
+                        hp.mode = int.Parse(line, CultureInfo.InvariantCulture);
+
+                        line = reader.ReadLine(); if (line == null) break;
+                        hp.a_point = int.Parse(line, CultureInfo.InvariantCulture);
+
+                        line = reader.ReadLine(); if (line == null) break;
+                        int numPoints = int.Parse(line, CultureInfo.InvariantCulture);
+
+                        for (int i = 0; i < numPoints && !reader.EndOfStream; i++)
                         {
-                            hp.trackPts.Add(new vec3(easting, northing, heading));
-                        }
-                    }
+                            var words = (reader.ReadLine() ?? string.Empty).Split(',');
+                            if (words.Length < 3) continue;
 
-                    if (hp.trackPts.Count > 3) result.Add(hp);
+                            if (double.TryParse(words[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double easting) &&
+                                double.TryParse(words[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double northing) &&
+                                double.TryParse(words[2], NumberStyles.Float, CultureInfo.InvariantCulture, out double heading))
+                            {
+                                hp.trackPts.Add(new vec3(easting, northing, heading));
+                            }
+                        }
+
+                        if (hp.trackPts.Count > 3) result.Add(hp);
+                    }
+                }
+                catch (Exception ex) when (FileIoUtils.IsDamage(ex))
+                {
+                    FileIoUtils.KeepDamagedCopy(path, ex);   // the headlines before the damage are used
                 }
             }
 
@@ -57,7 +65,7 @@ namespace AgOpenGPS.IO
         {
             var filename = Path.Combine(fieldDirectory, "Headlines.txt");
 
-            using (var writer = AtomicStreamWriter.Create(filename))
+            AtomicStreamWriter.Write(filename, writer =>
             {
                 writer.WriteLine("$HeadLines");
                 if (headPaths == null || headPaths.Count == 0) return;
@@ -65,7 +73,7 @@ namespace AgOpenGPS.IO
                 for (int i = 0; i < headPaths.Count; i++)
                 {
                     var hp = headPaths[i];
-                    writer.WriteLine(hp.name);
+                    writer.WriteLine(string.IsNullOrWhiteSpace(hp.name) ? "No Name" : hp.name.Trim());   // (a blank line is skipped on loading)
                     writer.WriteLine(hp.moveDistance.ToString(CultureInfo.InvariantCulture));
                     writer.WriteLine(hp.mode.ToString(CultureInfo.InvariantCulture));
                     writer.WriteLine(hp.a_point.ToString(CultureInfo.InvariantCulture));
@@ -79,7 +87,7 @@ namespace AgOpenGPS.IO
                         writer.WriteLine($"{FileIoUtils.FormatDouble(p.easting, 3)} , {FileIoUtils.FormatDouble(p.northing, 3)} , {FileIoUtils.FormatDouble(p.heading, 5)}");
                     }
                 }
-            }
+            });
         }
     }
 }

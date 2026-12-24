@@ -44,6 +44,82 @@ namespace AgOpenGPS.Tests
         }
 
         [Test]
+        public void ASaveThatFailsHalfway_LeavesTheOldFileAndNoRest()
+        {
+            string path = Path.Combine(dir, "Boundary.txt");
+            File.WriteAllText(path, "the good one");
+
+            Assert.Throws<InvalidOperationException>(() => AtomicStreamWriter.Write(path, w =>
+            {
+                w.WriteLine("half");
+                w.Flush();
+                throw new InvalidOperationException("disk full");
+            }));
+
+            Assert.That(File.ReadAllText(path), Is.EqualTo("the good one"));
+            Assert.That(Directory.GetFiles(dir).Length, Is.EqualTo(1));
+
+            AtomicStreamWriter.Write(path, w => w.Write("new"));
+            Assert.That(File.ReadAllText(path), Is.EqualTo("new"));
+            Assert.That(Directory.GetFiles(dir).Length, Is.EqualTo(1));
+        }
+
+        [TestCase("abc")]
+        [TestCase("")]
+        public void ADamagedTrack_KeepsTheTracksBeforeItAndTheFile(string damage)
+        {
+            var good = new CTrk { name = "Good", heading = 1.0, ptA = new vec2(1, 2), ptB = new vec2(3, 4), mode = TrackMode.AB };
+            TrackFiles.Save(dir, new List<CTrk> { good });
+            File.AppendAllText(Path.Combine(dir, "TrackLines.txt"), "Second\r\n1.5\r\n" + damage);
+
+            List<CTrk> back = TrackFiles.Load(dir);
+            TrackFiles.Load(dir);
+
+            Assert.That(back.Select(t => t.name), Is.EqualTo(new[] { "Good" }));
+            Assert.That(Directory.GetFiles(dir, "TrackLines.txt.bad-*").Length, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Headlines_BlankNameAndDamagedTail_KeepTheWholeOnes()
+        {
+            var one = new CHeadPath { name = "  ", moveDistance = 3, trackPts = Strip(10) };
+            HeadlinesFiles.Save(dir, new List<CHeadPath> { one, new CHeadPath { name = "B", trackPts = Strip(20) } });
+            File.AppendAllText(Path.Combine(dir, "Headlines.txt"), "C\r\nnot a number\r\n");
+
+            List<CHeadPath> back = HeadlinesFiles.Load(dir);
+
+            Assert.That(back.Select(h => h.name), Is.EqualTo(new[] { "No Name", "B" }));
+            Assert.That(Directory.GetFiles(dir, "Headlines.txt.bad-*").Length, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ABoundaryCutOffAfterItsCount_IsNoBoundary()
+        {
+            File.WriteAllText(Path.Combine(dir, "Boundary.txt"), "$Boundary\r\nFalse\r\n120\r\n1,1,0\r\n");
+            Assert.That(BoundaryFiles.Load(dir), Is.Empty);
+        }
+
+        [Test]
+        public void ADamagedNumberList_GivesZerosNotACrash()
+        {
+            Assert.That(FileIoUtils.ParseIntList("2, 10,x", 5), Is.EqualTo(new[] { 2, 10, 0, 0, 0 }));
+            Assert.That(FileIoUtils.ParseIntList(null, 2), Is.EqualTo(new[] { 0, 0 }));
+            Assert.That(FileIoUtils.ParseIntList("1,2,3", 2), Is.EqualTo(new[] { 1, 2 }));
+        }
+
+        // the hotkey came with no field open, and saving wrote empty lists over the last field's boundary and tracks
+        [Test]
+        public void SavingAndClosing_WithNoFieldOpen_WritesNothing()
+        {
+            string controls = Source(Path.Combine("GPS", "Forms", "Controls.Designer.cs"));
+            int at = controls.IndexOf("public Task FileSaveEverythingBeforeClosingField()", StringComparison.Ordinal);
+            Assert.That(at, Is.GreaterThan(0));
+            string body = controls.Substring(at, controls.IndexOf("private async Task SaveAndCloseField()", StringComparison.Ordinal) - at);
+            Assert.That(body.IndexOf("if (!isJobStarted) return", StringComparison.Ordinal),
+                Is.GreaterThan(0).And.LessThan(body.IndexOf("SaveAndCloseField();", StringComparison.Ordinal)));
+        }
+
+        [Test]
         public void Contour_ABrokenTail_KeepsTheWholePassesBeforeIt()
         {
             File.WriteAllText(Path.Combine(dir, "Contour.txt"),

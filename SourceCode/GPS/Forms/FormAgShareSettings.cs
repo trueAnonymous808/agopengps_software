@@ -1,4 +1,5 @@
-﻿using System;
+﻿using AgOpenGPS.Helpers;
+using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Windows.Forms;
@@ -194,11 +195,7 @@ namespace AgOpenGPS
         // Open register link in default browser
         private void linkRegister_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "https://agshare.agopengps.com/register",
-                UseShellExecute = true
-            });
+            OutsideProgram.Open("https://agshare.agopengps.com/register");
         }
 
         private void btnDevelop_Click(object sender, EventArgs e)

@@ -166,7 +166,7 @@ namespace AgOpenGPS
         private void BtnDistanceUp_MouseDown(object sender, MouseEventArgs e)
         {
             if (tboxNumber.Text == "" || tboxNumber.Text == "-" || tboxNumber.Text == gStr.gsError) tboxNumber.Text = "0";
-            double tryNumber = double.Parse(tboxNumber.Text, CultureInfo.CurrentCulture);
+            double.TryParse(tboxNumber.Text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out double tryNumber);
 
             tryNumber++;
 
@@ -180,7 +180,7 @@ namespace AgOpenGPS
         private void BtnDistanceDn_MouseDown(object sender, MouseEventArgs e)
         {
             if (tboxNumber.Text == "" || tboxNumber.Text == "-" || tboxNumber.Text == gStr.gsError) tboxNumber.Text = "0";
-            double tryNumber = double.Parse(tboxNumber.Text, CultureInfo.CurrentCulture);
+            double.TryParse(tboxNumber.Text, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out double tryNumber);
 
             tryNumber--;
             if (tryNumber < min) tryNumber = min;

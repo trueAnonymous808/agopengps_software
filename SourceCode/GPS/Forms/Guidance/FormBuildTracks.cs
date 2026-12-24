@@ -35,6 +35,16 @@ namespace AgOpenGPS
         //used throughout to acces the master Track list
         private int idx;
 
+        // The line in use, kept while the list round it changes: steering stays on it (it used to go over to whatever line
+        // came to stand at its number, or to the last one when any line was deleted). Null: none, or it was deleted.
+        private CTrk InUse
+        {
+            get => mf.trk.idx > -1 && mf.trk.idx < mf.trk.gArr.Count ? mf.trk.gArr[mf.trk.idx] : null;
+            set => mf.trk.idx = value == null ? -1 : mf.trk.gArr.IndexOf(value);
+        }
+
+        private CTrk inUseBeforeNew;
+
         // Touch drag scrolling
         private bool isDragging = false;
         private int dragStartY = 0;
@@ -240,6 +250,7 @@ namespace AgOpenGPS
                 else //nothing visible
                 {
                     idx = -1;
+                    mf.trk.idx = -1;   // (a hidden line is not steered on either)
                     mf.DisableYouTurnButtons();
                     if (mf.isBtnAutoSteerOn)
                     {
@@ -423,7 +434,9 @@ namespace AgOpenGPS
             if (selectedItem == -1 || selectedItem == 0)
                 return;
 
+            CTrk used = InUse;
             mf.trk.gArr.Reverse(selectedItem - 1, 2);
+            InUse = used;
             selectedItem--;
             idx = selectedItem;
 
@@ -444,7 +457,9 @@ namespace AgOpenGPS
             if (selectedItem == -1 || selectedItem == (mf.trk.gArr.Count - 1))
                 return;
 
+            CTrk used = InUse;
             mf.trk.gArr.Reverse(selectedItem, 2);
+            InUse = used;
             selectedItem++;
 
             idx = selectedItem;
@@ -529,47 +544,9 @@ namespace AgOpenGPS
             {
                 idx = selectedItem;
 
-                if (mf.trk.gArr[idx].mode == TrackMode.AB)
-                {
-                    vec2 bob = mf.trk.gArr[idx].ptA;
-                    mf.trk.gArr[idx].ptA = mf.trk.gArr[idx].ptB;
-                    mf.trk.gArr[idx].ptB = new vec2(bob);
-
-                    mf.trk.gArr[idx].heading += Math.PI;
-                    if (mf.trk.gArr[idx].heading < 0) mf.trk.gArr[idx].heading += glm.twoPI;
-                    if (mf.trk.gArr[idx].heading > glm.twoPI) mf.trk.gArr[idx].heading -= glm.twoPI;
-                }
-                else
-                {
-                    int cnt = mf.trk.gArr[idx].curvePts.Count;
-                    if (cnt > 0)
-                    {
-                        mf.trk.gArr[idx].curvePts.Reverse();
-
-                        vec3[] arr = new vec3[cnt];
-                        cnt--;
-                        mf.trk.gArr[idx].curvePts.CopyTo(arr);
-                        mf.trk.gArr[idx].curvePts.Clear();
-
-                        mf.trk.gArr[idx].heading += Math.PI;
-                        if (mf.trk.gArr[idx].heading < 0) mf.trk.gArr[idx].heading += glm.twoPI;
-                        if (mf.trk.gArr[idx].heading > glm.twoPI) mf.trk.gArr[idx].heading -= glm.twoPI;
-
-                        for (int i = 1; i < cnt; i++)
-                        {
-                            vec3 pt3 = arr[i];
-                            pt3.heading += Math.PI;
-                            if (pt3.heading > glm.twoPI) pt3.heading -= glm.twoPI;
-                            if (pt3.heading < 0) pt3.heading += glm.twoPI;
-                            mf.trk.gArr[idx].curvePts.Add(new vec3(pt3));
-                        }
-
-                        vec2 temp = new vec2(mf.trk.gArr[idx].ptA);
-
-                        (mf.trk.gArr[idx].ptA) = new vec2(mf.trk.gArr[idx].ptB);
-                        (mf.trk.gArr[idx].ptB) = new vec2(temp);
-                    }
-                }
+                mf.trk.gArr[idx].Reverse();
+                mf.ABLine.isABValid = false;
+                mf.curve.isCurveValid = false;
 
                 UpdateTable();
                 flp.Focus();
@@ -592,6 +569,7 @@ namespace AgOpenGPS
 
         private void btnNewTrack_Click(object sender, EventArgs e)
         {
+            inUseBeforeNew = InUse;
             panelChoose.Visible = false;
             panelMain.Visible = false;
             panelCurve.Visible = false;
@@ -608,10 +586,10 @@ namespace AgOpenGPS
         {
             if (selectedItem > -1)
             {
+                CTrk used = InUse;
                 mf.trk.gArr.RemoveAt(selectedItem);
                 selectedItem = -1;
-
-                mf.trk.idx = mf.trk.gArr.Count - 1;
+                InUse = used;
 
                 UpdateTable();
                 flp.Focus();
@@ -623,6 +601,7 @@ namespace AgOpenGPS
             if (selectedItem > -1)
             {
                 int idx = selectedItem;
+                inUseBeforeNew = InUse;
 
                 panelMain.Visible = false;
                 panelName.Visible = true;
@@ -665,6 +644,7 @@ namespace AgOpenGPS
             btnACurve.Enabled = true;
             btnACurve.Image = Properties.Resources.LetterABlue;
             btnBCurve.Enabled = false;
+            btnRefSideCurve.Visible = true;   // (hidden for a pivot)
             btnPausePlay.Enabled = false;
             btnPausePlay.Image = Properties.Resources.boundaryPause;
             mf.curve.desList?.Clear();
@@ -873,13 +853,13 @@ namespace AgOpenGPS
 
                 if (isRefRightSide)
                 {
-                    dist = (mf.tool.width - mf.tool.overlap) * 0.5 + mf.tool.offset;
+                    dist = mf.tool.SwathWidth * 0.5 + mf.tool.offset;
                     mf.trk.idx = idx;
                     mf.trk.NudgeRefCurve(dist);
                 }
                 else
                 {
-                    dist = (mf.tool.width - mf.tool.overlap) * -0.5 + mf.tool.offset;
+                    dist = mf.tool.SwathWidth * -0.5 + mf.tool.offset;
                     mf.trk.idx = idx;
                     mf.trk.NudgeRefCurve(dist);
                 }
@@ -942,14 +922,7 @@ namespace AgOpenGPS
             btnALine.Enabled = false;
             btnEnter_AB.Enabled = false;
 
-            mf.ABLine.desPtA = new vec2(mf.pivotAxlePos.easting, mf.pivotAxlePos.northing);
-
-            mf.ABLine.desLineEndA.easting = mf.ABLine.desPtA.easting - (Math.Sin(mf.pivotAxlePos.heading) * 1000);
-            mf.ABLine.desLineEndA.northing = mf.ABLine.desPtA.northing - (Math.Cos(mf.pivotAxlePos.heading) * 1000);
-
-
-            mf.ABLine.desLineEndB.easting = mf.ABLine.desPtA.easting + (Math.Sin(mf.pivotAxlePos.heading) * 1000);
-            mf.ABLine.desLineEndB.northing = mf.ABLine.desPtA.northing + (Math.Cos(mf.pivotAxlePos.heading) * 1000);
+            mf.ABLine.DesignFrom(mf.pivotAxlePos);
 
             btnBLine.Enabled = true;
             btnALine.Enabled = false;
@@ -964,19 +937,10 @@ namespace AgOpenGPS
             timer1.Enabled = false;
             btnEnter_AB.Enabled = true;
 
-            mf.ABLine.desPtB = new vec2(mf.pivotAxlePos.easting, mf.pivotAxlePos.northing);
+            mf.ABLine.DesignTo(mf.pivotAxlePos);
 
             btnBLine.BackColor = System.Drawing.Color.Teal;
 
-            mf.ABLine.desHeading = Math.Atan2(mf.ABLine.desPtB.easting - mf.ABLine.desPtA.easting,
-               mf.ABLine.desPtB.northing - mf.ABLine.desPtA.northing);
-            if (mf.ABLine.desHeading < 0) mf.ABLine.desHeading += glm.twoPI;
-
-            mf.ABLine.desLineEndA.easting = mf.ABLine.desPtA.easting - (Math.Sin(mf.ABLine.desHeading) * 1000);
-            mf.ABLine.desLineEndA.northing = mf.ABLine.desPtA.northing - (Math.Cos(mf.ABLine.desHeading) * 1000);
-
-            mf.ABLine.desLineEndB.easting = mf.ABLine.desPtA.easting + (Math.Sin(mf.ABLine.desHeading) * 1000);
-            mf.ABLine.desLineEndB.northing = mf.ABLine.desPtA.northing + (Math.Cos(mf.ABLine.desHeading) * 1000);
             mf.Activate();
         }
 
@@ -1003,14 +967,14 @@ namespace AgOpenGPS
             double dist;
             if (isRefRightSide)
             {
-                dist = (mf.tool.width - mf.tool.overlap) * 0.5 + mf.tool.offset;
+                dist = mf.tool.SwathWidth * 0.5 + mf.tool.offset;
                 mf.trk.idx = idx;
                 mf.trk.NudgeRefABLine(dist);
 
             }
             else
             {
-                dist = (mf.tool.width - mf.tool.overlap) * -0.5 + mf.tool.offset;
+                dist = mf.tool.SwathWidth * -0.5 + mf.tool.offset;
                 mf.trk.idx = idx;
                 mf.trk.NudgeRefABLine(dist);
             }
@@ -1039,18 +1003,7 @@ namespace AgOpenGPS
             mf.CheckPointFix();
             mf.ABLine.isMakingABLine = true;
 
-            mf.ABLine.desPtA = new vec2(mf.pivotAxlePos.easting, mf.pivotAxlePos.northing);
-
-            mf.ABLine.desPtB.easting = mf.ABLine.desPtA.easting + (Math.Sin(mf.pivotAxlePos.heading) * 1);
-            mf.ABLine.desPtB.northing = mf.ABLine.desPtA.northing + (Math.Cos(mf.pivotAxlePos.heading) * 1);
-
-            mf.ABLine.desLineEndA.easting = mf.ABLine.desPtA.easting - (Math.Sin(mf.pivotAxlePos.heading) * 1000);
-            mf.ABLine.desLineEndA.northing = mf.ABLine.desPtA.northing - (Math.Cos(mf.pivotAxlePos.heading) * 1000);
-
-            mf.ABLine.desLineEndB.easting = mf.ABLine.desPtA.easting + (Math.Sin(mf.pivotAxlePos.heading) * 1000);
-            mf.ABLine.desLineEndB.northing = mf.ABLine.desPtA.northing + (Math.Cos(mf.pivotAxlePos.heading) * 1000);
-
-            mf.ABLine.desHeading = mf.pivotAxlePos.heading;
+            mf.ABLine.DesignFrom(mf.pivotAxlePos);
 
             btnEnter_AB.Enabled = true;
             nudHeading.Enabled = true;
@@ -1106,14 +1059,14 @@ namespace AgOpenGPS
             double dist;
             if (isRefRightSide)
             {
-                dist = (mf.tool.width - mf.tool.overlap) * 0.5 + mf.tool.offset;
+                dist = mf.tool.SwathWidth * 0.5 + mf.tool.offset;
                 mf.trk.idx = idx;
                 mf.trk.NudgeRefABLine(dist);
 
             }
             else
             {
-                dist = (mf.tool.width - mf.tool.overlap) * -0.5 + mf.tool.offset;
+                dist = mf.tool.SwathWidth * -0.5 + mf.tool.offset;
                 mf.trk.idx = idx;
                 mf.trk.NudgeRefABLine(dist);
             }
@@ -1127,17 +1080,9 @@ namespace AgOpenGPS
 
         private void timer1_Tick(object sender, EventArgs e)
         {
-            mf.ABLine.desPtB = new vec2(mf.pivotAxlePos.easting, mf.pivotAxlePos.northing);
-
-            mf.ABLine.desHeading = Math.Atan2(mf.ABLine.desPtB.easting - mf.ABLine.desPtA.easting,
-               mf.ABLine.desPtB.northing - mf.ABLine.desPtA.northing);
-            if (mf.ABLine.desHeading < 0) mf.ABLine.desHeading += glm.twoPI;
-
-            mf.ABLine.desLineEndA.easting = mf.ABLine.desPtA.easting - (Math.Sin(mf.ABLine.desHeading) * 1000);
-            mf.ABLine.desLineEndA.northing = mf.ABLine.desPtA.northing - (Math.Cos(mf.ABLine.desHeading) * 1000);
-
-            mf.ABLine.desLineEndB.easting = mf.ABLine.desPtA.easting + (Math.Sin(mf.ABLine.desHeading) * 1000);
-            mf.ABLine.desLineEndB.northing = mf.ABLine.desPtA.northing + (Math.Cos(mf.ABLine.desHeading) * 1000);
+            // (the heading shown for A+ is the one the line gets)
+            if (mf.ABLine.DesignTo(mf.pivotAxlePos) && panelAPlus.Visible)
+                nudHeading.Value = Math.Min(nudHeading.Maximum, (decimal)glm.toDegrees(mf.ABLine.desHeading));
         }
 
         #region KML Curve and line
@@ -1164,7 +1109,11 @@ namespace AgOpenGPS
                 };
 
                 //was a file selected
-                if (ofd.ShowDialog(this) == DialogResult.Cancel) return;
+                if (ofd.ShowDialog(this) == DialogResult.Cancel)
+                {
+                    btnCancelCurve_Click(sender, e);
+                    return;
+                }
                 else fileAndDirectory = ofd.FileName;
             }
 
@@ -1176,17 +1125,8 @@ namespace AgOpenGPS
             try
             {
                 doc.Load(fileAndDirectory);
-                string trackName = Path.GetFileName(fileAndDirectory);
-                trackName = trackName.Substring(0, trackName.Length - 4);
-
                 XmlElement root = doc.DocumentElement;
                 XmlNodeList trackList = root.GetElementsByTagName("coordinates");
-                XmlNodeList namelist = root.GetElementsByTagName("name");
-
-                if (namelist.Count > 1)
-                {
-                    trackName = namelist[1].InnerText;
-                }
 
                 //each element in the list is a track
                 for (int i = 0; i < trackList.Count; i++)
@@ -1203,9 +1143,9 @@ namespace AgOpenGPS
                         foreach (string item in numberSets)
                         {
                             string[] fix = item.Split(',');
-                            if (fix.Length != 3) continue;
-                            double.TryParse(fix[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double lonK);
-                            double.TryParse(fix[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double latK);
+                            if (fix.Length < 2) continue;   // (the height may be left out)
+                            if (!double.TryParse(fix[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double lonK)
+                                || !double.TryParse(fix[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double latK)) continue;
 
                             GeoCoord geoCoord = mf.AppModel.LocalPlane.ConvertWgs84ToGeoCoord(new Wgs84(latK, lonK));
                             mf.curve.desList.Add(new vec3(geoCoord));
@@ -1226,12 +1166,7 @@ namespace AgOpenGPS
                             mf.ABLine.desPtB.northing - mf.ABLine.desPtA.northing);
                         if (mf.ABLine.desHeading < 0) mf.ABLine.desHeading += glm.twoPI;
 
-                        if (namelist.Count > i)
-                        {
-                            trackName = namelist[i + 1].InnerText;
-                            mf.ABLine.desName = trackName;
-                        }
-                        else mf.ABLine.desName = "AB " +
+                        mf.ABLine.desName = PlacemarkName(trackList[i]) ?? "AB " +
                             (Math.Round(glm.toDegrees(mf.ABLine.desHeading), 5)).ToString(CultureInfo.InvariantCulture) + "\u00B0 ";
 
                         mf.trk.gArr.Add(new CTrk());
@@ -1292,12 +1227,7 @@ namespace AgOpenGPS
                         {
                             mf.trk.gArr[idx].curvePts.Add(new vec3(item));
                         }
-                        if (namelist.Count > i)
-                        {
-                            trackName = namelist[i + 1].InnerText;
-                            mf.curve.desName = trackName;
-                        }
-                        else mf.curve.desName = "Cu " +
+                        mf.curve.desName = PlacemarkName(trackList[i]) ?? "Cu " +
                                  (Math.Round(glm.toDegrees(aveLineHeading), 1)).ToString(CultureInfo.InvariantCulture) + "\u00B0 ";
 
                         mf.trk.gArr[idx].name = mf.curve.desName;
@@ -1306,14 +1236,16 @@ namespace AgOpenGPS
                     }
                     else
                     {
+                        mf.curve.desList?.Clear();   // (nor does its point go into the next line)
                         FormDialog.Show(gStr.gsErrorreadingKML, gStr.gsMissingABLinesFile, DialogSeverity.Error);
                     }
                 }
             }
             catch (Exception ed)
             {
+                // the lines read before it stay, and the list with them
                 Log.EventWriter("Tracks from KML " + ed.ToString());
-                return;
+                FormDialog.Show(gStr.gsErrorreadingKML, ed.Message, DialogSeverity.Error);
             }
 
             panelKML.Visible = false;
@@ -1329,6 +1261,20 @@ namespace AgOpenGPS
         }
 
         #endregion
+
+        /// <summary>
+        /// The name of the placemark these coordinates belong to, null when it has none. (Counted off the list of all names
+        /// it was that of another line, and a file with no name for the document could not be read at all.)
+        /// </summary>
+        public static string PlacemarkName(XmlNode coordinates)
+        {
+            XmlNode node = coordinates;
+            while (node != null && node.LocalName != "Placemark") node = node.ParentNode;
+            if (node == null) return null;
+            foreach (XmlNode child in node.ChildNodes)
+                if (child.LocalName == "name" && !string.IsNullOrWhiteSpace(child.InnerText)) return child.InnerText.Trim();
+            return null;
+        }
 
         #region LatLon LatLon
 
@@ -1527,6 +1473,18 @@ namespace AgOpenGPS
 
         private void btnCancelCurve_Click(object sender, EventArgs e)
         {
+            timer1.Enabled = false;
+
+            // cancelled at its name: the line that waited for it goes too
+            if (panelName.Visible && mf.trk.gArr.Count > 0)
+            {
+                mf.trk.gArr.RemoveAt(mf.trk.gArr.Count - 1);
+                InUse = inUseBeforeNew;
+                mf.ABLine.isABValid = false;
+                mf.curve.isCurveValid = false;
+                UpdateTable();
+            }
+
             mf.curve.isMakingCurve = false;
             mf.curve.isRecordingCurve = false;
             mf.curve.desList?.Clear();

@@ -198,7 +198,7 @@ namespace AgOpenGPS.Tests
                 Assert.That(before, Does.Contain(step));
 
             // out: all that the profile holds comes back live with it
-            string close = Body(Source("GPS/Forms/Controls.Designer.cs"), "public async Task FileSaveEverythingBeforeClosingField");
+            string close = Body(Source("GPS/Forms/Controls.Designer.cs"), "private async Task SaveAndCloseField");
             int stop = close.IndexOf("if (AbActive) StopAb(false)", StringComparison.Ordinal);
             int load = close.IndexOf("Properties.ToolSettings.Default.Load(", StringComparison.Ordinal);
             int back = close.IndexOf("SteerValuesAfterEasyDrive()", StringComparison.Ordinal);

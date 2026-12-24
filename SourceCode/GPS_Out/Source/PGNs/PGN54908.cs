@@ -269,11 +269,16 @@ namespace GPS_Out
                 cHeadingDual = BitConverter.ToSingle(Data, 21);
                 cTrueHeading = BitConverter.ToSingle(Data, 25);
                 cSpeed = BitConverter.ToSingle(Data, 29);
-                cAltitude = BitConverter.ToSingle(Data, 37);
-                cSatellites = BitConverter.ToUInt16(Data, 41);
-                cFixQuality = Data[43];
-                cHdopX100 = BitConverter.ToUInt16(Data, 44);
-                cAgeX100 = BitConverter.ToUInt16(Data, 46);
+                // (AgIO sends the highest value where the receiver gave none: the last one stays)
+                float altitude = BitConverter.ToSingle(Data, 37);
+                if (altitude < 100000) cAltitude = altitude;
+                ushort satellites = BitConverter.ToUInt16(Data, 41);
+                if (satellites != ushort.MaxValue) cSatellites = satellites;
+                if (Data[43] != byte.MaxValue) cFixQuality = Data[43];
+                ushort hdop = BitConverter.ToUInt16(Data, 44);
+                if (hdop != ushort.MaxValue) cHdopX100 = hdop;
+                ushort age = BitConverter.ToUInt16(Data, 46);
+                if (age != ushort.MaxValue) cAgeX100 = age;
                 cImuHeading = (float)(BitConverter.ToUInt16(Data, 48) / 10.0);
 
                 ReceiveTime = DateTime.Now;

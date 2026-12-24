@@ -199,8 +199,6 @@ namespace AgOpenGPS
 
         #region Relay Config
 
-        private string[] words;
-
         private void tabRelay_Enter(object sender, EventArgs e)
         {
             pboxSendRelay.Visible = false;
@@ -238,33 +236,35 @@ namespace AgOpenGPS
             cboxPin22.Items.Clear(); cboxPin22.Items.AddRange(wordsList);
             cboxPin23.Items.Clear(); cboxPin23.Items.AddRange(wordsList);
 
-            words = Properties.ToolSettings.Default.setRelay_pinConfig.Split(',');
+            int[] pins = AgOpenGPS.IO.FileIoUtils.ParseIntList(Properties.ToolSettings.Default.setRelay_pinConfig, 24);
 
-            cboxPin0.SelectedIndex = int.Parse(words[0]);
-            cboxPin1.SelectedIndex = int.Parse(words[1]);
-            cboxPin2.SelectedIndex = int.Parse(words[2]);
-            cboxPin3.SelectedIndex = int.Parse(words[3]);
-            cboxPin4.SelectedIndex = int.Parse(words[4]);
-            cboxPin5.SelectedIndex = int.Parse(words[5]);
-            cboxPin6.SelectedIndex = int.Parse(words[6]);
-            cboxPin7.SelectedIndex = int.Parse(words[7]);
-            cboxPin8.SelectedIndex = int.Parse(words[8]);
-            cboxPin9.SelectedIndex = int.Parse(words[9]);
-            cboxPin10.SelectedIndex = int.Parse(words[10]);
-            cboxPin11.SelectedIndex = int.Parse(words[11]);
-            cboxPin12.SelectedIndex = int.Parse(words[12]);
-            cboxPin13.SelectedIndex = int.Parse(words[13]);
-            cboxPin14.SelectedIndex = int.Parse(words[14]);
-            cboxPin15.SelectedIndex = int.Parse(words[15]);
-            cboxPin16.SelectedIndex = int.Parse(words[16]);
-            cboxPin17.SelectedIndex = int.Parse(words[17]);
-            cboxPin18.SelectedIndex = int.Parse(words[18]);
-            cboxPin19.SelectedIndex = int.Parse(words[19]);
-            cboxPin20.SelectedIndex = int.Parse(words[20]);
-            cboxPin21.SelectedIndex = int.Parse(words[21]);
-            cboxPin22.SelectedIndex = int.Parse(words[22]);
-            cboxPin23.SelectedIndex = int.Parse(words[23]);
+            cboxPin0.SelectedIndex = PinChoice(cboxPin0, pins[0]);
+            cboxPin1.SelectedIndex = PinChoice(cboxPin1, pins[1]);
+            cboxPin2.SelectedIndex = PinChoice(cboxPin2, pins[2]);
+            cboxPin3.SelectedIndex = PinChoice(cboxPin3, pins[3]);
+            cboxPin4.SelectedIndex = PinChoice(cboxPin4, pins[4]);
+            cboxPin5.SelectedIndex = PinChoice(cboxPin5, pins[5]);
+            cboxPin6.SelectedIndex = PinChoice(cboxPin6, pins[6]);
+            cboxPin7.SelectedIndex = PinChoice(cboxPin7, pins[7]);
+            cboxPin8.SelectedIndex = PinChoice(cboxPin8, pins[8]);
+            cboxPin9.SelectedIndex = PinChoice(cboxPin9, pins[9]);
+            cboxPin10.SelectedIndex = PinChoice(cboxPin10, pins[10]);
+            cboxPin11.SelectedIndex = PinChoice(cboxPin11, pins[11]);
+            cboxPin12.SelectedIndex = PinChoice(cboxPin12, pins[12]);
+            cboxPin13.SelectedIndex = PinChoice(cboxPin13, pins[13]);
+            cboxPin14.SelectedIndex = PinChoice(cboxPin14, pins[14]);
+            cboxPin15.SelectedIndex = PinChoice(cboxPin15, pins[15]);
+            cboxPin16.SelectedIndex = PinChoice(cboxPin16, pins[16]);
+            cboxPin17.SelectedIndex = PinChoice(cboxPin17, pins[17]);
+            cboxPin18.SelectedIndex = PinChoice(cboxPin18, pins[18]);
+            cboxPin19.SelectedIndex = PinChoice(cboxPin19, pins[19]);
+            cboxPin20.SelectedIndex = PinChoice(cboxPin20, pins[20]);
+            cboxPin21.SelectedIndex = PinChoice(cboxPin21, pins[21]);
+            cboxPin22.SelectedIndex = PinChoice(cboxPin22, pins[22]);
+            cboxPin23.SelectedIndex = PinChoice(cboxPin23, pins[23]);
         }
+
+        private static int PinChoice(ComboBox box, int pin) => pin >= 0 && pin < box.Items.Count ? pin : 0;
 
         private void tabRelay_Leave(object sender, EventArgs e)
         {

@@ -81,7 +81,6 @@ namespace GPS_Out
         public string ZDAsentence = "";
         private string HeadingType;
         private Color SimColor = Color.Orange;
-        private int Watchdog;
 
         public frmStart()
         {
@@ -95,7 +94,6 @@ namespace GPS_Out
             SER = new SerialSend(this);
             RMC = new PGN_RMC(this);
             AOGdata = new PGN100(this);
-            backgroundWorker1.WorkerSupportsCancellation = true;
             ZDA = new PGN_ZDA(this);
             GSA = new PGN_GSA(this);
             AutoSteerPGN = new PGN254(this);
@@ -253,28 +251,16 @@ namespace GPS_Out
 
         private void backgroundWorker1_DoWork(object sender, System.ComponentModel.DoWorkEventArgs e)
         {
-            BackgroundWorker worker = sender as BackgroundWorker;
-            if (worker.CancellationPending == true)
+            foreach (string sentence in (string[])e.Argument)
             {
-                e.Cancel = true;
-            }
-            else
-            {
-                if (GGAsentence != "") SER.SendStringData(GGAsentence);
-                if (VTGsentence != "") SER.SendStringData(VTGsentence);
-                if (RMCsentence != "") SER.SendStringData(RMCsentence);
-                if (ZDAsentence != "") SER.SendStringData(ZDAsentence);
-                if (GSAsentence != "") SER.SendStringData(GSAsentence);
+                if (sentence != "") SER.SendStringData(sentence);
             }
         }
 
         private void backgroundWorker1_RunWorkerCompleted(object sender, System.ComponentModel.RunWorkerCompletedEventArgs e)
         {
-            GGAsentence = "";
-            VTGsentence = "";
-            RMCsentence = "";
-            ZDAsentence = "";
-            GSAsentence = "";
+            // what was made while the last ones went out
+            Send();
         }
 
         private void btnConnect1_Click(object sender, EventArgs e)
@@ -349,7 +335,7 @@ namespace GPS_Out
 
         private void cboBaud1_SelectedIndexChanged(object sender, EventArgs e)
         {
-            SER.Baud = Convert.ToInt32(cboBaud1.Text);
+            if (int.TryParse(cboBaud1.Text, out int baud)) SER.Baud = baud;
         }
 
         private void cboGGA_SelectedIndexChanged(object sender, EventArgs e)
@@ -546,12 +532,15 @@ namespace GPS_Out
 
         private void Send()
         {
-            if (backgroundWorker1.IsBusy != true)
-            {
-                // Start the asynchronous operation.
-                backgroundWorker1.RunWorkerAsync();
-            }
+            if (backgroundWorker1.IsBusy) return;
+
+            string[] sentences = { GGAsentence, VTGsentence, RMCsentence, ZDAsentence, GSAsentence };
+            GGAsentence = VTGsentence = RMCsentence = ZDAsentence = GSAsentence = "";
+            if (Array.TrueForAll(sentences, x => x == "")) return;
+            backgroundWorker1.RunWorkerAsync(sentences);
         }
+
+        private bool HasData => AGIOdata.Connected() || Properties.Settings.Default.Simulate;
 
         private void tmrDisplay_Tick(object sender, EventArgs e)
         {
@@ -560,42 +549,16 @@ namespace GPS_Out
 
         private void tmrGGA_Tick(object sender, EventArgs e)
         {
-            if (GGAsentence == "")
-            {
-                Watchdog = 0;
-                if (AGIOdata.Connected() || Properties.Settings.Default.Simulate)
-                {
-                    GGAsentence = GGA.Build();
-                    Send();
-                }
-            }
-            else
-            {
-                Watchdog++;
-                if (Watchdog > 10 && backgroundWorker1.WorkerSupportsCancellation == true && !backgroundWorker1.CancellationPending)
-                {
-                    // Cancel the asynchronous operation.
-                    backgroundWorker1.CancelAsync();
-                }
-            }
+            // (each sentence goes out on its own time: they used to wait for a GGA, and with GGA off none was sent)
+            if (HasData) GGAsentence = GGA.Build();
+            Send();
         }
 
         private void tmrGSA_Tick(object sender, EventArgs e)
         {
-            if (GSAsentence == "")
-            {
-                Watchdog = 0;
-                if (AGIOdata.Connected() || Properties.Settings.Default.Simulate) GSAsentence = GSA.Build();
-            }
-            else
-            {
-                Watchdog++;
-                if (Watchdog > 10 && backgroundWorker1.WorkerSupportsCancellation == true && !backgroundWorker1.CancellationPending)
-                {
-                    // Cancel the asynchronous operation.
-                    backgroundWorker1.CancelAsync();
-                }
-            }
+            // (each sentence goes out on its own time: they used to wait for a GGA, and with GGA off none was sent)
+            if (HasData) GSAsentence = GSA.Build();
+            Send();
         }
 
         private void tmrMinimize_Tick(object sender, EventArgs e)
@@ -605,56 +568,23 @@ namespace GPS_Out
 
         private void tmrRMC_Tick(object sender, EventArgs e)
         {
-            if (RMCsentence == "")
-            {
-                Watchdog = 0;
-                if (AGIOdata.Connected() || Properties.Settings.Default.Simulate) RMCsentence = RMC.Build();
-            }
-            else
-            {
-                Watchdog++;
-                if (Watchdog > 10 && backgroundWorker1.WorkerSupportsCancellation == true && !backgroundWorker1.CancellationPending)
-                {
-                    // Cancel the asynchronous operation.
-                    backgroundWorker1.CancelAsync();
-                }
-            }
+            // (each sentence goes out on its own time: they used to wait for a GGA, and with GGA off none was sent)
+            if (HasData) RMCsentence = RMC.Build();
+            Send();
         }
 
         private void tmrVTG_Tick(object sender, EventArgs e)
         {
-            if (VTGsentence == "")
-            {
-                Watchdog = 0;
-                if (AGIOdata.Connected() || Properties.Settings.Default.Simulate) VTGsentence = VTG.Build();
-            }
-            else
-            {
-                Watchdog++;
-                if (Watchdog > 10 && backgroundWorker1.WorkerSupportsCancellation == true && !backgroundWorker1.CancellationPending)
-                {
-                    // Cancel the asynchronous operation.
-                    backgroundWorker1.CancelAsync();
-                }
-            }
+            // (each sentence goes out on its own time: they used to wait for a GGA, and with GGA off none was sent)
+            if (HasData) VTGsentence = VTG.Build();
+            Send();
         }
 
         private void tmrZDA_Tick(object sender, EventArgs e)
         {
-            if (ZDAsentence == "")
-            {
-                Watchdog = 0;
-                if (AGIOdata.Connected() || Properties.Settings.Default.Simulate) ZDAsentence = ZDA.Build();
-            }
-            else
-            {
-                Watchdog++;
-                if (Watchdog > 10 && backgroundWorker1.WorkerSupportsCancellation == true && !backgroundWorker1.CancellationPending)
-                {
-                    // Cancel the asynchronous operation.
-                    backgroundWorker1.CancelAsync();
-                }
-            }
+            // (each sentence goes out on its own time: they used to wait for a GGA, and with GGA off none was sent)
+            if (HasData) ZDAsentence = ZDA.Build();
+            Send();
         }
 
         private void UpdateForm()

@@ -133,9 +133,10 @@ namespace AgIO
         private const int MaxLogLength = 100000; // Limit to 100,000 characters
         private void AppendLog(string message)
         {
+            if (!StillOpen) return;
             if (InvokeRequired)
             {
-                Invoke(new Action<string>(AppendLog), message);
+                BeginInvoke(new Action<string>(AppendLog), message);
             }
             else
             {
@@ -185,7 +186,7 @@ namespace AgIO
                 {
                     if (key != null)
                     {
-                        return key.GetValue("").ToString();
+                        return key.GetValue("")?.ToString();
                     }
                 }
             }
@@ -195,9 +196,10 @@ namespace AgIO
 
         private void UpdateComponentVisibility()
         {
+            if (!StillOpen) return;
             if (InvokeRequired)
             {
-                Invoke(new Action(UpdateComponentVisibility));
+                BeginInvoke(new Action(UpdateComponentVisibility));
             }
             else
             {
@@ -239,6 +241,9 @@ namespace AgIO
             Properties.Settings.Default.isobus_canAdapterIndex = cboxRadioAdapter.SelectedIndex;
         }
 
+        // the controller writes and ends on threads of its own, also after this window has gone
+        private bool StillOpen => !IsDisposed && !Disposing && IsHandleCreated;
+
         private void UpdateChannelSelection()
         {
             if (InvokeRequired)
@@ -256,7 +261,7 @@ namespace AgIO
                 else
                 {
                     // Check if current adapter allows channel selection
-                    string adapter = cboxRadioAdapter.SelectedItem.ToString();
+                    string adapter = cboxRadioAdapter.SelectedItem?.ToString() ?? "";
 
                     Dictionary<string, int> adapterChannels = new Dictionary<string, int>
                     {
@@ -282,11 +287,11 @@ namespace AgIO
                     // Set the channel index to the known item, only if the adapter is the same
                     if (Properties.Settings.Default.isobus_canAdapterIndex == cboxRadioAdapter.SelectedIndex)
                     {
-                        cboxRadioChannel.SelectedIndex = Properties.Settings.Default.isobus_canChannelIndex;
+                        cboxRadioChannel.SelectedIndex = Math.Max(-1, Math.Min(Properties.Settings.Default.isobus_canChannelIndex, cboxRadioChannel.Items.Count - 1));
                     }
                     else
                     {
-                        cboxRadioChannel.SelectedIndex = 0;
+                        cboxRadioChannel.SelectedIndex = cboxRadioChannel.Items.Count > 0 ? 0 : -1;
                     }
 
                     // Disable channel selection if the process is running

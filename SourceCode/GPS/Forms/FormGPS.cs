@@ -154,6 +154,9 @@ namespace AgOpenGPS
         //Time to do fix position update and draw routine
         public double gpsHz = 10;
 
+        /// <summary>The time between two GPS messages for a window's timer, never 0 or endless.</summary>
+        public int GpsIntervalMs => gpsHz > 0 ? (int)Math.Max(50, Math.Min(1000, 1000 / gpsHz)) : 100;
+
         //whether or not to use Stanley control
         public bool isStanleyUsed = true;
 
@@ -632,6 +635,8 @@ namespace AgOpenGPS
             hotkeys = new char[19];
 
             hotkeys = Properties.Settings.Default.setKey_hotkeys.ToCharArray();
+            // a key is looked up in here on every press: a list from an older file can be shorter
+            if (hotkeys.Length < 19) hotkeys = new Properties.Settings().setKey_hotkeys.ToCharArray();
 
             if (RegistrySettings.vehicleProfileLoadResult == AgLibrary.Settings.LoadResult.Failed ||
                 RegistrySettings.toolProfileLoadResult == AgLibrary.Settings.LoadResult.Failed)
@@ -831,10 +836,11 @@ namespace AgOpenGPS
             catch (Exception ex) { Log.EventWriter("Hybrid steer offset not saved on close: " + ex.Message); }
 
             // Execute shutdown with proper exception handling
+            bool exit = true;
             try
             {
                 Log.EventWriter("Closing Application " + DateTime.Now);
-                await ShowSavingFormAndShutdown(choice);
+                exit = await ShowSavingFormAndShutdown(choice);
             }
             catch (Exception ex)
             {
@@ -844,9 +850,12 @@ namespace AgOpenGPS
             }
             finally
             {
-                // Ensure application exits even if shutdown fails
-                ExitWatchdog();
-                Application.Exit();
+                // Ensure application exits even if shutdown fails; not when the user stays to save the field
+                if (exit)
+                {
+                    ExitWatchdog();
+                    Application.Exit();
+                }
             }
         }
 
@@ -875,7 +884,8 @@ namespace AgOpenGPS
         }
 
 
-        private async Task ShowSavingFormAndShutdown(int choice)
+        /// <summary>False: the field could not be saved and the user stays in the program.</summary>
+        private async Task<bool> ShowSavingFormAndShutdown(int choice)
         {
             FormSaving savingForm = null;
 
@@ -905,6 +915,8 @@ namespace AgOpenGPS
                     try
                     {
                         await FileSaveEverythingBeforeClosingField();
+                        // (a failed save says so itself and leaves the field open)
+                        if (isJobStarted) throw new IOException("The field is still open. Check disk space and try again.");
                         savingForm.UpdateStep("Field", gStr.gsSaveFieldSavedLocal, SavingStepState.Done);
 
                         // STEP 2: Update AgShare status (upload was completed in FileSaveEverythingBeforeClosingField)
@@ -946,7 +958,7 @@ namespace AgOpenGPS
                         {
                             isShuttingDown = false;
                             if (savingForm != null && !savingForm.IsDisposed) savingForm.Close();
-                            return; // Exit without calling FinishShutdown - user cancelled
+                            return false; // Exit without calling FinishShutdown - user cancelled
                         }
                     }
 
@@ -1029,9 +1041,17 @@ namespace AgOpenGPS
                     // Save Vehicle Settings
                     try
                     {
-                        Properties.VehicleSettings.Default.Save();
-                        await Task.Delay(100);
-                        savingForm.UpdateStep("Vehicle", gStr.gsSaveVehicleSettingsSaved, SavingStepState.Done);
+                        if (RegistrySettings.vehicleProfileLoadResult == AgLibrary.Settings.LoadResult.Ok)
+                        {
+                            Properties.VehicleSettings.Default.Save();
+                            await Task.Delay(100);
+                            savingForm.UpdateStep("Vehicle", gStr.gsSaveVehicleSettingsSaved, SavingStepState.Done);
+                        }
+                        else
+                        {
+                            Log.EventWriter($"Vehicle settings save skipped: profile load state is {RegistrySettings.vehicleProfileLoadResult}");
+                            savingForm.UpdateStep("Vehicle", "Vehicle settings save skipped (profile not loaded)", SavingStepState.Failed);
+                        }
                     }
                     catch (Exception ex)
                     {
@@ -1042,9 +1062,17 @@ namespace AgOpenGPS
                     // Save Tool Settings
                     try
                     {
-                        Properties.ToolSettings.Default.Save();
-                        await Task.Delay(100);
-                        savingForm.UpdateStep("Tool", gStr.gsSaveToolSettingsSaved, SavingStepState.Done);
+                        if (RegistrySettings.toolProfileLoadResult == AgLibrary.Settings.LoadResult.Ok)
+                        {
+                            Properties.ToolSettings.Default.Save();
+                            await Task.Delay(100);
+                            savingForm.UpdateStep("Tool", gStr.gsSaveToolSettingsSaved, SavingStepState.Done);
+                        }
+                        else
+                        {
+                            Log.EventWriter($"Tool settings save skipped: profile load state is {RegistrySettings.toolProfileLoadResult}");
+                            savingForm.UpdateStep("Tool", "Tool settings save skipped (profile not loaded)", SavingStepState.Failed);
+                        }
                     }
                     catch (Exception ex)
                     {
@@ -1083,6 +1111,7 @@ namespace AgOpenGPS
 
             // Only finish shutdown if we didn't return early due to user cancellation
             FinishShutdown(choice);
+            return true;
         }
 
 
@@ -1398,6 +1427,14 @@ namespace AgOpenGPS
 
             recPath.recList.Clear();
             recPath.StopDrivingRecordedPath();
+            // a recording or a drive still going would go on in the next field, or leave its buttons greyed out there
+            recPath.isRecordOn = false;
+            btnPathRecordStop.Image = Properties.Resources.BoundaryRecord;
+            btnPathGoStop.Image = Properties.Resources.boundaryPlay;
+            btnPathRecordStop.Enabled = true;
+            btnPathGoStop.Enabled = true;
+            btnPickPath.Enabled = true;
+            btnResumePath.Enabled = true;
             panelDrag.Visible = false;
 
             //make sure hydraulic lift is off
@@ -1518,6 +1555,8 @@ namespace AgOpenGPS
 
             //clear the flags
             flagPts.Clear();
+            flagNumberPicked = 0;             // these belong to the field that was closed
+            worldGrid.gridRotation = 0;
 
             //ABLine
             tram.tramList?.Clear();
@@ -1714,70 +1753,44 @@ namespace AgOpenGPS
 
         public void SendRelaySettingsToMachineModule()
         {
-            string[] words = Properties.ToolSettings.Default.setRelay_pinConfig.Split(',');
+            int[] pins = AgOpenGPS.IO.FileIoUtils.ParseIntList(Properties.ToolSettings.Default.setRelay_pinConfig, 24);
 
             //load the pgn
-            p_236.pgn[p_236.pin0] = (byte)int.Parse(words[0]);
-            p_236.pgn[p_236.pin1] = (byte)int.Parse(words[1]);
-            p_236.pgn[p_236.pin2] = (byte)int.Parse(words[2]);
-            p_236.pgn[p_236.pin3] = (byte)int.Parse(words[3]);
-            p_236.pgn[p_236.pin4] = (byte)int.Parse(words[4]);
-            p_236.pgn[p_236.pin5] = (byte)int.Parse(words[5]);
-            p_236.pgn[p_236.pin6] = (byte)int.Parse(words[6]);
-            p_236.pgn[p_236.pin7] = (byte)int.Parse(words[7]);
-            p_236.pgn[p_236.pin8] = (byte)int.Parse(words[8]);
-            p_236.pgn[p_236.pin9] = (byte)int.Parse(words[9]);
+            p_236.pgn[p_236.pin0] = (byte)pins[0];
+            p_236.pgn[p_236.pin1] = (byte)pins[1];
+            p_236.pgn[p_236.pin2] = (byte)pins[2];
+            p_236.pgn[p_236.pin3] = (byte)pins[3];
+            p_236.pgn[p_236.pin4] = (byte)pins[4];
+            p_236.pgn[p_236.pin5] = (byte)pins[5];
+            p_236.pgn[p_236.pin6] = (byte)pins[6];
+            p_236.pgn[p_236.pin7] = (byte)pins[7];
+            p_236.pgn[p_236.pin8] = (byte)pins[8];
+            p_236.pgn[p_236.pin9] = (byte)pins[9];
 
-            p_236.pgn[p_236.pin10] = (byte)int.Parse(words[10]);
-            p_236.pgn[p_236.pin11] = (byte)int.Parse(words[11]);
-            p_236.pgn[p_236.pin12] = (byte)int.Parse(words[12]);
-            p_236.pgn[p_236.pin13] = (byte)int.Parse(words[13]);
-            p_236.pgn[p_236.pin14] = (byte)int.Parse(words[14]);
-            p_236.pgn[p_236.pin15] = (byte)int.Parse(words[15]);
-            p_236.pgn[p_236.pin16] = (byte)int.Parse(words[16]);
-            p_236.pgn[p_236.pin17] = (byte)int.Parse(words[17]);
-            p_236.pgn[p_236.pin18] = (byte)int.Parse(words[18]);
-            p_236.pgn[p_236.pin19] = (byte)int.Parse(words[19]);
+            p_236.pgn[p_236.pin10] = (byte)pins[10];
+            p_236.pgn[p_236.pin11] = (byte)pins[11];
+            p_236.pgn[p_236.pin12] = (byte)pins[12];
+            p_236.pgn[p_236.pin13] = (byte)pins[13];
+            p_236.pgn[p_236.pin14] = (byte)pins[14];
+            p_236.pgn[p_236.pin15] = (byte)pins[15];
+            p_236.pgn[p_236.pin16] = (byte)pins[16];
+            p_236.pgn[p_236.pin17] = (byte)pins[17];
+            p_236.pgn[p_236.pin18] = (byte)pins[18];
+            p_236.pgn[p_236.pin19] = (byte)pins[19];
 
-            p_236.pgn[p_236.pin20] = (byte)int.Parse(words[20]);
-            p_236.pgn[p_236.pin21] = (byte)int.Parse(words[21]);
-            p_236.pgn[p_236.pin22] = (byte)int.Parse(words[22]);
-            p_236.pgn[p_236.pin23] = (byte)int.Parse(words[23]);
+            p_236.pgn[p_236.pin20] = (byte)pins[20];
+            p_236.pgn[p_236.pin21] = (byte)pins[21];
+            p_236.pgn[p_236.pin22] = (byte)pins[22];
+            p_236.pgn[p_236.pin23] = (byte)pins[23];
             SendPgnToLoop(p_236.pgn);
 
 
-            p_235.pgn[p_235.sec0Lo] = unchecked((byte)(section[0].sectionWidth * 100));
-            p_235.pgn[p_235.sec0Hi] = unchecked((byte)((int)((section[0].sectionWidth * 100)) >> 8));
-            p_235.pgn[p_235.sec1Lo] = unchecked((byte)(section[1].sectionWidth * 100));
-            p_235.pgn[p_235.sec1Hi] = unchecked((byte)((int)((section[1].sectionWidth * 100)) >> 8));
-            p_235.pgn[p_235.sec2Lo] = unchecked((byte)(section[2].sectionWidth * 100));
-            p_235.pgn[p_235.sec2Hi] = unchecked((byte)((int)((section[2].sectionWidth * 100)) >> 8));
-            p_235.pgn[p_235.sec3Lo] = unchecked((byte)(section[3].sectionWidth * 100));
-            p_235.pgn[p_235.sec3Hi] = unchecked((byte)((int)((section[3].sectionWidth * 100)) >> 8));
-            p_235.pgn[p_235.sec4Lo] = unchecked((byte)(section[4].sectionWidth * 100));
-            p_235.pgn[p_235.sec4Hi] = unchecked((byte)((int)((section[4].sectionWidth * 100)) >> 8));
-            p_235.pgn[p_235.sec5Lo] = unchecked((byte)(section[5].sectionWidth * 100));
-            p_235.pgn[p_235.sec5Hi] = unchecked((byte)((int)((section[5].sectionWidth * 100)) >> 8));
-            p_235.pgn[p_235.sec6Lo] = unchecked((byte)(section[6].sectionWidth * 100));
-            p_235.pgn[p_235.sec6Hi] = unchecked((byte)((int)((section[6].sectionWidth * 100)) >> 8));
-            p_235.pgn[p_235.sec7Lo] = unchecked((byte)(section[7].sectionWidth * 100));
-            p_235.pgn[p_235.sec7Hi] = unchecked((byte)((int)((section[7].sectionWidth * 100)) >> 8));
-            p_235.pgn[p_235.sec8Lo] = unchecked((byte)(section[8].sectionWidth * 100));
-            p_235.pgn[p_235.sec8Hi] = unchecked((byte)((int)((section[8].sectionWidth * 100)) >> 8));
-            p_235.pgn[p_235.sec9Lo] = unchecked((byte)(section[9].sectionWidth * 100));
-            p_235.pgn[p_235.sec9Hi] = unchecked((byte)((int)((section[9].sectionWidth * 100)) >> 8));
-            p_235.pgn[p_235.sec10Lo] = unchecked((byte)(section[10].sectionWidth * 100));
-            p_235.pgn[p_235.sec10Hi] = unchecked((byte)((int)((section[10].sectionWidth * 100)) >> 8));
-            p_235.pgn[p_235.sec11Lo] = unchecked((byte)(section[11].sectionWidth * 100));
-            p_235.pgn[p_235.sec11Hi] = unchecked((byte)((int)((section[11].sectionWidth * 100)) >> 8));
-            p_235.pgn[p_235.sec12Lo] = unchecked((byte)(section[12].sectionWidth * 100));
-            p_235.pgn[p_235.sec12Hi] = unchecked((byte)((int)((section[12].sectionWidth * 100)) >> 8));
-            p_235.pgn[p_235.sec13Lo] = unchecked((byte)(section[13].sectionWidth * 100));
-            p_235.pgn[p_235.sec13Hi] = unchecked((byte)((int)((section[13].sectionWidth * 100)) >> 8));
-            p_235.pgn[p_235.sec14Lo] = unchecked((byte)(section[14].sectionWidth * 100));
-            p_235.pgn[p_235.sec14Hi] = unchecked((byte)((int)((section[14].sectionWidth * 100)) >> 8));
-            p_235.pgn[p_235.sec15Lo] = unchecked((byte)(section[15].sectionWidth * 100));
-            p_235.pgn[p_235.sec15Hi] = unchecked((byte)((int)((section[15].sectionWidth * 100)) >> 8));
+            for (int i = 0; i < 16; i++)
+            {
+                int cm = (int)Math.Round(section[i].sectionWidth * 100);   // (cut off, 2.30 m went out as 229 cm)
+                p_235.pgn[p_235.sec0Lo + 2 * i] = unchecked((byte)cm);
+                p_235.pgn[p_235.sec0Hi + 2 * i] = unchecked((byte)(cm >> 8));
+            }
 
             p_235.pgn[p_235.numSections] = (byte)tool.numOfSections;
 

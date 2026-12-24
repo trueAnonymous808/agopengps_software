@@ -237,7 +237,9 @@ namespace AgOpenGPS
                 mf.FileSaveBoundary();
                 mf.bnd.BuildTurnLines();
                 mf.fd.UpdateFieldBoundaryGUIAreas();
-                mf.btnABDraw.Visible = false;
+                // headlands are matched to boundaries by position, so rewrite them too
+                mf.FileSaveHeadland();
+                mf.btnABDraw.Visible = mf.bnd.bndList.Count > 0;
             }
 
             cboxEnableLineDraw.Checked = false;

@@ -250,7 +250,7 @@ namespace AgOpenGPS
             if (!FallbackOn) return;
             // not during the start wait: the order is made on the call where the build goes on, with its sharpness
             if (fitChain == null && mf.makeUTurnCounter < 4) return;
-            double swath = mf.tool.width - mf.tool.overlap;
+            double swath = mf.tool.SwathWidth;
             if (fitChain == null)
             {
                 int baseSkip = fitSkipBase >= 0 ? fitSkipBase : rowSkipsWidth;
@@ -1094,7 +1094,7 @@ namespace AgOpenGPS
 
             //TODO: is calculated many taimes after the priveous turn is complete
             //grab the vehicle widths and offsets
-            double turnOffset = (mf.tool.width - mf.tool.overlap) * rowSkipsWidth + (isTurnLeft ? -mf.tool.offset * 2.0 : mf.tool.offset * 2.0);
+            double turnOffset = mf.tool.SwathWidth * rowSkipsWidth + (isTurnLeft ? -mf.tool.offset * 2.0 : mf.tool.offset * 2.0);
             pointSpacing = youTurnRadius * 0.1;
 
             if (!IsKTurnNow)
@@ -1136,7 +1136,7 @@ namespace AgOpenGPS
             // the fallback's extra skip for this turn goes on top of the skip worked out above
             ApplyFitCandidate(isTurnLeft ? -mf.tool.offset * 2.0 : mf.tool.offset * 2.0, true);
 
-            double turnOffset = (mf.tool.width - mf.tool.overlap) * rowSkipsWidth
+            double turnOffset = mf.tool.SwathWidth * rowSkipsWidth
                 + (isTurnLeft ? -mf.tool.offset * 2.0 : mf.tool.offset * 2.0);
 
             pointSpacing = youTurnRadius * 0.1;
@@ -1184,7 +1184,7 @@ namespace AgOpenGPS
             CTrk track = mf.trk.gArr[mf.trk.idx];
 
             //grab the vehicle widths and offsets
-            double turnOffset = (mf.tool.width - mf.tool.overlap) * rowSkipsWidth + (isTurnLeft ? -mf.tool.offset * 2.0 : mf.tool.offset * 2.0);
+            double turnOffset = mf.tool.SwathWidth * rowSkipsWidth + (isTurnLeft ? -mf.tool.offset * 2.0 : mf.tool.offset * 2.0);
 
             switch (youTurnPhase)
             {
@@ -1823,7 +1823,7 @@ namespace AgOpenGPS
                     CDubins.turningRadius = youTurnRadius;
 
                     //grab the vehicle widths and offsets
-                    double turnOffset = (mf.tool.width - mf.tool.overlap) * rowSkipsWidth + (isTurnLeft ? -mf.tool.offset * 2.0 : mf.tool.offset * 2.0);
+                    double turnOffset = mf.tool.SwathWidth * rowSkipsWidth + (isTurnLeft ? -mf.tool.offset * 2.0 : mf.tool.offset * 2.0);
 
                     vec3 start = new vec3(inClosestTurnPt.closePt);
                     start.heading = head;
@@ -2207,7 +2207,7 @@ namespace AgOpenGPS
         public bool KStyleTurnCurve()
         {
             //grab the vehicle widths and offsets
-            double turnOffset = (mf.tool.width - mf.tool.overlap) * rowSkipsWidth + (isTurnLeft ? -mf.tool.offset * 2.0 : mf.tool.offset * 2.0);
+            double turnOffset = mf.tool.SwathWidth * rowSkipsWidth + (isTurnLeft ? -mf.tool.offset * 2.0 : mf.tool.offset * 2.0);
             double pointSpacing = youTurnRadius * 0.1;
 
             isHeadingSameWay = mf.curve.isHeadingSameWay;
@@ -2490,7 +2490,7 @@ namespace AgOpenGPS
                 }
 
                 //grab the vehicle widths and offsets
-                double turnOffset = (mf.tool.width - mf.tool.overlap) * rowSkipsWidth + (isTurnLeft ? mf.tool.offset : -mf.tool.offset);
+                double turnOffset = mf.tool.SwathWidth * rowSkipsWidth + (isTurnLeft ? mf.tool.offset : -mf.tool.offset);
 
                 //add the tail to first turn
                 int count = ytList.Count;
@@ -3604,7 +3604,7 @@ namespace AgOpenGPS
             else return;
 
             //grab the vehicle widths and offsets
-            double turnOffset = (mf.tool.width - mf.tool.overlap) * rowSkipsWidth + (isTurnRight ? mf.tool.offset * 2.0 : -mf.tool.offset * 2.0);
+            double turnOffset = mf.tool.SwathWidth * rowSkipsWidth + (isTurnRight ? mf.tool.offset * 2.0 : -mf.tool.offset * 2.0);
 
             CDubins dubYouTurnPath = new CDubins();
             CDubins.turningRadius = youTurnRadius;

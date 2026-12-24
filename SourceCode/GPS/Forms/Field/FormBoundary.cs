@@ -5,6 +5,7 @@ using AgOpenGPS.Core.Translations;
 using AgOpenGPS.Forms.Field;
 using AgOpenGPS.Forms;
 using AgOpenGPS.Helpers;
+using AgOpenGPS.IO;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -181,6 +182,7 @@ namespace AgOpenGPS
             if (sender is Button b)
             {
                 mf.bnd.bndList[Convert.ToInt32(b.Name)].isDriveThru = !mf.bnd.bndList[Convert.ToInt32(b.Name)].isDriveThru;
+                mf.FileSaveBoundary();
                 UpdateChart();
                 mf.bnd.BuildTurnLines();
             }
@@ -257,7 +259,7 @@ namespace AgOpenGPS
             //save new copy of kml with selected flag and view in GoogleEarth
 
             mf.FileMakeKMLFromCurrentPosition(mf.AppModel.CurrentLatLon);
-            System.Diagnostics.Process.Start(Path.Combine(RegistrySettings.fieldsDirectory, mf.currentFieldDirectory, "CurrentPosition.KML"));
+            OutsideProgram.Open(Path.Combine(RegistrySettings.fieldsDirectory, mf.currentFieldDirectory, "CurrentPosition.KML"));
             isClosing = true;
             Close();
         }
@@ -314,107 +316,47 @@ namespace AgOpenGPS
                     else fileAndDirectory = ofd.FileName;
                 }
 
-                string coordinates = null;
-                int startIndex;
-
-                using (StreamReader reader = new StreamReader(fileAndDirectory))
+                try
                 {
-                    // parse into a temporary list first: the current boundaries stay untouched if the file has no valid ring
-                    var newRings = new List<CBoundaryList>();
+                    // the current boundaries stay untouched if the file has no valid outline
+                    List<List<Wgs84>> outlines = KmlFiles.ReadRings(fileAndDirectory);
+                    bool isAll = button.Name == "btnLoadMultiBoundaryFromGE";
 
-                    try
+                    if (outlines.Count == 0)
                     {
-                        while (!reader.EndOfStream)
+                        FormDialog.Show(gStr.gsErrorreadingKML, gStr.gsChooseBuildDifferentone, DialogSeverity.Error);
+                        Log.EventWriter("Boundary, no outline in the KML");
+                    }
+                    else
+                    {
+                        if (isAll) ResetAllBoundary();
+                        else outlines.RemoveRange(1, outlines.Count - 1);
+
+                        foreach (List<Wgs84> outline in outlines)
                         {
-                            //start to read the file
-                            string line = reader.ReadLine();
-
-                            startIndex = line.IndexOf("<coordinates>");
-
-                            if (startIndex != -1)
+                            CBoundaryList New = new CBoundaryList();
+                            foreach (Wgs84 point in outline)
                             {
-                                while (true)
-                                {
-                                    int endIndex = line.IndexOf("</coordinates>");
-
-                                    if (endIndex == -1)
-                                    {
-                                        //just add the line
-                                        if (startIndex == -1) coordinates += " " + line.Substring(0);
-                                        else coordinates += " " + line.Substring(startIndex + 13);
-                                    }
-                                    else
-                                    {
-                                        if (startIndex == -1) coordinates += " " + line.Substring(0, endIndex);
-                                        else coordinates += " " + line.Substring(startIndex + 13, endIndex - (startIndex + 13));
-                                        break;
-                                    }
-                                    line = reader.ReadLine();
-                                    line = line.Trim();
-                                    startIndex = -1;
-                                }
-
-                                line = coordinates;
-                                char[] delimiterChars = { ' ', '\t', '\r', '\n' };
-                                string[] numberSets = line.Split(delimiterChars, StringSplitOptions.RemoveEmptyEntries);
-
-                                CBoundaryList New = new CBoundaryList();
-
-                                foreach (string item in numberSets)
-                                {
-                                    // "lon,lat[,alt]": skip anything that is not a coordinate
-                                    string[] fix = item.Split(',');
-                                    if (fix.Length < 2) continue;
-                                    if (!double.TryParse(fix[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double kmlLon)) continue;
-                                    if (!double.TryParse(fix[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double kmlLat)) continue;
-
-                                    GeoCoord geoCoord = mf.AppModel.LocalPlane.ConvertWgs84ToGeoCoord(new Wgs84(kmlLat, kmlLon));
-                                    New.fenceLine.Add(new vec3(geoCoord));
-                                }
-
-                                //at least 3 points
-                                if (New.fenceLine.Count > 2)
-                                {
-                                    newRings.Add(New);
-                                }
-                                else
-                                {
-                                    FormDialog.Show(gStr.gsErrorreadingKML, gStr.gsChooseBuildDifferentone, DialogSeverity.Error);
-                                    Log.EventWriter("KML Read Error to make new field");
-                                }
-
-                                coordinates = "";
-
-                                if (button.Name == "btnLoadBoundaryFromGE")
-                                {
-                                    break;
-                                }
-                            }
-                        }
-
-                        // only now touch the real boundaries
-                        if (newRings.Count > 0)
-                        {
-                            if (button.Name == "btnLoadMultiBoundaryFromGE") ResetAllBoundary();
-
-                            foreach (CBoundaryList ring in newRings)
-                            {
-                                ring.CalculateFenceArea(mf.bnd.bndList.Count);
-                                ring.FixFenceLine(mf.bnd.bndList.Count);
-                                mf.bnd.bndList.Add(ring);
+                                New.fenceLine.Add(new vec3(mf.AppModel.LocalPlane.ConvertWgs84ToGeoCoord(point)));
                             }
 
-                            mf.btnABDraw.Visible = true;
-                            mf.FileSaveBoundary();
-                            mf.bnd.BuildTurnLines();
-                            UpdateChart();
+                            New.CalculateFenceArea(mf.bnd.bndList.Count);
+                            New.FixFenceLine(mf.bnd.bndList.Count);
+                            mf.bnd.bndList.Add(New);
                         }
+
+                        mf.btnABDraw.Visible = true;
+                        mf.FileSaveBoundary();
+                        mf.bnd.BuildTurnLines();
+                        mf.CalculateMinMax();
+                        UpdateChart();
                     }
-                    catch (Exception ed)
-                    {
-                        Log.EventWriter("Load Boundary from GE " + ed.ToString());
-                        return;
-                    }
+                }
+                catch (Exception ed)
+                {
+                    FormDialog.Show(gStr.gsErrorreadingKML, ed.Message, DialogSeverity.Error);
+                    Log.EventWriter("Load Boundary from GE " + ed.ToString());
+                    return;
                 }
             }
             mf.bnd.isOkToAddPoints = false;

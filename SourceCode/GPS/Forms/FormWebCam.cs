@@ -53,6 +53,12 @@ namespace AgOpenGPS
 
         private void startButton_Click(object sender, EventArgs e)
         {
+            if (videoSourcePlayer.IsRunning)   // the camera before is let go
+            {
+                videoSourcePlayer.SignalToStop();
+                videoSourcePlayer.WaitForStop();
+            }
+
             var videoSource = new VideoCaptureDevice(_videoDevices[deviceComboBox.SelectedIndex].MonikerString);
 
             videoSourcePlayer.VideoSource = videoSource;

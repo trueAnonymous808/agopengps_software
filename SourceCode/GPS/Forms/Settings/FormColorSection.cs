@@ -5,7 +5,6 @@ using AgOpenGPS.Helpers;
 using AgOpenGPS.Properties;
 using System;
 using System.Drawing;
-using System.Globalization;
 using System.Windows.Forms;
 
 namespace AgOpenGPS
@@ -35,10 +34,10 @@ namespace AgOpenGPS
 
 
 
-            string[] words = Properties.Settings.Default.setDisplay_customSectionColors.Split(',');
+            int[] customColors = AgOpenGPS.IO.FileIoUtils.ParseIntList(Properties.Settings.Default.setDisplay_customSectionColors, 16);
             for (int i = 0; i < 16; i++)
             {
-                customSectionColorsList[i] = int.Parse(words[i], CultureInfo.InvariantCulture);
+                customSectionColorsList[i] = customColors[i];
             }
         }
 

@@ -55,7 +55,7 @@ namespace AgOpenGPS
             FixLabelsCurve();
 
             lblToolWidth.Text = "( " + mf.unitsFtM + " )      Tool: "
-                + ((mf.tool.width - mf.tool.overlap) * mf.m2FtOrM).ToString("N1") + mf.unitsFtM + " ";
+                + (mf.tool.SwathWidth * mf.m2FtOrM).ToString("N1") + mf.unitsFtM + " ";
 
             hdBackup.Clear();
             if (mf.bnd.bndList[0].hdLine != null) hdBackup.AddRange(mf.bnd.bndList[0].hdLine);
@@ -535,6 +535,15 @@ namespace AgOpenGPS
                 }
 
                 mf.hdl.desList?.Clear();
+
+                if (mf.hdl.tracksArr[mf.hdl.idx].trackPts.Count < 2)
+                {
+                    // moved so far that nothing of it is left: no empty line stays behind
+                    mf.hdl.tracksArr.RemoveAt(mf.hdl.idx);
+                    mf.hdl.idx = -1;
+                    mf.FileSaveHeadLines();
+                    FormDialog.Show("Line Error", "Distance Too Big, No Line Left", DialogSeverity.Error);
+                }
             }
         }
 
@@ -626,7 +635,7 @@ namespace AgOpenGPS
 
                 //GL.Disable(EnableCap.LineStipple);
 
-                if (mf.hdl.idx > -1)
+                if (mf.hdl.idx > -1 && mf.hdl.tracksArr[mf.hdl.idx].trackPts.Count > 0)
                 {
                     GL.LineWidth(6);
                     GL.Color3(1.0f, 0.0f, 1.0f);
@@ -869,7 +878,7 @@ namespace AgOpenGPS
 
         private void cboxToolWidths_SelectedIndexChanged(object sender, EventArgs e)
         {
-            nudSetDistance.Value = (decimal)((Math.Round((mf.tool.width - mf.tool.overlap) * cboxToolWidths.SelectedIndex, 1)) * mf.m2FtOrM);
+            nudSetDistance.Value = Math.Min(nudSetDistance.Maximum, (decimal)((Math.Round(mf.tool.SwathWidth * cboxToolWidths.SelectedIndex, 1)) * mf.m2FtOrM));
         }
 
         private void btnHeadlandOff_Click(object sender, EventArgs e)
@@ -884,7 +893,7 @@ namespace AgOpenGPS
 
         private void btnBLength_Click(object sender, EventArgs e)
         {
-            if (mf.hdl.idx > -1)
+            if (mf.hdl.idx > -1 && mf.hdl.tracksArr[mf.hdl.idx].trackPts.Count > 0)
             {
                 int ptCnt = mf.hdl.tracksArr[mf.hdl.idx].trackPts.Count - 1;
 
@@ -909,7 +918,7 @@ namespace AgOpenGPS
 
         private void btnALength_Click(object sender, EventArgs e)
         {
-            if (mf.hdl.idx > -1)
+            if (mf.hdl.idx > -1 && mf.hdl.tracksArr[mf.hdl.idx].trackPts.Count > 0)
             {
                 //and the beginning
                 vec3 start = new vec3(mf.hdl.tracksArr[mf.hdl.idx].trackPts[0]);

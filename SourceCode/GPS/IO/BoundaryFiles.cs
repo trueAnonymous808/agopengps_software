@@ -72,6 +72,9 @@ namespace AgOpenGPS.IO
                         }
                     }
 
+                    // A boundary with no area (a file cut off by a power cut): with it the whole field would be outside
+                    if (b.fenceLine.Count < 3) continue;
+
                     // Compute area and ear - skip intersection removal, data is already saved
                     b.CalculateFenceArea(result.Count, cleanIntersections: false);
                     if (b.fenceLineEar != null) b.fenceLineEar.Clear();
@@ -103,7 +106,7 @@ namespace AgOpenGPS.IO
         {
             var filename = Path.Combine(fieldDirectory, "Boundary.txt");
 
-            using (var writer = AtomicStreamWriter.Create(filename))
+            AtomicStreamWriter.Write(filename, writer =>
             {
                 writer.WriteLine("$Boundary");
                 if (boundaries == null || boundaries.Count == 0) return;
@@ -122,7 +125,7 @@ namespace AgOpenGPS.IO
                         writer.WriteLine($"{FileIoUtils.FormatDouble(p.easting, 3)},{FileIoUtils.FormatDouble(p.northing, 3)},{FileIoUtils.FormatDouble(p.heading, 5)}");
                     }
                 }
-            }
+            });
         }
         public static void CreateEmpty(string fieldDirectory)
         {

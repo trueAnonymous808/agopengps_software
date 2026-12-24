@@ -119,7 +119,7 @@ namespace AgOpenGPS
 
             string text;
             double width = mf.bnd.TurnHeadlandWidth;
-            double swath = mf.tool.width - mf.tool.overlap;
+            double swath = mf.tool.SwathWidth;
             if (!mf.bnd.isTurnHeadland) text = Tr("Off");
             else if (mf.bnd.bndList.Count == 0) text = Tr("Needs a field boundary");
             else if (mf.bnd.HasOwnHeadland) text = Tr("The field has its own headland: that one switches the sections");

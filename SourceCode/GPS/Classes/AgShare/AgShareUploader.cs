@@ -1,6 +1,7 @@
 // This file centralizes all coordinate conversion previously handled in CNMEA
 // Now uses LocalPlane, Wgs84, GeoCoord, and related structs (C# 7.1 compatible)
 
+using AgOpenGPS.IO;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -40,16 +41,9 @@ namespace AgOpenGPS
             string dir = Path.Combine(RegistrySettings.fieldsDirectory, gps.currentFieldDirectory);
             string idPath = Path.Combine(dir, "agshare.txt");
 
-            Guid fieldId;
-            if (File.Exists(idPath))
-            {
-                string raw = File.ReadAllText(idPath).Trim();
-                fieldId = Guid.Parse(raw);
-            }
-            else
-            {
+            // (a damaged id file must not stop every later upload)
+            if (!File.Exists(idPath) || !Guid.TryParse(File.ReadAllText(idPath).Trim(), out Guid fieldId))
                 fieldId = Guid.NewGuid();
-            }
 
             List<List<vec3>> boundaries = new List<List<vec3>>();
             foreach (var b in gps.bnd.bndList)
@@ -75,6 +69,33 @@ namespace AgOpenGPS
                 Converter = plane
             };
             return snapshot;
+        }
+
+        /// <summary>What the field's files on this computer hold now, the way an upload notes it.</summary>
+        public static AgShareSyncState LocalState(string fieldDirectory, Guid fieldId)
+        {
+            var state = new AgShareSyncState
+            {
+                FieldId = fieldId,
+                Server = CurrentServer(),
+                BoundaryHash = AgShareSyncStore.ComputeBoundaryHash(BoundaryFiles.Load(fieldDirectory).Select(b => b.fenceLine).ToList())
+            };
+            foreach (CTrk track in SupportedTracks(TrackFiles.Load(fieldDirectory)))
+                state.LineHashes[track.name] = AgShareSyncStore.ComputeLineHash(track);
+            return state;
+        }
+
+        /// <summary>
+        /// Whether the field was changed here since it was last the same as in the cloud (an upload that failed without
+        /// internet, for instance): then the cloud copy must not be loaded over it.
+        /// </summary>
+        public static bool HasLocalChanges(string fieldDirectory, Guid fieldId)
+        {
+            AgShareSyncState before = AgShareSyncStore.Load(fieldDirectory);
+            if (before == null || before.FieldId != fieldId || before.Server != CurrentServer()) return false;
+            AgShareSyncState now = LocalState(fieldDirectory, fieldId);
+            return now.BoundaryHash != before.BoundaryHash || now.LineHashes.Count != before.LineHashes.Count
+                || now.LineHashes.Any(kv => !before.LineHashes.TryGetValue(kv.Key, out string old) || old != kv.Value);
         }
 
         // Uploads a snapshot to AgShare. Sends a full replace the first time a field is uploaded

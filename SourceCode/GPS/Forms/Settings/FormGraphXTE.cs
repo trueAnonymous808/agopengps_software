@@ -73,7 +73,7 @@ namespace AgOpenGPS
 
         private void FormSteerGraph_Load(object sender, EventArgs e)
         {
-            timer1.Interval = (int)((1 / mf.gpsHz) * 1000);
+            timer1.Interval = mf.GpsIntervalMs;
 
             unoChart.ChartAreas[0].AxisY.Minimum = -80;
             unoChart.ChartAreas[0].AxisY.Maximum = 80;

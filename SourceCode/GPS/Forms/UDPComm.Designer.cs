@@ -106,7 +106,7 @@ namespace AgOpenGPS
 
                                 //roll in degrees
                                 temp = BitConverter.ToSingle(data, 33);
-                                if (temp != float.MaxValue)
+                                if (temp != float.MaxValue && temp != float.MinValue)
                                 {
                                     if (ahrs.isRollInvert) temp *= -1;
                                     ahrs.imuRoll = temp - ahrs.rollZero;
@@ -665,6 +665,7 @@ namespace AgOpenGPS
 
                 Form form = new FormSteerWiz(this);
                 form.Show(this);
+                return true;
             }
 
             if ((char)keyData == hotkeys[11]) // section/zone 1
@@ -751,7 +752,7 @@ namespace AgOpenGPS
             }
 
             // U-Turn
-            if (keyData == Keys.U)
+            if (keyData == Keys.U && timerSim.Enabled)
             {
                 sim.headingTrue += Math.PI;
                 ABLine.isABValid = false;

@@ -17,6 +17,12 @@ namespace AgDiag.Protocol
             return (Bytes[highByteIndex] << 8) | Bytes[lowByteIndex];
         }
 
+        /// <summary>A signed value (angles, roll, offset): they were shown as 65036 for -5 degrees.</summary>
+        protected int GetSigned(int lowByteIndex, int highByteIndex)
+        {
+            return (short)GetInt(lowByteIndex, highByteIndex);
+        }
+
         protected bool IsBitOn(int byteIndex, int bit)
         {
             return (Bytes[byteIndex] & (1 << bit)) != 0;
@@ -24,7 +30,8 @@ namespace AgDiag.Protocol
 
         public void SetBytesFromMessage(byte[] data)
         {
-            Buffer.BlockCopy(data, 5, Bytes, 5, data.Length - 5);
+            // (a message of another length does not end the receiving)
+            if (data.Length > 5) Buffer.BlockCopy(data, 5, Bytes, 5, Math.Min(data.Length, Bytes.Length) - 5);
         }
 
         public string ToHexString()
@@ -56,7 +63,7 @@ namespace AgDiag.Protocol
 
             public int Speed => GetInt(speedLo, speedHi);
             public byte Status => GetByte(status);
-            public int SteerAngle => GetInt(steerAngleLo, steerAngleHi);
+            public int SteerAngle => GetSigned(steerAngleLo, steerAngleHi);
 
             public bool IsSectionOn(int section)
             {
@@ -83,9 +90,9 @@ namespace AgDiag.Protocol
                 Bytes = new byte[] { 0x80, 0x81, 0x7f, 0xFD, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0xCC };
             }
 
-            public int ActualSteerAngle => GetInt(actualLo, actualHi);
-            public int Heading => GetInt(headLo, headHi);
-            public int Roll => GetInt(rollLo, rollHi);
+            public int ActualSteerAngle => GetSigned(actualLo, actualHi);
+            public int Heading => GetSigned(headLo, headHi);
+            public int Roll => GetSigned(rollLo, rollHi);
             public byte PWM => GetByte(pwm);
             public bool IsWorkSwitchOn => IsBitOn(switchStatus, 0);
             public bool IsSteerSwitchOn => IsBitOn(switchStatus, 1);
@@ -117,7 +124,7 @@ namespace AgDiag.Protocol
             public byte LowPWM => GetByte(lowPWM);
             public byte MinPWM => GetByte(minPWM);
             public byte CountsPerDegree => GetByte(countsPerDegree);
-            public int SteerOffset => GetInt(wasOffsetLo, wasOffsetHi);
+            public int SteerOffset => GetSigned(wasOffsetLo, wasOffsetHi);
             public byte Ackerman => GetByte(ackerman);
         }
 

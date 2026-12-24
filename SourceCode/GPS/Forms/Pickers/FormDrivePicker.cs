@@ -24,8 +24,8 @@ namespace AgOpenGPS
             // Set distance column header based on metric setting
             chDistance.Text = mf.isMetric ? "Distance (km)" : "Distance (mi)";
 
-            string[] fileList = _fileList.Split(',');
-            string[] distanceList = _distanceList.Split(',');
+            string[] fileList = _fileList.Split('|');
+            string[] distanceList = _distanceList.Split('|');
 
             for (int i = 0; i < fileList.Length; i++)
             {

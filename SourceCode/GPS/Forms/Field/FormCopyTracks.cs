@@ -232,11 +232,16 @@ namespace AgOpenGPS.Forms.Field
                 Application.DoEvents();
 
                 // Clear and reload tracks to ensure all indices and references are correct
+                int before = mf.trk.idx;   // the line being driven
                 mf.trk.gArr?.Clear();
                 mf.FileLoadTracks();
 
                 // Set index to first visible track if available, otherwise -1
-                if (mf.trk.gArr.Count > 0)
+                if (before >= 0 && before < mf.trk.gArr.Count)
+                {
+                    mf.trk.idx = before;   // the new lines come after the ones that were here
+                }
+                else if (mf.trk.gArr.Count > 0)
                 {
                     mf.trk.idx = 0;
                     // Find first visible track
@@ -249,6 +254,9 @@ namespace AgOpenGPS.Forms.Field
                         }
                     }
                 }
+
+                mf.ABLine.isABValid = false;
+                mf.curve.isCurveValid = false;
 
                 lblStatus.Text = $"Successfully imported {copiedCount} track(s)";
 

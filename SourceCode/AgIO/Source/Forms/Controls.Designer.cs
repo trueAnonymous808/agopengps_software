@@ -426,6 +426,10 @@ namespace AgIO
                 {
                     Settings.Default.Save();
                 }
+                else
+                {
+                    ConfigureNTRIP();   // cancelled: the radio was stopped above, so on with it as before
+                }
             }
         }
 

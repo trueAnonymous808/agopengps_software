@@ -679,7 +679,10 @@ namespace AgOpenGPS
         public void ResetContour()
         {
             stripList.Clear();
-            ptList?.Clear();
+            // a new list, not an emptied one: the old one may still wait for the file, and the strip being driven must
+            // start again in the list of strips (its points went to a list nobody follows)
+            ptList = new List<vec3>(16);
+            isContourOn = false;
             ctList?.Clear();
         }
     }//class

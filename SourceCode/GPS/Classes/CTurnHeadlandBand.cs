@@ -35,7 +35,7 @@ namespace AgOpenGPS
         private int builtBandCount = -1;
 
         /// <summary>The strip's depth: whole implement widths that hold the turns. 0 until a turn was seen.</summary>
-        public double TurnHeadlandWidth => CTurnHeadland.Width(turnHeadNeed, mf.tool.width - mf.tool.overlap);
+        public double TurnHeadlandWidth => CTurnHeadland.Width(turnHeadNeed, mf.tool.SwathWidth);
 
         /// <summary>True if the field has a headland of its own (that one is used, never the strip).</summary>
         public bool HasOwnHeadland => bndList.Count > 0 && bndList[0].hdLine.Count > 0;
@@ -140,7 +140,7 @@ namespace AgOpenGPS
             mf.FileSaveTurnHeadland();
             double width = TurnHeadlandWidth;
             Log.EventWriter("U-turn strip: the turn starts " + need.ToString("0.0") + " m from the field end, the strip is "
-                + width.ToString("0.0") + " m (" + Math.Round(width / (mf.tool.width - mf.tool.overlap)) + " implement widths)");
+                + width.ToString("0.0") + " m (" + Math.Round(width / mf.tool.SwathWidth) + " implement widths)");
         }
 
         /// <summary>The strip's depth is set again by the next U-turn (Smart features).</summary>
@@ -156,7 +156,7 @@ namespace AgOpenGPS
         public List<CTurnStrip.PassLine> TurnStripPassLines()
         {
             KeepTurnHeadland();
-            return turnStrip.EndPassLines(mf.tool.width - mf.tool.overlap);
+            return turnStrip.EndPassLines(mf.tool.SwathWidth);
         }
 
         /// <summary>

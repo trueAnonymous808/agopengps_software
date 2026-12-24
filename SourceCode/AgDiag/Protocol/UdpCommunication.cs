@@ -54,7 +54,7 @@ namespace AgDiag.Protocol
 
         private void HandleMessage(byte[] data)
         {
-            if (data[0] == 0x80 && data[1] == 0x81)
+            if (data.Length > 5 && data[0] == 0x80 && data[1] == 0x81)
             {
                 switch (data[3])
                 {

@@ -91,6 +91,7 @@ namespace AgOpenGPS
             if (fc != null)
             {
                 fc.Focus();
+                Close();
                 return;
             }
 
@@ -123,13 +124,14 @@ namespace AgOpenGPS
 
                     foreach (string line in lines.Skip(1))
                     {
-                        string[] parts = line.Split(',');
-                        if (
+                        if (string.IsNullOrWhiteSpace(line)) continue;
+                        string[] parts = line.Split(new[] { ',' }, 4);   // a comma in the note belongs to the note
+                        if (parts.Length > 2 &&
                             double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double latitude) &&
                             double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double longitude) &&
                             int.TryParse(parts[2], out int flagColor))
                         {
-                            string flagName = (!string.IsNullOrWhiteSpace(parts[3])) ? parts[3].Trim() : $"{mf.flagPts.Count + 1}";
+                            string flagName = (parts.Length > 3 && !string.IsNullOrWhiteSpace(parts[3])) ? parts[3].Trim() : $"{mf.flagPts.Count + 1}";
                             GeoCoord geoCoord = mf.AppModel.LocalPlane.ConvertWgs84ToGeoCoord(new Wgs84(latitude, longitude));
                             int nextflag = mf.flagPts.Count + 1;
                             CFlag flagPt = new CFlag(
@@ -171,9 +173,9 @@ namespace AgOpenGPS
 
             if (fileDialog.ShowDialog() == DialogResult.OK)
             {
-                using (StreamWriter writer = new StreamWriter(fileDialog.FileName))
+                try
                 {
-                    try
+                    using (StreamWriter writer = new StreamWriter(fileDialog.FileName))
                     {
                         writer.WriteLine("Latitude,Longitude,Color,Notes");
 
@@ -185,14 +187,14 @@ namespace AgOpenGPS
                                 flag.color.ToString(CultureInfo.InvariantCulture) + "," +
                                 flag.notes);
                         }
-                        FormDialog.Show("Success", "Flags successfully saved!", DialogSeverity.Info);
                     }
-                    catch (Exception ex)
-                    {
-                        FormDialog.Show("Error", ex.Message + "\nCannot write to file.", DialogSeverity.Error);
-                        Log.EventWriter("Saving Flags by lat lon" + ex.ToString());
-                        return;
-                    }
+                    FormDialog.Show("Success", "Flags successfully saved!", DialogSeverity.Info);
+                }
+                catch (Exception ex)   // a file open in another program too
+                {
+                    FormDialog.Show("Error", ex.Message + "\nCannot write to file.", DialogSeverity.Error);
+                    Log.EventWriter("Saving Flags by lat lon" + ex.ToString());
+                    return;
                 }
             }
         }

@@ -170,7 +170,7 @@ namespace AgOpenGPS.Updater.Forms
             }
 
             // Update button text and state
-            if (_availableUpdate != null || _localUpdatePath != null)
+            if (_availableUpdate != null)
             {
                 btnInstallUpdate.Enabled = !(_isInstalling && _isBusy);
             }
@@ -219,8 +219,10 @@ namespace AgOpenGPS.Updater.Forms
             }
             else
             {
+                // (what was found on the stick cannot be downloaded)
+                _availableUpdate = null;
                 lblSourceInfo.Text = "Web update - Click Check for Updates";
-                UpdateUIState(_availableUpdate != null);
+                UpdateUIState(false);
             }
 
             UpdateSourceUI();
@@ -519,6 +521,9 @@ namespace AgOpenGPS.Updater.Forms
                 // Check for cancellation
                 token.ThrowIfCancellationRequested();
 
+                // From here on it is not to be cancelled: half the files would be new
+                btnClose.Enabled = false;
+
                 // Install update with progress
                 var installProgress = new Progress<UpdateService.InstallProgress>(progressInfo =>
                 {
@@ -527,8 +532,6 @@ namespace AgOpenGPS.Updater.Forms
 
                 var (installed, installMsg) = await _updateService.InstallUpdateAsync(
                     downloadPath, _installPath, _currentVersion, installProgress);
-
-                token.ThrowIfCancellationRequested();
 
                 if (!installed)
                 {

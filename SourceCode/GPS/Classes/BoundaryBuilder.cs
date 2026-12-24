@@ -484,6 +484,7 @@ namespace AgOpenGPS.Classes
                 double segmentLength = glm.Distance(a, b);
                 double segmentStart = accumulatedDist;
                 double segmentEnd = accumulatedDist + segmentLength;
+                if (segmentLength < 1e-6) continue;   // the same point twice
 
                 // Skip segments completely outside trim range
                 if (segmentEnd < startDist || segmentStart > endDist)

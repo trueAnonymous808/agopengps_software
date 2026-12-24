@@ -140,6 +140,23 @@ namespace AgOpenGPS
 
         public double camSmoothFactor = ((double)(Properties.Settings.Default.setDisplay_camSmooth) * 0.004) + 0.2;
 
+        /// <summary>
+        /// The newest kept position that is far enough from the fix to give a heading, or the oldest one there is. Right after
+        /// the direction is set only three are kept: the empty ones (0, 0) once gave the heading from the field's origin.
+        /// </summary>
+        public static int HeadingStep(vecFix2Fix[] steps, vec2 fix, double minDistanceSquared, out double distanceSquared)
+        {
+            int step = 0;
+            distanceSquared = 0;
+            for (int i = 0; i < steps.Length && steps[i].isSet != 0; i++)
+            {
+                step = i;
+                distanceSquared = glm.DistanceSquared(steps[i], fix);
+                if (distanceSquared > minDistanceSquared) break;
+            }
+            return step;
+        }
+
         public void UpdateFixPosition()
         {
             secondsSinceStart = SecondsSinceStartNow();   // this fix's own time
@@ -404,18 +421,7 @@ namespace AgOpenGPS
                         if ((fd.distanceUser += distanceCurrentStepFix) > 9999) fd.distanceUser = 0;
 
                         double minFixHeadingDistSquared = minHeadingStepDist * minHeadingStepDist;
-                        fixToFixHeadingDistance = 0;
-
-                        for (int i = 0; i < totalFixSteps; i++)
-                        {
-                            fixToFixHeadingDistance = glm.DistanceSquared(stepFixPts[i], pn.fix);
-                            currentStepFix = i;
-
-                            if (fixToFixHeadingDistance > minFixHeadingDistSquared)
-                            {
-                                break;
-                            }
-                        }
+                        currentStepFix = HeadingStep(stepFixPts, pn.fix, minFixHeadingDistSquared, out fixToFixHeadingDistance);
 
                         if (fixToFixHeadingDistance < minFixHeadingDistSquared * 0.5)
                             goto byPass;
@@ -662,6 +668,13 @@ namespace AgOpenGPS
 
                         //grab the most current fix to last fix distance
                         distanceCurrentStepFix = glm.Distance(pn.fix, prevFix);
+                        distanceCurrentStepFixDisplay = glm.Distance(pn.fix, prevDistFix) * 100;
+                        prevDistFix = pn.fix;
+                        if (distanceCurrentStepFix > 0.1)
+                        {
+                            if ((fd.distanceUser += distanceCurrentStepFix) > 9999) fd.distanceUser = 0;
+                            prevFix = pn.fix;
+                        }
 
                         #region Antenna Offset
 

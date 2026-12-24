@@ -153,7 +153,7 @@ namespace AgOpenGPS.Properties
             if (result == LoadResult.MissingFile)
             {
                 // Try loading from old format and migrate
-                return CSettingsMigration.MigrateVehicle(vehicleFileName, this);
+                return RegistrySettings.vehicleProfileLoadResult = CSettingsMigration.MigrateVehicle(vehicleFileName, this);
             }
 
             // Update registry with the loaded vehicle file name

@@ -7,6 +7,7 @@ using AgOpenGPS.Core.Translations;
 using AgOpenGPS.Forms;
 using AgOpenGPS.Forms.Pickers;
 using AgOpenGPS.Forms.Profiles;
+using AgOpenGPS.Helpers;
 using AgOpenGPS.IO;
 using AgOpenGPS.Properties;
 using System;
@@ -280,10 +281,10 @@ namespace AgOpenGPS
 
             if (trk.gArr.Count > 1)
             {
-                while (true)
+                for (int n = 0; n < trk.gArr.Count; n++)   // once round: with every line hidden there is none to find
                 {
                     trk.idx++;
-                    if (trk.idx == trk.gArr.Count) trk.idx = 0;
+                    if (trk.idx >= trk.gArr.Count) trk.idx = 0;
 
                     if (trk.gArr[trk.idx].isVisible)
                     {
@@ -324,10 +325,10 @@ namespace AgOpenGPS
 
             if (trk.gArr.Count > 1)
             {
-                while (true)
+                for (int n = 0; n < trk.gArr.Count; n++)
                 {
                     trk.idx--;
-                    if (trk.idx == -1) trk.idx = trk.gArr.Count - 1;
+                    if (trk.idx < 0) trk.idx = trk.gArr.Count - 1;
 
                     if (trk.gArr[trk.idx].isVisible)
                     {
@@ -344,6 +345,7 @@ namespace AgOpenGPS
                     TimedMessageBox(2000, gStr.gsGuidanceStopped, "Track Changed");
                 }
 
+                if (yt.isYouTurnBtnOn) PressAutoYouTurn();   // its turn was made for the line before
                 lblNumCu.Text = (trk.idx + 1).ToString() + "/" + trk.gArr.Count.ToString();
             }
 
@@ -655,7 +657,19 @@ namespace AgOpenGPS
         // the field close is saving on a background thread (the autosave waits)
         private bool isFieldCloseSaving;
 
-        public async Task FileSaveEverythingBeforeClosingField()
+        private Task fieldCloseTask = Task.CompletedTask;
+
+        /// <summary>Saves the open field and closes it. isJobStarted is still true afterwards when the save failed. With no
+        /// field open there is nothing to do: saving then wrote the empty lists over the last field's boundary and tracks
+        /// (the hotkey can come at any time). A second call while the first is saving waits for that one.</summary>
+        public Task FileSaveEverythingBeforeClosingField()
+        {
+            if (!fieldCloseTask.IsCompleted) return fieldCloseTask;
+            if (!isJobStarted) return Task.CompletedTask;
+            return fieldCloseTask = SaveAndCloseField();
+        }
+
+        private async Task SaveAndCloseField()
         {
             // Easy Drive mode: skip all saves, just close
             if (isEasyDriveMode)
@@ -750,6 +764,12 @@ namespace AgOpenGPS
 
             // Save the current field data before closing
             SaveBoundaryDraft();
+            if (recPath.isRecordOn && recPath.recList.Count > 1)
+            {
+                // a path still being recorded is kept as the field's last one
+                try { FileSaveRecPath(); }
+                catch (Exception ex) { Log.EventWriter("Recorded path not saved: " + ex.Message); }
+            }
             if (ct.isContourOn) ct.StopContourLine();
 
             if (autoBtnState == btnStates.Auto)
@@ -1113,6 +1133,9 @@ namespace AgOpenGPS
         }
         private void btnSwapABRecordedPath_Click(object sender, EventArgs e)
         {
+            // not under the wheels, and not while its points are still coming
+            if (recPath.isDrivingRecordedPath || recPath.isRecordOn) return;
+
             int cnt = recPath.recList.Count;
             List<CRecPathPt> _recList = new List<CRecPathPt>();
 
@@ -1156,6 +1179,9 @@ namespace AgOpenGPS
                     panelDrag.Visible = false;
                     recPath.recList.Clear();
                     recPath.StopDrivingRecordedPath();
+                    recPath.isRecordOn = false;
+                    btnPathRecordStop.Image = Properties.Resources.BoundaryRecord;
+                    btnPathGoStop.Enabled = true;
                 }
                 else
                 {
@@ -2086,9 +2112,7 @@ namespace AgOpenGPS
         private void deleteContourPathsToolStripMenuItem_Click(object sender, EventArgs e)
         {
             //FileCreateContour();
-            ct.stripList?.Clear();
-            ct.ptList?.Clear();
-            ct.ctList?.Clear();
+            ct.ResetContour();
             contourSaveList?.Clear();
         }
         private void toolStripAreYouSure_Click(object sender, EventArgs e)
@@ -2337,7 +2361,7 @@ namespace AgOpenGPS
                 FileSaveSingleFlagKML(flagNumberPicked);
 
                 //Process.Start(@"C:\Program Files (x86)\Google\Google Earth\client\googleearth", workingDirectory + currentFieldDirectory + "\\Flags.KML");
-                Process.Start(Path.Combine(RegistrySettings.fieldsDirectory, currentFieldDirectory, "Flag.KML"));
+                OutsideProgram.Open(Path.Combine(RegistrySettings.fieldsDirectory, currentFieldDirectory, "Flag.KML"));
             }
         }
 

@@ -6,7 +6,6 @@ using AgOpenGPS.Helpers;
 using AgOpenGPS.Properties;
 using System;
 using System.Drawing;
-using System.Globalization;
 using System.Windows.Forms;
 
 namespace AgOpenGPS
@@ -207,12 +206,12 @@ namespace AgOpenGPS
 
             Properties.Settings.Default.Save();
 
-            string[] words = Properties.Settings.Default.setDisplay_customColors.Split(',');
+            int[] customColors = AgOpenGPS.IO.FileIoUtils.ParseIntList(Properties.Settings.Default.setDisplay_customColors, 16);
 
             for (int i = 0; i < 16; i++)
             {
                 Color test;
-                mf.customColorsList[i] = int.Parse(words[i], CultureInfo.InvariantCulture);
+                mf.customColorsList[i] = customColors[i];
                 test = Color.FromArgb(mf.customColorsList[i]).CheckColorFor255();
                 int iCol = (test.A << 24) | (test.R << 16) | (test.G << 8) | test.B;
                 mf.customColorsList[i] = iCol;

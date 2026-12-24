@@ -99,6 +99,7 @@ namespace AgOpenGPS
             catch { }
 
             int currentSessionLength = Log.sbEvents.Length;
+            if (currentSessionLength < _sessionLength) _sessionLength = 0;   // written to the file and begun again
             if (currentSessionLength > _sessionLength)
             {
                 rtbLogViewer.AppendText(Log.sbEvents.ToString().Substring(_sessionLength));

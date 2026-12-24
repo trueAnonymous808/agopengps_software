@@ -48,16 +48,17 @@ namespace AgIO
         //open the Arduino serial port
         public void OpenPort()
         {
-            if (!sp.IsOpen)
+            try
             {
-                sp.PortName = portName;
+                if (sp.IsOpen) return;
+                sp.PortName = portName;   // (none chosen yet: it throws)
                 sp.BaudRate = baudRate;
+                sp.DataReceived -= sp_DataReceived;   // (once, also after a try that failed)
                 sp.DataReceived += sp_DataReceived;
                 sp.DtrEnable = true;
                 sp.RtsEnable = true;
+                sp.Open();
             }
-
-            try { sp.Open(); }
             catch (Exception ex)
             {
                 Log.EventWriter("Catch - > Open Arduino Serial" + ex.ToString());
@@ -210,16 +211,24 @@ namespace AgIO
 
         private void btnFileSave_Click(object sender, EventArgs e)
         {
-            using (StreamWriter writer = new StreamWriter("zAgIO_SerialMon_log.txt", false))
+            // with the other logs: the program's own folder is often not writable
+            string path = Path.Combine(RegistrySettings.logsDirectory, "zAgIO_SerialMon_log.txt");
+            try
             {
-                writer.Write(textBoxRcv.Text);
+                File.WriteAllText(path, textBoxRcv.Text);
+            }
+            catch (Exception ex)
+            {
+                mf.TimedMessageBox(3000, "Could not save", ex.Message);
+                return;
             }
 
-            mf.TimedMessageBox(2000, "File Saved", "To zAgIO_SerialMon_Log.Txt");
+            mf.TimedMessageBox(2000, "File Saved", path);
         }
 
         private void FormSerialMonitor_FormClosing(object sender, FormClosingEventArgs e)
         {
+            ClosePort();   // left open, nothing else could use the port until AgIO is closed
             mf.isLogMonitorOn = false;
         }
 

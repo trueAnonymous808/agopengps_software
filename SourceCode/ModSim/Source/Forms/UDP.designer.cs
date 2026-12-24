@@ -23,7 +23,7 @@ namespace ModSim
                 Properties.Settings.Default.etIP_SubnetThree.ToString() + ".255"), 9999);
         
         // Data stream
-        private byte[] buffer = new byte[1024];
+        private byte[] buffer = new byte[65536];   // the biggest datagram: a bigger one must not end the receiving
 
         //used to send communication check pgn= C8 or 200
         private byte[] helloFromAgIO = { 0x80, 0x81, 0x7F, 200, 3, 56, 0, 0, 0x47 };
@@ -153,13 +153,20 @@ namespace ModSim
                     new AsyncCallback(ReceiveDataUDPAsync), null);
 
                 BeginInvoke((MethodInvoker)(() => ReceiveFromUDP(localMsg)));
-
+            }
+            catch (ObjectDisposedException)
+            {
+                // closing
             }
             catch (Exception)
             {
-                //WriteErrorLog("UDP Recv data " + e.ToString());
-                //MessageBox.Show("ReceiveData Error: " + e.Message, "UDP Server", MessageBoxButtons.OK,
-                //MessageBoxIcon.Error);
+                // a message that nobody took (AgIO not running) comes back as an error: go on listening
+                try
+                {
+                    UDPSocket.BeginReceiveFrom(buffer, 0, buffer.Length, SocketFlags.None, ref endPointUDP,
+                        new AsyncCallback(ReceiveDataUDPAsync), null);
+                }
+                catch (Exception) { }
             }
         }
 
@@ -324,7 +331,7 @@ namespace ModSim
 
                                 steerSettings.wasOffset = (data[10]);  //read was zero offset Lo
 
-                                steerSettings.wasOffset |= (data[11] << 8);  //read was zero offset Hi
+                                steerSettings.wasOffset = (short)(steerSettings.wasOffset | (data[11] << 8));  //read was zero offset Hi
                                 lblWAS_Offset.Text = steerSettings.wasOffset.ToString();
 
                                 steerSettings.AckermanFix = (float)data[12] * 0.01;

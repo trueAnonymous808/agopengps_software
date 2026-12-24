@@ -103,7 +103,7 @@ namespace AgOpenGPS.IO
                     }
                 }
             }
-            using (var writer = AtomicStreamWriter.Create(filename))
+            AtomicStreamWriter.Write(filename, writer =>
             {
                 writer.WriteLine("$Flags");
                 writer.WriteLine(distinctFlags.Count.ToString(CultureInfo.InvariantCulture));
@@ -121,7 +121,7 @@ namespace AgOpenGPS.IO
                         f.ID.ToString(CultureInfo.InvariantCulture) + "," +
                         OneLine(f.notes));
                 }
-            }
+            });
         }
     }
 }

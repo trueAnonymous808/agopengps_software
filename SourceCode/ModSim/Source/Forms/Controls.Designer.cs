@@ -20,6 +20,7 @@ namespace ModSim
         {
             tbarSteerAngleWAS.Value = 0;
             steerAngle = 0;
+            steerAngleActual = 0;
             lblWAS.Text = "Steer: 0.0°";
         }
         private void lblKmh_Click(object sender, EventArgs e)
@@ -139,7 +140,7 @@ namespace ModSim
             else
             {
                 steerAngle = steerAngleSetPoint;
-                tbarSteerAngleWAS.Value = (int)(steerAngleSetPoint);
+                tbarSteerAngleWAS.Value = Math.Max(tbarSteerAngleWAS.Minimum, Math.Min(tbarSteerAngleWAS.Maximum, (int)(steerAngleSetPoint * 100)));
                 steerAngleActual = steerAngle;
                 lblWAS.Text = "Steer: " + (steerAngleActual).ToString("N2") + "°";
             }
@@ -327,7 +328,7 @@ namespace ModSim
 
             sbAVR.Append(",Yaw,-2.1,Tilt,"); //field 3,4,5
 
-            sbAVR.Append(roll.ToString() + ",Roll,"); //field 6,7
+            sbAVR.Append(roll.ToString(CultureInfo.InvariantCulture) + ",Roll,"); //field 6,7
 
             sbAVR.Append("444.232,3,1.2,17*"); //field 8 thru 12
 

@@ -16,6 +16,51 @@ namespace AgOpenGPS.IO
 
         // ---- Parsing helpers ----
 
+        /// <summary>A comma list from the settings, always count numbers long: what is missing or is not a number is 0.</summary>
+        public static int[] ParseIntList(string text, int count)
+        {
+            var words = (text ?? string.Empty).Split(',');
+            var result = new int[count];
+            for (int i = 0; i < count && i < words.Length; i++) result[i] = ParseIntSafe(words[i]);
+            return result;
+        }
+
+        /// <summary>The buttons (0 to 7) of the right panel in the chosen order; all of them if the setting names none.</summary>
+        public static List<int> ParseButtonOrder(string text)
+        {
+            var order = new List<int>();
+            foreach (string word in (text ?? string.Empty).Split(','))
+            {
+                if (int.TryParse(word, NumberStyles.Integer, CultureInfo.InvariantCulture, out int button)
+                    && button >= 0 && button <= 7 && !order.Contains(button)) order.Add(button);
+            }
+            if (order.Count == 0) for (int i = 0; i <= 7; i++) order.Add(i);
+            return order;
+        }
+
+        /// <summary>
+        /// A file that is damaged from some place on: what stands before that is used, and the file is kept as it was
+        /// beside the good one, because the next save writes over it. Once for each state of the file.
+        /// </summary>
+        public static void KeepDamagedCopy(string path, Exception why)
+        {
+            try
+            {
+                string copy = path + ".bad-" + File.GetLastWriteTime(path).ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+                if (File.Exists(copy)) return;
+                File.Copy(path, copy);
+                AgLibrary.Logging.Log.EventWriter($"[Load:{Path.GetFileName(path)}] damaged ({why.Message}), kept as {Path.GetFileName(copy)}");
+            }
+            catch (Exception ex)
+            {
+                AgLibrary.Logging.Log.EventWriter($"[Load:{Path.GetFileName(path)}] could not keep a copy: {ex.Message}");
+            }
+        }
+
+        /// <summary>What a damaged line throws when it is read.</summary>
+        public static bool IsDamage(Exception ex) =>
+            ex is FormatException || ex is OverflowException || ex is IndexOutOfRangeException || ex is InvalidDataException;
+
         public static int ParseIntSafe(string line)
         {
             int v;
@@ -88,14 +133,14 @@ namespace AgOpenGPS.IO
 
     /// <summary>
     /// A StreamWriter for files that are rewritten completely (boundary, tracks, flags...). It writes to a
-    /// temporary file next to the target and swaps it in when disposed, so a power cut or crash in the middle of
-    /// a save leaves the previous file intact instead of a truncated one.
+    /// temporary file next to the target and swaps it in when all of it is written, so a power cut, a full disk or an
+    /// error in the middle of a save leaves the previous file intact instead of a truncated one.
     /// </summary>
     public sealed class AtomicStreamWriter : StreamWriter
     {
         private readonly string target;
         private readonly string temp;
-        private bool swapped;
+        private bool complete, swapped;
 
         // written through to the disk (not left in the write cache): a tractor is often switched off by the key
         // seconds after a save, and the swap below must never put a file in place whose data is not yet on disk
@@ -107,20 +152,35 @@ namespace AgOpenGPS.IO
             this.temp = temp;
         }
 
-        public static AtomicStreamWriter Create(string target)
+        /// <summary>Writes the whole file. When <paramref name="write"/> fails, the file from before stays as it was.</summary>
+        public static void Write(string target, Action<StreamWriter> write)
         {
-            return new AtomicStreamWriter(target, target + ".tmp");
+            string temp = target + ".tmp";
+            try
+            {
+                using (var writer = new AtomicStreamWriter(target, temp))
+                {
+                    write(writer);
+                    writer.complete = true;
+                }
+            }
+            catch
+            {
+                try { File.Delete(temp); }
+                catch (Exception) { /* a leftover only: the next save writes over it */ }
+                throw;
+            }
         }
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && !swapped)
+            if (disposing && complete && !swapped)
             {
                 Flush();
                 if (BaseStream is FileStream fs) fs.Flush(true);
             }
             base.Dispose(disposing);
-            if (!disposing || swapped) return;
+            if (!disposing || !complete || swapped) return;
             swapped = true;
 
             try

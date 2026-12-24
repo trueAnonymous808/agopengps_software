@@ -4,9 +4,12 @@ using AgOpenGPS.Core.Models;
 using AgOpenGPS.Core.Translations;
 using AgOpenGPS.Forms;
 using AgOpenGPS.Helpers;
+using AgOpenGPS.IO;
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using System.Windows.Forms;
@@ -19,6 +22,7 @@ namespace AgOpenGPS
         private readonly FormGPS mf = null;
 
         private double latK, lonK;
+        private List<Wgs84> fieldOutline;
         private String fileName;
 
         public FormFieldKML(Form _callingForm)
@@ -78,7 +82,7 @@ namespace AgOpenGPS
             if (!CreateNewField()) return;
 
             //Load the outer boundary
-            LoadKMLBoundary(fileName, true);
+            AddOuterBoundary();
 
             DialogResult = DialogResult.OK;
             Close();
@@ -113,12 +117,31 @@ namespace AgOpenGPS
                 tboxFieldName.Text = System.IO.Path.GetFileNameWithoutExtension(ofd.FileName);
             }
             fileName = ofd.FileName;
-            //get lat and lon from boundary in kml
-            FindLatLon(fileName);
+            // the first outline is the field; its middle is the new field's origin
+            List<Wgs84> outline = null;
+            try
+            {
+                outline = KmlFiles.ReadRings(fileName).FirstOrDefault();
+            }
+            catch (Exception ex)
+            {
+                Log.EventWriter("New Field, Error Reading KML " + ex);
+            }
 
-            //check if we can load
-            //Load the outer boundary
-            LoadKMLBoundary(fileName, false);
+            if (outline == null)
+            {
+                // (no outline: no field at latitude and longitude 0, and another file can be chosen)
+                btnSave.Enabled = false;
+                FormDialog.Show(gStr.gsErrorreadingKML, gStr.gsChooseBuildDifferentone, DialogSeverity.Error);
+                Log.EventWriter("New Field, no outline in the KML");
+                return;
+            }
+
+            latK = outline.Average(p => p.Latitude);
+            lonK = outline.Average(p => p.Longitude);
+            fieldOutline = outline;
+            btnSave.Enabled = true;
+            btnLoadKML.Enabled = false;
         }
 
         private void btnAddDate_Click(object sender, EventArgs e)
@@ -131,195 +154,24 @@ namespace AgOpenGPS
             tboxFieldName.Text += " " + DateTime.Now.ToString("HH-mm", CultureInfo.InvariantCulture);
         }
 
-        private void LoadKMLBoundary(string filename, bool fieldCreated)
+        private void AddOuterBoundary()
         {
-            string coordinates = null;
-            int startIndex;
-
-            using (System.IO.StreamReader reader = new System.IO.StreamReader(filename))
+            CBoundaryList New = new CBoundaryList();
+            foreach (Wgs84 point in fieldOutline)
             {
-                try
-                {
-                    while (!reader.EndOfStream)
-                    {
-                        //start to read the file
-                        string line = reader.ReadLine();
-
-                        startIndex = line.IndexOf("<coordinates>");
-
-                        if (startIndex != -1)
-                        {
-                            while (true)
-                            {
-                                int endIndex = line.IndexOf("</coordinates>");
-
-                                if (endIndex == -1)
-                                {
-                                    //just add the line
-                                    if (startIndex == -1) coordinates += " " + line.Substring(0);
-                                    else coordinates += line.Substring(startIndex + 13);
-                                }
-                                else
-                                {
-                                    if (startIndex == -1) coordinates += " " + line.Substring(0, endIndex);
-                                    else coordinates += line.Substring(startIndex + 13, endIndex - (startIndex + 13));
-                                    break;
-                                }
-                                line = reader.ReadLine();
-                                line = line.Trim();
-                                startIndex = -1;
-                            }
-
-                            line = coordinates;
-                            char[] delimiterChars = { ' ', '\t', '\r', '\n' };
-                            string[] numberSets = line.Split();
-
-                            //at least 3 points
-                            if (numberSets.Length > 2)
-                            {
-                                CBoundaryList New = new CBoundaryList();
-
-                                foreach (string item in numberSets)
-                                {
-                                    if (item.Length < 3)
-                                        continue;
-                                    string[] fix = item.Split(',');
-                                    double.TryParse(fix[0], NumberStyles.Float, CultureInfo.InvariantCulture, out lonK);
-                                    double.TryParse(fix[1], NumberStyles.Float, CultureInfo.InvariantCulture, out latK);
-
-                                    GeoCoord geoCoord = mf.AppModel.LocalPlane.ConvertWgs84ToGeoCoord(new Wgs84(latK, lonK));
-                                    New.fenceLine.Add(new vec3(geoCoord));
-                                }
-
-                                //build the boundary, make sure is clockwise for outer counter clockwise for inner
-                                New.CalculateFenceArea(mf.bnd.bndList.Count);
-                                New.FixFenceLine(mf.bnd.bndList.Count);
-                                if (fieldCreated)
-                                {
-                                    mf.bnd.bndList.Add(New);
-
-                                    mf.btnABDraw.Visible = true;
-                                }
-
-                                coordinates = "";
-                            }
-                            else
-                            {
-                                FormDialog.Show(gStr.gsErrorreadingKML, gStr.gsChooseBuildDifferentone, DialogSeverity.Error);
-                                Log.EventWriter("New Field, Error Reading KML");
-                            }
-                            break;
-                        }
-                    }
-                    if (fieldCreated)
-                    {
-                        mf.FileSaveBoundary();
-                        mf.bnd.BuildTurnLines();
-                        mf.fd.UpdateFieldBoundaryGUIAreas();
-                        mf.CalculateMinMax();
-                    }
-
-                    btnSave.Enabled = true;
-                    btnLoadKML.Enabled = false;
-                }
-                catch (Exception ee)
-                {
-                    btnSave.Enabled = false;
-                    btnLoadKML.Enabled = false;
-                    FormDialog.Show(gStr.gsErrorreadingKML, gStr.gsChooseBuildDifferentone, DialogSeverity.Error);
-                    Log.EventWriter("New Field, Error Reading KML" + ee.ToString());
-                    return;
-                }
+                New.fenceLine.Add(new vec3(mf.AppModel.LocalPlane.ConvertWgs84ToGeoCoord(point)));
             }
 
-            mf.bnd.isOkToAddPoints = false;
-        }
+            //build the boundary, make sure is clockwise for outer counter clockwise for inner
+            New.CalculateFenceArea(mf.bnd.bndList.Count);
+            New.FixFenceLine(mf.bnd.bndList.Count);
+            mf.bnd.bndList.Add(New);
 
-        private void FindLatLon(string filename)
-        {
-            string coordinates = null;
-            int startIndex;
-
-            using (System.IO.StreamReader reader = new System.IO.StreamReader(filename))
-            {
-                try
-                {
-                    while (!reader.EndOfStream)
-                    {
-                        //start to read the file
-                        string line = reader.ReadLine();
-
-                        startIndex = line.IndexOf("<coordinates>");
-
-                        if (startIndex != -1)
-                        {
-                            while (true)
-                            {
-                                int endIndex = line.IndexOf("</coordinates>");
-
-                                if (endIndex == -1)
-                                {
-                                    //just add the line
-                                    if (startIndex == -1) coordinates += " " + line.Substring(0);
-                                    else coordinates += line.Substring(startIndex + 13);
-                                }
-                                else
-                                {
-                                    if (startIndex == -1) coordinates += " " + line.Substring(0, endIndex);
-                                    else coordinates += line.Substring(startIndex + 13, endIndex - (startIndex + 13));
-                                    break;
-                                }
-                                line = reader.ReadLine();
-                                line = line.Trim();
-                                startIndex = -1;
-                            }
-
-                            line = coordinates;
-                            char[] delimiterChars = { ' ', '\t', '\r', '\n' };
-                            string[] numberSets = line.Split(delimiterChars);
-
-                            //at least 3 points
-                            if (numberSets.Length > 2)
-                            {
-                                double counter = 0, lat = 0, lon = 0;
-                                latK = lonK = 0;
-                                foreach (string item in numberSets)
-                                {
-                                    if (item.Length < 3)
-                                        continue;
-                                    string[] fix = item.Split(',');
-                                    double.TryParse(fix[0], NumberStyles.Float, CultureInfo.InvariantCulture, out lonK);
-                                    double.TryParse(fix[1], NumberStyles.Float, CultureInfo.InvariantCulture, out latK);
-                                    lat += latK;
-                                    lon += lonK;
-                                    counter += 1;
-                                }
-                                lonK = lon / counter;
-                                latK = lat / counter;
-
-                                coordinates = "";
-                            }
-                            else
-                            {
-                                FormDialog.Show(gStr.gsErrorreadingKML, gStr.gsChooseBuildDifferentone, DialogSeverity.Error);
-                                Log.EventWriter("New Field, Error Reading KML ");
-
-                            }
-                            //if (button.Name == "btnLoadBoundaryFromGE")
-                            //{
-                            break;
-                            //}
-                        }
-                    }
-                }
-                catch (Exception et)
-                {
-                    FormDialog.Show("Exception", "Error Finding Lat Lon", DialogSeverity.Error);
-                    Log.EventWriter("Lat Lon Exception Reading KML " + et.ToString());
-                    return;
-                }
-            }
-
+            mf.btnABDraw.Visible = true;
+            mf.FileSaveBoundary();
+            mf.bnd.BuildTurnLines();
+            mf.fd.UpdateFieldBoundaryGUIAreas();
+            mf.CalculateMinMax();
             mf.bnd.isOkToAddPoints = false;
         }
 

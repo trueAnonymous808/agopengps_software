@@ -40,7 +40,7 @@ namespace AgOpenGPS.Tests
             Assert.That(Body(wiz, "private void FormSteer_Load"), Does.Contain("wasZeroKnown"));
             string closing = Body(wiz, "private void FormSteer_FormClosing");
             int bias = closing.IndexOf("SaveHybridBiasForSwitch", StringComparison.Ordinal);
-            int save = closing.IndexOf("VehicleSettings.Default.Save()", StringComparison.Ordinal);
+            int save = closing.IndexOf("SaveVehicle()", StringComparison.Ordinal);
             Assert.That(bias, Is.GreaterThanOrEqualTo(0));
             Assert.That(bias, Is.LessThan(save), "the offset is saved before the settings are");
         }

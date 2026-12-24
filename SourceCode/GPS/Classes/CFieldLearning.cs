@@ -100,11 +100,11 @@ namespace AgOpenGPS
         public void Save(string path)
         {
             var c = CultureInfo.InvariantCulture;
-            using (var w = IO.AtomicStreamWriter.Create(path))   // a power cut leaves the one before
+            IO.AtomicStreamWriter.Write(path, w =>   // a power cut leaves the one before
             {
                 w.WriteLine("key;shift;fixes");
                 foreach (var kv in cells) w.WriteLine(kv.Key.ToString(c) + ";" + kv.Value[0].ToString("0.0000", c) + ";" + kv.Value[1].ToString("0", c));
-            }
+            });
             Dirty = false;
         }
 

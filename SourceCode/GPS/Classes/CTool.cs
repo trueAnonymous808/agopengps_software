@@ -119,13 +119,9 @@ namespace AgOpenGPS
             secColors[14] = Properties.ToolSettings.Default.setColor_sec15.CheckColorFor255();
             secColors[15] = Properties.ToolSettings.Default.setColor_sec16.CheckColorFor255();
 
-            string[] words = Properties.ToolSettings.Default.setTool_zones.Split(',');
-            zones = int.Parse(words[0]);
-
-            for (int i = 0; i < Math.Min(words.Length, zoneRanges.Length); i++)
-            {
-                zoneRanges[i] = int.Parse(words[i]);
-            }
+            int[] zoneList = AgOpenGPS.IO.FileIoUtils.ParseIntList(Properties.ToolSettings.Default.setTool_zones, zoneRanges.Length);
+            zones = zoneList[0];
+            zoneList.CopyTo(zoneRanges, 0);
 
             isDisplayTramControl = Properties.ToolSettings.Default.setTool_isDisplayTramControl;
         }

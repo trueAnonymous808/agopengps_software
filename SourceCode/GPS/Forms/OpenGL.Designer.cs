@@ -61,6 +61,7 @@ namespace AgOpenGPS
 
         private void oglMain_Resize(object sender, EventArgs e)
         {
+            if (oglMain.Width < 1 || oglMain.Height < 1) return;   // no picture that small has a perspective
             oglMain.MakeCurrent();
             GL.MatrixMode(MatrixMode.Projection);
             GL.LoadIdentity();
@@ -73,7 +74,43 @@ namespace AgOpenGPS
             else GL.Disable(EnableCap.LineSmooth);
         }
 
-        private void oglMain_Paint(object sender, PaintEventArgs e)
+        // Windows Forms puts a red cross in place of a control whose painting has thrown once, and never paints it
+        // again: one file held by a virus scanner in the minute's save, and the map (or, from oglBack, the section
+        // control) was gone until a restart, with the tractor steering on. So nothing gets out of a paint.
+        private void PaintSafely(string what, Action paint)
+        {
+            try
+            {
+                paint();
+            }
+            catch (Exception ex)
+            {
+                try
+                {
+                    GL.End();   // (left inside a Begin: every call after it would be refused)
+                    GL.Disable(EnableCap.LineStipple);
+                    PopAll(MatrixMode.Projection, GetPName.ProjectionStackDepth);
+                    PopAll(MatrixMode.Modelview, GetPName.ModelviewStackDepth);
+                }
+                catch (Exception) { /* the drawing itself is broken: the report below says so */ }
+                Program.ReportPaintError(what, ex);
+            }
+        }
+
+        private static void PopAll(MatrixMode mode, GetPName depthName)
+        {
+            GL.MatrixMode(mode);
+            GL.GetInteger(depthName, out int depth);
+            for (; depth > 1; depth--) GL.PopMatrix();
+        }
+
+        private void oglMain_Paint(object sender, PaintEventArgs e) => PaintSafely("map", DrawMain);
+
+        private void oglBack_Paint(object sender, PaintEventArgs e) => PaintSafely("section control", ControlSections);
+
+        private void oglZoom_Paint(object sender, PaintEventArgs e) => PaintSafely("overlap", MeasureOverlap);
+
+        private void DrawMain()
         {
             if (sentenceCounter < 299)
             {
@@ -783,10 +820,10 @@ namespace AgOpenGPS
                 }
                 catch (Exception ex)
                 {
-                    //log the failing step, then rethrow so the error is still shown
+                    //log the failing step and tell the driver; what is not saved stays in memory for the next minute's try
                     Log.EventWriter($"Autosave failed at step '{autoSaveStep}' in '{currentFieldDirectory}': " +
                         $"{ex.GetType().FullName} (HResult 0x{ex.HResult:X8}): {ex.Message.Replace('\r', ' ').Replace('\n', ' ')}");
-                    throw;
+                    TimedMessageBox(4000, "Could not save", ex.Message);
                 }
                 finally
                 {
@@ -822,7 +859,7 @@ namespace AgOpenGPS
             GL.MatrixMode(MatrixMode.Modelview);
         }
 
-        private void oglBack_Paint(object sender, PaintEventArgs e)
+        private void ControlSections()
         {
             oglBack.MakeCurrent();
 
@@ -1043,6 +1080,9 @@ namespace AgOpenGPS
 
             if (rpHeight > 290) rpHeight = 290;
             if (rpHeight < 8) rpHeight = 8;
+
+            // (a tool wider than the 50 m picture: the read must still fit in the array, it is written unchecked)
+            if (tool.rpWidth * (int)rpHeight > grnPixels.Length) grnPixels = new byte[tool.rpWidth * (int)rpHeight + 1];
 
             //read the whole block of pixels up to max lookahead, one read only
             GL.ReadPixels(tool.rpXPosition, 0, tool.rpWidth, (int)rpHeight, OpenTK.Graphics.OpenGL.PixelFormat.Green, PixelType.UnsignedByte, grnPixels);
@@ -1518,7 +1558,7 @@ namespace AgOpenGPS
             GL.MatrixMode(MatrixMode.Modelview);
         }
 
-        private void oglZoom_Paint(object sender, PaintEventArgs e)
+        private void MeasureOverlap()
         {
             if (isJobStarted)
             {
@@ -2013,6 +2053,9 @@ namespace AgOpenGPS
                         break;
                     }
                 }
+
+                // white writing on the map has a blue of 255 too: that is no flag
+                if (flagNumberPicked > flagPts.Count) flagNumberPicked = 0;
 
                 if (flagNumberPicked > 0)
                 {

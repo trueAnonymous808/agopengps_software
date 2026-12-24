@@ -354,50 +354,22 @@ namespace AgOpenGPS.Forms
             string idPath = Path.Combine(fieldInfo.DirectoryPath, "agshare.txt");
 
             // Scenario: Cloud ID was found via name check, but local agshare.txt has different ID
-            if (fieldInfo.CloudFieldId.HasValue && File.Exists(idPath))
+            bool hasId = TryReadId(idPath, out Guid localId);
+            if (fieldInfo.CloudFieldId.HasValue && hasId && localId == fieldInfo.CloudFieldId.Value)
             {
-                try
+                snapshot.FieldId = localId;
+            }
+            else if (fieldInfo.CloudFieldId.HasValue)
+            {
+                // only the name is the same: the cloud field is replaced when the user says so, never on Cancel
+                DuplicateNameChoice choice = hasId ? AskDifferentCloudIdChoice(snapshot.FieldName) : AskDuplicateNameChoice(snapshot.FieldName);
+                if (choice == DuplicateNameChoice.Cancel) throw new Exception("Upload cancelled by user");
+                if (choice == DuplicateNameChoice.Overwrite)
                 {
-                    string raw = File.ReadAllText(idPath).Trim();
-                    Guid localId = Guid.Parse(raw);
-
-                    // If cloud ID (from name match) is different from local ID, ask user
-                    if (localId != fieldInfo.CloudFieldId.Value)
-                    {
-                        DuplicateNameChoice choice = AskDifferentCloudIdChoice(snapshot.FieldName);
-
-                        if (choice == DuplicateNameChoice.Cancel)
-                        {
-                            throw new Exception("Upload cancelled by user");
-                        }
-                        else if (choice == DuplicateNameChoice.Overwrite)
-                        {
-                            // Overwrite: Use cloud ID (overwrite cloud field with this ID)
-                            snapshot.FieldId = fieldInfo.CloudFieldId.Value;
-                            File.WriteAllText(idPath, fieldInfo.CloudFieldId.Value.ToString());
-                        }
-                        // else: CreateNew - generate new ID (already done in LoadFieldSnapshot)
-                    }
-                    else
-                    {
-                        // IDs match - use cloud ID
-                        snapshot.FieldId = fieldInfo.CloudFieldId.Value;
-                    }
-                }
-                catch
-                {
-                    // Invalid agshare.txt, use cloud ID
                     snapshot.FieldId = fieldInfo.CloudFieldId.Value;
                     File.WriteAllText(idPath, fieldInfo.CloudFieldId.Value.ToString());
                 }
             }
-            // Scenario: Cloud ID found via name check, no local agshare.txt
-            else if (fieldInfo.CloudFieldId.HasValue)
-            {
-                snapshot.FieldId = fieldInfo.CloudFieldId.Value;
-                File.WriteAllText(idPath, fieldInfo.CloudFieldId.Value.ToString());
-            }
-            // Scenario: No cloud ID found during initial check, no local agshare.txt
             else if (!File.Exists(idPath))
             {
                 // Check if field with same name exists on cloud (might have been added since initial check)
@@ -428,6 +400,12 @@ namespace AgOpenGPS.Forms
                 throw new Exception("AgShare upload failed - check the log for details.");
             }
             return outcome;
+        }
+
+        private static bool TryReadId(string idPath, out Guid id)
+        {
+            id = Guid.Empty;
+            return File.Exists(idPath) && Guid.TryParse(File.ReadAllText(idPath).Trim(), out id);
         }
 
         private async Task<Guid?> FindFieldByNameOnCloud(string fieldName)
@@ -521,17 +499,8 @@ namespace AgOpenGPS.Forms
                     List<CTrk> tracks = TrackFiles.Load(fieldInfo.DirectoryPath);
 
                     // Get or create field ID
-                    Guid fieldId;
                     string idPath = Path.Combine(fieldInfo.DirectoryPath, "agshare.txt");
-                    if (File.Exists(idPath))
-                    {
-                        string raw = File.ReadAllText(idPath).Trim();
-                        fieldId = Guid.Parse(raw);
-                    }
-                    else
-                    {
-                        fieldId = Guid.NewGuid();
-                    }
+                    if (!TryReadId(idPath, out Guid fieldId)) fieldId = Guid.NewGuid();
 
                     // Create LocalPlane with the field's own origin
                     LocalPlane plane = new LocalPlane(origin, new SharedFieldProperties());

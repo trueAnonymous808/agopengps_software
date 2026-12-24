@@ -33,7 +33,8 @@ namespace AgOpenGPS
             lblNorthing.Text = mf.flagPts[mf.flagNumberPicked - 1].northing.ToString("N2");
             lblHeading.Text = glm.toDegrees(mf.flagPts[mf.flagNumberPicked - 1].heading).ToString("N2");
             lblFlagSelected.Text = mf.flagPts[mf.flagNumberPicked - 1].ID.ToString();
-            tboxFlagNotes.Text = mf.flagPts[mf.flagNumberPicked - 1].notes;
+            // what is being typed stays: the clock comes by here every second
+            if (!tboxFlagNotes.Focused) tboxFlagNotes.Text = mf.flagPts[mf.flagNumberPicked - 1].notes;
         }
 
         private void FormFlags_Load(object sender, EventArgs e)
@@ -108,7 +109,7 @@ namespace AgOpenGPS
                     lblDistanceToFlag.Text = glm.Distance(mf.pn.fix,
                         mf.flagPts[mf.flagNumberPicked - 1].easting, mf.flagPts[mf.flagNumberPicked - 1].northing).ToString("N2") + " m";
                 else lblDistanceToFlag.Text = (glm.Distance(mf.pn.fix,
-                    mf.flagPts[mf.flagNumberPicked - 1].easting, mf.flagPts[mf.flagNumberPicked - 1].northing) * glm.m2ft).ToString("N2") + " m";
+                    mf.flagPts[mf.flagNumberPicked - 1].easting, mf.flagPts[mf.flagNumberPicked - 1].northing) * glm.m2ft).ToString("N2") + " ft";
 
                 UpdateLabels();
             }

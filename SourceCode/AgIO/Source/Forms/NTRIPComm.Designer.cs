@@ -374,6 +374,7 @@ namespace AgIO
         {
 
             StopNtripHost();
+            CloseRadioPort();
 
             //an older settings file keeps the service in loose settings: make an NTRIP profile of it once
             NtripProfiles.MigrateLooseSettings();
@@ -407,6 +408,23 @@ namespace AgIO
             ntripChecks.Visible = isNTRIP_RequiredOn && !UseLegacyNtrip;
             RefreshNtripCard();
             UpdateSourceMenus();
+        }
+
+        // The port of the radio or the pass-through, also one opened in the radio window to try it: with it left open a
+        // radio switched off went on sending corrections, and another port or speed was not used until a restart.
+        private void CloseRadioPort()
+        {
+            if (spRadio == null) return;
+            try
+            {
+                spRadio.Close();
+                spRadio.Dispose();
+            }
+            catch (Exception ex) { Log.EventWriter("Closing the radio port: " + ex.Message); }
+            spRadio = null;
+            radioQueue.Clear();
+            CorrectionStreamCut();
+            ReconnectRequest();
         }
 
         // NTRIP, a standalone radio and serial pass-through are alternatives. While one of them is switched on in the settings,
@@ -610,6 +628,12 @@ namespace AgIO
             }
         }
 
+        /// <summary>The baud rate chosen for the radio; 9600 while none is (the box can be left empty).</summary>
+        internal static int RadioBaud(string text)
+        {
+            return int.TryParse(text, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int baud) && baud > 0 ? baud : 9600;
+        }
+
         //radio / serial pass-through only
         public void StartNTRIP()
         {
@@ -628,7 +652,7 @@ namespace AgIO
 
                     // Setup and open serial port
                     spRadio = new SerialPort(Properties.Settings.Default.setPort_portNameRadio);
-                    spRadio.BaudRate = int.Parse(Properties.Settings.Default.setPort_baudRateRadio);
+                    spRadio.BaudRate = RadioBaud(Properties.Settings.Default.setPort_baudRateRadio);
                     spRadio.DataReceived -= NtripPort_DataReceived;
                     spRadio.DataReceived += NtripPort_DataReceived;
                     isNTRIP_Connecting = false;
@@ -671,7 +695,7 @@ namespace AgIO
 
                     // Setup and open serial port
                     spRadio = new SerialPort(Properties.Settings.Default.setPort_portNameRadio);
-                    spRadio.BaudRate = int.Parse(Properties.Settings.Default.setPort_baudRateRadio);
+                    spRadio.BaudRate = RadioBaud(Properties.Settings.Default.setPort_baudRateRadio);
                     spRadio.DataReceived -= NtripPort_DataReceived;
                     spRadio.DataReceived += NtripPort_DataReceived;
                     isNTRIP_Connecting = false;

@@ -824,9 +824,23 @@ namespace AgOpenGPS
                 vec3[] arr = new vec3[mf.bnd.bndList[bndSelect].fenceLine.Count];
                 mf.bnd.bndList[bndSelect].fenceLine.CopyTo(arr);
 
-                if (start++ == arr.Length) start--;
-                //if (end-- == -1) end = 0;
-                if (start == end) return;
+                start++;
+                if (start == arr.Length)
+                {
+                    // the first point touched was the last one of the outline: what goes begins at its first one
+                    start = 0;
+                    if (isLoop) end = limit;
+                    isLoop = false;
+                }
+
+                if (start == end)
+                {
+                    // two points next to each other: nothing between them
+                    start = 99999; end = 99999;
+                    isA = true;
+                    isC = false;
+                    return;
+                }
 
                 for (int i = start; i < end; i++)
                 {
@@ -860,6 +874,8 @@ namespace AgOpenGPS
                     }
                 }
 
+                // (the area is smaller or larger now)
+                mf.bnd.bndList[bndSelect].CalculateFenceArea(bndSelect);
                 mf.bnd.bndList[bndSelect].FixFenceLine(bndSelect);
 
                 mf.CalculateMinMax();

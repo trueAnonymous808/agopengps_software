@@ -94,14 +94,13 @@ namespace AgIO
                 mf.spRadio = null;
             }
 
-            // Setup and open serial port
-            mf.spRadio = new SerialPort(cboxRadioPort.Text, int.Parse(cboxBaud.Text));
-
             btnOpenSerial.Enabled = false;
             btnCloseSerial.Enabled = true;
 
             try
             {
+                // Setup and open serial port (in here: with no port chosen yet this fails too)
+                mf.spRadio = new SerialPort(cboxRadioPort.Text, FormLoop.RadioBaud(cboxBaud.Text));
                 mf.spRadio.Open();
 
                 lblCurrentPort.Text = Properties.Settings.Default.setPort_portNameRadio;
@@ -112,6 +111,8 @@ namespace AgIO
             }
             catch (Exception ex)
             {
+                btnOpenSerial.Enabled = true;
+                btnCloseSerial.Enabled = false;
                 mf.TimedMessageBox(3000, "Error opening port", ex.Message);
                 Log.EventWriter("Catch - > Error opening port" + ex.ToString());
             }

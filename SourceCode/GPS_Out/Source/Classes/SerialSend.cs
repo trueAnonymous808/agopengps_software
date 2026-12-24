@@ -6,7 +6,9 @@ namespace GPS_Out
     public class SerialSend
     {
         private readonly frmStart mf;
-        private bool cWriteTimeOut = false;
+        private volatile bool cWriteTimeOut = false;
+        private volatile bool cPortLost = false;
+        private bool cWanted;   // the port is to be open: opened by the user or by the automatic connection
         private SerialPort Sport;
         private System.Windows.Forms.Timer Timer1 = new System.Windows.Forms.Timer();
         private int WriteErrorCount;
@@ -14,15 +16,29 @@ namespace GPS_Out
         public SerialSend(frmStart CalledFrom)
         {
             this.mf = CalledFrom;
-            Sport = new SerialPort(Properties.Settings.Default.Port, Properties.Settings.Default.Baud);
-            Sport.WriteTimeout = 500;
-            Sport.Parity = Parity.None;
-            Sport.DataBits = 8;
-            Sport.StopBits = StopBits.One;
+            Sport = NewPort(Properties.Settings.Default.Port, Properties.Settings.Default.Baud);
             Timer1.Interval = 1000;
             Timer1.Tick += new EventHandler(CheckConnection);
 
-            if (Properties.Settings.Default.AutoConnect && Properties.Settings.Default.SerialSuccessful) Open();
+            if (Properties.Settings.Default.AutoConnect && Properties.Settings.Default.SerialSuccessful)
+            {
+                // the adapter may not be there yet right after switching on: it is tried again every second
+                Open();
+                cWanted = true;
+                Properties.Settings.Default.SerialSuccessful = true;
+                Timer1.Start();
+            }
+        }
+
+        private static SerialPort NewPort(string name, int baud)
+        {
+            return new SerialPort(name, baud)
+            {
+                WriteTimeout = 500,
+                Parity = Parity.None,
+                DataBits = 8,
+                StopBits = StopBits.One
+            };
         }
 
         public int Baud
@@ -53,6 +69,7 @@ namespace GPS_Out
 
         public void Close()
         {
+            cWanted = false;
             try
             {
                 Timer1.Stop();
@@ -86,6 +103,9 @@ namespace GPS_Out
                     {
                         Sport.DiscardOutBuffer();
                         WriteErrorCount = 0;
+                        cWriteTimeOut = false;
+                        cPortLost = false;
+                        cWanted = true;
                         Timer1.Start();
                         Result = true;
                     }
@@ -101,16 +121,18 @@ namespace GPS_Out
 
         public void SendStringData(String data)
         {
-            if (Sport.IsOpen)
+            SerialPort port = Sport;   // (the timer may put a new one in its place)
+            if (port.IsOpen && !cPortLost)
             {
                 try
                 {
-                    Sport.WriteLine(data + "\r\n");
+                    port.Write(data + "\r\n");
                     cWriteTimeOut = false;
                 }
                 catch (Exception ex)
                 {
                     if (ex is TimeoutException) cWriteTimeOut = true;
+                    else cPortLost = true;   // pulled out
                     mf.Tls.WriteErrorLog("SerialSend/SendStringData: " + ex.Message);
                 }
             }
@@ -118,6 +140,20 @@ namespace GPS_Out
 
         private void CheckConnection(object myObject, EventArgs myEventArgs)
         {
+            if (cWanted && (cPortLost || !Sport.IsOpen))
+            {
+                // the adapter was pulled out, or was not there yet: opened again when it is back
+                if (!SerialPortExists(Sport.PortName)) return;
+                SerialPort old = Sport;
+                Sport = NewPort(old.PortName, old.BaudRate);
+                try { old.Dispose(); } catch (Exception) { }
+                bool again = Open();
+                cWanted = true;
+                Properties.Settings.Default.SerialSuccessful = true;
+                if (again) mf.SetPortButtons1();
+                return;
+            }
+
             if (cWriteTimeOut)
             {
                 if (++WriteErrorCount > 2)

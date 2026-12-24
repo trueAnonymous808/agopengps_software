@@ -158,7 +158,7 @@ namespace AgIO
                 //}
 
                 //parse them accordingly
-                if (words.Length < 3) break;
+                if (words.Length < 3) continue;   // (the sentences after it are read as well)
 
                 if ((words[0] == "$GPGGA" || words[0] == "$GNGGA") && words.Length > 13)
                 {
@@ -196,7 +196,7 @@ namespace AgIO
                     if (isGPSSentencesOn) paogiSentence = nextNMEASentence;
                 }
 
-                else if (words[0] == "$PANDA" && words.Length > 14)
+                else if (words[0] == "$PANDA" && words.Length > 15)
                 {
                     ParsePANDA();
                     if (isGPSSentencesOn) pandaSentence = nextNMEASentence;
@@ -324,10 +324,19 @@ namespace AgIO
             }
         }
 
+        // An age over 655 s does not fit: it stays at the top (it used to start again from 0, corrections lost for eleven
+        // minutes looked fresh). 65535 means no value.
+        internal static ushort AgeX100(float seconds)
+        {
+            if (!(seconds > 0)) return 0;
+            return (ushort)Math.Min(65534.0, seconds * 100.0);
+        }
+
         private void ParseKSXT()
         {
             if (!string.IsNullOrEmpty(words[1]) && !string.IsNullOrEmpty(words[2]) && !string.IsNullOrEmpty(words[3])
-                && !string.IsNullOrEmpty(words[4]) && !string.IsNullOrEmpty(words[5]))
+                && !string.IsNullOrEmpty(words[4]) && !string.IsNullOrEmpty(words[5])
+                && AgLibrary.Gnss.NmeaPosition.IsAngle(words[2]) && AgLibrary.Gnss.NmeaPosition.IsAngle(words[4]))
             {
                 double.TryParse(words[2], NumberStyles.Float, CultureInfo.InvariantCulture, out longitude);
                 longitudeSend = longitude;
@@ -374,7 +383,7 @@ namespace AgIO
 
 
                 float.TryParse(words[20], NumberStyles.Float, CultureInfo.InvariantCulture, out ageData);
-                ageX100 = (ushort)(ageData * 100.0);
+                ageX100 = AgeX100(ageData);
 
                 isNMEAToSend = true;
             }
@@ -408,7 +417,8 @@ namespace AgIO
             #endregion GGA Message
 
             if (!string.IsNullOrEmpty(words[1]) && !string.IsNullOrEmpty(words[2]) && !string.IsNullOrEmpty(words[3])
-                && !string.IsNullOrEmpty(words[4]) && !string.IsNullOrEmpty(words[5]))
+                && !string.IsNullOrEmpty(words[4]) && !string.IsNullOrEmpty(words[5])
+                && AgLibrary.Gnss.NmeaPosition.IsAngle(words[2]) && AgLibrary.Gnss.NmeaPosition.IsAngle(words[4]))
             {
                 //double.TryParse(words[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double UTC);
                 //if ((UTC < LastUpdateUTC ? 240000 + UTC : UTC) - LastUpdateUTC > 0.045)
@@ -424,7 +434,7 @@ namespace AgIO
 
                 //hdop
                 float.TryParse(words[8], NumberStyles.Float, CultureInfo.InvariantCulture, out hdopData);
-                hdopX100 = (ushort)(hdopData * 100.0);
+                hdopX100 = AgeX100(hdopData);
 
                 //altitude
                 float.TryParse(words[9], NumberStyles.Float, CultureInfo.InvariantCulture, out altitude);
@@ -432,7 +442,7 @@ namespace AgIO
 
                 //age
                 float.TryParse(words[13], NumberStyles.Float, CultureInfo.InvariantCulture, out ageData);
-                ageX100 = (ushort)(ageData * 100.0);
+                ageX100 = AgeX100(ageData);
 
                 //LastUpdateUTC = UTC;
 
@@ -605,7 +615,8 @@ namespace AgIO
             #endregion PAOGI Message
 
             if (!string.IsNullOrEmpty(words[1]) && !string.IsNullOrEmpty(words[2]) && !string.IsNullOrEmpty(words[3])
-                && !string.IsNullOrEmpty(words[4]) && !string.IsNullOrEmpty(words[5]))
+                && !string.IsNullOrEmpty(words[4]) && !string.IsNullOrEmpty(words[5])
+                && AgLibrary.Gnss.NmeaPosition.IsAngle(words[2]) && AgLibrary.Gnss.NmeaPosition.IsAngle(words[4]))
             {
                 //double.TryParse(words[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double UTC);
                 //if ((UTC < LastUpdateUTC ? 240000 + UTC : UTC) - LastUpdateUTC > 0.045)
@@ -621,7 +632,7 @@ namespace AgIO
 
                 //hdop
                 float.TryParse(words[8], NumberStyles.Float, CultureInfo.InvariantCulture, out hdopData);
-                hdopX100 = (ushort)(hdopData * 100.0);
+                hdopX100 = AgeX100(hdopData);
 
                 //altitude
                 float.TryParse(words[9], NumberStyles.Float, CultureInfo.InvariantCulture, out altitude);
@@ -650,7 +661,7 @@ namespace AgIO
 
                 //age
                 float.TryParse(words[10], NumberStyles.Float, CultureInfo.InvariantCulture, out ageData);
-                ageX100 = (ushort)(ageData * 100.0);
+                ageX100 = AgeX100(ageData);
 
                 decim -= 2;
                 double.TryParse(words[2].Substring(0, decim), NumberStyles.Float, CultureInfo.InvariantCulture, out latitude);
@@ -722,7 +733,8 @@ namespace AgIO
             #endregion PANDA Message
 
             if (!string.IsNullOrEmpty(words[1]) && !string.IsNullOrEmpty(words[2]) && !string.IsNullOrEmpty(words[3])
-                && !string.IsNullOrEmpty(words[3]) && !string.IsNullOrEmpty(words[0]))
+                && !string.IsNullOrEmpty(words[4]) && !string.IsNullOrEmpty(words[5])
+                && AgLibrary.Gnss.NmeaPosition.IsAngle(words[2]) && AgLibrary.Gnss.NmeaPosition.IsAngle(words[4]))
             {
 
                 //get latitude and convert to decimal degrees
@@ -773,7 +785,7 @@ namespace AgIO
 
                 //hdop
                 float.TryParse(words[8], NumberStyles.Float, CultureInfo.InvariantCulture, out hdopData);
-                hdopX100 = (ushort)(hdopData * 100.0);
+                hdopX100 = AgeX100(hdopData);
 
                 //altitude
                 float.TryParse(words[9], NumberStyles.Float, CultureInfo.InvariantCulture, out altitude);
@@ -781,7 +793,7 @@ namespace AgIO
 
                 //age
                 float.TryParse(words[10], NumberStyles.Float, CultureInfo.InvariantCulture, out ageData);
-                ageX100 = (ushort)(ageData * 100.0);
+                ageX100 = AgeX100(ageData);
 
                 //kph for speed - knots read
                 float.TryParse(words[11], NumberStyles.Float, CultureInfo.InvariantCulture, out speed);
@@ -1013,7 +1025,8 @@ namespace AgIO
             #endregion RMC Message
 
             if (!string.IsNullOrEmpty(words[1]) && !string.IsNullOrEmpty(words[3]) && !string.IsNullOrEmpty(words[4])
-                && !string.IsNullOrEmpty(words[5]) && !string.IsNullOrEmpty(words[6]))
+                && !string.IsNullOrEmpty(words[5]) && !string.IsNullOrEmpty(words[6])
+                && AgLibrary.Gnss.NmeaPosition.IsAngle(words[3]) && AgLibrary.Gnss.NmeaPosition.IsAngle(words[5]))
             {
                 //Convert from knots to kph for speed
                 float.TryParse(words[7], NumberStyles.Float, CultureInfo.InvariantCulture, out speed);

@@ -49,17 +49,17 @@ namespace AgOpenGPS
 
         private void buttonGitHub_Click(object sender, EventArgs e)
         {
-            Process.Start(GitHubUrl);
+            OutsideProgram.Open(GitHubUrl);
         }
 
         private void buttonDiscourse_Click(object sender, EventArgs e)
         {
-            Process.Start(DiscourseUrl);
+            OutsideProgram.Open(DiscourseUrl);
         }
 
         private void buttonYouTube_Click(object sender, EventArgs e)
         {
-            Process.Start(YouTubeUrl);
+            OutsideProgram.Open(YouTubeUrl);
         }
     }
 }

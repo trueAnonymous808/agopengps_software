@@ -271,6 +271,13 @@ namespace AgOpenGPS
             if (mf.vehicle.VehicleConfig.Type == VehicleType.Harvester)
             {
                 if (mf.tool.hitchLength < 0) mf.tool.hitchLength *= -1;
+                Properties.ToolSettings.Default.setVehicle_hitchLength = mf.tool.hitchLength;
+
+                // in use at once: the header stayed drawn and switched behind the machine
+                mf.tool.isToolFrontFixed = true;
+                mf.tool.isToolTBT = false;
+                mf.tool.isToolTrailing = false;
+                mf.tool.isToolRearFixed = false;
 
                 Properties.ToolSettings.Default.setTool_isToolFront = true;
                 Properties.ToolSettings.Default.setTool_isToolTBT = false;

@@ -121,7 +121,19 @@ namespace AgOpenGPS.Forms.Field
             }
 
             // Attempt to download and save field locally
-            bool success = await downloader.DownloadAndSaveAsync(selected.Id);
+            // a field of this name here is replaced only when the user says so
+            string fieldDir = AgShareDownloader.LocalDir(selected.Name);
+            if (AgShareDownloader.HasLocalField(fieldDir, selected.Id) && !chkForceOverwrite.Checked
+                && FormDialog.ShowQuestion(gStr.gsForceOverwrite, Path.GetFileName(fieldDir) + "?", DialogSeverity.Warning) != DialogResult.OK) return;
+
+            // the open field first: closed after the download it would be saved over the new files
+            if (gps.isJobStarted)
+            {
+                await gps.FileSaveEverythingBeforeClosingField();
+                if (gps.isJobStarted) return;
+            }
+
+            bool success = await downloader.DownloadAndSaveAsync(selected.Id, fieldDir);
             if (!success)
             {
                 FormDialog.Show("AgShare", "Failed to download field.", DialogSeverity.Error);
@@ -129,7 +141,6 @@ namespace AgOpenGPS.Forms.Field
             }
 
             // Build full path to Field.txt
-            string fieldDir = Path.Combine(RegistrySettings.fieldsDirectory, selected.Name);
             string fieldFile = Path.Combine(fieldDir, "Field.txt");
 
             if (!File.Exists(fieldFile))
@@ -170,7 +181,7 @@ namespace AgOpenGPS.Forms.Field
             // Prepare progress reporting
             var progress = new Progress<int>(v =>
             {
-                progressBarDownloadAll.Value = v;
+                progressBarDownloadAll.Value = Math.Min(v, progressBarDownloadAll.Maximum);
                 progressBarDownloadAll.Refresh();
             });
 

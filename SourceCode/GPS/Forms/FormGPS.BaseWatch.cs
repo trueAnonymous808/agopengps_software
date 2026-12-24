@@ -21,7 +21,7 @@ namespace AgOpenGPS
                 string path = string.IsNullOrEmpty(field) ? null : Path.Combine(RegistrySettings.fieldsDirectory, field, "RtkBase.txt");
                 CBaseWatch.Result r = baseWatch.Report(lat, lon, pn.fixQuality == 4, field, () => File.Exists(path) ? File.ReadAllText(path).Trim() : null);
                 if (r == CBaseWatch.Result.Nothing) return;
-                using (StreamWriter w = IO.AtomicStreamWriter.Create(path)) w.WriteLine(baseWatch.Line);
+                IO.AtomicStreamWriter.Write(path, w => w.WriteLine(baseWatch.Line));
                 if (r != CBaseWatch.Result.Changed) return;
                 Log.EventWriter("Another RTK base than the last time on this field, " + baseWatch.MovedM.ToString("0.00", CultureInfo.InvariantCulture) + " m from it");
                 TimedMessageBox(12000, AgLibrary.Localization.UiTranslator.TrText("Another RTK base"),

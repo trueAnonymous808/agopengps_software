@@ -88,7 +88,7 @@ namespace AgOpenGPS
         /// </summary>
         public void StepTurnStripPasses(int delta)
         {
-            double swath = tool.width - tool.overlap;
+            double swath = tool.SwathWidth;
             double need = CTurnHeadland.StepPasses(bnd.turnHeadNeed, swath, delta);
             if (need == bnd.turnHeadNeed) return;
             if (need > 0)

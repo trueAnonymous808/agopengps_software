@@ -64,8 +64,17 @@ namespace AgOpenGPS.Protocols.ISOBUS
                 {
                     if (node.SelectSingleNode("LSG[@A='1']") is XmlNode lsg)
                     {
-                        boundaries.Add(ParseBoundaryFromLSG(lsg, appModel));
+                        CBoundaryList outer = ParseBoundaryFromLSG(lsg, appModel);
+                        if (outer.fenceLine.Count < 3) continue;   // (an outline without its points)
+                        boundaries.Add(outer);
                         outerBuilt = true;
+
+                        // the holes in the field itself (a pond, a wood) are boundaries inside it
+                        foreach (XmlNode hole in node.SelectNodes("LSG[@A='2']"))
+                        {
+                            CBoundaryList inner = ParseBoundaryFromLSG(hole, appModel);
+                            if (inner.fenceLine.Count > 2) boundaries.Add(inner);
+                        }
                     }
                 }
                 else if (type == "3" || type == "4" || type == "6")
@@ -75,7 +84,8 @@ namespace AgOpenGPS.Protocols.ISOBUS
                                 ?? node.SelectSingleNode("LSG[@A='2']");
                     if (lsg is XmlNode validLsg)
                     {
-                        boundaries.Add(ParseBoundaryFromLSG(validLsg, appModel));
+                        CBoundaryList inner = ParseBoundaryFromLSG(validLsg, appModel);
+                        if (inner.fenceLine.Count > 2) boundaries.Add(inner);
                     }
                 }
             }
@@ -102,6 +112,7 @@ namespace AgOpenGPS.Protocols.ISOBUS
                             }
                         }
 
+                        if (list.Count < 3) continue;
                         CurveCABTools.CalculateHeadings(list);
                         return list;
                     }
@@ -162,6 +173,7 @@ namespace AgOpenGPS.Protocols.ISOBUS
             string name = gpn.Attributes["B"]?.Value ?? node.Attributes["B"]?.Value ?? "Unnamed";
 
             if (lineType == "1") return ParseABLine(lsg, name, appModel);
+            else if (lineType == "2") return ParseAPlusLine(gpn, lsg, name, appModel);
             else if (lineType == "3") return ParseCurveLine(lsg, name, appModel);
 
             return null;
@@ -179,14 +191,37 @@ namespace AgOpenGPS.Protocols.ISOBUS
             return null;
         }
 
+        // Parse A+ line (one point and a heading in degrees) into CTrk
+        private static CTrk ParseAPlusLine(XmlNode gpn, XmlNode lsg, string name, ApplicationModel appModel)
+        {
+            if (!TryParseGeoCoord(lsg.SelectSingleNode("PNT"), appModel, out GeoCoord a)
+                || !double.TryParse(gpn.Attributes["G"]?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double degrees)) return null;
+
+            double heading = glm.toRadians(degrees) % glm.twoPI;
+            if (heading < 0) heading += glm.twoPI;
+            var ptA = new vec2(a);
+
+            return new CTrk
+            {
+                heading = heading,
+                mode = TrackMode.AB,
+                ptA = ptA,
+                ptB = new vec2(ptA.easting + Math.Sin(heading) * 100, ptA.northing + Math.Cos(heading) * 100),
+                name = name.Trim()
+            };
+        }
+
         // Parse AB line into CTrk
         private static CTrk ParseABLine(XmlNode lsg, string name, ApplicationModel appModel)
         {
             var points = lsg.SelectNodes("PNT");
             if (points.Count < 2) return null;
 
-            var ptA = ParseVec2(points[0], appModel);
-            var ptB = ParseVec2(points[1], appModel);
+            // (a point that cannot be read used to put the line's end at latitude and longitude 0)
+            if (!TryParseGeoCoord(points[0], appModel, out GeoCoord a) || !TryParseGeoCoord(points[1], appModel, out GeoCoord b)) return null;
+            var ptA = new vec2(a);
+            var ptB = new vec2(b);
+            if (glm.Distance(ptA, ptB) < 0.1) return null;   // no direction in it
 
             double heading = Math.Atan2(ptB.easting - ptA.easting, ptB.northing - ptA.northing);
             if (heading < 0) heading += glm.twoPI;
@@ -211,9 +246,9 @@ namespace AgOpenGPS.Protocols.ISOBUS
             var desList = new List<vec3>();
             foreach (XmlNode pnt in points)
             {
-                var geo = ParseGeoCoord(pnt, appModel);
-                desList.Add(new vec3(geo));
+                if (TryParseGeoCoord(pnt, appModel, out GeoCoord geo)) desList.Add(new vec3(geo));
             }
+            if (desList.Count <= 2) return null;
 
             // Keep originals if you want ptA/ptB to reflect the original span
             var originalFirst = desList[0];
@@ -276,20 +311,15 @@ namespace AgOpenGPS.Protocols.ISOBUS
             }
         }
 
-        private static vec2 ParseVec2(XmlNode pnt, ApplicationModel appModel)
+        private static bool TryParseGeoCoord(XmlNode pnt, ApplicationModel appModel, out GeoCoord geo)
         {
-            double.TryParse(pnt.Attributes["C"]?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double lat);
-            double.TryParse(pnt.Attributes["D"]?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double lon);
-            GeoCoord geo = appModel.LocalPlane.ConvertWgs84ToGeoCoord(new Wgs84(lat, lon));
-            return new vec2(geo);
+            geo = default(GeoCoord);
+            if (!double.TryParse(pnt?.Attributes["C"]?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double lat)
+                || !double.TryParse(pnt.Attributes["D"]?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double lon)) return false;
+            geo = appModel.LocalPlane.ConvertWgs84ToGeoCoord(new Wgs84(lat, lon));
+            return true;
         }
 
-        private static GeoCoord ParseGeoCoord(XmlNode pnt, ApplicationModel appModel)
-        {
-            double.TryParse(pnt.Attributes["C"]?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double lat);
-            double.TryParse(pnt.Attributes["D"]?.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out double lon);
-            return appModel.LocalPlane.ConvertWgs84ToGeoCoord(new Wgs84(lat, lon));
-        }
         private static List<vec3> ExtendEnds(List<vec3> pts, double extendMeters)
         {
             if (pts == null || pts.Count < 2 || extendMeters <= 0) return pts;

@@ -79,7 +79,7 @@ namespace AgOpenGPS
 
             if (gTemp.Count != 0)
             {
-                if (mf.trk.idx > -1 && mf.trk.idx <= gTemp.Count)
+                if (mf.trk.idx > -1 && mf.trk.idx < gTemp.Count)
                 {
                     indx = mf.trk.idx;
                 }
@@ -140,21 +140,19 @@ namespace AgOpenGPS
                         mf.trk.idx = indx;
                         if (mf.trk.idx != originalLine)
                         {
-                            if (mf.isBtnAutoSteerOn) mf.PressAutoSteer();
-                            mf.TimedMessageBox(2000, gStr.gsGuidanceStopped, "Return From Editing");
+                            if (mf.isBtnAutoSteerOn)
+                            {
+                                mf.PressAutoSteer();
+                                mf.TimedMessageBox(2000, gStr.gsGuidanceStopped, "Return From Editing");
+                            }
                             if (mf.yt.isYouTurnBtnOn) mf.PressAutoYouTurn();
                         }
 
                     }
                     else
                     {
-                        bool isOneVis = false;
-
-                        foreach (var item in gTemp)
-                        {
-                            if (item.isVisible) isOneVis = true;
-                            break;
-                        }
+                        // (any of them, not only the first)
+                        bool isOneVis = gTemp.Exists(item => item.isVisible);
 
                         if (isOneVis)
                         {
@@ -463,6 +461,13 @@ namespace AgOpenGPS
                 }
             }
 
+            // A and B on the same spot, or next to each other: no curve (it left an empty line in the list, or stopped the program)
+            if (mf.curve.desList.Count < 4)
+            {
+                btnCancelTouch_Click(sender, e);
+                return;
+            }
+
             gTemp.Add(new CTrk());
             //array number is 1 less since it starts at zero
             indx = gTemp.Count - 1;
@@ -530,6 +535,12 @@ namespace AgOpenGPS
 
         private void BtnMakeABLine_Click(object sender, EventArgs e)
         {
+            if (start == end)   // (one point gives no direction)
+            {
+                btnCancelTouch_Click(sender, e);
+                return;
+            }
+
             //if more then half way around, it crosses start finish
             if ((Math.Abs(start - end)) <= (mf.bnd.bndList[bndSelect].fenceLine.Count * 0.5))
             {
@@ -581,6 +592,8 @@ namespace AgOpenGPS
 
         private void oglSelf_MouseDown(object sender, MouseEventArgs e)
         {
+            if (mf.bnd.bndList.Count == 0) return;   // nothing to pick on
+
             Point pt = oglSelf.PointToClient(Cursor.Position);
 
             int wid = oglSelf.Width;
@@ -748,7 +761,7 @@ namespace AgOpenGPS
 
                 }
 
-                else if (gTemp[i].mode == TrackMode.Curve || gTemp[i].mode == TrackMode.bndCurve)
+                else if ((gTemp[i].mode == TrackMode.Curve || gTemp[i].mode == TrackMode.bndCurve) && gTemp[i].curvePts.Count > 0)
                 {
                     GL.Enable(EnableCap.LineStipple);
                     GL.LineWidth(5);

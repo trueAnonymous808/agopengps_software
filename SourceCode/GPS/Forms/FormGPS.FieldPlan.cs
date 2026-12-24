@@ -1,3 +1,4 @@
+using AgOpenGPS.Core.Translations;
 using AgLibrary.Logging;
 using AgOpenGPS.Core.Models;
 using System;
@@ -52,7 +53,7 @@ namespace AgOpenGPS
             var s = new PlanSetup
             {
                 Fence = FieldPlanFence(),
-                SwathM = tool.width - tool.overlap,
+                SwathM = tool.SwathWidth,
                 RadiusM = yt.youTurnRadius,
                 Sigma = FieldPlanSigma(),
                 TurnLineM = yt.uturnDistanceFromBoundary,
@@ -82,7 +83,7 @@ namespace AgOpenGPS
             var missing = new List<string>();
             if (!isJobStarted) missing.Add("Open a field first");
             else if (bnd.bndList.Count == 0 || bnd.bndList[0].fenceLine.Count < 3) missing.Add("A field boundary is needed");
-            if (!(tool.width - tool.overlap > 0.5)) missing.Add("Set the implement width (Settings, Tool)");
+            if (!(tool.SwathWidth > 0.5)) missing.Add("Set the implement width (Settings, Tool)");
             if (!(yt.youTurnRadius > 0.5)) missing.Add("Set the U-turn radius (U-turn settings)");
             if (pn.fixQuality != 4) missing.Add("No RTK fix: the plan is made, but drive it with RTK");
             return missing;
@@ -108,6 +109,14 @@ namespace AgOpenGPS
                 return "The blocks need a bigger skip than the program has: use the next pass";
 
             // the tracks: the old plan's go, the current line stays if it is not one of them
+            // another line: the steering is not swung over to it
+            if (isBtnAutoSteerOn)
+            {
+                PressAutoSteer();
+                TimedMessageBox(2000, gStr.gsGuidanceStopped, "Track Changed");
+            }
+            if (yt.isYouTurnBtnOn) PressAutoYouTurn();
+
             CTrk current = trk.idx >= 0 && trk.idx < trk.gArr.Count ? trk.gArr[trk.idx] : null;
             trk.gArr.RemoveAll(t => t.name == PlanName || t.name == HeadlandPassName || (t.name != null && t.name.StartsWith(SidePassPrefix)));
             if (current != null && !trk.gArr.Contains(current)) current = null;

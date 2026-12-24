@@ -541,11 +541,11 @@ namespace AgOpenGPS
             textColorNight = Settings.Default.setDisplay_colorTextNight.CheckColorFor255();
 
             //load the string of custom colors
-            string[] words = Properties.Settings.Default.setDisplay_customColors.Split(',');
+            int[] customColors = AgOpenGPS.IO.FileIoUtils.ParseIntList(Properties.Settings.Default.setDisplay_customColors, 16);
             for (int i = 0; i < 16; i++)
             {
                 Color test;
-                customColorsList[i] = int.Parse(words[i], CultureInfo.InvariantCulture);
+                customColorsList[i] = customColors[i];
                 test = Color.FromArgb(customColorsList[i]).CheckColorFor255();
                 int iCol = (test.A << 24) | (test.R << 16) | (test.G << 8) | test.B;
                 customColorsList[i] = iCol;
@@ -723,8 +723,8 @@ namespace AgOpenGPS
 
             yt.uTurnSmoothing = (int)Properties.ToolSettings.Default.setAS_uTurnSmoothing;
 
-            tool.halfWidth = (tool.width - tool.overlap) / 2.0;
-            tool.contourWidth = (tool.width - tool.overlap) / 3.0;
+            tool.halfWidth = tool.SwathWidth / 2.0;
+            tool.contourWidth = tool.SwathWidth / 3.0;
 
             //load the lightbar resolution
             lightbarCmPerPixel = Properties.Settings.Default.setDisplay_lightbarCmPerPixel;
@@ -788,13 +788,7 @@ namespace AgOpenGPS
             lblNumCu.Visible = false;
             lblNumCu.Text = "";
 
-            words = Properties.Settings.Default.setDisplay_buttonOrder.Split(',');
-            buttonOrder?.Clear();
-
-            for (int i = 0; i < words.Length; i++)
-            {
-                buttonOrder.Add(int.Parse(words[i], CultureInfo.InvariantCulture));
-            }
+            buttonOrder = AgOpenGPS.IO.FileIoUtils.ParseButtonOrder(Properties.Settings.Default.setDisplay_buttonOrder);
 
             bnd.isSectionControlledByHeadland = Properties.ToolSettings.Default.setHeadland_isSectionControlled;
             if (bnd.isSectionControlledByHeadland) cboxIsSectionControlled.Image = Properties.Resources.HeadlandSectionOn;

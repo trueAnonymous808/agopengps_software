@@ -10,7 +10,8 @@ namespace AgOpenGPS.IO
     public static class TrackFiles
     {
         /// <summary>
-        /// Load tracks from TrackLines.txt. Throws on malformed content or missing header.
+        /// Load tracks from TrackLines.txt. Throws on a missing header. From a damaged track on nothing is read: the ones
+        /// before it are returned and the damaged file is kept beside.
         /// </summary>
         public static List<CTrk> Load(string fieldDirectory)
         {
@@ -30,92 +31,99 @@ namespace AgOpenGPS.IO
 
                 bool isTwolTrackFile = (header.Trim() == "$TwolTracks");
 
-                while (!reader.EndOfStream)
+                try
                 {
-                    // --- Name ---
-                    var name = reader.ReadLine();
-                    if (name == null) break;
-                    name = name.Trim();
-                    if (name.Length == 0) continue;
-
-                    // --- Heading
-                    var headingLine = reader.ReadLine();
-                    if (headingLine == null) throw new InvalidDataException("Unexpected EOF after track name.");
-                    var heading = double.Parse(headingLine.Trim(), CultureInfo.InvariantCulture);
-
-
-                    // --- A point (easting,northing) ---
-                    var aLine = reader.ReadLine();
-                    if (aLine == null) throw new InvalidDataException("Unexpected EOF reading point A.");
-                    var aParts = aLine.Split(',');
-                    var aEasting = double.Parse(aParts[0], CultureInfo.InvariantCulture);
-                    var aNorthing = double.Parse(aParts[1], CultureInfo.InvariantCulture);
-                    var ptA = new vec2(aEasting, aNorthing);
-
-                    // --- B point (easting,northing) ---
-                    var bLine = reader.ReadLine();
-                    if (bLine == null) throw new InvalidDataException("Unexpected EOF reading point B.");
-                    var bParts = bLine.Split(',');
-                    var bEasting = double.Parse(bParts[0], CultureInfo.InvariantCulture);
-                    var bNorthing = double.Parse(bParts[1], CultureInfo.InvariantCulture);
-                    var ptB = new vec2(bEasting, bNorthing);
-
-                    // --- Nudge ---
-                    var nudgeLine = reader.ReadLine();
-                    if (nudgeLine == null) throw new InvalidDataException("Unexpected EOF reading nudge.");
-                    var nudgeDistance = double.Parse(nudgeLine.Trim(), CultureInfo.InvariantCulture);
-
-                    // --- Mode ---
-                    var modeLine = reader.ReadLine();
-                    if (modeLine == null) throw new InvalidDataException("Unexpected EOF reading mode.");
-                    var modeInt = int.Parse(modeLine.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture);
-                    var modeEnum = (TrackMode)modeInt;
-
-                    // --- Visibility ---
-                    var visLine = reader.ReadLine();
-                    if (visLine == null) throw new InvalidDataException("Unexpected EOF reading visibility.");
-                    var isVisible = bool.Parse(visLine.Trim());
-
-                    // --- Curve count ---
-                    var countLine = reader.ReadLine();
-                    if (countLine == null) throw new InvalidDataException("Unexpected EOF reading curve count.");
-                    var curveCount = int.Parse(countLine.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture);
-
-                    // --- Curve points ---
-                    var curvePts = new List<vec3>();
-                    for (int i = 0; i < curveCount; i++)
+                    while (!reader.EndOfStream)
                     {
-                        var line = reader.ReadLine();
-                        if (line == null) throw new InvalidDataException("Unexpected EOF in curve points.");
-                        var parts = line.Split(',');
-                        var easting = double.Parse(parts[0], CultureInfo.InvariantCulture);
-                        var northing = double.Parse(parts[1], CultureInfo.InvariantCulture);
-                        var pointheading = double.Parse(parts[2], CultureInfo.InvariantCulture);
-                        curvePts.Add(new vec3(easting, northing, pointheading));
+                        // --- Name ---
+                        var name = reader.ReadLine();
+                        if (name == null) break;
+                        name = name.Trim();
+                        if (name.Length == 0) continue;
+
+                        // --- Heading
+                        var headingLine = reader.ReadLine();
+                        if (headingLine == null) throw new InvalidDataException("Unexpected EOF after track name.");
+                        var heading = double.Parse(headingLine.Trim(), CultureInfo.InvariantCulture);
+
+
+                        // --- A point (easting,northing) ---
+                        var aLine = reader.ReadLine();
+                        if (aLine == null) throw new InvalidDataException("Unexpected EOF reading point A.");
+                        var aParts = aLine.Split(',');
+                        var aEasting = double.Parse(aParts[0], CultureInfo.InvariantCulture);
+                        var aNorthing = double.Parse(aParts[1], CultureInfo.InvariantCulture);
+                        var ptA = new vec2(aEasting, aNorthing);
+
+                        // --- B point (easting,northing) ---
+                        var bLine = reader.ReadLine();
+                        if (bLine == null) throw new InvalidDataException("Unexpected EOF reading point B.");
+                        var bParts = bLine.Split(',');
+                        var bEasting = double.Parse(bParts[0], CultureInfo.InvariantCulture);
+                        var bNorthing = double.Parse(bParts[1], CultureInfo.InvariantCulture);
+                        var ptB = new vec2(bEasting, bNorthing);
+
+                        // --- Nudge ---
+                        var nudgeLine = reader.ReadLine();
+                        if (nudgeLine == null) throw new InvalidDataException("Unexpected EOF reading nudge.");
+                        var nudgeDistance = double.Parse(nudgeLine.Trim(), CultureInfo.InvariantCulture);
+
+                        // --- Mode ---
+                        var modeLine = reader.ReadLine();
+                        if (modeLine == null) throw new InvalidDataException("Unexpected EOF reading mode.");
+                        var modeInt = int.Parse(modeLine.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture);
+                        var modeEnum = (TrackMode)modeInt;
+
+                        // --- Visibility ---
+                        var visLine = reader.ReadLine();
+                        if (visLine == null) throw new InvalidDataException("Unexpected EOF reading visibility.");
+                        var isVisible = bool.Parse(visLine.Trim());
+
+                        // --- Curve count ---
+                        var countLine = reader.ReadLine();
+                        if (countLine == null) throw new InvalidDataException("Unexpected EOF reading curve count.");
+                        var curveCount = int.Parse(countLine.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture);
+
+                        // --- Curve points ---
+                        var curvePts = new List<vec3>();
+                        for (int i = 0; i < curveCount; i++)
+                        {
+                            var line = reader.ReadLine();
+                            if (line == null) throw new InvalidDataException("Unexpected EOF in curve points.");
+                            var parts = line.Split(',');
+                            var easting = double.Parse(parts[0], CultureInfo.InvariantCulture);
+                            var northing = double.Parse(parts[1], CultureInfo.InvariantCulture);
+                            var pointheading = double.Parse(parts[2], CultureInfo.InvariantCulture);
+                            curvePts.Add(new vec3(easting, northing, pointheading));
+                        }
+
+                        // --- Twol Track --- Don't read inner outer flag or halfToolWidth
+                        if (isTwolTrackFile)
+                        {
+                            reader.ReadLine();
+                            reader.ReadLine();
+                        }
+
+                        // Build CTrk
+                        var tr = new CTrk
+                        {
+                            name = name,
+                            mode = modeEnum,
+                            ptA = ptA,
+                            ptB = ptB,
+                            nudgeDistance = nudgeDistance,
+                            isVisible = isVisible,
+                            heading = heading,
+                            curvePts = curvePts
+                        };
+
+                        result.Add(tr);
+
                     }
-
-                    // --- Twol Track --- Don't read inner outer flag or halfToolWidth
-                    if (isTwolTrackFile)
-                    {
-                        reader.ReadLine();
-                        reader.ReadLine();
-                    }
-
-                    // Build CTrk
-                    var tr = new CTrk
-                    {
-                        name = name,
-                        mode = modeEnum,
-                        ptA = ptA,
-                        ptB = ptB,
-                        nudgeDistance = nudgeDistance,
-                        isVisible = isVisible,
-                        heading = heading,
-                        curvePts = curvePts
-                    };
-
-                    result.Add(tr);
-
+                }
+                catch (Exception ex) when (FileIoUtils.IsDamage(ex))
+                {
+                    FileIoUtils.KeepDamagedCopy(path, ex);
                 }
 
                 return result;
@@ -132,7 +140,7 @@ namespace AgOpenGPS.IO
 
             var filename = Path.Combine(fieldDirectory, "TrackLines.txt");
 
-            using (var writer = AtomicStreamWriter.Create(filename))
+            AtomicStreamWriter.Write(filename, writer =>
             {
                 writer.WriteLine("$TrackLines");
                 if (tracks == null || tracks.Count == 0) return;
@@ -156,7 +164,7 @@ namespace AgOpenGPS.IO
                         writer.WriteLine($"{FileIoUtils.FormatDouble(p.easting, 3)},{FileIoUtils.FormatDouble(p.northing, 3)},{FileIoUtils.FormatDouble(p.heading, 5)}");
                     }
                 }
-            }
+            });
         }
     }
 }

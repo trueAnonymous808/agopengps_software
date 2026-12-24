@@ -56,7 +56,7 @@ namespace AgIO
                 profileName = regKey.GetValue(RegKeys.profileName).ToString();
 
                 //Culture from Registry Key
-                if (regKey.GetValue("Language").ToString() == "")
+                if (string.IsNullOrEmpty(regKey.GetValue("Language")?.ToString()))
                 {
                     regKey.SetValue("Language", "en");
                     Log.EventWriter("Registry -> Culture was null and Created");

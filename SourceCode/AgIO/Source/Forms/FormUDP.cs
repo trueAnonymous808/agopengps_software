@@ -352,6 +352,7 @@ namespace AgIO
             ipNew[0] = mf.scanReply.subnet[0];
             ipNew[1] = mf.scanReply.subnet[1];
             ipNew[2] = mf.scanReply.subnet[2];
+            btnSendSubnet.Enabled = true;
             btnSerialCancel.Image = Properties.Resources.Cancel64;
             pboxSendSteer.Visible = true;
         }

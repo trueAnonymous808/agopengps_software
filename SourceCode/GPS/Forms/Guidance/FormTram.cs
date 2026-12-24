@@ -2,6 +2,7 @@
 using AgOpenGPS.Core.Translations;
 using AgOpenGPS.Helpers;
 using System;
+using System.Collections.Generic;
 using System.Windows.Forms;
 
 namespace AgOpenGPS
@@ -13,6 +14,11 @@ namespace AgOpenGPS
 
         private bool isSaving;
         private static bool isCurve;
+
+        // The tram lines as they were, for Cancel (which used to delete the ones the field had)
+        private readonly List<List<vec2>> oldList = new List<List<vec2>>();
+        private readonly List<vec2> oldOuter = new List<vec2>(), oldInner = new List<vec2>();
+        private int oldDisplayMode;
 
         public FormTram(Form callingForm, bool Curve)
         {
@@ -37,6 +43,11 @@ namespace AgOpenGPS
 
         private void FormTram_Load(object sender, EventArgs e)
         {
+            foreach (List<vec2> line in mf.tram.tramList) oldList.Add(new List<vec2>(line));
+            oldOuter.AddRange(mf.tram.tramBndOuterArr);
+            oldInner.AddRange(mf.tram.tramBndInnerArr);
+            oldDisplayMode = (int)mf.tram.displayMode;
+
             tbarTramAlpha.Value = SteerBar.ToBar(mf.tram.alpha, 100);
             lblAplha.Text = tbarTramAlpha.Value.ToString() + "%";
 
@@ -50,7 +61,7 @@ namespace AgOpenGPS
 
             lblTrack.Text = (mf.vehicle.VehicleConfig.TrackWidth * mf.m2FtOrM).ToString("N2") + mf.unitsFtM;
 
-            mf.tool.halfWidth = (mf.tool.width - mf.tool.overlap) / 2.0;
+            mf.tool.halfWidth = mf.tool.SwathWidth / 2.0;
 
             //if off, turn it on because they obviously want a tram.
             mf.tram.generateMode = 0;
@@ -105,17 +116,17 @@ namespace AgOpenGPS
 
         private void FormTram_FormClosing(object sender, FormClosingEventArgs e)
         {
-            if (isSaving)
+            if (!isSaving)
             {
-            }
-            else
-            {
-                mf.tram.tramArr?.Clear();
-                mf.tram.tramList?.Clear();
-                mf.tram.tramBndOuterArr?.Clear();
-                mf.tram.tramBndInnerArr?.Clear();
+                mf.tram.tramArr = new List<vec2>();
+                mf.tram.tramList.Clear();
+                mf.tram.tramList.AddRange(oldList);
+                mf.tram.tramBndOuterArr.Clear();
+                mf.tram.tramBndOuterArr.AddRange(oldOuter);
+                mf.tram.tramBndInnerArr.Clear();
+                mf.tram.tramBndInnerArr.AddRange(oldInner);
 
-                mf.tram.displayMode = 0;
+                mf.tram.displayMode = oldDisplayMode;
             }
 
             for (int i = 0; i < mf.tram.tramList.Count; i++)
@@ -179,54 +190,16 @@ namespace AgOpenGPS
 
         private void btnSwapAB_Click(object sender, EventArgs e)
         {
-            if (mf.trk.gArr[mf.trk.idx].mode == TrackMode.AB)
+            CTrk line = mf.trk.gArr[mf.trk.idx];
+            line.Reverse();
+            mf.ABLine.isABValid = false;
+            mf.curve.isCurveValid = false;
+
+            if (line.mode == TrackMode.AB)
             {
-                vec2 bob = mf.trk.gArr[mf.trk.idx].ptA;
-                mf.trk.gArr[mf.trk.idx].ptA = mf.trk.gArr[mf.trk.idx].ptB;
-                mf.trk.gArr[mf.trk.idx].ptB = new vec2(bob);
-
-                mf.trk.gArr[mf.trk.idx].heading += Math.PI;
-                if (mf.trk.gArr[mf.trk.idx].heading < 0) mf.trk.gArr[mf.trk.idx].heading += glm.twoPI;
-                if (mf.trk.gArr[mf.trk.idx].heading > glm.twoPI) mf.trk.gArr[mf.trk.idx].heading -= glm.twoPI;
-
-                double abHeading = mf.trk.gArr[mf.trk.idx].heading;
-                mf.trk.gArr[mf.trk.idx].endPtA.easting = mf.trk.gArr[mf.trk.idx].ptA.easting - (Math.Sin(abHeading) * mf.ABLine.abLength);
-                mf.trk.gArr[mf.trk.idx].endPtA.northing = mf.trk.gArr[mf.trk.idx].ptA.northing - (Math.Cos(abHeading) * mf.ABLine.abLength);
-
-                mf.trk.gArr[mf.trk.idx].endPtB.easting = mf.trk.gArr[mf.trk.idx].ptB.easting + (Math.Sin(abHeading) * mf.ABLine.abLength);
-                mf.trk.gArr[mf.trk.idx].endPtB.northing = mf.trk.gArr[mf.trk.idx].ptB.northing + (Math.Cos(abHeading) * mf.ABLine.abLength);
-
-            }
-            else
-            {
-                int cnt = mf.trk.gArr[mf.trk.idx].curvePts.Count;
-                if (cnt > 0)
-                {
-                    mf.trk.gArr[mf.trk.idx].curvePts.Reverse();
-
-                    vec3[] arr = new vec3[cnt];
-                    cnt--;
-                    mf.trk.gArr[mf.trk.idx].curvePts.CopyTo(arr);
-                    mf.trk.gArr[mf.trk.idx].curvePts.Clear();
-
-                    mf.trk.gArr[mf.trk.idx].heading += Math.PI;
-                    if (mf.trk.gArr[mf.trk.idx].heading < 0) mf.trk.gArr[mf.trk.idx].heading += glm.twoPI;
-                    if (mf.trk.gArr[mf.trk.idx].heading > glm.twoPI) mf.trk.gArr[mf.trk.idx].heading -= glm.twoPI;
-
-                    for (int i = 1; i < cnt; i++)
-                    {
-                        vec3 pt3 = arr[i];
-                        pt3.heading += Math.PI;
-                        if (pt3.heading > glm.twoPI) pt3.heading -= glm.twoPI;
-                        if (pt3.heading < 0) pt3.heading += glm.twoPI;
-                        mf.trk.gArr[mf.trk.idx].curvePts.Add(pt3);
-                    }
-
-                    vec2 temp = new vec2(mf.trk.gArr[mf.trk.idx].ptA);
-
-                    (mf.trk.gArr[mf.trk.idx].ptA) = new vec2(mf.trk.gArr[mf.trk.idx].ptB);
-                    (mf.trk.gArr[mf.trk.idx].ptB) = new vec2(temp);
-                }
+                double e1 = Math.Sin(line.heading) * mf.ABLine.abLength, n1 = Math.Cos(line.heading) * mf.ABLine.abLength;
+                line.endPtA = new vec2(line.ptA.easting - e1, line.ptA.northing - n1);
+                line.endPtB = new vec2(line.ptB.easting + e1, line.ptB.northing + n1);
             }
 
             mf.FileSaveTracks();

@@ -200,8 +200,8 @@ namespace AgOpenGPS
                                     numFields++;
                                     if (!string.IsNullOrEmpty(infieldList))
                                     {
-                                        infieldList += ",";
-                                        distanceList += ",";
+                                        infieldList += "|";
+                                        distanceList += "|";
                                     }
                                     infieldList += Path.GetFileName(dir);
 

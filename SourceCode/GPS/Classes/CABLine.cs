@@ -57,6 +57,39 @@ namespace AgOpenGPS
 
         public double desHeading = 0;
 
+        /// <summary>Point A of a new line: here, and the way the tractor points until B says otherwise.</summary>
+        public void DesignFrom(vec3 pivot)
+        {
+            desPtA = new vec2(pivot.easting, pivot.northing);
+            desHeading = pivot.heading;
+            desPtB = new vec2(desPtA.easting + Math.Sin(desHeading), desPtA.northing + Math.Cos(desHeading));
+            DesignEnds();
+        }
+
+        /// <summary>
+        /// Point B of the new line. Not within a metre of A: the direction from a point to itself is north, and from one
+        /// beside it whatever the GPS noise says - a line made standing still used to get such a direction.
+        /// </summary>
+        public bool DesignTo(vec3 pivot)
+        {
+            double east = pivot.easting - desPtA.easting, north = pivot.northing - desPtA.northing;
+            if (east * east + north * north < 1) return false;
+            desPtB = new vec2(pivot.easting, pivot.northing);
+            desHeading = Math.Atan2(east, north);
+            if (desHeading < 0) desHeading += glm.twoPI;
+            DesignEnds();
+            return true;
+        }
+
+        private void DesignEnds()
+        {
+            double e = Math.Sin(desHeading) * 1000, n = Math.Cos(desHeading) * 1000;
+            desLineEndA.easting = desPtA.easting - e;
+            desLineEndA.northing = desPtA.northing - n;
+            desLineEndB.easting = desPtA.easting + e;
+            desLineEndB.northing = desPtA.northing + n;
+        }
+
         public string desName = "";
 
         //autosteer errors
@@ -448,7 +481,7 @@ namespace AgOpenGPS
 
             if (mf.isSideGuideLines && mf.camera.camSetDistance > mf.tool.width * -400)
             {
-                double toolWidth = mf.tool.width - mf.tool.overlap;
+                double toolWidth = mf.tool.SwathWidth;
                 GeoLineSegment currentLine = new GeoLineSegment(currentLinePtA.ToGeoCoord(), currentLinePtB.ToGeoCoord());
                 GeoDir perpendicularRightDir = currentLine.Direction.PerpendicularRight;
                 GeoLineSegment[] lines = new GeoLineSegment[2 * numGuideLines];

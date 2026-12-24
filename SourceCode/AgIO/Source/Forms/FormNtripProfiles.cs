@@ -20,7 +20,7 @@ namespace AgIO
     public partial class FormNtripProfiles : Form
     {
         private readonly FormLoop mf;
-        private readonly string activeName;
+        private string activeName;
         private readonly NtripProfileStore store = NtripProfiles.Store;
 
         internal ProfileAction Action { get; private set; }
@@ -221,7 +221,15 @@ namespace AgIO
             if (set == null) return;
 
             set.Name = store.UniqueName(name + " copy");
-            store.Save(set);
+            try
+            {
+                store.Save(set);
+            }
+            catch (Exception ex) when (ex is System.IO.IOException || ex is UnauthorizedAccessException)
+            {
+                mf.TimedMessageBox(3000, "NTRIP", ex.Message);
+                return;
+            }
             Fill(set.Name);
         }
 
@@ -239,7 +247,12 @@ namespace AgIO
             }
 
             if (string.Equals(Properties.Settings.Default.setNTRIP_profileName, name, StringComparison.OrdinalIgnoreCase))
+            {
                 Properties.Settings.Default.setNTRIP_profileName = next;
+                // at once: switched off before the next save, AgIO would look for a profile that is gone (no corrections)
+                Properties.Settings.Default.Save();
+                activeName = next;
+            }
             Fill(next);
         }
 

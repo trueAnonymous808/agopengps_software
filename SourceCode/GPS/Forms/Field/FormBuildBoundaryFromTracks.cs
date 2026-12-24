@@ -281,6 +281,9 @@ namespace AgOpenGPS.Forms.Field
 
         private void AdjustABTrackPoints(CTrk track, bool isPointA, double deltaMeters)
         {
+            // (a short line is not shortened past its other end)
+            if (deltaMeters > 0 && glm.Distance(track.ptA, track.ptB) < deltaMeters + 1) return;
+
             vec2 direction = (track.ptB - track.ptA).Normalize();
 
             if (isPointA)
@@ -716,6 +719,8 @@ namespace AgOpenGPS.Forms.Field
             _mf.bnd.bndList.Clear();
             _mf.bnd.bndList.Add(boundary);
             _mf.bnd.BuildTurnLines();
+            _mf.CalculateMinMax();
+            _mf.btnABDraw.Visible = true;
         }
 
         private void btnSave_Click(object sender, EventArgs e)

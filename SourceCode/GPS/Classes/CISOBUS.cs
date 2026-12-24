@@ -276,7 +276,7 @@ namespace AgOpenGPS
                 }
 
                 // Track spacing as used for howManyPathsAway in CABLine / CABCurve (widthMinusOverlap)
-                double swathWidth = Math.Round((mf.tool.width - mf.tool.overlap) * 1000.0);
+                double swathWidth = Math.Round(mf.tool.SwathWidth * 1000.0);
                 swathWidthMm = (ushort)Math.Max(0, Math.Min(65535, swathWidth));
 
                 // Bit 0: data valid
