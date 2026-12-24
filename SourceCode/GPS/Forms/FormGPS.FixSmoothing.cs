@@ -29,13 +29,11 @@ namespace AgOpenGPS
         public double FixSmoothOffsetEastM => SmootherRunsNow ? fixSmoother.OffsetE : 0;
         public double FixSmoothOffsetNorthM => SmootherRunsNow ? fixSmoother.OffsetN : 0;
 
-        private bool SmootherRunsNow => !timerSim.Enabled && CFixDataGate.SmootherRuns(FixSmoothOn, rtkSeenThisSession);
+        private bool SmootherRunsNow => !timerSim.Enabled && rtkSeenThisSession;
 
         // the heading hold's time limit (CHeadingHold): after a minute held the IMU offset fusion comes back at a quarter
         private readonly CHeadingHold headingHold = new CHeadingHold();
         private double headingHoldScale = 1;   // this fix's share of the IMU offset fusion weight
-
-        public bool FixSmoothOn => Properties.Settings.Default.setFixSmooth_On;
 
         /// <summary>Forget the smoother's state (new field, GPS re-initialised, simulator): its offset belongs to one coordinate frame.</summary>
         public void ResetFixSmoothing()
@@ -82,7 +80,7 @@ namespace AgOpenGPS
             double offset;
             // the smoother only once RTK was seen this session; before that (and for receivers that never get RTK)
             // the raw position goes through as before, only the quality changes are tracked
-            if (CFixDataGate.SmootherRuns(FixSmoothOn, rtkSeenThisSession))
+            if (rtkSeenThisSession)
             {
                 // same speed source as the RTK bridge (VTG when valid), signed by the reverse state
                 double kmh = pn.vtgSpeed != float.MaxValue && pn.vtgSpeed < 100 ? pn.vtgSpeed : avgSpeed;

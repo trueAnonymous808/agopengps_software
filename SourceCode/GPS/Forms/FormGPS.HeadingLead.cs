@@ -6,16 +6,6 @@ namespace AgOpenGPS
     // The antenna ahead of the rear axle swings out in a turn: what comes off the GPS course to get the tractor's heading.
     public partial class FormGPS
     {
-        /// <summary>The antenna's swing from the IMU, the learnt sensor zero counted in (off: the raw wheel angle, as before).</summary>
-        public bool HeadingLeadFromImuOn => Properties.Settings.Default.setHeading_LeadFromImu;
-
-        public void SetHeadingLeadFromImu(bool on)
-        {
-            Properties.Settings.Default.setHeading_LeadFromImu = on;
-            Properties.Settings.Default.Save();
-            Log.EventWriter("Heading in turns from the IMU " + (on ? "on" : "off"));
-        }
-
         /// <summary>The IMU's heading now, to keep with the fix (NaN: none).</summary>
         private double FixImuDeg => ahrs.imuHeading != 99999 ? ahrs.imuHeading : double.NaN;
 
@@ -28,7 +18,7 @@ namespace AgOpenGPS
         {
             double pivot = vehicle.VehicleConfig.AntennaPivot;
             double reading = mc.actualSteerAngleDegrees;
-            if (!HeadingLeadFromImuOn || timerSim.Enabled) return CHeadingLead.CorrectionRad(pivot, reading, comp);
+            if (timerSim.Enabled) return CHeadingLead.CorrectionRad(pivot, reading, comp);
 
             vecFix2Fix then = stepFixPts[currentStepFix];
             if (then.isSet == 1 && vehicle.VehicleConfig.Type != VehicleType.Articulated)

@@ -869,7 +869,7 @@ namespace AgOpenGPS
             // the Kalman state estimator steps on the raw position; switched on and ready, the guidance below takes
             // its position and heading
             RecordFix();              // the raw position and sensors, before anything moves them
-            ApplyStateEstimator();
+            FeedStateEstimator();
             ApplyGuidanceShift();     // learning on the field, the trailed implement
 
             #region AutoSteer
@@ -1067,10 +1067,6 @@ namespace AgOpenGPS
                 double askedDeg = byModel ? guidanceLineSteerAngle * 0.01 : SteerLead(guidanceLineSteerAngle * 0.01, steeringForward);
                 // another steering taking over (a U-turn's pure pursuit and the model): from the angle asked, no jump
                 askedDeg = SteerHandover(askedDeg, byModel, steeringForward);
-                // and held back for a moment after a rock the roll compensation did not take out (pit mode)
-                askedDeg = PitSmooth(askedDeg, steeringForward);
-                // calm: small wobbles smoothed, never faster than the wheels turn
-                askedDeg = SteerSmooth(askedDeg, steeringForward);
                 // never past the steering limit: the guidance clamps its angle, but the lead, the handover and the play
                 // are added after it (the motor was driven into the stop on a full-lock headland turn)
                 double maxDeg = Math.Abs(vehicle.maxSteerAngle);
@@ -1082,9 +1078,8 @@ namespace AgOpenGPS
 
                 // delay on dead zone. (Smaller the faster: how far a held angle error carries the tractor sideways
                 // grows with the square of the speed - the dead zone as set holds up to 10 km/h.)
-                // Part of calm steering: switched off, the dead zone is the one set at every speed.
                 if (p_254.pgn[p_254.status] == 1 && !isReverse
-                    && Math.Abs(aimSteerAngle - mc.actualSteerAngleDegrees*100) < vehicle.deadZoneHeading * (SteerSmoothOn ? CVehicleDeadZone.SpeedFactor(avgSpeed) : 1))
+                    && Math.Abs(aimSteerAngle - mc.actualSteerAngleDegrees*100) < vehicle.deadZoneHeading * CVehicleDeadZone.SpeedFactor(avgSpeed))
                 {
                     if (vehicle.deadZoneDelayCounter > vehicle.deadZoneDelay)
                     {

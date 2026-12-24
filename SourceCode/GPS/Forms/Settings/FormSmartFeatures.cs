@@ -80,8 +80,8 @@ namespace AgOpenGPS
         private readonly Tuner motor, deadZone, lookAhead, speedFactor, sideHill, rollZero, acquire, integral, uTurn, linearity, fusion, fastKp;
         private int newKp, newMinPwm, newDelay, newKpFast, newFastMinPwm;
         private double newHold, newSideHill, newZone, newFactor, newRollZero, newAcquire, newIntegral, newUTurn, newLinMiddle, newLinBig, newFusion;
-        private readonly Label gpsStatus, gpsStats, gpsOffAfter, fixSmoothText, fixSmoothValue;
-        private readonly CheckBox gpsSwitch, fixSmoothSwitch, baseWatchSwitch, headingLeadSwitch, longEntrySwitch, lineCentreSwitch, turnShareSwitch, firmHoldSwitch;
+        private readonly Label gpsStatus, gpsStats, gpsOffAfter;
+        private readonly CheckBox gpsSwitch;
         private Label lineCentreText, turnShareText;
         private readonly Panel[] pages;
         private readonly Button[] menu;
@@ -253,51 +253,17 @@ namespace AgOpenGPS
             acquire = AddTuner(pLine, 0, 2 * TunerStep, colW, SmartIcons.Acquire(), Tr("Coming onto the line"), Tr("Autosteer on a line, coming on from more than 40 cm off"));
             uTurn = AddTuner(pLine, 0, 3 * TunerStep, colW, SmartIcons.UTurn(), Tr("U-turn compensation"), Tr("Autosteer with automatic U-turns"));
 
-            // coming onto the line on a slow steering: MPC (and the hybrid) plans further ahead
-            Panel entry = Card(pLine, 0, 4 * TunerStep, colW, TunerH, SmartIcons.Acquire(), Tr("Coming onto the line without overshoot"));
-            Label entryText = Lbl(10, 36, colW - SwitchW - 28, 66, 9f, false);
-            entryText.Text = Tr("Plans as far ahead as this steering needs to bring the wheels back (MPC and hybrid). Off: as before.");
-            entryText.ForeColor = Color.Gray;
-            longEntrySwitch = HelperSwitch(colW - SwitchW - 10, 34, mf.LongEntryOn, on =>
-            {
-                mf.SetLongEntry(on);
-                ShowState();
-            });
-            entry.Controls.AddRange(new Control[] { entryText, longEntrySwitch });
-
             // the steady distance beside the line, learnt and taken out
-            Panel centre = Card(pLine, 0, 5 * TunerStep, colW, TunerH, SmartIcons.Integral(), Tr("Keeping to the middle of the line"));
-            lineCentreText = Lbl(10, 36, colW - SwitchW - 28, 70, 9f, false);
+            Panel centre = Card(pLine, 0, 4 * TunerStep, colW, TunerH, SmartIcons.Integral(), Tr("Keeping to the middle of the line"));
+            lineCentreText = Lbl(10, 36, colW - 20, 70, 9f, false);
             lineCentreText.ForeColor = Color.Gray;
-            lineCentreSwitch = HelperSwitch(colW - SwitchW - 10, 34, mf.LineCentreOn, on =>
-            {
-                mf.SetLineCentre(on);
-                ShowState();
-            });
-            centre.Controls.AddRange(new Control[] { lineCentreText, lineCentreSwitch });
+            centre.Controls.Add(lineCentreText);
 
             // the turning lost to tyre slip, learnt and made up for
-            Panel turning = Card(pLine, 0, 6 * TunerStep, colW, TunerH, SmartIcons.UTurn(), Tr("Making up for lost turning"));
-            turnShareText = Lbl(10, 36, colW - SwitchW - 28, 70, 9f, false);
+            Panel turning = Card(pLine, 0, 5 * TunerStep, colW, TunerH, SmartIcons.UTurn(), Tr("Making up for lost turning"));
+            turnShareText = Lbl(10, 36, colW - 20, 70, 9f, false);
             turnShareText.ForeColor = Color.Gray;
-            turnShareSwitch = HelperSwitch(colW - SwitchW - 10, 34, mf.TurnShareOn, on =>
-            {
-                mf.SetTurnShare(on);
-                ShowState();
-            });
-            turning.Controls.AddRange(new Control[] { turnShareText, turnShareSwitch });
-
-            // the hybrid on the line: firmer
-            Panel firm = Card(pLine, 0, 7 * TunerStep, colW, TunerH, SmartIcons.LookAhead(), Tr("Holding the line more firmly"));
-            Label firmText = Lbl(10, 36, colW - SwitchW - 28, 66, 9f, false);
-            firmText.Text = Tr("The hybrid steers back sooner from a few centimetres off, moving the wheel more. Off: as before.");
-            firmText.ForeColor = Color.Gray;
-            firmHoldSwitch = HelperSwitch(colW - SwitchW - 10, 34, mf.FirmHoldOn, on =>
-            {
-                mf.SetFirmHold(on);
-                ShowState();
-            });
-            firm.Controls.AddRange(new Control[] { firmText, firmHoldSwitch });
+            turning.Controls.Add(turnShareText);
 
             pageTuners = new[]
             {
@@ -336,44 +302,6 @@ namespace AgOpenGPS
             gpsLess.Click += (s, e) => StepGpsOffAfter(-5);
             gpsMore.Click += (s, e) => StepGpsOffAfter(5);
             gps.Controls.AddRange(new Control[] { gpsStatus, gpsStats, gpsSwitch, gpsLess, gpsOffAfter, gpsMore });
-
-            // the position step of an RTK fix change worked off smoothly
-            Panel smooth = Card(pGps, 0, TunerStep, colW, TunerH, SmartIcons.Gps(), Tr("Smooth fix changes"));
-            fixSmoothText = Lbl(10, 36, colW - SwitchW - 28, 40, 9f, false);
-            fixSmoothText.Text = Tr("When the RTK fix comes and goes, the position does not jump: the step is worked off over a few seconds.");
-            fixSmoothText.ForeColor = Color.Gray;
-            fixSmoothValue = Lbl(10, 80, colW - SwitchW - 28, 26, 10f, true);
-            fixSmoothSwitch = HelperSwitch(colW - SwitchW - 10, 34, Properties.Settings.Default.setFixSmooth_On, on =>
-            {
-                Properties.Settings.Default.setFixSmooth_On = on;
-                Properties.Settings.Default.Save();
-                ShowState();
-            });
-            smooth.Controls.AddRange(new Control[] { fixSmoothText, fixSmoothValue, fixSmoothSwitch });
-
-            // the antenna's swing in a turn: from the IMU, or from the wheel angle as before
-            Panel lead = Card(pGps, 0, 2 * TunerStep, colW, TunerH, SmartIcons.Fusion(), Tr("Heading in turns from the IMU"));
-            Label leadText = Lbl(10, 36, colW - SwitchW - 28, 66, 9f, false);
-            leadText.Text = Tr("The GPS antenna swings out in a turn: the IMU tells by how much. Off: from the wheel angle, as before.");
-            leadText.ForeColor = Color.Gray;
-            headingLeadSwitch = HelperSwitch(colW - SwitchW - 10, 34, mf.HeadingLeadFromImuOn, on =>
-            {
-                mf.SetHeadingLeadFromImu(on);
-                ShowState();
-            });
-            lead.Controls.AddRange(new Control[] { leadText, headingLeadSwitch });
-
-            // the field worked with another base than the last time
-            Panel rtkBase = Card(pGps, 0, 3 * TunerStep, colW, TunerH, SmartIcons.Bridge(), Tr("Another RTK base"));
-            Label baseText = Lbl(10, 36, colW - SwitchW - 28, 70, 9f, false);
-            baseText.Text = Tr("Tells when the corrections come from another base than the last time on this field: the lines can then lie beside the worked rows. Off: as before.");
-            baseText.ForeColor = Color.Gray;
-            baseWatchSwitch = HelperSwitch(colW - SwitchW - 10, 34, mf.BaseWatchOn, on =>
-            {
-                mf.SetBaseWatch(on);
-                ShowState();
-            });
-            rtkBase.Controls.AddRange(new Control[] { baseText, baseWatchSwitch });
 
             // ---- measurements: the steering gear, values per implement, rough ground, the helpers on the angle sent ----
             // (all on one screen: cards a little tighter, buttons on the right; the steering method is in the steer settings)
@@ -515,16 +443,6 @@ namespace AgOpenGPS
             if (mf.imuSummary.Fresh(mf.secondsSinceStart)) imuState.Text += "   " + mf.imuSummary.RateHz.ToString("0") + " Hz";
         }
 
-        // the smoothing switch and what is still being worked off
-        private void ShowFixSmoothing()
-        {
-            bool on = mf.FixSmoothOn;
-            fixSmoothSwitch.Text = on ? Tr("On") : Tr("Off");
-            headingLeadSwitch.Text = mf.HeadingLeadFromImuOn ? Tr("On") : Tr("Off");
-            baseWatchSwitch.Text = mf.BaseWatchOn ? Tr("On") : Tr("Off");
-            fixSmoothValue.Text = on ? Tr("Working off") + ": " + (Math.Abs(mf.FixSmoothOffsetM) * 100).ToString("0.0") + " cm" : "";
-        }
-
         // an on / off switch as the others on this page
         private static CheckBox HelperSwitch(int x, int y, bool on, Action<bool> set)
         {
@@ -649,7 +567,7 @@ namespace AgOpenGPS
         {
             UpdateMenu();
             // added: only the page on screen is worked out (each one rebuilds its texts; hidden, nobody reads them).
-            // Pages 0-5 share the code below (the GPS page also shows its smoothing line); a page is shown fresh at once when it is opened (ShowPage).
+            // Pages 0-5 share the code below; a page is shown fresh at once when it is opened (ShowPage).
             if (pages[6].Visible) ShowMeasurements();
             if (pages[7].Visible) ShowDirections();
             if (pages[8].Visible) ShowLearning();
@@ -659,18 +577,13 @@ namespace AgOpenGPS
             if (pages[12].Visible) ShowHeadland();
             if (pages[13].Visible) ShowAdvanced();
             if (pages[14].Visible) ShowHealth();
-            if (pages[5].Visible) ShowFixSmoothing();
             if (pages[4].Visible)
             {
-                longEntrySwitch.Text = mf.LongEntryOn ? Tr("On") : Tr("Off");
-                lineCentreSwitch.Text = mf.LineCentreOn ? Tr("On") : Tr("Off");
                 double cm = mf.lineCentre.LearntM * 100;
                 string text = Tr("Learns how far beside the line this tractor runs by itself, always on the same side, and takes it out.") + "\n" +
                     Tr("Learnt") + ": " + Math.Abs(cm).ToString("0.0") + " cm" + (Math.Abs(cm) < 0.05 ? "" : " (" + (cm > 0 ? Tr("Right") : Tr("Left")) + ")") +
                     (mf.lineCentre.AtLimit ? "  -  " + Tr("At its limit: check the antenna, the IMU and the steer angle sensor") : "");
                 if (lineCentreText.Text != text) lineCentreText.Text = text;
-                firmHoldSwitch.Text = mf.FirmHoldOn ? Tr("On") : Tr("Off");
-                turnShareSwitch.Text = mf.TurnShareOn ? Tr("On") : Tr("Off");
                 double share = (mf.turnShare.Measured(5, CTurnShare.FastKmh) + mf.turnShare.Measured(-5, CTurnShare.FastKmh)) / 2;
                 text = Tr("On soft ground the front wheels slip and the tractor turns less than they stand. Learns it and steers that much more (MPC, LQR and hybrid).") + "\n" +
                     Tr("Learnt") + ": " + (share * 100).ToString("0") + " %";

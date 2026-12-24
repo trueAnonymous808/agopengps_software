@@ -300,7 +300,7 @@ namespace AgOpenGPS
 
         private void FeedSteerExtrasNow(bool steering, bool straightOnLine)
         {
-            if (FusionTunable) fusionTune.AddSample(gpsHeading, rawFixHeading, straightOnLine && avgSpeed > 5);
+            if (FusionTunable) fusionTune.AddSample(gpsHeading, fixHeading, straightOnLine && avgSpeed > 5);
             else fusionTune.AddSample(0, 0, false);
 
             motorTuneFast.DeadZoneDeg = vehicle.deadZoneHeading * 0.01;

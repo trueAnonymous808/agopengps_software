@@ -60,7 +60,6 @@ namespace AgOpenGPS.Tests
             var dyn = new CSteerDynamics();
             var change = new CChangeVerifier();
             var roll = new CRollTune();
-            var pit = new CPitGuard();
             var passes = new CPassTracker();
             var field = new CFieldLearning();
             var start = new CStartDirection();
@@ -117,11 +116,9 @@ namespace AgOpenGPS.Tests
                 });
                 Time("Steering gear (sample)", () => dyn.AddSample(t, steer, steer + Noise(0.2), true));
                 if (k % 100 == 0) Time("Steering gear (analysis, every 10 s)", () => dyn.Analyze());
-                Time("Roll tune + pit mode (sample)", () =>
+                Time("Roll tune (sample)", () =>
                 {
                     roll.AddSample(t, e, n, h, rollDeg, 0.01, 9, true);
-                    pit.Update(t, rollDeg, 0.01, true, 4, double.NaN);
-                    pit.FeedXte(t, off, onLine);
                 });
                 if (k % 150 == 0) Time("Roll tune (analysis, every 15 s)", () => roll.Analyze());
                 Time("Passes", () => passes.Feed(t, onLine, "1+", "Pure pursuit", e, n, off, onLine));

@@ -10,12 +10,11 @@ namespace AgOpenGPS.Tests
         private struct Result { public double OverM, SettleS, RmsCm; public int Jumps; }
 
         // a tractor as measured in the field: 0.15 s dead time, gain deg/s per degree to go up to 17 deg/s, still under
-        // half a degree; steered every 0.1 s, the angle asked held to the wheels' speed as in the program
+        // half a degree; steered every 0.1 s
         private static Result Drive(double plantGain, double modelGain, double off, double headDeg, double wheel, double v, double seconds, double noise, int seed, double dead = 0.2)
         {
             const double dt = 0.01, rate = 17, wb = 2.8;
             var mpc = new CSteerMpc();
-            var smooth = new CSteerSmoother();
             var rnd = new Random(seed);
             double x = off, y = 0, h = headDeg * Math.PI / 180, last = wheel, sent = wheel, ground = 0;
             var asked = new List<double>();   // one per 0.01 s
@@ -47,7 +46,7 @@ namespace AgOpenGPS.Tests
                         LastDeg = last,
                         Pending = pending
                     }, new List<vec2> { new vec2(0, y), new vec2(0, y + 60) });
-                    sent = smooth.Apply(k * dt, last, rate, true);
+                    sent = last;
                     if (Math.Abs(last - lastSent) > 4) r.Jumps++;
                     lastSent = last;
                     if (k >= 1000) { sum += x * x; n++; }

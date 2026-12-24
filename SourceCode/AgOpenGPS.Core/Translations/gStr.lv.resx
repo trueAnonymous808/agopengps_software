@@ -6915,9 +6915,6 @@ Ielādēt: konfigurācijas panelī un augšējā kreisajā izvēlnē.</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Sasvēruma kompensācija nelīdzenā zemē</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Bedru režīms</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>Lietošanā</value>
   </data>
@@ -6935,12 +6932,6 @@ Ielādēt: konfigurācijas panelī un augšējā kreisajā izvēlnē.</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Nav ko mainīt</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Šūpošanās, ko kompensācija nenoņēma</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Izmēģina</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Sasvēruma kompensācija</value>
@@ -7221,29 +7212,11 @@ Ielādēt: konfigurācijas panelī un augšējā kreisajā izvēlnē.</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Iemācītā nobīde</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Mierīga stūrēšana</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Brīvkustības kompensācija</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Brīvkustība vēl nav izmērīta</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Stūrēšanas palīgi</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Sīkas svārstības izlīdzinātas</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Pārāk maza brīvkustība</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Uz priekšu par</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Modeļa prognozējošā stūrēšana</value>
@@ -7352,42 +7325,6 @@ Ielādēt: konfigurācijas panelī un augšējā kreisajā izvēlnē.</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>ātrāka meklēšana</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Stāvokļa novērtētājs (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Modeļa stūrēšana</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Nav palaists (vajag fiksāciju un virzienu)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Stūres leņķa nobīde</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>IMU nobīde</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Sānslīde</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>tikai ar dubultantenu</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Novirze no GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Gatavs, modeļa stūrēšana (MPC, LQR, hibrīds) to izmanto</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Stūrēšana to izmanto</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Gatavs, stūrēšana izmanto filtrēto pozīciju</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Pārāk tālu no neapstrādātās pozīcijas: izmanto neapstrādāto</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>LQR stūrēšana</value>
@@ -8214,15 +8151,6 @@ Ielādēt: konfigurācijas panelī un augšējā kreisajā izvēlnē.</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Izslēgts ar nodomu: katra funkcija pati maina stūrēšanu. Ieslēdziet tikai izmēģināšanai.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Vienmērīgas fix maiņas</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Kad RTK fix parādās un pazūd, pozīcija nelec: lēciens tiek izlīdzināts dažu sekunžu laikā.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Izlīdzina</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Pārbaudiet stūres leņķa sensora stiprinājumu: tik liela nobīde parasti ir mehāniska.</value>
   </data>
@@ -8238,17 +8166,11 @@ Ielādēt: konfigurācijas panelī un augšējā kreisajā izvēlnē.</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Modulis darbojas ar citu programmaparatūru, nevis nosūtīto - atjauninājums nav izdevies</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Virziens pagriezienā no IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>GPS antena pagriezienā izvirzās: IMU parāda, cik daudz. Izslēgts: pēc riteņu leņķa kā iepriekš.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Traktora pārbaude</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Darba laikā vēro stūres sistēmas daļas. Neko nemaina; ieslēgtā stāvoklī ziņo, ja kaut kas šķiet nepareizi.</value>
+    <value>Darba laikā vēro stūres sistēmas daļas. Neko nemaina; ziņo, ja kaut kas šķiet nepareizi.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Sensora mērījumu diapazons</value>
@@ -8286,12 +8208,6 @@ Ielādēt: konfigurācijas panelī un augšējā kreisajā izvēlnē.</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>Vienā virzienā daudz lēnāk: pārbaudiet hidrauliku un motoru</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Uzbraukšana uz līnijas bez pārskriešanas</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Plāno tik tālu uz priekšu, cik šai stūrei vajag, lai pagrieztu riteņus atpakaļ (MPC un hibrīds). Izslēgts: kā līdz šim.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Turēšanās līnijas vidū</value>
   </data>
@@ -8319,17 +8235,8 @@ Ielādēt: konfigurācijas panelī un augšējā kreisajā izvēlnē.</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Nav labāk, atstāts kā bija</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Ciešāka turēšanās pie līnijas</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>Hibrīds agrāk stūrē atpakaļ jau pie dažu centimetru novirzes, tāpēc stūre kustas vairāk. Izslēgts: kā līdz šim.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Cita RTK bāze</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Paziņo, ja korekcijas nāk no citas bāzes nekā pēdējo reizi šajā laukā: līnijas tad var būt blakus apstrādātajām rindām. Izslēgts: kā līdz šim.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Šis lauks pēdējo reizi apstrādāts ar citu bāzi. Pārbaudiet līniju pret apstrādātajām rindām un, ja vajag, pārbīdiet to.</value>

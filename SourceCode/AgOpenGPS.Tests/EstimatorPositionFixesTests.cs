@@ -179,45 +179,6 @@ namespace AgOpenGPS.Tests
             Assert.That(body, Does.Contain("CFixStepSmoother.QualityKey(pn.fixQuality, rtkBridge.Active)"));
         }
 
-        // ---- P5: the Kalman weight ramps down when the estimator stops being Ready ----
-
-        [Test]
-        public void TheBlendRampsDownAtTheSameRateWhenTheEstimatorIsNotReadyButStillValid()
-        {
-            double t = 0;
-            var b = new CKalmanBlend();
-            for (int i = 0; i < 200; i++, t += 0.1) b.Update(t, 0.01, 0.2, true);
-            Assert.That(b.Weight, Is.EqualTo(1).Within(1e-9));
-            double prev = b.Weight;
-            for (int i = 0; i < 5; i++, t += 0.1)
-            {
-                double w = b.Update(t, 0.01, 0.2, false, true);
-                Assert.That(prev - w, Is.LessThanOrEqualTo(CKalmanBlend.RatePerS * 0.1 + 1e-9));
-                Assert.That(w, Is.GreaterThan(0.7));
-                prev = w;
-            }
-            for (int i = 0; i < 30; i++, t += 0.1) prev = b.Update(t, 0.01, 0.2, false, true);
-            Assert.That(prev, Is.EqualTo(0).Within(1e-9));
-        }
-
-        [Test]
-        public void TheBlendStillResetsAtOnceWhenTheEstimateIsNotValid()
-        {
-            double t = 0;
-            var b = new CKalmanBlend();
-            for (int i = 0; i < 200; i++, t += 0.1) b.Update(t, 0.01, 0.2, true);
-            Assert.That(b.Update(t, double.NaN, 0, false, false), Is.EqualTo(0));
-            Assert.That(b.Weight, Is.EqualTo(0));
-        }
-
-        [Test]
-        public void TheGuidanceBlendsWhileTheStartedEstimatorIsNotReady()
-        {
-            string body = Body(Source("GPS/Forms/FormGPS.StateEstimator.cs"), "private void ApplyStateEstimator()");
-            Assert.That(body, Does.Contain("estimator.Started"));
-            Assert.That(body, Does.Contain("kalmanBlend.Update(secondsSinceStart, dist, glm.toDegrees(dhRad), ready, valid)"));
-        }
-
         // ---- P6: the simulator switch starts the estimator again ----
 
         [Test]

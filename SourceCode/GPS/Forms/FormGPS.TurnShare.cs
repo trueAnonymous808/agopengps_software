@@ -13,17 +13,8 @@ namespace AgOpenGPS
         private int turnShareCpd, turnShareAckermann;   // the sensor's scale it was learnt with (0: not known yet)
         private double turnShareMiddle, turnShareBig;   // ... and its linearity
 
-        public bool TurnShareOn => Properties.Settings.Default.setTurnShare_On;
-
-        public void SetTurnShare(bool on)
-        {
-            Properties.Settings.Default.setTurnShare_On = on;
-            Properties.Settings.Default.Save();
-            Log.EventWriter("Making up for lost turning " + (on ? "on" : "off"));
-        }
-
         // (the simulator's tractor turns as its wheels stand)
-        private bool TurnShareUsed => TurnShareOn && !timerSim.Enabled && turnShareProfile == RegistrySettings.vehicleProfileName;
+        private bool TurnShareUsed => !timerSim.Enabled && turnShareProfile == RegistrySettings.vehicleProfileName;
 
         // the model based steerings learn the straight ahead by themselves (mpcBiasDeg); pure pursuit and Stanley do not
         private bool OwnOffsetLearns => MpcActive || LqrActive || HybridActive;
@@ -81,9 +72,7 @@ namespace AgOpenGPS
             }
             double reading = mc.actualSteerAngleDegrees;
             double sideHill = ahrs.imuRoll != 88888 ? ahrs.imuRoll * -gyd.sideHillCompFactor : 0;
-            // (not the estimator's offset where that one is worked out with this share: they would go round in a circle)
-            double bias = MpcUsesKalman && !OwnOffsetLearns ? estimator.SteerOffsetDeg + sideHill : mpcBiasDeg;
-            double wheels = reading * CWasLinearity.Factor(reading, vs.setAS_WasLinMiddle, vs.setAS_WasLinBig) - sideHill + bias;
+            double wheels = reading * CWasLinearity.Factor(reading, vs.setAS_WasLinMiddle, vs.setAS_WasLinBig) - sideHill + mpcBiasDeg;
             bool usable = !isReverse && avgSpeed > 3 && steerModuleConnectedCounter <= 30 && ahrs.imuHeading != 99999
                 && FixDataGood && pn.fixQuality == CGpsGuard.RtkFix;
             turnShare.Learn(secondsSinceStart, wheels, ahrs.imuHeading, avgSpeed / 3.6, ModelWheelbaseM, usable);

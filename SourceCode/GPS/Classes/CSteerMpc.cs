@@ -206,7 +206,6 @@ namespace AgOpenGPS
             public double RateRightDegS, RateLeftDegS;   // the turning speed each way, when measured apart (0: RateDegS)
             public double AnswerPerS;          // near the angle asked the wheels slow down: deg/s per degree still to go (0: not known, full speed to the end)
             public double BiasDeg;             // learnt: the angle the tractor drives straight with
-            public double SlipMs;              // the tractor's slide sideways (+ right; a slope), from the state estimator
             public double LastDeg;             // the angle asked for on the fix before
             public double[] Pending;           // the angles already sent and still on their way (one per step)
         }
@@ -350,8 +349,8 @@ namespace AgOpenGPS
                 double s = sinH * cosT + cosH * sinT;
                 cosH = cosH * cosT - sinH * sinT;
                 sinH = s;
-                x += (v * sinH + st.SlipMs * cosH) * dt;
-                y += (v * cosH - st.SlipMs * sinH) * dt;
+                x += v * sinH * dt;
+                y += v * cosH * dt;
 
                 // off the path: the segment beside the point (onwards only), its side distance and heading
                 while (seg < segCount - 1 && Along(seg, x, y) > segLen[seg]) seg++;
@@ -430,40 +429,6 @@ namespace AgOpenGPS
             for (int i = all.Count - 1; i >= 0; i--)
                 if (all[i][0] <= t) return all[i][1];
             return all.Count > 0 ? all[0][1] : fallback;
-        }
-    }
-
-    /// <summary>
-    /// Calmer steering: small, quick wobbles of the asked angle (GPS noise) are smoothed, real moves pass at once, and
-    /// the angle never moves faster than the wheels can follow (asked faster, the motor only runs into its limit).
-    /// </summary>
-    public sealed class CSteerSmoother
-    {
-        public const double NoiseDeg = 0.15;   // a change smaller than this from one fix to the next is smoothed
-        private double last = double.NaN, lastT;
-
-        public void Reset() => last = double.NaN;
-
-        /// <param name="smoothNoise">The small wobbles smoothed too (the "smooth" switch); the speed limit holds always.</param>
-        public double Apply(double t, double deg, double maxRateDegS, bool smoothNoise = true)
-        {
-            if (double.IsNaN(last) || double.IsNaN(deg))
-            {
-                last = deg;
-                lastT = t;
-                return deg;
-            }
-            double dt = Math.Max(0, Math.Min(0.5, t - lastT));
-            lastT = t;
-            double change = deg - last;
-            if (smoothNoise && Math.Abs(change) < NoiseDeg) change *= 0.5;
-            if (!double.IsNaN(maxRateDegS) && maxRateDegS > 0 && dt > 0)
-            {
-                double limit = Math.Max(0.05, maxRateDegS * 1.2 * dt);
-                change = Math.Max(-limit, Math.Min(limit, change));
-            }
-            last += change;
-            return last;
         }
     }
 

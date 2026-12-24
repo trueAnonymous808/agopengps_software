@@ -1372,7 +1372,6 @@ namespace AgOpenGPS
         public void JobClose()
         {
             ResetFixSmoothingForField();
-            ResetKalmanBlend();   // the estimator keeps running and learning; only the blend starts from the raw position
             ResetRtkBridgeForField();
             // the U-turn distance back to the implement's own setting for the next field
             yt.uturnDistanceFromBoundary = Properties.ToolSettings.Default.set_youTurnDistanceFromBoundary;

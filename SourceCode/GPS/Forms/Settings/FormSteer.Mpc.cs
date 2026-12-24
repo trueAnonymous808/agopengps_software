@@ -100,7 +100,7 @@ namespace AgOpenGPS
             string rate = double.IsNaN(d.MaxRateDegS) ? TrM("not measured yet") + " (25 °/s)" : d.MaxRateDegS.ToString("0") + " °/s";
             lblMpcModel.Text = TrM("Dead time") + ": " + delay + "\n" +
                 TrM("Turning speed") + ": " + rate + "\n" +
-                TrM("Learnt offset") + ": " + mf.ModelOffsetDeg.ToString("+0.0;-0.0;0.0") + "°" + (mf.MpcUsesKalman ? " (Kalman)" : "") + "\n" +
+                TrM("Learnt offset") + ": " + mf.MpcBiasDeg.ToString("+0.0;-0.0;0.0") + "°" + "\n" +
                 (hybridTab ? TrM("MPC share now") + ": " + (mf.HybridMpcShare * 100).ToString("0") + " %\n" : "") +
                 TrM("One step") + ": " + mf.MpcSolveMs.ToString("0") + " ms" + (mf.MpcQuick ? " (" + TrM("quicker search") + ")" : "");
         }

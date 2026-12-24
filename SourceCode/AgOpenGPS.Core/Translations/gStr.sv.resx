@@ -6917,9 +6917,6 @@ Molnladdning: hämta alltid senaste från AgShare vid öppning</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Rollkompensering på ojämn mark</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Gropläge</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>I bruk</value>
   </data>
@@ -6937,12 +6934,6 @@ Molnladdning: hämta alltid senaste från AgShare vid öppning</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Inget att ändra</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Gungningar som kompenseringen inte tog bort</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Provar</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Rollkompensering</value>
@@ -7223,29 +7214,11 @@ Molnladdning: hämta alltid senaste från AgShare vid öppning</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Inlärd förskjutning</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Lugn styrning</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Glappkompensation</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Glappet är inte uppmätt än</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Styrhjälpmedel</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Små darrningar utjämnade</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>För lite glapp</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Före med</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Modellprediktiv styrning</value>
@@ -7354,42 +7327,6 @@ Molnladdning: hämta alltid senaste från AgShare vid öppning</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>snabbare sökning</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Tillståndsskattare (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Modellstyrning</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Inte startad (behöver fix och riktning)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Styrvinkelförskjutning</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>IMU-förskjutning</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Sidoglidning</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>bara med dubbelantenn</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Avvikelse från GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Klar, modellstyrningen (MPC, LQR, hybrid) använder den</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Styrningen använder den</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Klar, styrningen använder den filtrerade positionen</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>För långt från den råa positionen: den råa används</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>LQR-styrning</value>
@@ -8216,15 +8153,6 @@ Molnladdning: hämta alltid senaste från AgShare vid öppning</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Avstängt med flit: var och en ändrar styrningen av sig själv. Slå på en bara för att prova.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Mjuka fix-byten</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>När RTK-fixen kommer och går hoppar inte positionen: steget jämnas ut över några sekunder.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Jämnar ut</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Kontrollera monteringen av styrvinkelsensorn: en så stor förskjutning är oftast mekanisk.</value>
   </data>
@@ -8240,17 +8168,11 @@ Molnladdning: hämta alltid senaste från AgShare vid öppning</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Modulen kör en annan firmware än den som skickades - uppdateringen gick inte igenom</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Riktning i sväng från IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>GPS-antennen svänger ut i en sväng: IMU visar hur mycket. Av: från hjulvinkeln som förut.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Traktorkontroll</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Håller koll på styrningens delar medan du arbetar. Ändrar ingenting; när den är på säger ett meddelande till om något verkar fel.</value>
+    <value>Håller koll på styrningens delar medan du arbetar. Ändrar ingenting; ett meddelande säger till om något verkar fel.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Givarens mätområde</value>
@@ -8288,12 +8210,6 @@ Molnladdning: hämta alltid senaste från AgShare vid öppning</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>Ena hållet är mycket långsammare: kontrollera hydrauliken och motorn</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>In på linjen utan översväng</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Planerar så långt framåt som den här styrningen behöver för att föra tillbaka hjulen (MPC och hybrid). Av: som förut.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Hålla mitten av linjen</value>
   </data>
@@ -8321,17 +8237,8 @@ Molnladdning: hämta alltid senaste från AgShare vid öppning</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Inte bättre, lämnad som förut</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Håller linjen tätare</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>Hybriden styr tillbaka tidigare redan några centimeter vid sidan och rör ratten mer. Av: som förut.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Annan RTK-bas</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Säger till när korrektionerna kommer från en annan bas än förra gången på det här fältet: linjerna kan då ligga bredvid de bearbetade raderna. Av: som förut.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Det här fältet bearbetades senast med en annan bas. Kontrollera linjen mot de bearbetade raderna och flytta den vid behov.</value>

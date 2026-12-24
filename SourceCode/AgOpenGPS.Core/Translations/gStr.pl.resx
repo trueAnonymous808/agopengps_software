@@ -6915,9 +6915,6 @@ Kopia zapasowa: {1}</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Kompensacja przechyłu na nierównym terenie</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Tryb dziur</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>W użyciu</value>
   </data>
@@ -6935,12 +6932,6 @@ Kopia zapasowa: {1}</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Nic do zmiany</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Kołysania, których kompensacja nie usunęła</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Próba</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Kompensacja przechyłu</value>
@@ -7221,29 +7212,11 @@ Kopia zapasowa: {1}</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Wyuczone przesunięcie</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Spokojne kierowanie</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Kompensacja luzu</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Luz nie jest jeszcze zmierzony</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Pomoce kierowania</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Drobne drgania wygładzone</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Za mały luz</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Do przodu o</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Kierowanie predykcyjne z modelem</value>
@@ -7352,42 +7325,6 @@ Kopia zapasowa: {1}</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>szybsze wyszukiwanie</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Estymator stanu (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Kierowanie modelowe</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Nie uruchomiony (potrzebny fix i kurs)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Przesunięcie kąta skrętu</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>Przesunięcie IMU</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Poślizg boczny</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>tylko z podwójną anteną</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Odchyłka od GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Gotowy, kierowanie modelowe (MPC, LQR, hybrydowe) go używa</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Kierowanie go używa</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Gotowy, kierowanie używa filtrowanej pozycji</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Za daleko od surowej pozycji: używana jest surowa</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>Kierowanie LQR</value>
@@ -8214,15 +8151,6 @@ Kopia zapasowa: {1}</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Celowo wyłączone: każda z tych funkcji sama zmienia sterowanie. Włączaj ją tylko, żeby wypróbować.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Płynne zmiany fixa</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Gdy RTK fix pojawia się i znika, pozycja nie skacze: skok jest wygładzany przez kilka sekund.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Wygładzanie</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Sprawdź mocowanie czujnika kąta skrętu: tak duże przesunięcie jest zwykle mechaniczne.</value>
   </data>
@@ -8238,17 +8166,11 @@ Kopia zapasowa: {1}</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Moduł działa z innym oprogramowaniem niż wysłane - aktualizacja się nie powiodła</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Kierunek w zakręcie z IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>Antena GPS wychyla się w zakręcie: IMU mówi, o ile. Wył.: z kąta kół, jak dotąd.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Kontrola ciągnika</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Obserwuje części układu kierowniczego podczas pracy. Niczego nie zmienia; po włączeniu komunikat informuje, gdy coś wygląda źle.</value>
+    <value>Obserwuje części układu kierowniczego podczas pracy. Niczego nie zmienia; komunikat informuje, gdy coś wygląda źle.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Zakres czujnika</value>
@@ -8286,12 +8208,6 @@ Kopia zapasowa: {1}</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>W jedną stronę dużo wolniej: sprawdź hydraulikę i silnik</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Wejście na linię bez przestrzelenia</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Planuje tak daleko naprzód, ile ten układ kierowniczy potrzebuje na cofnięcie kół (MPC i hybrydowy). Wyłączone: jak dotąd.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Trzymanie się środka linii</value>
   </data>
@@ -8319,17 +8235,8 @@ Kopia zapasowa: {1}</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Nie jest lepiej, zostało po staremu</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Ciaśniejsze trzymanie linii</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>Tryb hybrydowy wcześniej wraca już przy kilku centymetrach odchyłki i mocniej rusza kierownicą. Wyłączone: jak dotąd.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Inna baza RTK</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Informuje, gdy poprawki pochodzą z innej bazy niż ostatnio na tym polu: linie mogą wtedy leżeć obok uprawionych rzędów. Wyłączone: jak dotąd.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>To pole było ostatnio uprawiane z inną bazą. Sprawdź linię względem uprawionych rzędów i w razie potrzeby ją przesuń.</value>

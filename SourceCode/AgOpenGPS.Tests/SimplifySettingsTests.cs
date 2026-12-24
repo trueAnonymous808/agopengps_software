@@ -9,18 +9,12 @@ namespace AgOpenGPS.Tests
         private static Settings AllOn()
         {
             var s = new Settings();
-            s.setKalman_Position = true;
-            s.setKalman_Mpc = true;
-            s.setSteer_Smooth = true;
-            s.setSteer_PlayComp = true;
-            s.setPitGuard_Enabled = true;
             s.setSteerAuto_PerTool = true;
             s.setFieldLearn_On = true;
             s.setImplementKeep_On = true;
             s.setRtkBridge_Enabled = true;
             s.setRtkBridge_Exams = true;
             s.setTdcp_Mode = 2;
-            s.setFixSmooth_On = false;
             s.setSteerAuto_Enabled = true;
             s.setGpsGuard_Enabled = true;
             s.setRecorder_On = true;
@@ -35,18 +29,12 @@ namespace AgOpenGPS.Tests
             var s = AllOn();
             Assert.That(CSimplifySettings.ApplyOnce(s), Is.True);
 
-            Assert.That(s.setKalman_Position, Is.False);
-            Assert.That(s.setKalman_Mpc, Is.False);
-            Assert.That(s.setSteer_Smooth, Is.False);
-            Assert.That(s.setSteer_PlayComp, Is.False);
-            Assert.That(s.setPitGuard_Enabled, Is.False);
             Assert.That(s.setSteerAuto_PerTool, Is.False);
             Assert.That(s.setFieldLearn_On, Is.False);
             Assert.That(s.setImplementKeep_On, Is.False);
             Assert.That(s.setRtkBridge_Enabled, Is.False);
             Assert.That(s.setRtkBridge_Exams, Is.False);
             Assert.That(s.setTdcp_Mode, Is.EqualTo(0));
-            Assert.That(s.setFixSmooth_On, Is.True);
             Assert.That(s.setSmart_SimplifiedV1, Is.True);
 
             Assert.That(s.setSteerAuto_Enabled, Is.True);
@@ -60,28 +48,21 @@ namespace AgOpenGPS.Tests
         {
             var s = AllOn();
             s.setSmart_SimplifiedV1 = true;
-            s.setSteer_Smooth = true;
+            s.setFieldLearn_On = true;
             Assert.That(CSimplifySettings.ApplyOnce(s), Is.False);
-            Assert.That(s.setSteer_Smooth, Is.True);
-            Assert.That(s.setKalman_Position, Is.True);
+            Assert.That(s.setFieldLearn_On, Is.True);
         }
 
         [Test]
         public void ANewSettingsHasTheAdvancedFeaturesOff()
         {
             var s = new Settings();
-            Assert.That(s.setKalman_Position, Is.False);
-            Assert.That(s.setKalman_Mpc, Is.False);
-            Assert.That(s.setSteer_Smooth, Is.False);
-            Assert.That(s.setSteer_PlayComp, Is.False);
-            Assert.That(s.setPitGuard_Enabled, Is.False);
             Assert.That(s.setSteerAuto_PerTool, Is.False);
             Assert.That(s.setFieldLearn_On, Is.False);
             Assert.That(s.setImplementKeep_On, Is.False);
             Assert.That(s.setRtkBridge_Enabled, Is.False);
             Assert.That(s.setRtkBridge_Exams, Is.False);
             Assert.That(s.setTdcp_Mode, Is.EqualTo(0));
-            Assert.That(s.setFixSmooth_On, Is.True);
             Assert.That(s.setSmart_SimplifiedV1, Is.False);
         }
 

@@ -17,8 +17,7 @@ namespace AgOpenGPS.Tests
             SpeedFactor = 2,
             SideHill = 0.2,
             AcquireFactor = 1,
-            FusionWeight = 0.1,
-            PitRate = 2
+            FusionWeight = 0.1
         };
 
         [Test]
@@ -100,10 +99,6 @@ namespace AgOpenGPS.Tests
             Assert.That(CSteerAutoGuard.FusionOk(b, 0.033), Is.True);
             Assert.That(CSteerAutoGuard.FusionOk(b, 0.03), Is.False);
 
-            Assert.That(CSteerAutoGuard.PitRateOk(b, 6), Is.True);
-            Assert.That(CSteerAutoGuard.PitRateOk(b, 6.1), Is.False);
-            Assert.That(CSteerAutoGuard.PitRateOk(b, 0.66), Is.True);
-            Assert.That(CSteerAutoGuard.PitRateOk(b, 0.6), Is.False);
         }
 
         [Test]
@@ -442,7 +437,6 @@ namespace AgOpenGPS.Tests
                 b.LinMiddle = lin;
                 b.LinBig = 1;
                 b.RollGain = gain;
-                b.PitRate = 5;
                 return b;
             }
             SteerBaseline Undo(HeldValue what, SteerBaseline before, SteerBaseline bad, SteerBaseline now)

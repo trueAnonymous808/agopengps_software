@@ -11,14 +11,9 @@ namespace AgOpenGPS
         private const int BridgeExtra = 46;   // the bridge card is taller: its exams
         private const int TdcpExtra = BridgeExtra + 34;   // the TDCP card: its receiver hint and longer messages
 
-        private Label kalmanFigures, kalmanState;
-        private CheckBox kalmanSwitch, kalmanPosSwitch;
-        private Label smoothState, playState;
-        private CheckBox smoothSwitch, playSwitch;
-        private Label rollFigures, rollSuggestion, pitFigures, pitSuggestion;
-        private Button rollApply, pitApply;
-        private CheckBox pitSwitch;
-        private double rollNewShift, rollNewGain, pitNewRate;
+        private Label rollFigures, rollSuggestion;
+        private Button rollApply;
+        private double rollNewShift, rollNewGain;
         private Label toolState, fieldLearnState, implementState, slopeSlide;
         private CheckBox toolSwitch, fieldLearnSwitch, implementSwitch;
         private Label bridgeStatus, bridgeStats, bridgeMax, examLine, tdcpStatus, tdcpExams;
@@ -39,48 +34,9 @@ namespace AgOpenGPS
             page.Controls.Add(note);
             int y = 44;
 
-            // the Kalman state estimator: what it has found, and where it is used
-            Panel kalman = Card(page, 0, y, colW, 160, SmartIcons.Gps(), Tr("State estimator (Kalman)"));
-            kalmanFigures = Lbl(10, 32, colW - SwitchW - 28, 70, 8.5f, false);
-            kalmanState = Lbl(10, 110, colW - SwitchW - 28, 44, 8.5f, true);
-            Label kalmanText = Lbl(colW - SwitchW - 10, 30, SwitchW, 16, 8f, false);
-            kalmanText.Text = Tr("Model steering");
-            kalmanText.TextAlign = ContentAlignment.MiddleCenter;
-            kalmanSwitch = HelperSwitch(colW - SwitchW - 10, 47, mf.KalmanForMpc, on => { mf.SetKalmanForMpc(on); ShowState(); });
-            Label kalmanPosText = Lbl(colW - SwitchW - 10, 95, SwitchW, 16, 8f, false);
-            kalmanPosText.Text = Tr("Steering uses it");
-            kalmanPosText.TextAlign = ContentAlignment.MiddleCenter;
-            kalmanPosSwitch = HelperSwitch(colW - SwitchW - 10, 112, mf.KalmanPositionOn, on => { mf.SetKalmanPosition(on); ShowState(); });
-            kalman.Controls.AddRange(new Control[] { kalmanFigures, kalmanState, kalmanText, kalmanSwitch, kalmanPosText, kalmanPosSwitch });
-            y += 160 + G;
-
-            // the helpers on the angle sent: calm steering and play compensation
             const int HelperH = 84;
-            Panel calm = Card(page, 0, y, colW, HelperH, SmartIcons.Motor(), Tr("Calm steering"));
-            smoothState = Lbl(10, Top, textW, HelperH - Top - 4, 8.5f, false);
-            smoothSwitch = HelperSwitch(colW - BtnW - 10, 34, mf.SteerSmoothOn, on => { mf.SetSteerSmooth(on); ShowState(); });
-            calm.Controls.AddRange(new Control[] { smoothState, smoothSwitch });
-            y += HelperH + G;
-
-            Panel play = Card(page, 0, y, colW, HelperH, SmartIcons.Motor(), Tr("Play compensation"));
-            playState = Lbl(10, Top, textW, HelperH - Top - 4, 8.5f, false);
-            playSwitch = HelperSwitch(colW - BtnW - 10, 34, mf.PlayCompOn, on => { mf.SetPlayComp(on); ShowState(); });
-            play.Controls.AddRange(new Control[] { playState, playSwitch });
-            y += HelperH + G;
-
-            // rough ground: pit mode, and the roll compensation's timing and height
+            // rough ground: the roll compensation's timing and height
             const int RoughH = 94;
-            Panel pitCard = Card(page, 0, y, colW, RoughH, SmartIcons.SideHill(), Tr("Pit mode"));
-            // the switch and Apply side by side (both big enough to touch)
-            int pitTextW = colW - 2 * BtnW - 36;
-            pitFigures = Lbl(10, 32, pitTextW, 42, 8.5f, false);
-            pitSuggestion = Lbl(10, 72, pitTextW, 20, 9.5f, true);
-            pitSwitch = HelperSwitch(colW - BtnW - 10, 38, mf.PitGuardOn, on => { mf.SetPitGuard(on); ShowState(); });
-            pitApply = Tile(Tr("Apply"), colW - 2 * BtnW - 18, 38, BtnW, SwitchH, 10.5f);
-            pitApply.Click += (s, e) => { mf.ApplyPitRate(pitNewRate); ShowState(); };
-            pitCard.Controls.AddRange(new Control[] { pitFigures, pitSuggestion, pitSwitch, pitApply });
-            y += RoughH + G;
-
             Panel rollCard = Card(page, 0, y, colW, RoughH, SmartIcons.RollZero(), Tr("Roll compensation on rough ground"));
             rollFigures = Lbl(10, 32, textW, 42, 8.5f, false);
             rollSuggestion = Lbl(10, 72, textW, 20, 9.5f, true);
@@ -193,31 +149,7 @@ namespace AgOpenGPS
 
         private void ShowAdvanced()
         {
-            if (kalmanSwitch == null) return;
-            CSteerDynamics d = mf.steerDynamics;
-
-            CStateEstimator k = mf.estimator;
-            kalmanSwitch.Text = mf.KalmanForMpc ? Tr("On") : Tr("Off");
-            kalmanPosSwitch.Text = mf.KalmanPositionOn ? Tr("On") : Tr("Off");
-            if (!k.Started)
-            {
-                kalmanFigures.Text = Tr("Not started (needs a fix and a heading)");
-                kalmanState.Text = "";
-            }
-            else
-            {
-                kalmanFigures.Text = Tr("Steer angle offset") + ": " + k.SteerOffsetDeg.ToString("+0.00;-0.00;0.00") + "° (± " +
-                    (k.Sigma(CStateEstimator.SteerOff) * 180 / Math.PI).ToString("0.00") + ")   " + Tr("IMU offset") + ": " + k.ImuOffsetDeg.ToString("0.0") + "°\n" +
-                    Tr("Slip") + ": " + (mf.headingFromSource == "Dual" ? (k.SlipMs * 100).ToString("0.0") + " cm/s" : Tr("only with a dual antenna")) + "\n" +
-                    Tr("Off the GNSS") + ": " + k.PositionInnovationCm.ToString("0.0") + " cm";
-                kalmanState.Text = !k.Ready ? Tr("Learning...")
-                    : (mf.KalmanPositionInUse ? Tr("Ready, steering uses the filtered position") : mf.MpcUsesKalman && mf.ModelSteers ? Tr("Ready, model steering (MPC, LQR, hybrid) uses it") : Tr("Ready"))
-                      + (mf.KalmanPositionOn && !mf.KalmanPositionInUse ? "\n" + Tr("Too far from the raw position: the raw one is used") : "");
-                kalmanState.ForeColor = k.Ready ? Color.ForestGreen : Color.DarkOrange;
-            }
-
-
-            // calm steering, play compensation, pit mode, roll compensation, values per implement
+            if (rollFigures == null) return;
             // roll compensation
             CRollTune rt = mf.rollTune;
             SteerBaseline cur = mf.CurrentSteerValues();
@@ -238,37 +170,8 @@ namespace AgOpenGPS
             rollSuggestion.ForeColor = rv == TuneVerdict.Recommend ? Color.DarkOrange : Color.ForestGreen;
             rollApply.Enabled = rv == TuneVerdict.Recommend;
 
-            // pit mode
-            CPitGuard pg = mf.pitGuard;
-            pitSwitch.Text = mf.PitGuardOn ? Tr("On") : Tr("Off");
-            pitFigures.Text = Tr("Rocks the compensation did not take out") + ": " + pg.Events + "\n" +
-                Tr("Trying") + " " + mf.PitRateDegS.ToString("0.0") + " / " + pg.OtherRate(mf.PitRateDegS).ToString("0.0") + " °/s: " +
-                pg.EventsNow + " / " + pg.EventsOther + " (" + CPitGuard.MinEvents + ")";
-            pitSuggestion.Text = "";
-            pitApply.Enabled = false;
-            if (pg.EventsNow >= CPitGuard.MinEvents && pg.EventsOther >= CPitGuard.MinEvents)
-            {
-                // (asked only when both have enough: the answer moves the try-out on)
-                TuneVerdict pv = pg.Recommend(mf.PitRateDegS, out pitNewRate, out double nowCm, out double otherCm);
-                if (pv == TuneVerdict.Recommend)
-                {
-                    pitSuggestion.Text = "→ " + pitNewRate.ToString("0.0") + " °/s (" + nowCm.ToString("0.0") + " → " + otherCm.ToString("0.0") + " cm)";
-                    pitSuggestion.ForeColor = Color.DarkOrange;
-                    pitApply.Enabled = true;
-                }
-            }
-
             toolSwitch.Text = mf.PerToolTuning ? Tr("On") : Tr("Off");
             toolState.Text = mf.PerToolTuning ? Tr("Kept for implements") + ": " + mf.ToolTuneCount : Tr("One set of values for every implement");
-
-            // the helpers
-            smoothSwitch.Text = mf.SteerSmoothOn ? Tr("On") : Tr("Off");
-            smoothState.Text = Tr("Small wobbles smoothed") +
-                (double.IsNaN(d.MaxRateDegS) ? "" : ", max " + (d.MaxRateDegS * 1.2).ToString("0") + " °/s");
-            playSwitch.Text = mf.PlayCompOn ? Tr("On") : Tr("Off");
-            playState.Text = double.IsNaN(d.BacklashDeg) ? Tr("The play is not measured yet")
-                : d.BacklashDeg < CPlayComp.MinPlayDeg ? Tr("Too little play") + " (" + d.BacklashDeg.ToString("0.0") + "°)"
-                : Tr("Ahead by") + " " + (Math.Min(CPlayComp.MaxPlayDeg, d.BacklashDeg) / 2).ToString("0.00") + "°";
 
             // learning on the field
             fieldLearnSwitch.Text = mf.FieldLearningOn ? Tr("On") : Tr("Off");

@@ -6914,9 +6914,6 @@ Učitavanje iz oblaka: pri otvaranju uvek preuzima najnoviju verziju sa AgShare<
   <data name="UiS_1742" xml:space="preserve">
     <value>Kompenzacija nagiba na neravnom terenu</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Režim rupa</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>U upotrebi</value>
   </data>
@@ -6934,12 +6931,6 @@ Učitavanje iz oblaka: pri otvaranju uvek preuzima najnoviju verziju sa AgShare<
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Nema šta da se menja</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Ljuljanja koja kompenzacija nije uklonila</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Isprobava se</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Kompenzacija nagiba</value>
@@ -7220,29 +7211,11 @@ Učitavanje iz oblaka: pri otvaranju uvek preuzima najnoviju verziju sa AgShare<
   <data name="UiS_1887" xml:space="preserve">
     <value>Naučeni pomak</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Mirno upravljanje</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Kompenzacija zazora</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Zazor još nije izmeren</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Pomagala upravljanja</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Sitne oscilacije izglađene</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Premali zazor</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Napred za</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Prediktivno upravljanje modelom</value>
@@ -7351,42 +7324,6 @@ Učitavanje iz oblaka: pri otvaranju uvek preuzima najnoviju verziju sa AgShare<
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>brže traženje</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Procenitelj stanja (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Upravljanje modelom</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Nije pokrenut (treba fiks i pravac)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Pomak ugla zakretanja</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>Pomak IMU-a</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Bočno klizanje</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>samo sa dvostrukom antenom</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Odstupanje od GNSS-a</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Spremno, upravljanje modelom (MPC, LQR, hibridno) ga koristi</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Upravljanje ga koristi</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Spremno, upravljanje koristi filtrirani položaj</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Predaleko od sirovog položaja: koristi se sirovi</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>LQR upravljanje</value>
@@ -8213,15 +8150,6 @@ Učitavanje iz oblaka: pri otvaranju uvek preuzima najnoviju verziju sa AgShare<
   <data name="UiS_2236" xml:space="preserve">
     <value>Namerno isključeno: svaka od njih sama menja upravljanje. Uključite je samo za isprobavanje.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Glatke promene fixa</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Kad RTK fix dođe ili nestane, položaj ne skače: skok se izgladi tokom nekoliko sekundi.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Izglađivanje</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Proverite pričvršćenje senzora ugla zakretanja: ovako veliki pomak je obično mehanički.</value>
   </data>
@@ -8237,17 +8165,11 @@ Učitavanje iz oblaka: pri otvaranju uvek preuzima najnoviju verziju sa AgShare<
   <data name="UiS_2244" xml:space="preserve">
     <value>Modul radi sa drugim firmverom od poslatog - ažuriranje nije uspelo</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Smer u krivini iz IMU-a</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>GPS antena se u krivini zanosi: IMU govori koliko. Isključeno: iz ugla točkova kao pre.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Provera traktora</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Prati delove upravljanja tokom rada. Ništa ne menja; kad je uključena, poruka javlja ako nešto izgleda neispravno.</value>
+    <value>Prati delove upravljanja tokom rada. Ništa ne menja; poruka javlja ako nešto izgleda neispravno.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Opseg senzora</value>
@@ -8285,12 +8207,6 @@ Učitavanje iz oblaka: pri otvaranju uvek preuzima najnoviju verziju sa AgShare<
   <data name="UiS_2260" xml:space="preserve">
     <value>Jedna strana je mnogo sporija: proverite hidrauliku i motor</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Dolazak na liniju bez prelaska</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Planira onoliko unapred koliko ovom upravljanju treba da vrati točkove (MPC i hibridno). Isključeno: kao dosad.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Držanje sredine linije</value>
   </data>
@@ -8318,17 +8234,8 @@ Učitavanje iz oblaka: pri otvaranju uvek preuzima najnoviju verziju sa AgShare<
   <data name="UiS_2271" xml:space="preserve">
     <value>Nije bolje, ostalo kako je bilo</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Čvršće držanje linije</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>Hibridno se vraća ranije već kod nekoliko centimetara odstupanja, pa se volan više pomera. Isključeno: kao dosad.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Друга RTK база</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Јавља када корекције долазе са друге базе него прошли пут на овом пољу: линије тада могу бити поред обрађених редова. Искључено: као досад.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Ово поље је последњи пут обрађено са другом базом. Проверите линију према обрађеним редовима и по потреби је померите.</value>

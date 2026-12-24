@@ -6915,9 +6915,6 @@ Načtěte z panelu Nastavení a z nabídky vlevo nahoře.</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Kompenzace náklonu na nerovném terénu</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Režim výmolů</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>Používá se</value>
   </data>
@@ -6935,12 +6932,6 @@ Načtěte z panelu Nastavení a z nabídky vlevo nahoře.</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Není co měnit</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Kývnutí, která kompenzace neodstranila</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Zkouší se</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Kompenzace náklonu</value>
@@ -7221,29 +7212,11 @@ Načtěte z panelu Nastavení a z nabídky vlevo nahoře.</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Naučený posun</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Klidné řízení</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Vyrovnání vůle</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Vůle zatím není změřena</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Pomůcky řízení</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Drobné kmity vyhlazeny</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Příliš malá vůle</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Napřed o</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Modelové prediktivní řízení</value>
@@ -7352,42 +7325,6 @@ Načtěte z panelu Nastavení a z nabídky vlevo nahoře.</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>rychlejší hledání</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Odhad stavu (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Modelové řízení</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Nespuštěno (potřebuje fix a směr)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Posun úhlu natočení</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>Posun IMU</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Boční skluz</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>jen s dvojitou anténou</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Odchylka od GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Připraveno, modelové řízení (MPC, LQR, hybridní) jej používá</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Řízení jej používá</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Připraveno, řízení používá filtrovanou polohu</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Příliš daleko od surové polohy: použije se surová</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>Řízení LQR</value>
@@ -8214,15 +8151,6 @@ Načtěte z panelu Nastavení a z nabídky vlevo nahoře.</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Záměrně vypnuto: každá z těchto funkcí mění řízení sama od sebe. Zapněte ji jen pro vyzkoušení.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Plynulé změny fixu</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Když RTK fix přijde nebo zmizí, poloha neskočí: skok se vyrovná během několika sekund.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Vyrovnává se</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Zkontrolujte uchycení snímače úhlu natočení: takto velký posun je obvykle mechanický.</value>
   </data>
@@ -8238,17 +8166,11 @@ Načtěte z panelu Nastavení a z nabídky vlevo nahoře.</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Modul běží s jiným firmwarem, než který byl odeslán - aktualizace se neprovedla</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Směr v zatáčce z IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>GPS anténa v zatáčce vybočuje: IMU řekne o kolik. Vypnuto: z úhlu kol jako dříve.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Kontrola traktoru</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Sleduje části řízení při práci. Nic nemění; když je zapnutá, zpráva upozorní, že něco vypadá špatně.</value>
+    <value>Sleduje části řízení při práci. Nic nemění; zpráva upozorní, že něco vypadá špatně.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Rozsah snímače</value>
@@ -8286,12 +8208,6 @@ Načtěte z panelu Nastavení a z nabídky vlevo nahoře.</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>Jeden směr je mnohem pomalejší: zkontrolujte hydrauliku a motor</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Najetí na linii bez překmitu</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Plánuje tak daleko dopředu, kolik toto řízení potřebuje k vrácení kol (MPC a hybridní). Vypnuto: jako dříve.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Držení středu linie</value>
   </data>
@@ -8319,17 +8235,8 @@ Načtěte z panelu Nastavení a z nabídky vlevo nahoře.</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Není lepší, ponecháno jako dřív</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Těsnější držení linie</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>Hybridní řízení se vrací dřív už při odchylce pár centimetrů, a tak víc hýbe volantem. Vypnuto: jako dříve.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Jiná základna RTK</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Upozorní, když korekce přicházejí z jiné základny než naposledy na tomto poli: linie pak mohou ležet vedle zpracovaných řádků. Vypnuto: jako dosud.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Na tomto poli se naposledy pracovalo s jinou základnou. Zkontrolujte linii podle zpracovaných řádků a v případě potřeby ji posuňte.</value>

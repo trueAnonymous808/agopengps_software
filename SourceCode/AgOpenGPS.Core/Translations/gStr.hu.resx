@@ -6920,9 +6920,6 @@ Biztonsági mentés: {1}</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Dőléskompenzáció göröngyös talajon</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Gödör mód</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>Használatban</value>
   </data>
@@ -6940,12 +6937,6 @@ Biztonsági mentés: {1}</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Nincs mit változtatni</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Billenések, amelyeket a kompenzáció nem vett ki</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Kipróbálva</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Dőléskompenzáció</value>
@@ -7226,29 +7217,11 @@ Biztonsági mentés: {1}</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Tanult eltolás</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Nyugodt kormányzás</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Holtjáték-kompenzáció</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>A holtjáték még nincs megmérve</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Kormányzási segédek</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Apró rezgések simítva</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Túl kicsi a holtjáték</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Előretolás</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Modellalapú kormányzás (MPC)</value>
@@ -7357,42 +7330,6 @@ Biztonsági mentés: {1}</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>gyorsabb keresés</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Állapotbecslő (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Modell-kormányzás</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Nem indult el (fix és irány kell hozzá)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Kormányszög-eltolás</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>IMU-eltérés</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Oldalcsúszás</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>csak két antennával</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Eltérés a GNSS-től</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Kész, a modell-kormányzás (MPC, LQR, hibrid) használja</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Kormányzás használja</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Kész, a kormányzás a szűrt pozíciót használja</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Túl messze a nyers pozíciótól: a nyers marad</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>LQR kormányzás</value>
@@ -8219,15 +8156,6 @@ Biztonsági mentés: {1}</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Szándékosan kikapcsolva: mindegyik magától módosítja a kormányzást. Csak kipróbálásra kapcsold be.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Fix-váltások simítása</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Amikor az RTK fix megjön vagy elmegy, a pozíció nem ugrik: a lépést néhány másodperc alatt dolgozza le.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Kiegyenlítés</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Ellenőrizd a kormányszög-érzékelő rögzítését: ekkora elmozdulás általában mechanikai hiba.</value>
   </data>
@@ -8243,17 +8171,11 @@ Biztonsági mentés: {1}</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>A modul más firmware-rel fut, mint amit elküldtünk - a frissítés nem sikerült</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Irány kanyarban az IMU-ból</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>A GPS-antenna kanyarban kilendül: az IMU megmondja, mennyire. Ki: a kerékszögből, mint eddig.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Traktor-ellenőrzés</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Munka közben figyeli a kormányzás részeit. Semmit nem állít át; bekapcsolva üzenet szól, ha valami rossznak látszik.</value>
+    <value>Munka közben figyeli a kormányzás részeit. Semmit nem állít át; üzenet szól, ha valami rossznak látszik.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Az érzékelő mérési tartománya</value>
@@ -8291,12 +8213,6 @@ Biztonsági mentés: {1}</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>Az egyik irányba sokkal lassabb: nézd meg a hidraulikát és a motort</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Vonalra állás túllendülés nélkül</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Olyan messzire tervez előre, amennyi idő ennek a kormánynak kell a kerekek visszafordításához (MPC és hibrid). Kikapcsolva: mint eddig.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>A vonal közepén tartás</value>
   </data>
@@ -8324,17 +8240,8 @@ Biztonsági mentés: {1}</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Nem jobb, maradt a régi</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Szorosabb vonaltartás</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>A hibrid már néhány centi eltérésnél hamarabb visszakormányoz, ettől többet mozog a kormány. Ki: mint eddig.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Másik RTK-bázis</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Szól, ha a korrekció másik bázisról jön, mint legutóbb ezen a táblán: a vonalak ilyenkor a megmunkált sorok mellé kerülhetnek. Kikapcsolva: mint eddig.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Ezen a táblán legutóbb másik bázissal dolgoztál. Nézd meg, hogy a vonal illeszkedik-e a megmunkált sorokhoz, és ha kell, told el.</value>

@@ -6913,9 +6913,6 @@ Buluttan Yükle: açarken her zaman AgShare'deki en son sürümü indirir</value
   <data name="UiS_1742" xml:space="preserve">
     <value>Engebeli zeminde yatma telafisi</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Çukur modu</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>Kullanımda</value>
   </data>
@@ -6933,12 +6930,6 @@ Buluttan Yükle: açarken her zaman AgShare'deki en son sürümü indirir</value
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Değiştirilecek bir şey yok</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Telafinin gideremediği sallanmalar</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Deneniyor</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Yatma telafisi</value>
@@ -7219,29 +7210,11 @@ Buluttan Yükle: açarken her zaman AgShare'deki en son sürümü indirir</value
   <data name="UiS_1887" xml:space="preserve">
     <value>Öğrenilen kayma</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Sakin dümen</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Boşluk telafisi</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Boşluk henüz ölçülmedi</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Dümen yardımcıları</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Küçük titreşimler yumuşatıldı</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Boşluk çok az</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>İleride</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Model öngörülü dümen</value>
@@ -7350,42 +7323,6 @@ Buluttan Yükle: açarken her zaman AgShare'deki en son sürümü indirir</value
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>daha hızlı arama</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Durum kestirici (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Model dümeni</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Başlamadı (fix ve yön gerekli)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Direksiyon açısı kayması</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>IMU kayması</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Yana kayma</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>yalnızca çift antenle</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>GNSS'ten sapma</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Hazır, model dümeni (MPC, LQR, hibrit) kullanıyor</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Dümen kullanıyor</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Hazır, dümen filtrelenmiş konumu kullanıyor</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Ham konumdan çok uzak: ham konum kullanılıyor</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>LQR dümen</value>
@@ -8212,15 +8149,6 @@ Buluttan Yükle: açarken her zaman AgShare'deki en son sürümü indirir</value
   <data name="UiS_2236" xml:space="preserve">
     <value>Bilerek kapalı: her biri direksiyonu kendi başına değiştirir. Yalnızca denemek için açın.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Yumuşak fix geçişleri</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>RTK fix gelip gittiğinde konum sıçramaz: fark birkaç saniyede eritilir.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Eritiliyor</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Direksiyon açısı sensörünün montajını kontrol edin: bu kadar büyük bir kayma genellikle mekaniktir.</value>
   </data>
@@ -8236,17 +8164,11 @@ Buluttan Yükle: açarken her zaman AgShare'deki en son sürümü indirir</value
   <data name="UiS_2244" xml:space="preserve">
     <value>Modül gönderilenden farklı bir yazılımla çalışıyor - güncelleme uygulanmadı</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Dönüşte yön IMU'dan</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>GPS anteni dönüşte yana kayar: IMU ne kadar olduğunu söyler. Kapalı: önceki gibi tekerlek açısından.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Traktör kontrolü</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Siz çalışırken direksiyon parçalarını izler. Hiçbir şeyi değiştirmez; açıkken bir şey yanlış görünürse mesajla bildirir.</value>
+    <value>Siz çalışırken direksiyon parçalarını izler. Hiçbir şeyi değiştirmez; bir şey yanlış görünürse mesajla bildirir.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Sensörün ölçüm aralığı</value>
@@ -8284,12 +8206,6 @@ Buluttan Yükle: açarken her zaman AgShare'deki en son sürümü indirir</value
   <data name="UiS_2260" xml:space="preserve">
     <value>Bir yön çok daha yavaş: hidroliği ve motoru kontrol edin</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Çizgiye taşmadan oturma</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Bu direksiyonun tekerlekleri geri çevirmesi için gereken süre kadar ileriyi planlar (MPC ve hibrit). Kapalı: eskisi gibi.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Çizginin ortasında kalma</value>
   </data>
@@ -8317,17 +8233,8 @@ Buluttan Yükle: açarken her zaman AgShare'deki en son sürümü indirir</value
   <data name="UiS_2271" xml:space="preserve">
     <value>Daha iyi değil, eskisi gibi bırakıldı</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Çizgiyi daha sıkı tutma</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>Hibrit, birkaç santimlik sapmada bile daha erken geri döner ve direksiyonu daha çok oynatır. Kapalı: eskisi gibi.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Başka RTK bazı</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Düzeltmeler bu tarlada son seferkinden başka bir bazdan geldiğinde bildirir: çizgiler o zaman işlenmiş sıraların yanında kalabilir. Kapalı: eskisi gibi.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Bu tarla son olarak başka bir bazla işlendi. Çizgiyi işlenmiş sıralara göre kontrol edin ve gerekirse kaydırın.</value>

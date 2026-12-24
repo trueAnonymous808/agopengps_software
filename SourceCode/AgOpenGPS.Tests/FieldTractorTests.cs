@@ -11,7 +11,7 @@ namespace AgOpenGPS.Tests
     /// middle of the line) on a tractor as the field recordings of 19-21 Dec 2026 show it: a sensor standing 3 degrees
     /// off, wheels that answer late and slowly, some play, and a quarter of the wheel angle lost on soft ground.
     /// </summary>
-    public class FieldTractorTests
+    public partial class FieldTractorTests
     {
         private const double L = 2.8, D = Math.PI / 180;
 

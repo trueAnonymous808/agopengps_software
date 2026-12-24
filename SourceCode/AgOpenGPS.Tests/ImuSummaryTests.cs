@@ -51,26 +51,5 @@ namespace AgOpenGPS.Tests
             Assert.That(CImuSummary.AsRoll(3, false, 0.5), Is.EqualTo(2.5));
             Assert.That(CImuSummary.AsRoll(3, true, 0.5), Is.EqualTo(-3.5));
         }
-
-        [Test]
-        public void PitModeSeesAJoltBetweenTwoFixes()
-        {
-            // a short jolt: at 10 Hz the roll is back almost where it was (0.3 degree), the summary saw it at 20 deg/s
-            var only = new CPitGuard();
-            only.Update(0, 0, 0, true, 4);
-            only.Update(0.1, 0.3, 0.05, true, 4);
-            Assert.That(only.Holding(0.1), Is.False);
-
-            var summed = new CPitGuard();
-            summed.Update(0, 0, 0, true, 4, double.NaN);
-            summed.Update(0.1, 0.3, 0.05, true, 4, 20);
-            Assert.That(summed.Holding(0.1), Is.True);
-
-            // a jolt the compensation took out of the position: still nothing
-            var compensated = new CPitGuard();
-            compensated.Update(0, 0, 0, true, 4, double.NaN);
-            compensated.Update(0.1, 0.3, 0.01, true, 4, 20);
-            Assert.That(compensated.Holding(0.1), Is.False);
-        }
     }
 }

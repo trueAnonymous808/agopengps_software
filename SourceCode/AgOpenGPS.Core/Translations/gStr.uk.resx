@@ -6915,9 +6915,6 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Компенсація крену на нерівній землі</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Режим ям</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>Використовується</value>
   </data>
@@ -6935,12 +6932,6 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Нічого змінювати</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Розгойдування, які компенсація не прибрала</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Проба</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Компенсація крену</value>
@@ -7221,29 +7212,11 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Вивчене зміщення</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Спокійне кермування</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Компенсація люфту</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Люфт ще не виміряно</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Помічники кермування</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Дрібні коливання згладжено</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Замалий люфт</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Вперед на</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Прогнозуюче кермування за моделлю</value>
@@ -7352,42 +7325,6 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>швидкий пошук</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Оцінювач стану (Калман)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Модельне кермування</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Не запущено (потрібні фікс і курс)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Зміщення кута повороту</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>Зміщення IMU</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Бокове ковзання</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>лише з двома антенами</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Відхилення від GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Готово, модельне кермування (MPC, LQR, гібрид) використовує його</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Кермування використовує його</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Готово, кермування використовує відфільтровану позицію</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Надто далеко від вихідної позиції: використовується вихідна</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>Кермування LQR</value>
@@ -8214,15 +8151,6 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Навмисно вимкнено: кожна функція сама змінює кермування. Вмикайте лише для випробування.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Плавна зміна fix</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Коли RTK fix з'являється і зникає, позиція не стрибає: стрибок згладжується за кілька секунд.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Згладжування</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Перевірте кріплення датчика кута повороту: таке велике зміщення зазвичай має механічну причину.</value>
   </data>
@@ -8238,17 +8166,11 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Модуль працює з іншою прошивкою, ніж надіслана - оновлення не застосовано</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Курс у повороті за IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>Антена GPS у повороті зміщується: IMU показує, наскільки. Вимк.: за кутом коліс, як раніше.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Перевірка трактора</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Стежить за вузлами рульового керування під час роботи. Нічого не змінює; якщо ввімкнено, повідомить, коли щось виглядає несправним.</value>
+    <value>Стежить за вузлами рульового керування під час роботи. Нічого не змінює; повідомить, коли щось виглядає несправним.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Діапазон датчика</value>
@@ -8286,12 +8208,6 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>В один бік значно повільніше: перевірте гідравліку та мотор</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Вихід на лінію без перельоту</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Планує настільки наперед, скільки потрібно цьому кермуванню, щоб повернути колеса (MPC і гібрид). Вимкнено: як раніше.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Триматися середини лінії</value>
   </data>
@@ -8319,17 +8235,8 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Не краще, залишено як було</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Щільніше тримання лінії</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>Гібрид раніше повертається вже при відхиленні в кілька сантиметрів і більше крутить кермо. Вимкнено: як раніше.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Інша база RTK</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Повідомляє, коли поправки надходять від іншої бази, ніж минулого разу на цьому полі: лінії тоді можуть лежати поруч з обробленими рядами. Вимк.: як раніше.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Минулого разу це поле обробляли з іншою базою. Звірте лінію з обробленими рядами і за потреби зсуньте її.</value>

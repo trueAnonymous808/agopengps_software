@@ -24,20 +24,9 @@ namespace AgOpenGPS.Tests
         [Test]
         public void TheLineTunersLearnOnlyFromGoodRawData()
         {
-            Assert.That(CFixDataGate.TunersMayLearn(true, true, false), Is.True);
-            Assert.That(CFixDataGate.TunersMayLearn(true, false, false), Is.False);
-            Assert.That(CFixDataGate.TunersMayLearn(false, true, false), Is.False);
-            // the Kalman position steering: its blended offsets are not the raw tractor's
-            Assert.That(CFixDataGate.TunersMayLearn(true, true, true), Is.False);
-        }
-
-        [Test]
-        public void TheSmootherRunsOnlyOnceRtkWasSeen()
-        {
-            // never-RTK users: the raw position as before
-            Assert.That(CFixDataGate.SmootherRuns(true, false), Is.False);
-            Assert.That(CFixDataGate.SmootherRuns(true, true), Is.True);
-            Assert.That(CFixDataGate.SmootherRuns(false, true), Is.False);
+            Assert.That(CFixDataGate.TunersMayLearn(true, true), Is.True);
+            Assert.That(CFixDataGate.TunersMayLearn(true, false), Is.False);
+            Assert.That(CFixDataGate.TunersMayLearn(false, true), Is.False);
         }
 
         [Test]

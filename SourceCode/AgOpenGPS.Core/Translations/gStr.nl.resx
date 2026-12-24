@@ -6920,9 +6920,6 @@ Back-up: {1}</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Rolcompensatie op oneffen grond</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Kuilmodus</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>In gebruik</value>
   </data>
@@ -6940,12 +6937,6 @@ Back-up: {1}</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Niets te veranderen</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Schommelingen die de compensatie niet wegnam</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Proef</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Rolcompensatie</value>
@@ -7226,29 +7217,11 @@ Back-up: {1}</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Geleerde afwijking</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Rustig sturen</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Spelingcompensatie</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>De speling is nog niet gemeten</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Stuurhulpen</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Kleine schommelingen afgevlakt</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Te weinig speling</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Vooruit met</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Modelvoorspellend sturen</value>
@@ -7357,42 +7330,6 @@ Back-up: {1}</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>snellere zoektocht</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Toestandsschatter (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Modelsturing</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Niet gestart (heeft een fix en richting nodig)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Stuurhoekafwijking</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>IMU-afwijking</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Zijwaarts slippen</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>alleen met dubbele antenne</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Afwijking van de GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Klaar, modelsturing (MPC, LQR, hybride) gebruikt hem</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Sturen gebruikt hem</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Klaar, het sturen gebruikt de gefilterde positie</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Te ver van de ruwe positie: de ruwe wordt gebruikt</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>LQR-sturing</value>
@@ -8219,15 +8156,6 @@ Back-up: {1}</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Bewust uitgeschakeld: elk van deze past het sturen uit zichzelf aan. Schakel er alleen een in om het te proberen.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Vloeiende fix-wisselingen</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Als de RTK-fix komt en gaat, springt de positie niet: de stap wordt in een paar seconden weggewerkt.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Wegwerken</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Controleer de montage van de stuurhoeksensor: zo'n grote verplaatsing is meestal mechanisch.</value>
   </data>
@@ -8243,17 +8171,11 @@ Back-up: {1}</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>De module draait een andere firmware dan de verzonden - de update is niet doorgevoerd</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Richting in bochten uit de IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>De GPS-antenne zwaait uit in een bocht: de IMU zegt hoeveel. Uit: uit de wielhoek, zoals voorheen.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Tractorcontrole</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Houdt tijdens het werk de stuuronderdelen in de gaten. Verandert niets; ingeschakeld meldt een bericht als er iets mis lijkt.</value>
+    <value>Houdt tijdens het werk de stuuronderdelen in de gaten. Verandert niets; een bericht meldt als er iets mis lijkt.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Bereik van de sensor</value>
@@ -8291,12 +8213,6 @@ Back-up: {1}</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>Eén kant is veel trager: controleer de hydrauliek en de motor</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Op de lijn komen zonder doorschieten</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Plant zo ver vooruit als deze besturing nodig heeft om de wielen terug te draaien (MPC en hybride). Uit: zoals voorheen.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Op het midden van de lijn blijven</value>
   </data>
@@ -8324,17 +8240,8 @@ Back-up: {1}</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Niet beter, gelaten zoals het was</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>De lijn strakker volgen</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>De hybride stuurt al bij een paar centimeter afwijking eerder terug en beweegt het stuur meer. Uit: zoals voorheen.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Andere RTK-basis</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Meldt wanneer de correcties van een andere basis komen dan de vorige keer op dit perceel: de lijnen kunnen dan naast de bewerkte rijen liggen. Uit: zoals voorheen.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Dit perceel is de vorige keer met een andere basis bewerkt. Controleer de lijn met de bewerkte rijen en verschuif deze zo nodig.</value>

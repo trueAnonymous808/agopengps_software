@@ -39,7 +39,6 @@ namespace AgOpenGPS
                 }
             }
             changeTrial.Feed(secondsSinceStart, offLineM, avgSpeed, Math.Abs(mc.actualSteerAngleDegrees) >= 5, held);
-            pitGuard.FeedXte(secondsSinceStart, offLineM, onLine);
             // (a line just moved by the driver: the way over to it is neither an error of the pass nor something to learn)
             bool judged = onLine && !lineSettle.Moved;
             FeedPasses(offLineM, judged);

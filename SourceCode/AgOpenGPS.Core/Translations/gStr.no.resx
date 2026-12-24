@@ -6915,9 +6915,6 @@ Skylasting: hent alltid siste versjon fra AgShare ved åpning</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Rullekompensasjon på ujevn mark</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Hullmodus</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>I bruk</value>
   </data>
@@ -6935,12 +6932,6 @@ Skylasting: hent alltid siste versjon fra AgShare ved åpning</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Ingenting å endre</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Gynginger kompensasjonen ikke fjernet</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Prøver</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Rullekompensasjon</value>
@@ -7221,29 +7212,11 @@ Skylasting: hent alltid siste versjon fra AgShare ved åpning</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Lært forskyvning</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Rolig styring</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Slarkkompensasjon</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Slarket er ikke målt ennå</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Styrehjelpere</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Små skjelvinger glattet</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>For lite slark</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Foran med</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Modellprediktiv styring</value>
@@ -7352,42 +7325,6 @@ Skylasting: hent alltid siste versjon fra AgShare ved åpning</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>raskere søk</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Tilstandsestimator (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Modellstyring</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Ikke startet (trenger fix og retning)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Styrevinkelforskyvning</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>IMU-forskyvning</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Sidegli</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>bare med dobbel antenne</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Avvik fra GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Klar, modellstyringen (MPC, LQR, hybrid) bruker den</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Styringen bruker den</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Klar, styringen bruker den filtrerte posisjonen</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>For langt fra den rå posisjonen: den rå brukes</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>LQR-styring</value>
@@ -8214,15 +8151,6 @@ Skylasting: hent alltid siste versjon fra AgShare ved åpning</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Slått av med vilje: hver av dem endrer styringen av seg selv. Slå en på bare for å prøve den.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Myke fix-skifter</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Når RTK-fixen kommer og går, hopper ikke posisjonen: spranget jevnes ut over noen sekunder.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Jevner ut</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Kontroller monteringen av styrevinkelsensoren: et så stort sprang er vanligvis mekanisk.</value>
   </data>
@@ -8238,17 +8166,11 @@ Skylasting: hent alltid siste versjon fra AgShare ved åpning</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Modulen kjører en annen fastvare enn den som ble sendt - oppdateringen ble ikke tatt i bruk</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Retning i sving fra IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>GPS-antennen svinger ut i en sving: IMU viser hvor mye. Av: fra hjulvinkelen som før.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Traktorsjekk</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Følger med på styringens deler mens du arbeider. Endrer ingenting; når den er på, sier en melding fra hvis noe ser galt ut.</value>
+    <value>Følger med på styringens deler mens du arbeider. Endrer ingenting; en melding sier fra hvis noe ser galt ut.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Sensorens måleområde</value>
@@ -8286,12 +8208,6 @@ Skylasting: hent alltid siste versjon fra AgShare ved åpning</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>Den ene veien er mye tregere: sjekk hydraulikken og motoren</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Inn på linjen uten å skyte over</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Planlegger så langt frem som denne styringen trenger for å føre hjulene tilbake (MPC og hybrid). Av: som før.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Hold midt på linjen</value>
   </data>
@@ -8319,17 +8235,8 @@ Skylasting: hent alltid siste versjon fra AgShare ved åpning</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Ikke bedre, latt som før</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Holder linjen strammere</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>Hybriden styrer tidligere tilbake allerede noen centimeter til siden og beveger rattet mer. Av: som før.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Annen RTK-base</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Sier fra når korreksjonene kommer fra en annen base enn sist på dette jordet: linjene kan da ligge ved siden av de bearbeidede radene. Av: som før.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Dette jordet ble sist bearbeidet med en annen base. Kontroller linjen mot de bearbeidede radene, og flytt den ved behov.</value>

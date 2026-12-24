@@ -6917,9 +6917,6 @@ Backup: {}</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Roll compensation on rough ground</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Pit mode</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>In use</value>
   </data>
@@ -6937,12 +6934,6 @@ Backup: {}</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Nothing to change</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Rocks the compensation did not take out</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Trying</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Roll compensation</value>
@@ -7223,29 +7214,11 @@ Backup: {}</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Learnt offset</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Calm steering</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Play compensation</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>The play is not measured yet</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Steering helpers</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Small wobbles smoothed</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Too little play</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Ahead by</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Model predictive steering</value>
@@ -7354,42 +7327,6 @@ Backup: {}</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>quicker search</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>State estimator (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Model steering</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Not started (needs a fix and a heading)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Steer angle offset</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>IMU offset</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Slip</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>only with a dual antenna</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Off the GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Ready, model steering (MPC, LQR, hybrid) uses it</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Steering uses it</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Ready, steering uses the filtered position</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Too far from the raw position: the raw one is used</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>LQR steering</value>
@@ -8216,15 +8153,6 @@ Backup: {}</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Switched off on purpose: each one changes the steering on its own. Switch one on only to try it.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Smooth fix changes</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>When the RTK fix comes and goes, the position does not jump: the step is worked off over a few seconds.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Working off</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Check the steer angle sensor mounting: a move this big is usually mechanical.</value>
   </data>
@@ -8240,17 +8168,11 @@ Backup: {}</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>The module runs another firmware than the one sent - the update did not take</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Heading in turns from the IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>The GPS antenna swings out in a turn: the IMU tells by how much. Off: from the wheel angle, as before.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Tractor check</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Watches the steering's parts while you work. It changes nothing; switched on, a message tells when something looks wrong.</value>
+    <value>Watches the steering's parts while you work. It changes nothing; a message tells when something looks wrong.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Range of the sensor</value>
@@ -8288,12 +8210,6 @@ Backup: {}</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>One way is much slower: check the hydraulics and the motor</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Coming onto the line without overshoot</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Plans as far ahead as this steering needs to bring the wheels back (MPC and hybrid). Off: as before.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Keeping to the middle of the line</value>
   </data>
@@ -8321,17 +8237,8 @@ Backup: {}</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>No better, left as it was</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Holding the line more firmly</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>The hybrid steers back sooner from a few centimetres off, moving the wheel more. Off: as before.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Another RTK base</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Tells when the corrections come from another base than the last time on this field: the lines can then lie beside the worked rows. Off: as before.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>This field was last worked with another base. Check the line against the worked rows and move it over if needed.</value>

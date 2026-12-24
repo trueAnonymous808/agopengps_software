@@ -8,7 +8,7 @@ using System.Windows.Forms;
 namespace AgOpenGPS
 {
     // The steering method (pure pursuit, Stanley or model predictive) and the helpers on the angle sent: the curve
-    // preview for pure pursuit, calmer steering and play compensation. MPC steers AB lines and curves going forwards;
+    // preview for pure pursuit and play compensation. MPC steers AB lines and curves going forwards;
     // U-turns, contours and reversing keep pure pursuit.
     public partial class FormGPS
     {
@@ -24,8 +24,6 @@ namespace AgOpenGPS
 
         /// <summary>Adaptive pure pursuit: the look-ahead set on every fix, and the curve preview.</summary>
         public bool AdaptivePpOn => Properties.Settings.Default.setSteer_AdaptivePP;
-        public bool SteerSmoothOn => Properties.Settings.Default.setSteer_Smooth;
-        public bool PlayCompOn => Properties.Settings.Default.setSteer_PlayComp;
 
         public void SetAdaptivePp(bool on)
         {
@@ -41,9 +39,6 @@ namespace AgOpenGPS
         {
             Application.OpenForms.OfType<FormSteer>().FirstOrDefault()?.RefreshSteerMode();
         }
-        public void SetSteerSmooth(bool on) { Properties.Settings.Default.setSteer_Smooth = on; Properties.Settings.Default.Save(); Log.EventWriter("Steering: calm steering " + (on ? "on" : "off")); }
-        public void SetPlayComp(bool on) { Properties.Settings.Default.setSteer_PlayComp = on; Properties.Settings.Default.Save(); Log.EventWriter("Steering: play compensation " + (on ? "on" : "off")); }
-
         /// <summary>Pure pursuit, Stanley, MPC and round again.</summary>
         public void NextSteerMode() => SetSteerMode((SteerMode + 1) % 5);
 
@@ -124,7 +119,7 @@ namespace AgOpenGPS
         /// The turning speed MPC plans with (deg/s). Not measured yet: a slow one - planned too slow the tractor only comes on
         /// gently, planned too fast it shoots over the line. The simulator's wheels are quick.
         /// </summary>
-        private double PlanRateDegS(double sideDegS) => !TurnRateMeasured && LongEntryOn && !timerSim.Enabled ? UnknownRateDegS
+        private double PlanRateDegS(double sideDegS) => !TurnRateMeasured && !timerSim.Enabled ? UnknownRateDegS
             : double.IsNaN(sideDegS) ? SteerTurnRateDegS : Math.Max(5, Math.Min(60, sideDegS));
         public const double UnknownRateDegS = 10;
 
@@ -188,23 +183,10 @@ namespace AgOpenGPS
         private double mpcBiasDeg, mpcLastDeg, mpcLastS = -1e9;
         private double mpcSolvedS = -1e9;   // MPC's own last solve (in the hybrid it does not solve every fix)
 
-        /// <summary>The offset MPC has learnt: the angle the tractor drives straight with (slope, sensor zero).</summary>
+        /// <summary>The offset MPC, LQR and the hybrid have learnt and use: the angle the tractor drives straight with (slope, sensor zero).</summary>
         public double MpcBiasDeg => mpcBiasDeg;
 
-        /// <summary>The offset MPC, LQR and the hybrid use now: the state estimator's once ready, else their own learnt one.</summary>
-        public double ModelOffsetDeg => MpcUsesKalman ? estimator.SteerOffsetDeg : mpcBiasDeg;
-
         private double mpcSolveMs, mpcFastLearnUntil = -1e9;
-
-        /// <summary>Coming onto the line MPC plans as far ahead as this steering needs to bring the wheels back (off: always the setting).</summary>
-        public bool LongEntryOn => Properties.Settings.Default.setMpc_LongEntry;
-
-        public void SetLongEntry(bool on)
-        {
-            Properties.Settings.Default.setMpc_LongEntry = on;
-            Properties.Settings.Default.Save();
-            Log.EventWriter("Coming onto the line: longer planning " + (on ? "on" : "off"));
-        }
 
         /// <summary>How long one MPC step takes on this computer (ms), and whether the quicker search is used.</summary>
         public double MpcSolveMs => mpcSolveMs;
@@ -358,7 +340,7 @@ namespace AgOpenGPS
                 double wheels = reading * CWasLinearity.Factor(reading, vs.setAS_WasLinMiddle, vs.setAS_WasLinBig) - sideHill;
 
                 LearnMpcBias(t, v, wheelbase, wheels);
-                double bias = MpcUsesKalman ? estimator.SteerOffsetDeg + sideHill : mpcBiasDeg;
+                double bias = mpcBiasDeg;
 
                 // the angles sent in the last dead time reach the wheels before anything asked now
                 double dead = SteerDeadTimeS;
@@ -372,17 +354,12 @@ namespace AgOpenGPS
                 mpc.WeightMove = 3e-5 * Math.Pow(2, (Math.Max(1, Math.Min(10, ts.setMpc_Calm)) - 5) * 0.6);
                 mpc.HorizonS = Math.Max(2, Math.Min(5, ts.setMpc_HorizonS));
                 mpc.WeightHeading = CSteerMpc.PlainWeightHeading;
-                if (LongEntryOn && pathAhead.Count >= 2)
+                // (coming onto the line: as far ahead as this steering needs to bring the wheels back)
+                AgainstLine at = AgainstTheLine();
+                if (at.Known)
                 {
-                    double pe = pathAhead[1].easting - pathAhead[0].easting, pn = pathAhead[1].northing - pathAhead[0].northing;
-                    double len = Math.Sqrt(pe * pe + pn * pn);
-                    if (len > 0.01)
-                    {
-                        double off = ((pivotAxlePos.easting - pathAhead[0].easting) * pn - (pivotAxlePos.northing - pathAhead[0].northing) * pe) / len;
-                        double headingOff = CPathAhead.Wrap(fixHeading - CPathAhead.StartHeading(pathAhead));
-                        mpc.HorizonS = CSteerMpc.EntryHorizonS(mpc.HorizonS, dead, PlanRateDegS(double.NaN), off, headingOff);
-                        mpc.WeightHeading = CSteerMpc.EntryWeightHeading(off, headingOff);
-                    }
+                    mpc.HorizonS = CSteerMpc.EntryHorizonS(mpc.HorizonS, dead, PlanRateDegS(double.NaN), at.OffM, at.CourseOffRad);
+                    mpc.WeightHeading = CSteerMpc.EntryWeightHeading(at.OffM, at.CourseOffRad);
                 }
 
                 bool fresh = t - mpcLastS > 1;
@@ -390,9 +367,9 @@ namespace AgOpenGPS
                 if (fresh || t - mpcSolvedS > 1) mpc.ForgetWarmStart();
                 var st = new CSteerMpc.State
                 {
-                    East = pivotAxlePos.easting,
-                    North = pivotAxlePos.northing,
-                    HeadingRad = fixHeading,
+                    East = at.East,
+                    North = at.North,
+                    HeadingRad = at.CourseRad,
                     SpeedMs = v,
                     WheelbaseM = wheelbase,
                     WheelDeg = WheelsToModel(wheels, bias),   // (what they are worth in turning)
@@ -403,11 +380,8 @@ namespace AgOpenGPS
                     RateDegS = RateToModel(PlanRateDegS(double.NaN)),
                     RateRightDegS = RateToModel(PlanRateDegS(GearKnown ? gearMemory.RightDegS : steerDynamics.MaxRateRightDegS)),
                     RateLeftDegS = RateToModel(PlanRateDegS(GearKnown ? gearMemory.LeftDegS : steerDynamics.MaxRateLeftDegS)),
-                    AnswerPerS = LongEntryOn && GearKnown ? CSteerMpc.PlanAnswer(gearMemory.AnswerPerS) : 0,
-                    // the state estimator's offset (its steer offset plus the side-hill part the guidance adds) and
-                    // slip once it is ready; its own simpler learning until then
+                    AnswerPerS = GearKnown ? CSteerMpc.PlanAnswer(gearMemory.AnswerPerS) : 0,
                     BiasDeg = bias,
-                    SlipMs = MpcUsesKalman ? estimator.SlipMs : 0,
                     LastDeg = WheelsToModel(fresh ? wheels : mpcLastDeg * ModelWheelShare, bias),
                     Pending = pending
                 };
@@ -480,8 +454,8 @@ namespace AgOpenGPS
         private void LearnMpcBias(double t, double v, double wheelbase, double wheels)
         {
             double dt = t - mpcBiasLastS;
-            if (double.IsNaN(rawFixHeading) || double.IsNaN(wheels)) { mpcTurnGate.Reset(); return; }
-            bool straight = mpcTurnGate.Straight(t, rawFixHeading, out double turn);
+            if (double.IsNaN(fixHeading) || double.IsNaN(wheels)) { mpcTurnGate.Reset(); return; }
+            bool straight = mpcTurnGate.Straight(t, fixHeading, out double turn);
             bool steady = mpcWheelSteady.IsSteady(t, wheels);
             mpcWheelSteady.Add(t, wheels);
             // straight ahead as the own offset corrects it, or - on level ground with the wheels steady - within the
@@ -505,22 +479,8 @@ namespace AgOpenGPS
 
         // ---- on the angle sent ----
 
-        private readonly CSteerSmoother steerSmoother = new CSteerSmoother();
         private readonly CPlayComp playComp = new CPlayComp();
         private double steerSentLastDeg = double.NaN;
-
-        // calm steering: small wobbles smoothed, never faster than the wheels turn
-        private double SteerSmooth(double deg, bool steering)
-        {
-            if (!steering)
-            {
-                steerSmoother.Reset();
-                return deg;
-            }
-            // never faster than the wheels turn (measured; 25 degrees a second until it is), whatever steers;
-            // switched off it is the old steering: the angle goes as it is
-            return steerSmoother.Apply(secondsSinceStart, deg, SteerSmoothOn ? SteerTurnRateDegS : double.NaN, SteerSmoothOn);
-        }
 
         // ---- the handover between the steerings ----
 
@@ -549,7 +509,7 @@ namespace AgOpenGPS
         // play compensation: half the measured play ahead in the direction the angle moves
         private double SteerPlay(double deg, bool steering)
         {
-            if (!PlayCompOn || !steering) { playComp.Reset(); return deg; }
+            if (!steering) { playComp.Reset(); return deg; }
             return playComp.Apply(deg, steerDynamics.BacklashDeg);
         }
 

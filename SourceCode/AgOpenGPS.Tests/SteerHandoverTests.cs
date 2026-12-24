@@ -84,16 +84,4 @@ namespace AgOpenGPS.Tests
             Assert.That(b.MpcShare, Is.EqualTo(1));
         }
     }
-
-    public class SteerRateLimitTests
-    {
-        [Test]
-        public void WithoutTheSmoothingTheAngleStillNeverMovesFasterThanTheWheels()
-        {
-            var s = new CSteerSmoother();
-            s.Apply(0, 0, 20, false);
-            Assert.That(s.Apply(0.1, 0.1, 20, false), Is.EqualTo(0.1).Within(1e-9), "small changes untouched");
-            Assert.That(s.Apply(0.2, 10, 20, false), Is.EqualTo(0.1 + 2.4).Within(1e-9));
-        }
-    }
 }

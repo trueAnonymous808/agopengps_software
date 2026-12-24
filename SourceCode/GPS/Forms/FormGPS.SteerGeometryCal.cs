@@ -37,7 +37,7 @@ namespace AgOpenGPS
             // (the learnt offset is without the side-hill compensation's part, as everywhere it is used)
             double sideHill = ahrs.imuRoll != 88888 ? ahrs.imuRoll * -gyd.sideHillCompFactor : 0;
             double straightAhead = OwnOffsetLearns && mpcBiasLearned ? mpcBiasDeg - sideHill : 0;
-            steerGeometryCal.AddFix(secondsSinceStart, fixPivotE, fixPivotN, rawFixHeading,
+            steerGeometryCal.AddFix(secondsSinceStart, rawPivotE, rawPivotN, rawHeading,
                 mc.actualSteerAngleDegrees + straightAhead, avgSpeed, isReverse, goodFix, vehicle.VehicleConfig.Wheelbase);
         }
     }

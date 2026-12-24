@@ -56,54 +56,7 @@ namespace AgOpenGPS.Tests
         }
 
         [Test]
-        public void Pit_HoldsTheSteeringOnlyAfterAnUnexplainedRock()
-        {
-            var pit = new CPitGuard();
-            pit.Update(0, 0, 0, true, 4);
-            pit.Smooth(0, 0, 4);
-            // a rock the compensation took out of the position: nothing
-            pit.Update(0.1, 2, 0.01, true, 4);
-            Assert.That(pit.Holding(0.1), Is.False);
-            Assert.That(pit.Smooth(0.1, 6, 4), Is.EqualTo(6));
-
-            var pit2 = new CPitGuard();
-            pit2.Update(0, 0, 0, true, 4);
-            pit2.Smooth(0, 0, 4);
-            // a rock that still swung the position 5 cm: the angle may change only 4 degrees a second
-            pit2.Update(0.1, 2, 0.05, true, 4);
-            Assert.That(pit2.Holding(0.1), Is.True);
-            Assert.That(pit2.Smooth(0.1, 6, 4), Is.EqualTo(0.4).Within(1e-9));
-            Assert.That(pit2.Holding(1.0), Is.False);
-
-            // switched off: never
-            var off = new CPitGuard();
-            off.Update(0, 0, 0, false, 4);
-            off.Update(0.1, 2, 0.05, false, 4);
-            Assert.That(off.Holding(0.1), Is.False);
-        }
-
-        [Test]
-        public void Pit_SuggestsTheRateThatKeptCloserToTheLine()
-        {
-            var pit = new CPitGuard();
-            double t = 0;
-            for (int e = 0; e < 24; e++)
-            {
-                pit.Update(t, 0, 0, true, 4);
-                pit.Update(t + 0.1, 2, 0.05, true, 4);   // a rock: every other one uses the other rate
-                bool other = e % 2 == 1;
-                for (double u = 0.1; u < 2.6; u += 0.1) pit.FeedXte(t + u, other ? 0.02 : 0.05, true);
-                t += 10;
-                pit.FeedXte(t, 0, true);   // the watch is over
-            }
-            TuneVerdict v = pit.Recommend(4, out double rate, out double nowCm, out double otherCm);
-            Assert.That(v, Is.EqualTo(TuneVerdict.Recommend));
-            Assert.That(rate, Is.EqualTo(2.4).Within(1e-9));   // 4 * 0.6
-            Assert.That(otherCm, Is.LessThan(nowCm));
-        }
-
-        [Test]
-        public void Baseline_KeepsTheRollAndPitValues()
+        public void Baseline_KeepsTheRollValues()
         {
             var b = new SteerBaseline
             {
@@ -126,14 +79,12 @@ namespace AgOpenGPS.Tests
                 LinBig = 1,
                 KpFast = 0,
                 RollShift = 0.12,
-                RollGain = 0.85,
-                PitRate = 3.5
+                RollGain = 0.85
             };
             SteerBaseline back = SteerBaseline.Load(b.Save());
             Assert.That(back.HasExtras3, Is.True);
             Assert.That(back.RollShift, Is.EqualTo(0.12));
             Assert.That(back.RollGain, Is.EqualTo(0.85));
-            Assert.That(back.PitRate, Is.EqualTo(3.5));
             // one stored before them: read, and known to lack them
             string old = string.Join(";", b.Save().Split(';'), 0, 18);
             Assert.That(SteerBaseline.Load(old).HasExtras3, Is.False);

@@ -10,22 +10,16 @@ namespace AgOpenGPS
     {
         private static readonly int HealthRows = Enum.GetValues(typeof(HealthCheck)).Length;
         private readonly Label[] healthDot = new Label[HealthRows], healthName = new Label[HealthRows], healthDetail = new Label[HealthRows], healthAdvice = new Label[HealthRows];
-        private CheckBox healthSwitch;
 
         private void BuildHealthPage(Panel page, int colW)
         {
             page.AutoScroll = false;
             const int Top = 88, RowH = 53;
             Panel card = Card(page, 0, 0, colW, Top + HealthRows * RowH + 6, SmartIcons.Motor(), Tr("Tractor check"));
-            Label text = Lbl(10, 36, colW - SwitchW - 28, 48, 9f, false);
-            text.Text = Tr("Watches the steering's parts while you work. It changes nothing; switched on, a message tells when something looks wrong.");
+            Label text = Lbl(10, 36, colW - 20, 48, 9f, false);
+            text.Text = Tr("Watches the steering's parts while you work. It changes nothing; a message tells when something looks wrong.");
             text.ForeColor = Color.Gray;
-            healthSwitch = HelperSwitch(colW - SwitchW - 10, 36, mf.TractorCheckOn, on =>
-            {
-                mf.SetTractorCheck(on);
-                ShowState();
-            });
-            card.Controls.AddRange(new Control[] { text, healthSwitch });
+            card.Controls.Add(text);
             for (int i = 0; i < HealthRows; i++)
             {
                 int y = Top + i * RowH;
@@ -41,8 +35,7 @@ namespace AgOpenGPS
 
         private void ShowHealth()
         {
-            if (healthSwitch == null) return;
-            healthSwitch.Text = mf.TractorCheckOn ? Tr("On") : Tr("Off");
+            if (healthDot[0] == null) return;
             if (mf.timerSim.Enabled)
             {
                 for (int i = 0; i < HealthRows; i++) ShowHealthRow(i, FormGPS.HealthName((HealthCheck)i), Tr("simulator"), "", Color.Silver);

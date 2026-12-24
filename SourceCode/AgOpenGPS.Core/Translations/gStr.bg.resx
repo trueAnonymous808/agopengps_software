@@ -6917,9 +6917,6 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Компенсация на наклона на неравен терен</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Режим за дупки</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>В употреба</value>
   </data>
@@ -6937,12 +6934,6 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Няма какво да се променя</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Люлеения, които компенсацията не премахна</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Изпробване</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Компенсация на наклона</value>
@@ -7223,29 +7214,11 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Научено отместване</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Спокойно управление</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Компенсация на хлабината</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Хлабината още не е измерена</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Помощници за управление</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Дребни трептения изгладени</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Твърде малка хлабина</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Напред с</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Прогнозиращо управление по модел</value>
@@ -7354,42 +7327,6 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>по-бързо търсене</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Оценител на състоянието (Калман)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Моделно управление</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Не е стартиран (трябват фикс и посока)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Отместване на ъгъла на завиване</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>Отместване на IMU</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Странично плъзгане</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>само с двойна антена</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Отклонение от GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Готов, моделното управление (MPC, LQR, хибрид) го използва</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Управлението го използва</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Готов, управлението използва филтрираната позиция</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Твърде далеч от суровата позиция: използва се суровата</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>Управление LQR</value>
@@ -8216,15 +8153,6 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Изключено нарочно: всяка настройка променя управлението сама. Включвайте я само за изпробване.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Плавни промени на fix</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Когато RTK fix се появи или изчезне, позицията не скача: скокът се изравнява за няколко секунди.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Изравняване</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Проверете монтажа на датчика за ъгъла на завиване: толкова голямо отместване обикновено е механично.</value>
   </data>
@@ -8240,17 +8168,11 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Модулът работи с друг фърмуер, а не с изпратения - актуализацията не е приложена</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Посока в завой от IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>GPS антената се изнася в завой: IMU показва с колко. Изкл.: от ъгъла на колелата, както досега.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Преглед на трактор</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Следи частите на кормилната уредба, докато работите. Не променя нищо; когато е включено, съобщение показва, ако нещо изглежда нередно.</value>
+    <value>Следи частите на кормилната уредба, докато работите. Не променя нищо; съобщение показва, ако нещо изглежда нередно.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Обхват на датчика</value>
@@ -8288,12 +8210,6 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>Едната посока е много по-бавна: проверете хидравликата и мотора</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Излизане на линията без подминаване</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Планира толкова напред, колкото е нужно на това кормило, за да върне колелата (MPC и хибрид). Изключено: както досега.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Държане в средата на линията</value>
   </data>
@@ -8321,17 +8237,8 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Не е по-добре, остава както беше</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>По-плътно държане на линията</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>Хибридът връща кормилото по-рано още при няколко сантиметра отклонение и мърда волана повече. Изключено: както досега.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Друга RTK база</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Съобщава, когато корекциите идват от друга база спрямо последния път на това поле: линиите тогава може да са встрани от обработените редове. Изключено: както досега.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Това поле последно е обработвано с друга база. Проверете линията спрямо обработените редове и я преместете при нужда.</value>

@@ -6915,9 +6915,6 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>不平地面上的侧倾补偿</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>坑洼模式</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>使用中</value>
   </data>
@@ -6935,12 +6932,6 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>无需更改</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>补偿未消除的摇晃</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>试验中</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>侧倾补偿</value>
@@ -7221,29 +7212,11 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>学习到的偏移</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>平稳转向</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>间隙补偿</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>尚未测量间隙</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>转向辅助</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>已平滑小幅抖动</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>间隙太小</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>提前</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>模型预测转向</value>
@@ -7352,42 +7325,6 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>更快搜索</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>状态估计器 (卡尔曼)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>模型转向</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>未启动 (需要固定解和航向)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>转向角偏移</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>IMU 偏移</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>侧滑</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>仅限双天线</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>与 GNSS 的偏差</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>就绪, 模型转向 (MPC、LQR、混合) 正在使用</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>转向使用</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>就绪, 转向使用滤波后的位置</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>与原始位置相差太远: 使用原始位置</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>LQR 转向</value>
@@ -8214,15 +8151,6 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>有意关闭：每一项都会自行改变转向。仅在想试用时再打开。</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>平滑固定解切换</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>RTK 固定解出现或丢失时，位置不会跳变：偏差会在几秒内逐步消除。</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>消除中</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>请检查转向角传感器的安装：变化这么大通常是机械原因。</value>
   </data>
@@ -8238,17 +8166,11 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>模块运行的固件与发送的不同 - 更新未生效</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>转弯航向取自IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>转弯时GPS天线会向外摆动:由IMU得出摆动量。关闭:与以前一样按车轮角度计算。</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>拖拉机检查</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>工作时监视转向系统的各个部件。它不会更改任何设置;开启后,发现异常时会弹出消息提示。</value>
+    <value>工作时监视转向系统的各个部件。它不会更改任何设置;发现异常时会弹出消息提示。</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>传感器的量程</value>
@@ -8286,12 +8208,6 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>一个方向慢很多:请检查液压和电机</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>上线不过冲</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>按照此转向系统回正车轮所需的时间提前规划(MPC 和混合)。关闭:与以前相同。</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>保持在线的正中</value>
   </data>
@@ -8319,17 +8235,8 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>没有改善，保持原样</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>更紧地保持在线上</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>混合方式在偏离几厘米时就更早回正，方向盘动得更多。关闭:与以前相同。</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>另一个RTK基站</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>当差分信号来自与上次在此地块不同的基站时提示：此时导航线可能偏离已作业的行。关闭：与以前相同。</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>此地块上次作业使用的是另一个基站。请对照已作业的行检查导航线，必要时平移。</value>

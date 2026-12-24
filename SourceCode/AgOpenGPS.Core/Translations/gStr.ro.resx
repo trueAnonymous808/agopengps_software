@@ -6917,9 +6917,6 @@ Copie de siguranță: {1}</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Compensarea ruliului pe teren denivelat</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Mod gropi</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>În uz</value>
   </data>
@@ -6937,12 +6934,6 @@ Copie de siguranță: {1}</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Nimic de schimbat</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Legănări pe care compensarea nu le-a eliminat</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Se încearcă</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Compensarea ruliului</value>
@@ -7223,29 +7214,11 @@ Copie de siguranță: {1}</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Decalaj învățat</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Direcție calmă</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Compensarea jocului</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Jocul nu e încă măsurat</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Ajutoare de direcție</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Oscilații mici netezite</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Joc prea mic</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Înainte cu</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Direcție predictivă pe model</value>
@@ -7354,42 +7327,6 @@ Copie de siguranță: {1}</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>căutare mai rapidă</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Estimator de stare (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Direcție pe model</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Nepornit (are nevoie de fix și direcție)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Decalaj unghi de bracare</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>Decalaj IMU</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Alunecare laterală</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>doar cu antenă dublă</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Abatere față de GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Gata, direcția pe model (MPC, LQR, hibrid) îl folosește</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Direcția îl folosește</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Gata, direcția folosește poziția filtrată</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Prea departe de poziția brută: se folosește cea brută</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>Direcție LQR</value>
@@ -8216,15 +8153,6 @@ Copie de siguranță: {1}</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Oprit intenționat: fiecare modifică direcția de la sine. Pornește una doar ca să o încerci.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Schimbări line ale fixului</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Când fixul RTK apare și dispare, poziția nu sare: saltul este absorbit în câteva secunde.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Se absoarbe</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Verifică montajul senzorului unghiului de bracare: o deplasare atât de mare este de obicei mecanică.</value>
   </data>
@@ -8240,17 +8168,11 @@ Copie de siguranță: {1}</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Modulul rulează alt firmware decât cel trimis - actualizarea nu s-a aplicat</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Direcția în viraj din IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>Antena GPS se deplasează în viraj: IMU arată cu cât. Oprit: din unghiul roților, ca înainte.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Verificare tractor</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Urmărește componentele direcției în timpul lucrului. Nu schimbă nimic; când e pornit, un mesaj anunță dacă ceva pare în neregulă.</value>
+    <value>Urmărește componentele direcției în timpul lucrului. Nu schimbă nimic; un mesaj anunță dacă ceva pare în neregulă.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Domeniul senzorului</value>
@@ -8288,12 +8210,6 @@ Copie de siguranță: {1}</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>Într-o parte e mult mai lent: verificați hidraulica și motorul</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Intrare pe linie fără a o depăși</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Planifică atât de departe în avans cât are nevoie această direcție ca să readucă roțile (MPC și hibrid). Oprit: ca până acum.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Păstrarea mijlocului liniei</value>
   </data>
@@ -8321,17 +8237,8 @@ Copie de siguranță: {1}</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Nu e mai bine, a rămas cum era</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Ținerea mai strânsă a liniei</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>Hibridul revine mai devreme de la câțiva centimetri abatere și mișcă volanul mai mult. Oprit: ca până acum.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Altă bază RTK</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Anunță când corecțiile vin de la altă bază decât ultima dată pe acest câmp: liniile pot fi atunci lângă rândurile lucrate. Oprit: ca înainte.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Acest câmp a fost lucrat ultima dată cu altă bază. Verificați linia față de rândurile lucrate și deplasați-o dacă este nevoie.</value>

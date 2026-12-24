@@ -31,7 +31,7 @@ namespace AgOpenGPS
                 bool same = trk.gArr[trk.idx].mode == TrackMode.AB ? ABLine.isHeadingSameWay : curve.isHeadingSameWay;
                 line = trk.idx + (same ? "+" : "-");
             }
-            string method = PassMethodName + (KalmanPositionInUse ? KalmanSuffix : "");
+            string method = PassMethodName;
             if (holding && counts) NoteMethodUse();
             // (where the tractor really is: the guidance's position may be moved sideways by learning or the implement;
             // the distance is from where it should run - beside the line for the implement is no fault of the steering)
@@ -99,16 +99,10 @@ namespace AgOpenGPS
             Log.EventWriter("A/B comparison ended" + (best != null ? ", " + best + " kept" : ""));
         }
 
-        /// <summary>A pass driven from the state estimator's position: its method's name ends so.</summary>
-        public const string KalmanSuffix = " + Kalman";
-
-        /// <summary>The method without the Kalman ending.</summary>
-        public static string BaseMethod(string method) => method.EndsWith(KalmanSuffix) ? method.Substring(0, method.Length - KalmanSuffix.Length) : method;
-
         /// <summary>The method that ran closest to the line, once each has at least two passes; null before.</summary>
         public string AbBest()
         {
-            var sum = CPassTracker.Summary(AbPasses.Select(p => new PassResult { Method = BaseMethod(p.Method), RmsCm = p.RmsCm, MaxCm = p.MaxCm, LengthM = p.LengthM, When = p.When }));
+            var sum = CPassTracker.Summary(AbPasses);
             if (AbMethods.Any(m => !sum.ContainsKey(m) || sum[m].Passes < 2)) return null;
             return AbMethods.OrderBy(m => sum[m].RmsCm).First();
         }
@@ -168,7 +162,7 @@ namespace AgOpenGPS
 
         // (the hybrid's LQR holds the line: its weight has a lightest value the sharp styles all come to)
         private bool StyleSay(double now, double next) => (!LqrActive && methodUse.Matters(UseMpc))
-            || (!MpcActive && CMethodUse.StyleMovesLqr((int)Math.Round(now), (int)Math.Round(next), FirmHoldOn && HybridActive, Math.Round(SteerDeadTimeS, 1)));
+            || (!MpcActive && CMethodUse.StyleMovesLqr((int)Math.Round(now), (int)Math.Round(next), HybridActive, Math.Round(SteerDeadTimeS, 1)));
 
         private int methodTuneNext;
         private readonly Dictionary<string, int> methodTuneDir = new Dictionary<string, int>();

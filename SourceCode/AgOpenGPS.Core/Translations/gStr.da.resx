@@ -6915,9 +6915,6 @@ Indlæs fra Konfig-panelet og menuen øverst til venstre.</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Rulningskompensation på ujævn jord</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Hultilstand</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>I brug</value>
   </data>
@@ -6935,12 +6932,6 @@ Indlæs fra Konfig-panelet og menuen øverst til venstre.</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Intet at ændre</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Gyng som kompensationen ikke fjernede</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Afprøver</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Rulningskompensation</value>
@@ -7221,29 +7212,11 @@ Indlæs fra Konfig-panelet og menuen øverst til venstre.</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Lært forskydning</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Rolig styring</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Slørkompensation</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Sløret er ikke målt endnu</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Styrehjælpere</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Små rystelser udglattet</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>For lidt slør</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Foran med</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Modelprædiktiv styring</value>
@@ -7352,42 +7325,6 @@ Indlæs fra Konfig-panelet og menuen øverst til venstre.</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>hurtigere søgning</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Tilstandsestimator (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Modelstyring</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Ikke startet (kræver fix og retning)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Styrevinkelforskydning</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>IMU-forskydning</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Sideglid</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>kun med dobbeltantenne</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Afvigelse fra GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Klar, modelstyringen (MPC, LQR, hybrid) bruger den</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Styringen bruger den</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Klar, styringen bruger den filtrerede position</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>For langt fra den rå position: den rå bruges</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>LQR-styring</value>
@@ -8214,15 +8151,6 @@ Indlæs fra Konfig-panelet og menuen øverst til venstre.</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Slået fra med vilje: hver af dem ændrer styringen af sig selv. Slå en til kun for at prøve den.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Jævne fix-skift</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Når RTK-fixet kommer og går, hopper positionen ikke: spranget udlignes over få sekunder.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Udligner</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Kontrollér monteringen af styrevinkelsensoren: så stort et spring er som regel mekanisk.</value>
   </data>
@@ -8238,17 +8166,11 @@ Indlæs fra Konfig-panelet og menuen øverst til venstre.</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Modulet kører en anden firmware end den sendte - opdateringen blev ikke gennemført</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Retning i sving fra IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>GPS-antennen svinger ud i et sving: IMU viser hvor meget. Fra: fra hjulvinklen som før.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Traktortjek</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Holder øje med styringens dele, mens du arbejder. Den ændrer intet; når den er slået til, siger en besked, hvis noget ser forkert ud.</value>
+    <value>Holder øje med styringens dele, mens du arbejder. Den ændrer intet; en besked siger, hvis noget ser forkert ud.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Sensorens område</value>
@@ -8286,12 +8208,6 @@ Indlæs fra Konfig-panelet og menuen øverst til venstre.</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>Den ene vej er meget langsommere: kontrollér hydraulik og motor</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Ind på linjen uden at skyde over</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Planlægger så langt frem, som denne styring behøver for at føre hjulene tilbage (MPC og hybrid). Fra: som før.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Hold midt på linjen</value>
   </data>
@@ -8319,17 +8235,8 @@ Indlæs fra Konfig-panelet og menuen øverst til venstre.</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Ikke bedre, ladt som før</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Holder linjen strammere</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>Hybriden styrer tidligere tilbage allerede få centimeter ved siden af og drejer mere på rattet. Fra: som før.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Anden RTK-base</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Giver besked, når korrektionerne kommer fra en anden base end sidste gang på denne mark: linjerne kan så ligge ved siden af de bearbejdede rækker. Fra: som før.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Denne mark blev sidst bearbejdet med en anden base. Kontrollér linjen mod de bearbejdede rækker, og flyt den om nødvendigt.</value>

@@ -6913,9 +6913,6 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>울퉁불퉁한 지면의 롤 보정</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>구덩이 모드</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>사용 중</value>
   </data>
@@ -6933,12 +6930,6 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>바꿀 것 없음</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>보정이 없애지 못한 흔들림</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>시험 중</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>롤 보정</value>
@@ -7219,29 +7210,11 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>학습된 오프셋</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>차분한 조향</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>유격 보정</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>유격이 아직 측정되지 않음</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>조향 도우미</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>작은 흔들림 완화</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>유격이 너무 작음</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>앞당김</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>모델 예측 조향</value>
@@ -7350,42 +7323,6 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>빠른 탐색</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>상태 추정기 (칼만)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>모델 조향</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>시작 안 됨 (FIX와 방위 필요)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>조향각 오프셋</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>IMU 오프셋</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>옆 미끄러짐</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>듀얼 안테나에서만</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>GNSS와의 차이</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>준비됨, 모델 조향 (MPC, LQR, 하이브리드)이 사용</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>조향이 사용</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>준비됨, 조향이 필터링된 위치 사용</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>원시 위치에서 너무 멂: 원시 위치 사용</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>LQR 조향</value>
@@ -8212,15 +8149,6 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>의도적으로 꺼 두었습니다. 각 항목은 조향을 스스로 바꿉니다. 시험해 볼 때만 켜세요.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>fix 전환 부드럽게</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>RTK fix가 들어오고 나가도 위치가 튀지 않습니다. 차이는 몇 초에 걸쳐 해소됩니다.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>해소 중</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>조향각 센서 장착 상태를 확인하세요. 이 정도로 큰 변화는 대개 기계적인 문제입니다.</value>
   </data>
@@ -8236,17 +8164,11 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>모듈이 보낸 것과 다른 펌웨어로 실행 중입니다 - 업데이트가 적용되지 않았습니다</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>선회 중 방향을 IMU로</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>선회할 때 GPS 안테나가 옆으로 움직입니다. IMU가 그 양을 알려줍니다. 끔: 이전처럼 바퀴 각도로.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>트랙터 점검</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>작업하는 동안 조향 부품을 지켜봅니다. 아무것도 바꾸지 않으며, 켜 두면 이상이 보일 때 메시지로 알려줍니다.</value>
+    <value>작업하는 동안 조향 부품을 지켜봅니다. 아무것도 바꾸지 않으며, 이상이 보일 때 메시지로 알려줍니다.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>센서의 측정 범위</value>
@@ -8284,12 +8206,6 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>한쪽 방향이 훨씬 느립니다. 유압과 모터를 확인하세요</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>넘어가지 않고 라인에 올라서기</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>이 조향 장치가 바퀴를 되돌리는 데 필요한 만큼 앞을 내다보고 계획합니다 (MPC와 하이브리드). 끄면: 이전과 같음.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>라인 가운데 유지하기</value>
   </data>
@@ -8317,17 +8233,8 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>나아지지 않음, 그대로 둠</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>라인을 더 바짝 유지하기</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>하이브리드가 몇 센티미터만 벗어나도 더 일찍 되돌리며, 핸들이 더 많이 움직입니다. 끄면: 이전과 같음.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>다른 RTK 기준국</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>보정 신호가 이 필드에서 지난번에 쓴 기준국이 아닌 다른 기준국에서 올 때 알려 줍니다. 이때 라인이 작업한 줄에서 벗어날 수 있습니다. 끔: 이전과 같음.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>이 필드는 지난번에 다른 기준국으로 작업했습니다. 라인을 작업한 줄과 비교해 보고 필요하면 옮기십시오.</value>

@@ -144,7 +144,7 @@ namespace AgOpenGPS
             bool steering = (isBtnAutoSteerOn || routeSteerActive) && !vehicle.isInFreeDriveMode && !isReverse && moduleAnswers;
             smartWasPath.Add(pivotAxlePos.easting, pivotAxlePos.northing, fixHeading,
                 steering && !yt.isYouTurnTriggered && !ct.isContourBtnOn && avgSpeed > 2);
-            // the module aims at the angle sent to it (the sensor's linearity, the dead-time lead and pit mode taken
+            // the module aims at the angle sent to it (the sensor's linearity, the dead-time lead taken
             // in): that is what its reading follows. The one sent on the last fix: the tuners run before this fix's
             // angle is made, and the wheels answer what was sent already.
             double sentDeg = SteerAimDeg();
@@ -154,8 +154,8 @@ namespace AgOpenGPS
             // holding an AB line or curve: not on a contour, not in a U-turn, at working speed
             bool hasOffset = guidanceLineDistanceOff != 32000 && guidanceLineDistanceOff != 32020;
             bool rtkFix = timerSim.Enabled || (pn.fixQuality == CGpsGuard.RtkFix && pn.age <= CGpsGuard.OldCorrectionS);
-            // learn only from good data, and from the raw (smoothed) position steering, not the Kalman blend
-            rtkFix = CFixDataGate.TunersMayLearn(rtkFix, FixDataGood, KalmanPositionInUse);
+            // learn only from good data
+            rtkFix = CFixDataGate.TunersMayLearn(rtkFix, FixDataGood);
             bool onLine = steering && isBtnAutoSteerOn && trk.idx > -1 && !ct.isContourBtnOn && !yt.isYouTurnTriggered
                 && avgSpeed > 3 && hasOffset && rtkFix;
             // (without the learnt centre's shift: the tuners judge where the tractor really runs)

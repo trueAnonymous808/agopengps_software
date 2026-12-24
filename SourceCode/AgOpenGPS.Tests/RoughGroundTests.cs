@@ -1,0 +1,236 @@
+using NUnit.Framework;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace AgOpenGPS.Tests
+{
+    // The hybrid on bumpy ground. A tractor on its tyres rocks sideways about once to twice a second; with the antenna
+    // near 3 m up every degree swings it 5 cm, and the roll compensation, a little late, leaves a part of that in the
+    // position. Stones jolt it and turn it a little.
+    public partial class FieldTractorTests
+    {
+        internal sealed class Ground
+        {
+            public string Name;
+            public double RollRmsDeg = 1.5, RollHz = 1.3, RollLateS = 0.05, StonesPerMin = 4, StoneDeg = 4, KickDeg = 0.4,
+                NoiseM = 0.0025, NoiseDeg = 0.025, BandDeg = 0, SlipMs = 0, HeadErrDeg = 0;   // as the recordings of 19-21 Dec 2026 show them on the line
+        }
+
+        internal struct Rough { public double RmsCm, WorstCm, AskedDegS, WheelDegS, SlideMs; }
+
+        internal static readonly Ground Recorded = new Ground { Name = "as recorded", RollRmsDeg = 0.2, StonesPerMin = 0 },
+            Bumpy = new Ground { Name = "bumpy" },
+            Clods = new Ground { Name = "clods and stones", RollRmsDeg = 2.5, RollLateS = 0.08, StonesPerMin = 12, StoneDeg = 6, KickDeg = 0.8 },
+            Sliding = new Ground { Name = "slides 0.15 m/s", RollRmsDeg = 1, StonesPerMin = 0, SlipMs = 0.15 };
+
+        internal static readonly Ground[] Grounds =
+        {
+            Recorded,
+            new Ground { Name = "noisy sensors", RollRmsDeg = 0.2, StonesPerMin = 0, NoiseM = 0.008, NoiseDeg = 0.15 },
+            Bumpy,
+            Clods,
+            new Ground { Name = "slides 0.05 m/s", RollRmsDeg = 0.2, StonesPerMin = 0, SlipMs = 0.05 },
+            Sliding,
+            new Ground { Name = "heading 0.7 off", RollRmsDeg = 0.2, StonesPerMin = 0, HeadErrDeg = 0.7 }
+        };
+
+        internal static Rough DriveRough(Plant p, Ground g, bool filtered, double kmh, double seconds, int seed)
+        {
+            // the ground's own dice: the same ground whatever helps
+            var dice = new Random(seed);
+            var noise = new Random(seed + 1000);
+            double N(Random r) => Math.Sqrt(-2 * Math.Log(1 - r.NextDouble())) * Math.Cos(2 * Math.PI * r.NextDouble());
+            const double dt = 0.01, height = 2.8;
+            double w = 2 * Math.PI * g.RollHz, z = 0.2, kick = g.RollRmsDeg * Math.Sqrt(4 * z * w * w * w * dt);
+            var set = new Set();
+            var hybrid = new Hybrid(p, set, p.ZeroOff);
+            for (int s = -1; s <= 1; s += 2)
+                foreach (double a in new[] { 4.0, 8, 13, 22, 32 })
+                {
+                    double hh = 0;
+                    for (int i = 0; i < 400; i++) { hh += kmh / 3.6 * Math.Tan(s * a * p.Share * D) / L * 0.1 / D; hybrid.Share.Learn(i * 0.1, s * a, hh, kmh / 3.6, L, true); }
+                    hybrid.Share.Learn(1e6, double.NaN, 0, 0, L, false);
+                }
+            var centre = new CLineCentre();
+            var play = new CPlayComp();
+            var sway = new CSwayFilter();
+            var dynamics = new CSteerDynamics();
+            double analyzed = 0;
+            var rolls = new Queue<double>();
+            int late = (int)Math.Round(g.RollLateS / dt);
+            double roll = 0, rollV = 0, x = 0, h = 0, wheel = 0, reading = -p.ZeroOff, turning = 0, push = 0, slip = 0, v = kmh / 3.6;
+            double sent = reading, ss = 0, worst = 0, asked = 0, moved = 0;
+            int n = 0, still = 0;
+            for (double t = 0; t < seconds; t += 0.1)
+            {
+                double old = rolls.Count > late ? rolls.ElementAt(rolls.Count - 1 - late) : roll;
+                double left = height * (Math.Sin(roll * D) - Math.Sin(old * D));
+                double seen = x + left + N(noise) * g.NoiseM, head = h + g.HeadErrDeg * D + N(noise) * g.NoiseDeg * D;
+                if (hybrid.Gate.Straight(t, head, out double rate) && Math.Abs(reading + hybrid.Bias) < 4)
+                    hybrid.LearnBias(Math.Atan(rate * L / v) / D - reading, false, false);
+                double shifted = (filtered ? sway.Apply(t, seen, head, v, true) : seen) + centre.Apply(t, true);
+                centre.Learn(t, seen, true);
+                double last = hybrid.Last, u = hybrid.Angle(t, shifted, filtered ? sway.Course(head, v) : head, reading, v);
+                hybrid.Last = u;
+                asked += Math.Abs(u - last);
+                // the dead zone as set on the tractor: 0.1 degrees, after 5 fixes
+                if (Math.Abs(u - reading) < 0.1 * CVehicleDeadZone.SpeedFactor(kmh)) still++; else still = 0;
+                if (still <= 5) sent = play.Apply(u, dynamics.BacklashDeg);
+                dynamics.AddSample(t, sent, reading, true);
+                if (t - analyzed > 10) { analyzed = t; dynamics.Analyze(); }
+                hybrid.Sent.Add(new[] { t, sent });
+                push += -push * 0.1 / 2.5 + N(dice) * 0.0032 * p.Push;
+                slip += -slip * 0.1 / 8 + N(dice) * 0.0025 * p.Push;
+                if (dice.NextDouble() < g.StonesPerMin / 600)
+                {
+                    int side = dice.Next(2) * 2 - 1;
+                    rollV += side * g.StoneDeg * w;
+                    h += side * g.KickDeg * D;
+                }
+                for (int i = 0; i < 10; i++)
+                {
+                    rollV += (-w * w * roll - 2 * z * w * rollV) * dt + kick * N(dice);
+                    roll += rollV * dt;
+                    rolls.Enqueue(roll);
+                    if (rolls.Count > 60) rolls.Dequeue();
+                    double at = t + i * dt, r = Math.Max(-p.Rate, Math.Min(p.Rate, p.Gain * (hybrid.Asked(at - p.Dead) - reading)));
+                    if (Math.Abs(hybrid.Asked(at - p.Dead) - reading) < g.BandDeg) r = 0;   // the motor does not start for less
+                    reading += r * dt;
+                    moved += Math.Abs(r) * dt;
+                    double real = reading + p.ZeroOff;
+                    wheel = Math.Max(real - p.Play / 2, Math.Min(real + p.Play / 2, wheel));
+                    turning += (wheel * p.Share - turning) * dt / p.YawLag;
+                    h += (v * Math.Tan(turning * D) / L + push) * dt;
+                    x += (v * Math.Sin(h) + slip + g.SlipMs) * dt;
+                }
+                if (t > 20) { ss += x * x; n++; worst = Math.Max(worst, Math.Abs(x)); }
+            }
+            return new Rough { RmsCm = Math.Sqrt(ss / n) * 100, WorstCm = worst * 100, AskedDegS = asked / seconds, WheelDegS = moved / seconds, SlideMs = sway.SlideMs };
+        }
+
+        private static Rough Mean(Plant p, Ground g, bool filtered, double kmh, int runs, double seconds)
+        {
+            var r = Enumerable.Range(1, runs).AsParallel().WithDegreeOfParallelism(6).Select(q => DriveRough(p, g, filtered, kmh, seconds, q)).ToList();
+            return new Rough { RmsCm = r.Average(q => q.RmsCm), WorstCm = r.Average(q => q.WorstCm), AskedDegS = r.Average(q => q.AskedDegS), WheelDegS = r.Average(q => q.WheelDegS), SlideMs = r.Max(q => Math.Abs(q.SlideMs)) };
+        }
+
+        [TestCase(0), TestCase(1), TestCase(2)]
+        public void OnTheRecordedGround_ItHoldsTheLineAsWell_AndCalmer(int plant)
+        {
+            Rough plain = Mean(Plants[plant], Recorded, false, 8.4, 6, 80), now = Mean(Plants[plant], Recorded, true, 8.4, 6, 80);
+            Assert.That(now.RmsCm, Is.LessThan(plain.RmsCm + 0.2));
+            Assert.That(now.AskedDegS, Is.LessThan(plain.AskedDegS * 0.9));
+        }
+
+        [TestCase(0), TestCase(1), TestCase(2)]
+        public void OnBumpyGround_TheWheelsAreShakenFarLess(int plant)
+        {
+            Rough plain = Mean(Plants[plant], Bumpy, false, 8.4, 6, 80), now = Mean(Plants[plant], Bumpy, true, 8.4, 6, 80);
+            Assert.That(now.AskedDegS, Is.LessThan(plain.AskedDegS * 0.65));
+            Assert.That(now.RmsCm, Is.LessThan(plain.RmsCm + 1), "the price in accuracy stays small");
+        }
+
+        [TestCase(0), TestCase(1), TestCase(2)]
+        public void SlidingSideways_ItStillHoldsTheLine(int plant)
+        {
+            Rough plain = Mean(Plants[plant], Sliding, false, 8.4, 6, 80), now = Mean(Plants[plant], Sliding, true, 8.4, 6, 80);
+            Assert.That(plain.RmsCm, Is.GreaterThan(15), "without it the tractor runs beside the line");
+            Assert.That(now.RmsCm, Is.LessThan(7));
+        }
+
+        [TestCase(0), TestCase(1), TestCase(2)]
+        public void StonesAreNotTakenForASlide(int plant) => Assert.That(Mean(Plants[plant], Clods, true, 8.4, 6, 80).SlideMs, Is.LessThan(0.1));
+
+        [Test, Explicit("compares with and without the filter on every ground, run by name")]
+        public void CompareOnRoughGround()
+        {
+            foreach (Plant p in Plants.Take(3))
+                foreach (Ground g in Grounds)
+                {
+                    TestContext.Out.WriteLine("ROUGH " + p.Name + ", " + g.Name + "   (rms / worst cm, asked / wheel deg/s, slide at 5, 8.4, 12 km/h)");
+                    foreach (bool filtered in new[] { false, true })
+                    {
+                        string l = "ROUGH    " + (filtered ? "filtered" : "plain").PadRight(10);
+                        foreach (double kmh in new[] { 5, 8.4, 12 })
+                        {
+                            Rough r = Mean(p, g, filtered, kmh, 6, 80);
+                            l += (r.RmsCm.ToString("0.00") + "/" + r.WorstCm.ToString("0.0") + " " + r.AskedDegS.ToString("0.0") + "/" + r.WheelDegS.ToString("0.0") + " s" + r.SlideMs.ToString("0.00")).PadRight(28);
+                        }
+                        TestContext.Out.WriteLine(l);
+                    }
+                }
+        }
+    }
+
+    public class SwayFilterTests
+    {
+        private const double Dt = 0.1;
+
+        private static CSwayFilter Slid(double slideMs, out double t, out double x)
+        {
+            var f = new CSwayFilter();
+            t = x = 0;
+            for (int i = 0; i < 600; i++, t += Dt) { f.Apply(t, x, -0.02, 2, true); x += (2 * Math.Sin(-0.02) + slideMs) * Dt; if (Math.Abs(x) > 1) x = 0; }
+            return f;
+        }
+
+        [Test]
+        public void ASteadySlideIsLearnt_AndIsInTheCourse()
+        {
+            var f = Slid(0.04, out _, out _);   // held on the line by a heading of 0.02 rad against it
+            Assert.That(f.SlideMs, Is.EqualTo(0.04).Within(0.005));
+            Assert.That(f.Course(-0.02, 2), Is.EqualTo(0).Within(0.003));
+        }
+
+        [Test]
+        public void AnotherLineAndABreakStartItAgain()
+        {
+            var f = Slid(0.04, out double t, out double x);
+            Assert.That(f.Apply(t, x + 3, 0, 2, true), Is.EqualTo(x + 3), "another line at once, not eased over to");
+            Assert.That(f.SlideMs, Is.EqualTo(0));
+
+            f = Slid(0.04, out t, out x);
+            Assert.That(f.Apply(t + 2, x + 0.1, 0, 2, true), Is.EqualTo(x + 0.1));
+            Assert.That(f.SlideMs, Is.EqualTo(0));
+
+            f = Slid(0.04, out t, out x);
+            Assert.That(f.Apply(t, double.NaN, 0, 2, true), Is.NaN);
+            Assert.That(f.Apply(t + Dt, 0.05, 0, 2, true), Is.EqualTo(0.05), "the bad one leaves nothing behind");
+        }
+
+        [Test]
+        public void NothingIsLearntWhereItMayNot()
+        {
+            var f = new CSwayFilter();
+            for (int i = 0; i < 100; i++) f.Apply(i * Dt, 0.1 * i * Dt, 0, 2, false);
+            Assert.That(f.SlideMs, Is.EqualTo(0));
+        }
+
+        // a curve of points a metre apart, driven exactly: the filter must not make a distance or a slide of the bend
+        [TestCase(12), TestCase(30), TestCase(100)]
+        public void ABendIsNoSwayAndNoSlide(double radius)
+        {
+            var f = new CSwayFilter();
+            var points = new List<vec2>();
+            for (double a = 0; a < 6; a += 1 / radius) points.Add(new vec2(radius - radius * Math.Cos(a), radius * Math.Sin(a)));
+            double most = 0;
+            for (int k = 0; k * Dt * 2.3 / radius < 5; k++)
+            {
+                double a = k * Dt * 2.3 / radius, e = radius - radius * Math.Cos(a), n = radius * Math.Sin(a);
+                int at = (int)Math.Floor(a * radius);
+                vec2 p = points[at], q = points[at + 1];
+                double de = q.easting - p.easting, dn = q.northing - p.northing, len = Math.Sqrt(de * de + dn * dn);
+                double along = ((e - p.easting) * de + (n - p.northing) * dn) / len;
+                var path = new List<vec2> { new vec2(p.easting + de / len * along, p.northing + dn / len * along) };
+                for (int i = at + 1; i < at + 5 && i < points.Count; i++) path.Add(points[i]);
+                CPathAhead.DropPointAtStart(path);
+                double off = ((e - p.easting) * dn - (n - p.northing) * de) / len;
+                double got = f.Apply(k * Dt, off, CPathAhead.Wrap(a - CPathAhead.StartHeading(path)), 2.3, true);
+                most = Math.Max(most, Math.Abs(got - off));
+            }
+            Assert.That(most, Is.LessThan(0.015));
+            Assert.That(Math.Abs(f.SlideMs), Is.LessThan(0.02));
+        }
+    }
+}

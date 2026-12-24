@@ -5,7 +5,7 @@ namespace AgOpenGPS
 {
     // LQR steering, the fourth method: a linear state feedback (distance and heading off the line, the angles still on
     // their way through the dead time) with gains from the Riccati equation, the path's curvature fed forward. Calmer
-    // than MPC, cheaper to work out; it shares MPC's steering style, the learnt offset and the state estimator.
+    // than MPC, cheaper to work out; it shares MPC's steering style and the learnt offset.
     public partial class FormGPS
     {
         /// <summary>LQR steering chosen (kept with the implement, as the others).</summary>
@@ -21,14 +21,50 @@ namespace AgOpenGPS
         /// <summary>A model based method steers (MPC, LQR or the hybrid of the two): it knows the dead time itself, no lead on top.</summary>
         public bool ModelSteers => MpcActive || LqrActive || HybridActive;
 
-        /// <summary>The hybrid holds the line more firmly (off: as before).</summary>
-        public bool FirmHoldOn => Properties.Settings.Default.setHybrid_Firm;
-
-        public void SetFirmHold(bool on)
+        // where the tractor really goes against the line's first stretch, worked out once per fix: LQR, MPC and the hybrid
+        // all steer by it (CSwayFilter: rough ground's swing is not steered after, a steady slide is)
+        private struct AgainstLine
         {
-            Properties.Settings.Default.setHybrid_Firm = on;
-            Properties.Settings.Default.Save();
-            Log.EventWriter("Holding the line more firmly " + (on ? "on" : "off"));
+            public bool Known;
+            public double OffM, CourseOffRad;      // off the line (+ right) and the course against it (+ to the right)
+            public double East, North, CourseRad;  // the same as a place and a course
+        }
+
+        private readonly CSwayFilter sway = new CSwayFilter();
+        private AgainstLine againstLine;
+        private double againstLineS = double.NaN, againstLineWay = double.NaN;
+        public const double SlideLearnCurvature = 0.02;   // learnt on straights and wide bends only
+
+        /// <summary>The slide sideways the model based steering has learnt (m/s, + to the right of the line).</summary>
+        public double SlideMs => sway.SlideMs;
+
+        private AgainstLine AgainstTheLine()
+        {
+            if (againstLineS == secondsSinceStart) return againstLine;
+            againstLineS = secondsSinceStart;
+            againstLine = new AgainstLine { East = pivotAxlePos.easting, North = pivotAxlePos.northing, CourseRad = fixHeading };
+            double pe = pathAhead[1].easting - pathAhead[0].easting, pn = pathAhead[1].northing - pathAhead[0].northing;
+            double len = Math.Sqrt(pe * pe + pn * pn);
+            if (!(len >= 0.01)) return againstLine;
+            pe /= len;
+            pn /= len;
+            double v = avgSpeed / 3.6;
+            double seen = (pivotAxlePos.easting - pathAhead[0].easting) * pn - (pivotAxlePos.northing - pathAhead[0].northing) * pe;
+            double way = CPathAhead.StartHeading(pathAhead), heading = CPathAhead.Wrap(fixHeading - way);
+            if (Math.Abs(CPathAhead.Wrap(way - againstLineWay)) > 1) sway.Reset();   // the line driven the other way: its right is the left now
+            againstLineWay = way;
+            bool learn = FixDataGood && Math.Abs(CAdaptiveLookAhead.TightestCurvature(pathAhead, v + 3)) < SlideLearnCurvature;
+            // (the guidance may see the tractor moved aside on purpose - the learnt middle, learning on the field, the implement:
+            // that is no movement of the tractor, and goes on top of what the filter makes of the real place)
+            double aside = (pivotAxlePos.easting - rawPivotE) * pn - (pivotAxlePos.northing - rawPivotN) * pe;
+            double off = sway.Apply(secondsSinceStart, seen - aside, heading, v, learn) + aside;
+            againstLine.OffM = off;
+            againstLine.CourseOffRad = sway.Course(heading, v);
+            againstLine.East += (off - seen) * pn;
+            againstLine.North -= (off - seen) * pe;
+            againstLine.CourseRad = fixHeading + againstLine.CourseOffRad - heading;
+            againstLine.Known = true;
+            return againstLine;
         }
 
         private readonly CHybridBlend hybridBlend = new CHybridBlend();
@@ -61,13 +97,10 @@ namespace AgOpenGPS
                 hybridBlend.Suspend();
                 return double.NaN;
             }
-            double pe = pathAhead[1].easting - pathAhead[0].easting, pn = pathAhead[1].northing - pathAhead[0].northing;
-            double len = Math.Sqrt(pe * pe + pn * pn);
-            if (len < 0.01) return double.NaN;
-            double offLine = ((pivotAxlePos.easting - pathAhead[0].easting) * pn - (pivotAxlePos.northing - pathAhead[0].northing) * pe) / len;
-            double headingOffDeg = glm.toDegrees(CPathAhead.Wrap(fixHeading - CPathAhead.StartHeading(pathAhead)));
+            AgainstLine at = AgainstTheLine();
+            if (!at.Known) return double.NaN;
             double v = avgSpeed / 3.6;
-            double share = hybridBlend.Update(secondsSinceStart, CAdaptiveLookAhead.TightestCurvature(pathAhead, v * 3 + 5), offLine, headingOffDeg);
+            double share = hybridBlend.Update(secondsSinceStart, CAdaptiveLookAhead.TightestCurvature(pathAhead, v * 3 + 5), at.OffM, glm.toDegrees(at.CourseOffRad));
 
             double lqrDeg = LqrSteerDeg();
             double mpcDeg = share > 0.001 ? MpcSteerDeg() : double.NaN;
@@ -94,15 +127,12 @@ namespace AgOpenGPS
                 var vs = Properties.VehicleSettings.Default;
                 double reading = mc.actualSteerAngleDegrees;
                 double wheels = reading * CWasLinearity.Factor(reading, vs.setAS_WasLinMiddle, vs.setAS_WasLinBig) - sideHill;
-                LearnMpcBias(t, v, L, wheels);   // the same simple offset learning as MPC's, until the estimator is ready
-                double bias = MpcUsesKalman ? estimator.SteerOffsetDeg + sideHill : mpcBiasDeg;
+                LearnMpcBias(t, v, L, wheels);   // the same simple offset learning as MPC's
+                double bias = mpcBiasDeg;
 
-                // off the line and the heading off it, from the path's first stretch
-                double pe = pathAhead[1].easting - pathAhead[0].easting, pn = pathAhead[1].northing - pathAhead[0].northing;
-                double len = Math.Sqrt(pe * pe + pn * pn);
-                if (len < 0.01) return double.NaN;
-                double offLine = ((pivotAxlePos.easting - pathAhead[0].easting) * pn - (pivotAxlePos.northing - pathAhead[0].northing) * pe) / len;
-                double headingOff = CPathAhead.Wrap(fixHeading - CPathAhead.StartHeading(pathAhead));
+                // off the line and the course off it, from the path's first stretch
+                AgainstLine at = AgainstTheLine();
+                if (!at.Known) return double.NaN;
 
                 // the angles sent in the dead time, as the wheels will take them (offset in, side-hill part out)
                 int n = lqr.DelaySteps(SteerDeadTimeS);
@@ -112,13 +142,13 @@ namespace AgOpenGPS
 
                 // the driver's style (shared with MPC): calmer is a heavier weight on the angle
                 var ts = Properties.ToolSettings.Default;
-                lqr.WeightSteer = CSteerLqr.StyleWeight(ts.setMpc_Calm, FirmHoldOn && HybridActive, Math.Round(SteerDeadTimeS, 1));
+                lqr.WeightSteer = CSteerLqr.StyleWeight(ts.setMpc_Calm, HybridActive, Math.Round(SteerDeadTimeS, 1));
 
                 // (the path's angle where each one acts)
                 curveMemory.Step(t, v, pathAhead);
                 double lag = WheelLagS;
                 double FfAt(int i) => Math.Atan(L * curveMemory.At(pathAhead, v * ((n - i) * LqrStepS + lag)));
-                double u = lqr.Steer(offLine, headingOff, chain, v, L, FfAt, glm.toRadians(vehicle.maxSteerAngle));
+                double u = lqr.Steer(at.OffM, at.CourseOffRad, chain, v, L, FfAt, glm.toRadians(vehicle.maxSteerAngle));
                 mpcLastS = t;
                 // what to send so the wheels really take u: the learnt offset taken off
                 // (and asked so much more that the wheels take it: the simulator's take only 90 %)

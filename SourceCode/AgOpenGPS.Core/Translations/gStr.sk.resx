@@ -6917,9 +6917,6 @@ POUŽÍVATE NA VLASTNÉ RIZIKO.</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Kompenzácia náklonu na nerovnom teréne</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Režim výmoľov</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>Používa sa</value>
   </data>
@@ -6937,12 +6934,6 @@ POUŽÍVATE NA VLASTNÉ RIZIKO.</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Nie je čo meniť</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Kývnutia, ktoré kompenzácia neodstránila</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Skúša sa</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Kompenzácia náklonu</value>
@@ -7223,29 +7214,11 @@ POUŽÍVATE NA VLASTNÉ RIZIKO.</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Naučený posun</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Pokojné riadenie</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Vyrovnanie vôle</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Vôľa zatiaľ nie je zmeraná</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Pomôcky riadenia</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Drobné kmity vyhladené</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Príliš malá vôľa</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Vpred o</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Modelové prediktívne riadenie</value>
@@ -7354,42 +7327,6 @@ POUŽÍVATE NA VLASTNÉ RIZIKO.</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>rýchlejšie hľadanie</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Odhad stavu (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Modelové riadenie</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Nespustené (potrebuje fix a smer)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Posun uhla natočenia</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>Posun IMU</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Bočný šmyk</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>len s dvojitou anténou</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Odchýlka od GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Pripravené, modelové riadenie (MPC, LQR, hybridné) ho používa</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Riadenie ho používa</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Pripravené, riadenie používa filtrovanú polohu</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Príliš ďaleko od surovej polohy: použije sa surová</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>Riadenie LQR</value>
@@ -8216,15 +8153,6 @@ POUŽÍVATE NA VLASTNÉ RIZIKO.</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Zámerne vypnuté: každá z týchto funkcií mení riadenie sama od seba. Zapnite ju len na vyskúšanie.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Plynulé zmeny fixu</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Keď RTK fix príde a odíde, poloha neskočí: skok sa vyrovná za niekoľko sekúnd.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Vyrovnáva sa</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Skontrolujte uchytenie snímača uhla natočenia: takýto veľký posun je zvyčajne mechanický.</value>
   </data>
@@ -8240,17 +8168,11 @@ POUŽÍVATE NA VLASTNÉ RIZIKO.</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Modul beží s iným firmvérom, než bol odoslaný - aktualizácia sa nevykonala</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Smer v zákrute z IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>GPS anténa v zákrute vybočuje: IMU povie o koľko. Vypnuté: z uhla kolies ako predtým.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Kontrola traktora</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Sleduje časti riadenia počas práce. Nič nemení; keď je zapnutá, správa upozorní, že niečo vyzerá zle.</value>
+    <value>Sleduje časti riadenia počas práce. Nič nemení; správa upozorní, že niečo vyzerá zle.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Rozsah snímača</value>
@@ -8288,12 +8210,6 @@ POUŽÍVATE NA VLASTNÉ RIZIKO.</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>Jeden smer je oveľa pomalší: skontrolujte hydrauliku a motor</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Nábeh na líniu bez prekmitu</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Plánuje tak ďaleko dopredu, koľko toto riadenie potrebuje na vrátenie kolies (MPC a hybridné). Vypnuté: ako doteraz.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Držanie stredu línie</value>
   </data>
@@ -8321,17 +8237,8 @@ POUŽÍVATE NA VLASTNÉ RIZIKO.</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Nie je lepšie, ponechané ako predtým</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Tesnejšie držanie línie</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>Hybridné riadenie sa vracia skôr už pri odchýlke pár centimetrov, a tak viac hýbe volantom. Vypnuté: ako doteraz.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Iná základňa RTK</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Upozorní, keď korekcie prichádzajú z inej základne než naposledy na tomto poli: línie potom môžu ležať vedľa spracovaných riadkov. Vypnuté: ako doteraz.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Na tomto poli sa naposledy pracovalo s inou základňou. Skontrolujte líniu podľa spracovaných riadkov a v prípade potreby ju posuňte.</value>

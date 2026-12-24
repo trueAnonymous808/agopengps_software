@@ -89,11 +89,9 @@ namespace AgOpenGPS.Tests
         // ---- D: Kalman ----
 
         [Test]
-        public void TheDirectionResetByHand_OnlyResetsTheBlend()
+        public void TheDirectionResetByHand_LeavesTheEstimatorAlone()
         {
-            string gui = Source("GPS/Forms/GUI.Designer.cs");
-            Assert.That(gui, Does.Contain("ResetKalmanBlend()"));
-            Assert.That(gui, Does.Not.Contain("RealignEstimatorHeading"), "the old heading must not overwrite the learnt IMU offset");
+            Assert.That(Source("GPS/Forms/GUI.Designer.cs"), Does.Not.Contain("RealignEstimatorHeading"), "the old heading must not overwrite the learnt IMU offset");
         }
 
         [Test]
@@ -105,30 +103,16 @@ namespace AgOpenGPS.Tests
         }
 
         [Test]
-        public void OpeningAField_ReseedsTheEstimator_AndClosingOnlyResetsTheBlend()
+        public void OpeningAField_ReseedsTheEstimator_AndClosingLeavesIt()
         {
             string form = Source("GPS/Forms/FormGPS.cs");
             Assert.That(Body(form, "public void JobNew()"), Does.Contain("ReseedStateEstimator()"));
             string close = Body(form, "public void JobClose()");
-            Assert.That(close, Does.Contain("ResetKalmanBlend()"));
             Assert.That(close, Does.Not.Contain("estimator.Reset"), "what the estimator learnt about the vehicle stays");
             string est = Source("GPS/Forms/FormGPS.StateEstimator.cs");
-            Assert.That(Body(est, "public void ReseedStateEstimator"), Does.Contain("estimator.ReseedPosition()"));
-            Assert.That(Body(est, "public void ReseedStateEstimator"), Does.Contain("kalmanBlend.Reset()"));
+            Assert.That(est, Does.Contain("public void ReseedStateEstimator() => estimator.ReseedPosition();"));
             // and the estimator's own jump guard re-seeds instead of starting from nothing
             Assert.That(Body(Source("GPS/Classes/CStateEstimator.cs"), "public void Step(Inputs m)"), Does.Contain("ReseedPosition()"));
-        }
-
-        [Test]
-        public void TheBlendStartsAgainFromZeroAfterAReset()
-        {
-            var b = new CKalmanBlend();
-            double w = 0;
-            for (double t = 0; t < 20; t += 0.1) w = b.Update(t, 0.01, 0.1, true);
-            Assert.That(w, Is.GreaterThan(0.5));
-            b.Reset();
-            Assert.That(b.Weight, Is.EqualTo(0));
-            Assert.That(b.Update(20.1, 0.01, 0.1, true), Is.EqualTo(0), "no step: it climbs from 0 at its own rate");
         }
 
         // ---- E: the auto-tuner ----

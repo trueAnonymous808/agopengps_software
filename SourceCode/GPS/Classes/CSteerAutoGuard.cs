@@ -13,10 +13,10 @@ namespace AgOpenGPS
         public double Hold, SpeedFactor, SideHill;
         public double RollZero = double.NaN, AcquireFactor = double.NaN, Integral = double.NaN, UTurnComp = double.NaN;
         public double FusionWeight = double.NaN, LinMiddle = double.NaN, LinBig = double.NaN, KpFast = double.NaN;
-        public double RollShift = double.NaN, RollGain = double.NaN, PitRate = double.NaN;
+        public double RollShift = double.NaN, RollGain = double.NaN;
 
-        /// <summary>False for a baseline stored before the roll timing, the roll height factor and pit mode were tuned.</summary>
-        public bool HasExtras3 => !double.IsNaN(RollShift) && !double.IsNaN(RollGain) && !double.IsNaN(PitRate);
+        /// <summary>False for a baseline stored before the roll timing and the roll height factor were tuned.</summary>
+        public bool HasExtras3 => !double.IsNaN(RollShift) && !double.IsNaN(RollGain);
 
         /// <summary>False for a baseline stored before fusion, linearity and the fast Kp were tuned.</summary>
         public bool HasExtras2 => !double.IsNaN(FusionWeight) && !double.IsNaN(LinMiddle) && !double.IsNaN(LinBig) && !double.IsNaN(KpFast);
@@ -49,7 +49,7 @@ namespace AgOpenGPS
                 DeadZoneHeading.ToString(c), DeadZoneDelay.ToString(c), Hold.ToString("R", c), SpeedFactor.ToString("R", c), SideHill.ToString("R", c),
                 RollZero.ToString("R", c), AcquireFactor.ToString("R", c), Integral.ToString("R", c), UTurnComp.ToString("R", c),
                 FusionWeight.ToString("R", c), LinMiddle.ToString("R", c), LinBig.ToString("R", c), KpFast.ToString("R", c),
-                RollShift.ToString("R", c), RollGain.ToString("R", c), PitRate.ToString("R", c));
+                RollShift.ToString("R", c), RollGain.ToString("R", c), "4");   // (the last one was pit mode's: earlier versions still read it)
         }
 
         /// <summary>The baseline from its stored line; null when there is none or it cannot be read.</summary>
@@ -82,8 +82,7 @@ namespace AgOpenGPS
                     LinBig = p.Length > 14 ? double.Parse(p[16], c) : double.NaN,
                     KpFast = p.Length > 14 ? double.Parse(p[17], c) : double.NaN,
                     RollShift = p.Length > 18 ? double.Parse(p[18], c) : double.NaN,
-                    RollGain = p.Length > 18 ? double.Parse(p[19], c) : double.NaN,
-                    PitRate = p.Length > 18 ? double.Parse(p[20], c) : double.NaN
+                    RollGain = p.Length > 18 ? double.Parse(p[19], c) : double.NaN
                 };
             }
             catch (FormatException) { return null; }
@@ -148,7 +147,6 @@ namespace AgOpenGPS
         public static bool FusionOk(SteerBaseline b, double weight) => weight >= b.FusionWeight * LowFactor - 1e-9 && weight <= b.FusionWeight * HighFactor + 1e-9;
         public static bool RollShiftOk(SteerBaseline b, double shift) => Math.Abs(shift - b.RollShift) <= 0.3 + 1e-9;
         public static bool RollGainOk(SteerBaseline b, double gain) => gain >= b.RollGain * 0.7 - 1e-9 && gain <= b.RollGain * 1.3 + 1e-9;
-        public static bool PitRateOk(SteerBaseline b, double rate) => rate >= b.PitRate * LowFactor - 1e-9 && rate <= b.PitRate * HighFactor + 1e-9;
         // each linearity factor (1 = linear) at most 0.1 from its starting value (the whole range is 0.85-1.18)
         public static bool LinearityOk(SteerBaseline b, double middle, double big) => Math.Abs(middle - b.LinMiddle) <= 0.1 + 1e-9 && Math.Abs(big - b.LinBig) <= 0.1 + 1e-9;
         public static bool KpFastOk(SteerBaseline b, int kpFast) => kpFast >= Math.Max(1, b.Kp * LowFactor) && kpFast <= b.Kp * HighFactor + 1;

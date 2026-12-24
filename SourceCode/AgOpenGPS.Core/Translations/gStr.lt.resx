@@ -6914,9 +6914,6 @@ Debesies įkėlimas: atidarant visada atsisiųsti naujausią versiją iš AgShar
   <data name="UiS_1742" xml:space="preserve">
     <value>Posvyrio kompensacija nelygioje žemėje</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Duobių režimas</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>Naudojama</value>
   </data>
@@ -6934,12 +6931,6 @@ Debesies įkėlimas: atidarant visada atsisiųsti naujausią versiją iš AgShar
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Nėra ką keisti</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Supimaisi, kurių kompensacija nepašalino</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Bandoma</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Posvyrio kompensacija</value>
@@ -7220,29 +7211,11 @@ Debesies įkėlimas: atidarant visada atsisiųsti naujausią versiją iš AgShar
   <data name="UiS_1887" xml:space="preserve">
     <value>Išmoktas poslinkis</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Ramus vairavimas</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Laisvumo kompensavimas</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Laisvumas dar neišmatuotas</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Vairavimo pagalbininkai</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Smulkūs svyravimai išlyginti</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Per mažas laisvumas</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Į priekį</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Modeliu grįstas prognozuojantis vairavimas</value>
@@ -7351,42 +7324,6 @@ Debesies įkėlimas: atidarant visada atsisiųsti naujausią versiją iš AgShar
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>greitesnė paieška</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Būsenos įvertintuvas (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Modelinis vairavimas</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Nepaleistas (reikia fiksacijos ir krypties)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Vairo kampo poslinkis</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>IMU poslinkis</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Šoninis slydimas</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>tik su dviguba antena</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Nuokrypis nuo GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Paruošta, modelinis vairavimas (MPC, LQR, hibridinis) jį naudoja</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Vairavimas jį naudoja</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Paruošta, vairavimas naudoja filtruotą padėtį</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Per toli nuo neapdorotos padėties: naudojama neapdorota</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>LQR vairavimas</value>
@@ -8213,15 +8150,6 @@ Debesies įkėlimas: atidarant visada atsisiųsti naujausią versiją iš AgShar
   <data name="UiS_2236" xml:space="preserve">
     <value>Sąmoningai išjungta: kiekviena funkcija pati keičia vairavimą. Įjunkite tik išbandymui.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Sklandūs fix pokyčiai</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Kai RTK fix atsiranda ir dingsta, padėtis nešoka: šuolis išlyginamas per kelias sekundes.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Išlyginama</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Patikrinkite posūkio kampo jutiklio tvirtinimą: toks didelis pokytis dažniausiai būna mechaninis.</value>
   </data>
@@ -8237,17 +8165,11 @@ Debesies įkėlimas: atidarant visada atsisiųsti naujausią versiją iš AgShar
   <data name="UiS_2244" xml:space="preserve">
     <value>Modulis veikia su kita programine įranga nei išsiųsta - atnaujinimas nepavyko</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Kryptis posūkyje iš IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>GPS antena posūkyje pasislenka: IMU parodo kiek. Išjungta: pagal ratų kampą, kaip anksčiau.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Traktoriaus testas</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Dirbant stebi vairavimo dalis. Nieko nekeičia; įjungus pranešimas įspėja, kai kas nors atrodo negerai.</value>
+    <value>Dirbant stebi vairavimo dalis. Nieko nekeičia; pranešimas įspėja, kai kas nors atrodo negerai.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Jutiklio matavimo ribos</value>
@@ -8285,12 +8207,6 @@ Debesies įkėlimas: atidarant visada atsisiųsti naujausią versiją iš AgShar
   <data name="UiS_2260" xml:space="preserve">
     <value>Į vieną pusę daug lėčiau: patikrinkite hidrauliką ir variklį</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Užvažiavimas ant linijos neperšokant</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Planuoja tiek į priekį, kiek šiam vairui reikia ratams atsukti atgal (MPC ir hibridinis). Išjungta: kaip anksčiau.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Laikymasis linijos viduryje</value>
   </data>
@@ -8318,17 +8234,8 @@ Debesies įkėlimas: atidarant visada atsisiųsti naujausią versiją iš AgShar
   <data name="UiS_2271" xml:space="preserve">
     <value>Ne geriau, palikta kaip buvo</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Tvirtesnis linijos laikymasis</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>Hibridinis anksčiau grįžta jau nukrypus kelis centimetrus, todėl vairas juda daugiau. Išjungta: kaip anksčiau.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Kita RTK bazė</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Praneša, kai pataisos ateina iš kitos bazės nei paskutinį kartą šiame lauke: linijos tada gali būti šalia apdirbtų eilių. Išjungta: kaip anksčiau.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Šis laukas paskutinį kartą dirbtas su kita baze. Patikrinkite liniją pagal apdirbtas eiles ir prireikus ją pastumkite.</value>

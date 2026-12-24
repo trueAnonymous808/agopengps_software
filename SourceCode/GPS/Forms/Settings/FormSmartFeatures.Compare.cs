@@ -12,12 +12,6 @@ namespace AgOpenGPS
         private Label abState, abMethods;
         private ListBox passList;
 
-        // a method's name in the window's language (the Kalman ending kept)
-        private string MethodText(string method)
-        {
-            string b = FormGPS.BaseMethod(method);
-            return Tr(b) + (b.Length < method.Length ? FormGPS.KalmanSuffix : "");
-        }
         private int passListShown = -1;
         private const int CompareH = 420;   // the height of the comparison block
 
@@ -71,7 +65,7 @@ namespace AgOpenGPS
             if (sim && !mf.AbActive) abState.Text = Tr("Paused in the simulator");
             abMethods.Text = sum.Count == 0 ? Tr("No pass yet (at least 30 m with autosteer on a line)")
                 : string.Join("\n", sum.OrderBy(kv => kv.Value.RmsCm).Select(kv =>
-                    MethodText(kv.Key) + ": " + kv.Value.RmsCm.ToString("0.0") + " cm, " + kv.Value.Passes + " " + Tr("passes") + ", " + kv.Value.LengthM.ToString("0") + " m"));
+                    Tr(kv.Key) + ": " + kv.Value.RmsCm.ToString("0.0") + " cm, " + kv.Value.Passes + " " + Tr("passes") + ", " + kv.Value.LengthM.ToString("0") + " m"));
 
             // the list only when a pass was added
             if (passListShown != mf.PassLog.Count)
@@ -79,7 +73,7 @@ namespace AgOpenGPS
                 passListShown = mf.PassLog.Count;
                 passList.Items.Clear();
                 foreach (PassResult p in mf.PassLog)
-                    passList.Items.Add(p.When.ToString("HH:mm") + "  " + MethodText(p.Method) + ": " + p.RmsCm.ToString("0.0") + " cm, max " + p.MaxCm.ToString("0") +
+                    passList.Items.Add(p.When.ToString("HH:mm") + "  " + Tr(p.Method) + ": " + p.RmsCm.ToString("0.0") + " cm, max " + p.MaxCm.ToString("0") +
                         " cm, " + p.LengthM.ToString("0") + " m");
             }
         }

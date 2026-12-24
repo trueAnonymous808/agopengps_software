@@ -6907,9 +6907,6 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>凹凸地でのロール補正</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>穴モード</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>使用中</value>
   </data>
@@ -6927,12 +6924,6 @@ PWM最大値で操舵速度を制限できます。</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>変更不要</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>補正で取り除けなかった揺れ</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>試行中</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>ロール補正</value>
@@ -7213,29 +7204,11 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>学習したオフセット</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>穏やかな操舵</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>ガタ補正</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>ガタはまだ測定されていません</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>操舵補助</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>小さな揺れを平滑化</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>ガタが小さすぎます</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>先行量</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>モデル予測操舵</value>
@@ -7344,42 +7317,6 @@ PWM最大値で操舵速度を制限できます。</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>高速探索</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>状態推定器 (カルマン)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>モデル操舵</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>未開始 (FIX と方位が必要)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>操舵角オフセット</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>IMU オフセット</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>横滑り</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>デュアルアンテナのみ</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>GNSS とのずれ</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>準備完了、モデル操舵 (MPC、LQR、ハイブリッド) が使用</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>操舵が使用</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>準備完了、操舵はフィルター後の位置を使用</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>生の位置から離れすぎ: 生の位置を使用</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>LQR 操舵</value>
@@ -8206,15 +8143,6 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>意図的にオフにしてあります。どれも操舵を自動的に変えます。試すときだけオンにしてください。</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>FIX切替のスムージング</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>RTK FIX が入ったり外れたりしても位置は飛びません。ずれは数秒かけて解消されます。</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>解消中</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>操舵角センサーの取り付けを確認してください。これほど大きな変化は、たいてい機械的な原因です。</value>
   </data>
@@ -8230,17 +8158,11 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>モジュールは送信したものとは別のファームウェアで動作しています - 更新は反映されませんでした</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>旋回中の方位をIMUから</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>旋回中はGPSアンテナが横に振れます。その量をIMUで求めます。オフ:従来どおり切れ角から。</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>トラクター点検</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>作業中にステアリングの各部を見守ります。何も変更しません。オンにすると、異常がありそうな場合にメッセージで知らせます。</value>
+    <value>作業中にステアリングの各部を見守ります。何も変更しません。異常がありそうな場合にメッセージで知らせます。</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>センサーの測定範囲</value>
@@ -8278,12 +8200,6 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>片方向がかなり遅いです。油圧とモーターを確認してください</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>行き過ぎずにラインに乗る</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>このステアリングが車輪を戻すのに必要なだけ先まで計画します (MPC とハイブリッド)。オフ: これまでどおり。</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>ラインの中央を保つ</value>
   </data>
@@ -8311,17 +8227,8 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>改善なし、元のまま</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>ラインをよりしっかり保つ</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>ハイブリッドが数センチのずれでも早めに戻すようになり、ハンドルの動きは増えます。オフ: これまでどおり。</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>別のRTK基地局</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>補正が前回この圃場で使った基地局とは別の基地局から来ているときに知らせます。その場合、ラインが作業済みの列からずれることがあります。オフ：従来どおり。</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>この圃場は前回、別の基地局で作業しました。ラインを作業済みの列と照らし合わせ、必要ならずらしてください。</value>

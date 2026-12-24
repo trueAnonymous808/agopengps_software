@@ -11,19 +11,10 @@ namespace AgOpenGPS
     {
         private readonly CBaseWatch baseWatch = new CBaseWatch();
 
-        public bool BaseWatchOn => Properties.Settings.Default.setGPS_BaseWatch;
-
-        public void SetBaseWatch(bool on)
-        {
-            Properties.Settings.Default.setGPS_BaseWatch = on;
-            Properties.Settings.Default.Save();
-            Log.EventWriter("Telling about another RTK base " + (on ? "on" : "off"));
-        }
-
         private void NoteRtkBase(double lat, double lon)
         {
             baseReportT = secondsSinceStart;
-            if (!BaseWatchOn || timerSim.Enabled) return;
+            if (timerSim.Enabled) return;
             try
             {
                 string field = isJobStarted && !isEasyDriveMode && !isFieldCloseSaving ? currentFieldDirectory : null;

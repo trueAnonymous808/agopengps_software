@@ -6920,9 +6920,6 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Compensation du roulis en terrain accidenté</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Mode nids-de-poule</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>Utilisé</value>
   </data>
@@ -6940,12 +6937,6 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Rien à changer</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Balancements que la compensation n’a pas retirés</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Essai</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Compensation du roulis</value>
@@ -7226,29 +7217,11 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Décalage appris</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Direction calme</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Compensation du jeu</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Le jeu n'est pas encore mesuré</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Aides à la direction</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Petites oscillations lissées</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Trop peu de jeu</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>En avance de</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Direction prédictive par modèle</value>
@@ -7357,42 +7330,6 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>recherche plus rapide</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Estimateur d'état (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Guidage par modèle</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Non démarré (il faut un fix et un cap)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Décalage d'angle de braquage</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>Décalage IMU</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Glissement latéral</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>seulement avec double antenne</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Écart au GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Prêt, utilisé par le guidage par modèle (MPC, LQR, hybride)</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Utilisé pour guider</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Prêt, le guidage utilise la position filtrée</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Trop loin de la position brute : la brute est utilisée</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>Direction LQR</value>
@@ -8219,15 +8156,6 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Désactivé volontairement : chacune modifie la direction d'elle-même. Ne l'activez que pour l'essayer.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Changements de fix en douceur</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Quand le fix RTK arrive ou disparaît, la position ne saute pas : l'écart est résorbé en quelques secondes.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Résorption</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Vérifiez la fixation du capteur d'angle de braquage : un décalage aussi grand est généralement mécanique.</value>
   </data>
@@ -8243,17 +8171,11 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Le module exécute un autre firmware que celui envoyé - la mise à jour n'a pas pris</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Cap en virage par l'IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>L'antenne GPS se déporte en virage : l'IMU dit de combien. Arrêt : d'après l'angle des roues, comme avant.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Contrôle tracteur</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Surveille les organes de la direction pendant le travail. Ne change rien ; activé, un message signale si quelque chose semble anormal.</value>
+    <value>Surveille les organes de la direction pendant le travail. Ne change rien ; un message signale si quelque chose semble anormal.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Plage du capteur</value>
@@ -8291,12 +8213,6 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>Un côté est beaucoup plus lent : vérifiez l'hydraulique et le moteur</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Arriver sur la ligne sans la dépasser</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Anticipe aussi loin que cette direction en a besoin pour ramener les roues (MPC et hybride). Désactivé : comme avant.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Rester au milieu de la ligne</value>
   </data>
@@ -8324,17 +8240,8 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Pas mieux, laissé comme avant</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Tenir la ligne de plus près</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>L'hybride corrige plus tôt dès quelques centimètres d'écart, et le volant bouge davantage. Désactivé : comme avant.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Autre base RTK</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Prévient quand les corrections viennent d'une autre base que la dernière fois sur ce champ : les lignes peuvent alors être à côté des rangs travaillés. Désactivé : comme avant.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Ce champ a été travaillé la dernière fois avec une autre base. Vérifiez la ligne par rapport aux rangs travaillés et décalez-la si nécessaire.</value>

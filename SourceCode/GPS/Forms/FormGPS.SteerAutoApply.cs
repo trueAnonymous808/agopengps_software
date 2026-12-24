@@ -129,8 +129,7 @@ namespace AgOpenGPS
                 LinBig = vs.setAS_WasLinBig,
                 KpFast = vs.setAS_KpFast,
                 RollShift = vs.setAS_RollShiftS,
-                RollGain = vs.setAS_RollGain,
-                PitRate = vs.setAS_PitRateDegS
+                RollGain = vs.setAS_RollGain
             };
         }
 
@@ -247,7 +246,6 @@ namespace AgOpenGPS
             {
                 vs.setAS_RollShiftS = Math.Max(-0.3, Math.Min(0.3, v.RollShift));
                 vs.setAS_RollGain = Math.Max(0.5, Math.Min(1.5, v.RollGain));
-                vs.setAS_PitRateDegS = Math.Max(1, Math.Min(15, v.PitRate));
             }
             if (!isEasyDriveMode)
             {
@@ -280,7 +278,7 @@ namespace AgOpenGPS
             var g = vehicle.VehicleConfig;
             return CurrentSteerValues().Save() + "|" + string.Join(";", g.Wheelbase.ToString("R", c), g.AntennaHeight.ToString("R", c),
                 g.AntennaPivot.ToString("R", c), g.AntennaOffset.ToString("R", c), vehicle.maxSteerAngle.ToString("R", c), SteerLeadS.ToString("R", c),
-                SteerModeName, AdaptivePpOn, SteerSmoothOn, PlayCompOn, KalmanPositionOn, HeadingLeadFromImuOn, FieldLearningOn, ImplementKeeperOn, FirmHoldOn,
+                SteerModeName, AdaptivePpOn, FieldLearningOn, ImplementKeeperOn,
                 Properties.ToolSettings.Default.setMpc_Calm, Properties.ToolSettings.Default.setMpc_HorizonS.ToString("R", c),
                 Properties.ToolSettings.Default.setApp_Curve, Properties.ToolSettings.Default.setApp_Floor, Properties.ToolSettings.Default.setApp_Weave);
         }
@@ -416,11 +414,10 @@ namespace AgOpenGPS
             }
             if (!b.HasExtras3)
             {
-                // a baseline from before the roll timing, the roll height and pit mode: today's values are their start
+                // a baseline from before the roll timing and the roll height: today's values are their start
                 SteerBaseline now3 = CurrentSteerValues();
                 b.RollShift = now3.RollShift;
                 b.RollGain = now3.RollGain;
-                b.PitRate = now3.PitRate;
                 SaveSteerBaseline(b);
             }
             if (!b.HasExtras)
@@ -602,17 +599,6 @@ namespace AgOpenGPS
                 WriteSteerValues(now);
                 rollTune.Reset();
                 ResetLineTuners();
-                return text;
-            }
-
-            TuneVerdict pv = pitGuard.Recommend(now.PitRate, out double pitRate, out double pitNowCm, out double pitOtherCm);
-            if (Allowed(TrA("Pit mode"), pv == TuneVerdict.Recommend && Math.Abs(pitRate - now.PitRate) > 1e-9,
-                CSteerAutoGuard.PitRateOk(b, pitRate), b.PitRate.ToString("0.0") + " °/s", pitRate.ToString("0.0") + " °/s"))
-            {
-                string text = TrA("Pit mode") + " " + now.PitRate.ToString("0.0") + " → " + pitRate.ToString("0.0") + " °/s (" +
-                    pitNowCm.ToString("0.0") + " → " + pitOtherCm.ToString("0.0") + " cm)";
-                now.PitRate = pitRate;
-                WriteSteerValues(now);
                 return text;
             }
 

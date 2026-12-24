@@ -6915,9 +6915,6 @@ Carga en nube: descarga siempre lo último de AgShare al abrir</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Compensación de balanceo en terreno irregular</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Modo baches</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>En uso</value>
   </data>
@@ -6935,12 +6932,6 @@ Carga en nube: descarga siempre lo último de AgShare al abrir</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Nada que cambiar</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Balanceos que la compensación no eliminó</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Probando</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Compensación de balanceo</value>
@@ -7221,29 +7212,11 @@ Carga en nube: descarga siempre lo último de AgShare al abrir</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Desviación aprendida</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Dirección tranquila</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Compensación de holgura</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>La holgura aún no está medida</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Ayudas de dirección</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Pequeñas oscilaciones suavizadas</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Muy poca holgura</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Adelantado</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Dirección predictiva por modelo</value>
@@ -7352,42 +7325,6 @@ Carga en nube: descarga siempre lo último de AgShare al abrir</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>búsqueda más rápida</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Estimador de estado (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Dirección por modelo</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>No iniciado (necesita fix y rumbo)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Desviación del ángulo de dirección</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>Desviación de la IMU</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Deslizamiento lateral</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>solo con doble antena</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Desviación del GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Listo, lo usa la dirección por modelo (MPC, LQR, híbrido)</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Lo usa la dirección</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Listo, la dirección usa la posición filtrada</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Demasiado lejos de la posición bruta: se usa la bruta</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>Dirección LQR</value>
@@ -8214,15 +8151,6 @@ Carga en nube: descarga siempre lo último de AgShare al abrir</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Desactivado a propósito: cada una cambia la dirección por sí sola. Actívala solo para probarla.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Cambios de fix suaves</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Cuando el fix RTK aparece y desaparece, la posición no salta: el salto se absorbe en unos segundos.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Absorbiendo</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Revisa el montaje del sensor del ángulo de dirección: un cambio tan grande suele ser mecánico.</value>
   </data>
@@ -8238,17 +8166,11 @@ Carga en nube: descarga siempre lo último de AgShare al abrir</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>El módulo ejecuta un firmware distinto del enviado - la actualización no se aplicó</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Rumbo en curvas desde la IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>La antena GPS se desplaza en la curva: la IMU indica cuánto. Apagado: según el ángulo de ruedas, como antes.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Revisar tractor</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Vigila las piezas de la dirección mientras trabaja. No cambia nada; activado, un mensaje avisa si algo parece ir mal.</value>
+    <value>Vigila las piezas de la dirección mientras trabaja. No cambia nada; un mensaje avisa si algo parece ir mal.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Rango del sensor</value>
@@ -8286,12 +8208,6 @@ Carga en nube: descarga siempre lo último de AgShare al abrir</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>Un lado es mucho más lento: revise la hidráulica y el motor</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Entrar en la línea sin pasarse</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Planifica con la antelación que esta dirección necesita para devolver las ruedas (MPC e híbrido). Desactivado: como antes.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Mantenerse en el centro de la línea</value>
   </data>
@@ -8319,17 +8235,8 @@ Carga en nube: descarga siempre lo último de AgShare al abrir</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>No es mejor, se deja como estaba</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Seguir la línea más de cerca</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>El híbrido corrige antes a unos pocos centímetros de desvío y mueve más el volante. Desactivado: como antes.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Otra base RTK</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Avisa cuando las correcciones vienen de otra base que la última vez en este campo: las líneas pueden quedar entonces al lado de las hileras trabajadas. Desactivado: como antes.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Este campo se trabajó la última vez con otra base. Compruebe la línea con las hileras trabajadas y desplácela si hace falta.</value>

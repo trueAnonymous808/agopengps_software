@@ -6914,9 +6914,6 @@ Laadi paneelilt Seadistus ja vasakult ülemisest menüüst.</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Kaldekompensatsioon konarlikul maal</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Augurežiim</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>Kasutusel</value>
   </data>
@@ -6934,12 +6931,6 @@ Laadi paneelilt Seadistus ja vasakult ülemisest menüüst.</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Midagi muuta pole</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Kõikumised, mida kompensatsioon ei eemaldanud</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Proovimisel</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Kaldekompensatsioon</value>
@@ -7220,29 +7211,11 @@ Laadi paneelilt Seadistus ja vasakult ülemisest menüüst.</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Õpitud nihe</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Rahulik juhtimine</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Lõtku kompenseerimine</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Lõtk pole veel mõõdetud</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Juhtimise abid</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Väikesed võnked silutud</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Liiga väike lõtk</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Ees</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Mudelipõhine ennustav juhtimine</value>
@@ -7351,42 +7324,6 @@ Laadi paneelilt Seadistus ja vasakult ülemisest menüüst.</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>kiirem otsing</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Olekuhindaja (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Mudeljuhtimine</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Pole käivitunud (vajab fiksi ja suunda)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Rooli nurga nihe</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>IMU nihe</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Külglibisemine</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>ainult kahekordse antenniga</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Kõrvalekalle GNSS-ist</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Valmis, mudeljuhtimine (MPC, LQR, hübriid) kasutab seda</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Juhtimine kasutab seda</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Valmis, juhtimine kasutab filtreeritud asukohta</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Liiga kaugel toorest asukohast: kasutatakse toorest</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>LQR juhtimine</value>
@@ -8213,15 +8150,6 @@ Laadi paneelilt Seadistus ja vasakult ülemisest menüüst.</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Meelega välja lülitatud: iga funktsioon muudab rooli juhtimist ise. Lülita sisse ainult proovimiseks.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Sujuvad fixi muutused</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Kui RTK fix tuleb ja kaob, asukoht ei hüppa: samm tasandatakse mõne sekundiga.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Tasandamine</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Kontrolli rooli nurgaanduri kinnitust: nii suur nihe on tavaliselt mehaaniline.</value>
   </data>
@@ -8237,17 +8165,11 @@ Laadi paneelilt Seadistus ja vasakult ülemisest menüüst.</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Moodul töötab muu püsivaraga kui saadetu - uuendus ei rakendunud</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Suund pöördel IMU järgi</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>GPS-antenn liigub pöördel külje peale: IMU ütleb, kui palju. Väljas: rattanurga järgi nagu enne.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Traktori kontroll</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Jälgib töö ajal rooli osi. Midagi ei muuda; sisse lülitatuna teatab, kui miski paistab valesti.</value>
+    <value>Jälgib töö ajal rooli osi. Midagi ei muuda; teatab, kui miski paistab valesti.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Anduri mõõtepiirkond</value>
@@ -8285,12 +8207,6 @@ Laadi paneelilt Seadistus ja vasakult ülemisest menüüst.</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>Üks suund on palju aeglasem: kontrolli hüdraulikat ja mootorit</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Joonele tulek ilma üle sõitmata</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Plaanib nii kaugele ette, kui see rool vajab rataste tagasi keeramiseks (MPC ja hübriid). Väljas: nagu seni.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>Joone keskel püsimine</value>
   </data>
@@ -8318,17 +8234,8 @@ Laadi paneelilt Seadistus ja vasakult ülemisest menüüst.</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Pole parem, jäi nagu oli</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Tihedamalt joone hoidmine</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>Hübriid keerab juba mõne sentimeetri kõrvalekalde korral varem tagasi ja liigutab rooli rohkem. Väljas: nagu seni.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Teine RTK-baas</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Annab teada, kui parandused tulevad teisest baasist kui viimati sellel põllul: jooned võivad siis olla töödeldud ridade kõrval. Väljas: nagu varem.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Seda põldu töödeldi viimati teise baasiga. Kontrolli joont töödeldud ridade järgi ja nihuta seda vajadusel.</value>

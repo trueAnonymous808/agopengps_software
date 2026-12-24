@@ -18,16 +18,9 @@ namespace AgOpenGPS
         }
 
         /// <summary>
-        /// The line tuners' sample gate: good RTK data, and the raw (smoothed) position steering - the Kalman
-        /// position's blend is not what the tractor itself did.
+        /// The line tuners' sample gate: an RTK fix, and good data.
         /// </summary>
-        public static bool TunersMayLearn(bool rtkFix, bool good, bool kalmanInUse) => rtkFix && good && !kalmanInUse;
-
-        /// <summary>
-        /// The fix smoother runs once an RTK fix was seen this session: its offset shrinks only on RTK, so for a
-        /// receiver that never gets one it would be held for ever. Before that the raw position goes through.
-        /// </summary>
-        public static bool SmootherRuns(bool smoothOn, bool rtkSeenThisSession) => smoothOn && rtkSeenThisSession;
+        public static bool TunersMayLearn(bool rtkFix, bool good) => rtkFix && good;
     }
 
     /// <summary>

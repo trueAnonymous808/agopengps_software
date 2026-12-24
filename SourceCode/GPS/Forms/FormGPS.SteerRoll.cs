@@ -4,13 +4,11 @@ using System.Collections.Generic;
 
 namespace AgOpenGPS
 {
-    // Rough ground: the roll compensation on time and with the height that really cancels the antenna's swing, and pit
-    // mode - for a moment after a rock the compensation did not take out of the position, the steering does not chase
-    // the jump. All of it measured on the tractor; a good IMU set up right just gets "nothing to change".
+    // Rough ground: the roll compensation on time and with the height that really cancels the antenna's swing.
+    // Both measured on the tractor; a good IMU set up right just gets "nothing to change".
     public partial class FormGPS
     {
         public readonly CRollTune rollTune = new CRollTune();
-        public readonly CPitGuard pitGuard = new CPitGuard();
         private readonly List<double[]> rollHistory = new List<double[]>();   // t, roll as the IMU told it
         private double rollAnalyzedS = -1e9;
 
@@ -19,16 +17,6 @@ namespace AgOpenGPS
 
         /// <summary>The roll compensation's timing (s): + the roll reading arrives late.</summary>
         public double RollShiftS => Math.Max(-0.3, Math.Min(0.3, Properties.VehicleSettings.Default.setAS_RollShiftS));
-
-        public bool PitGuardOn => Properties.Settings.Default.setPitGuard_Enabled;
-
-        public double PitRateDegS => Math.Max(1, Math.Min(15, Properties.VehicleSettings.Default.setAS_PitRateDegS));
-
-        public void SetPitGuard(bool on)
-        {
-            Properties.Settings.Default.setPitGuard_Enabled = on;
-            Properties.Settings.Default.Save();
-        }
 
         // the roll at a time not long ago, between the readings around it
         private bool RollAt(double t, out double roll)
@@ -74,9 +62,6 @@ namespace AgOpenGPS
             return Math.Abs(summaryRollDeg - ahrs.imuRoll) < 3 ? summaryRollDeg : ahrs.imuRoll;
         }
 
-        /// <summary>The fastest roll change since the last fix (deg/s), from the IMU summary; NaN without one.</summary>
-        public double ImuRollPeakRateDegS() => imuSummary.Fresh(secondsSinceStart) ? imuSummary.RollRatePeakDegS : double.NaN;
-
         /// <summary>
         /// The roll for the compensation now, put on time: a reading that arrives late is carried forward by how fast
         /// it changes; one that arrives early is taken from a moment ago.
@@ -100,7 +85,7 @@ namespace AgOpenGPS
 
         /// <summary>
         /// The roll compensation for the fix now: how far to move it to the right of the heading (m). The position
-        /// before it and the roll as told go to the roll tuner and to pit mode.
+        /// before it and the roll as told go to the roll tuner.
         /// </summary>
         public double RollCorrection(double headingRad)
         {
@@ -109,10 +94,9 @@ namespace AgOpenGPS
             try
             {
                 bool straight = Math.Abs(mc.actualSteerAngleDegrees) < 5;
-                // the timing and height learn only from good data (CFixDataGate); the swing for pit mode goes on
+                // the timing and height learn only from good data (CFixDataGate)
                 // (from the same roll as the compensation takes: the IMU summary's average is older than the PANDA's reading)
                 rollTune.AddSample(secondsSinceStart, pn.fix.easting, pn.fix.northing, headingRad, ImuRollNowDeg(), corr, avgSpeed, straight && !isReverse && FixDataGood);
-                pitGuard.Update(secondsSinceStart, ahrs.imuRoll, rollTune.LeftSwingM, PitGuardOn, PitRateDegS, ImuRollPeakRateDegS());
                 if (secondsSinceStart - rollAnalyzedS > 15)
                 {
                     rollAnalyzedS = secondsSinceStart;
@@ -125,13 +109,6 @@ namespace AgOpenGPS
                 Log.EventWriter("Roll tune error: " + ex.Message);
             }
             return corr;
-        }
-
-        /// <summary>The angle to send, held back for a moment after an unexplained rock (pit mode).</summary>
-        private double PitSmooth(double askedDeg, bool steeringNow)
-        {
-            if (!steeringNow || !PitGuardOn) return pitGuard.Smooth(secondsSinceStart, askedDeg, 1e9);
-            return pitGuard.Smooth(secondsSinceStart, askedDeg, PitRateDegS);
         }
 
         /// <summary>The roll compensation's timing and height factor the measurements suggest.</summary>
@@ -152,15 +129,6 @@ namespace AgOpenGPS
             rollTune.Reset();
             ResetLineTuners();
             Log.EventWriter("Steering: " + text);
-        }
-
-        /// <summary>Pit mode's suggested rate, put in by hand.</summary>
-        public void ApplyPitRate(double rate)
-        {
-            var vs = Properties.VehicleSettings.Default;
-            Log.EventWriter("Steering: pit mode " + vs.setAS_PitRateDegS.ToString("0.0") + " -> " + rate.ToString("0.0") + " deg/s");
-            vs.setAS_PitRateDegS = Math.Max(1, Math.Min(15, rate));
-            if (!isEasyDriveMode) vs.Save();
         }
     }
 }

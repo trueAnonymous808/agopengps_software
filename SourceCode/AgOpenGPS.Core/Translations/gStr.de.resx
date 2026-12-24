@@ -6920,9 +6920,6 @@ Sicherung: {1}</value>
   <data name="UiS_1742" xml:space="preserve">
     <value>Rollkompensation auf unebenem Boden</value>
   </data>
-  <data name="UiS_1743" xml:space="preserve">
-    <value>Schlaglochmodus</value>
-  </data>
   <data name="UiS_1744" xml:space="preserve">
     <value>In Gebrauch</value>
   </data>
@@ -6940,12 +6937,6 @@ Sicherung: {1}</value>
   </data>
   <data name="UiS_1749" xml:space="preserve">
     <value>Nichts zu ändern</value>
-  </data>
-  <data name="UiS_1750" xml:space="preserve">
-    <value>Schwankungen, die die Kompensation nicht entfernt hat</value>
-  </data>
-  <data name="UiS_1751" xml:space="preserve">
-    <value>Probe</value>
   </data>
   <data name="UiS_1752" xml:space="preserve">
     <value>Rollkompensation</value>
@@ -7226,29 +7217,11 @@ Sicherung: {1}</value>
   <data name="UiS_1887" xml:space="preserve">
     <value>Gelernter Versatz</value>
   </data>
-  <data name="UiS_1891" xml:space="preserve">
-    <value>Ruhiges Lenken</value>
-  </data>
-  <data name="UiS_1894" xml:space="preserve">
-    <value>Spielausgleich</value>
-  </data>
-  <data name="UiS_1895" xml:space="preserve">
-    <value>Das Spiel ist noch nicht gemessen</value>
-  </data>
   <data name="UiS_1898" xml:space="preserve">
     <value>Pure Pursuit</value>
   </data>
   <data name="UiS_1899" xml:space="preserve">
     <value>Lenkhilfen</value>
-  </data>
-  <data name="UiS_1904" xml:space="preserve">
-    <value>Kleine Zitterbewegungen geglättet</value>
-  </data>
-  <data name="UiS_1905" xml:space="preserve">
-    <value>Zu wenig Spiel</value>
-  </data>
-  <data name="UiS_1906" xml:space="preserve">
-    <value>Voraus um</value>
   </data>
   <data name="UiS_1907" xml:space="preserve">
     <value>Modellprädiktive Lenkung</value>
@@ -7357,42 +7330,6 @@ Sicherung: {1}</value>
   </data>
   <data name="UiS_1949" xml:space="preserve">
     <value>schnellere Suche</value>
-  </data>
-  <data name="UiS_1950" xml:space="preserve">
-    <value>Zustandsschätzer (Kalman)</value>
-  </data>
-  <data name="UiS_1951" xml:space="preserve">
-    <value>Modell-Lenkung</value>
-  </data>
-  <data name="UiS_1952" xml:space="preserve">
-    <value>Nicht gestartet (braucht Fix und Richtung)</value>
-  </data>
-  <data name="UiS_1953" xml:space="preserve">
-    <value>Lenkwinkel-Versatz</value>
-  </data>
-  <data name="UiS_1954" xml:space="preserve">
-    <value>IMU-Versatz</value>
-  </data>
-  <data name="UiS_1955" xml:space="preserve">
-    <value>Seitliches Rutschen</value>
-  </data>
-  <data name="UiS_1956" xml:space="preserve">
-    <value>nur mit Doppelantenne</value>
-  </data>
-  <data name="UiS_1957" xml:space="preserve">
-    <value>Abweichung vom GNSS</value>
-  </data>
-  <data name="UiS_1958" xml:space="preserve">
-    <value>Bereit, die Modell-Lenkung (MPC, LQR, Hybrid) nutzt ihn</value>
-  </data>
-  <data name="UiS_1959" xml:space="preserve">
-    <value>Lenkung nutzt ihn</value>
-  </data>
-  <data name="UiS_1960" xml:space="preserve">
-    <value>Bereit, die Lenkung nutzt die gefilterte Position</value>
-  </data>
-  <data name="UiS_1961" xml:space="preserve">
-    <value>Zu weit von der Rohposition: die Rohposition wird genutzt</value>
   </data>
   <data name="UiS_1962" xml:space="preserve">
     <value>LQR-Lenkung</value>
@@ -8219,15 +8156,6 @@ Sicherung: {1}</value>
   <data name="UiS_2236" xml:space="preserve">
     <value>Absichtlich ausgeschaltet: Jede dieser Funktionen verändert die Lenkung von selbst. Nur zum Ausprobieren einschalten.</value>
   </data>
-  <data name="UiS_2237" xml:space="preserve">
-    <value>Weiche Fix-Wechsel</value>
-  </data>
-  <data name="UiS_2238" xml:space="preserve">
-    <value>Wenn der RTK-Fix kommt und geht, springt die Position nicht: Der Sprung wird über einige Sekunden abgebaut.</value>
-  </data>
-  <data name="UiS_2239" xml:space="preserve">
-    <value>Abbau</value>
-  </data>
   <data name="UiS_2240" xml:space="preserve">
     <value>Montage des Lenkwinkelsensors prüfen: Eine so große Verschiebung ist meist mechanisch bedingt.</value>
   </data>
@@ -8243,17 +8171,11 @@ Sicherung: {1}</value>
   <data name="UiS_2244" xml:space="preserve">
     <value>Das Modul läuft mit einer anderen Firmware als der gesendeten - das Update wurde nicht übernommen</value>
   </data>
-  <data name="UiS_2245" xml:space="preserve">
-    <value>Fahrtrichtung in Kurven vom IMU</value>
-  </data>
-  <data name="UiS_2246" xml:space="preserve">
-    <value>Die GPS-Antenne schwenkt in der Kurve aus: das IMU sagt, wie weit. Aus: aus dem Lenkwinkel wie bisher.</value>
-  </data>
   <data name="UiS_2247" xml:space="preserve">
     <value>Traktor-Check</value>
   </data>
   <data name="UiS_2248" xml:space="preserve">
-    <value>Beobachtet beim Arbeiten die Teile der Lenkung. Ändert nichts; eingeschaltet meldet es, wenn etwas nicht stimmt.</value>
+    <value>Beobachtet beim Arbeiten die Teile der Lenkung. Ändert nichts; eine Meldung sagt es, wenn etwas nicht stimmt.</value>
   </data>
   <data name="UiS_2249" xml:space="preserve">
     <value>Messbereich des Sensors</value>
@@ -8291,12 +8213,6 @@ Sicherung: {1}</value>
   <data name="UiS_2260" xml:space="preserve">
     <value>Eine Richtung ist viel langsamer: Hydraulik und Motor prüfen</value>
   </data>
-  <data name="UiS_2261" xml:space="preserve">
-    <value>Auf die Linie ohne Überschwingen</value>
-  </data>
-  <data name="UiS_2262" xml:space="preserve">
-    <value>Plant so weit voraus, wie diese Lenkung braucht, um die Räder zurückzudrehen (MPC und Hybrid). Aus: wie bisher.</value>
-  </data>
   <data name="UiS_2263" xml:space="preserve">
     <value>In der Mitte der Linie bleiben</value>
   </data>
@@ -8324,17 +8240,8 @@ Sicherung: {1}</value>
   <data name="UiS_2271" xml:space="preserve">
     <value>Nicht besser, bleibt wie vorher</value>
   </data>
-  <data name="UiS_2272" xml:space="preserve">
-    <value>Enger an der Linie bleiben</value>
-  </data>
-  <data name="UiS_2273" xml:space="preserve">
-    <value>Der Hybrid lenkt schon bei wenigen Zentimetern Abweichung früher zurück und bewegt das Lenkrad mehr. Aus: wie bisher.</value>
-  </data>
   <data name="UiS_2274" xml:space="preserve">
     <value>Andere RTK-Basis</value>
-  </data>
-  <data name="UiS_2275" xml:space="preserve">
-    <value>Meldet, wenn die Korrekturen von einer anderen Basis kommen als beim letzten Mal auf diesem Feld: Die Linien können dann neben den bearbeiteten Reihen liegen. Aus: wie bisher.</value>
   </data>
   <data name="UiS_2276" xml:space="preserve">
     <value>Dieses Feld wurde zuletzt mit einer anderen Basis bearbeitet. Prüfen Sie die Linie an den bearbeiteten Reihen und verschieben Sie sie bei Bedarf.</value>

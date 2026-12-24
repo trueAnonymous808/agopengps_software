@@ -16,15 +16,6 @@ namespace AgOpenGPS
         private bool healthModule;
         private double healthPlayDeg = double.NaN;   // the play as last measured
 
-        public bool TractorCheckOn => Properties.Settings.Default.setTractorCheck_On;
-
-        public void SetTractorCheck(bool on)
-        {
-            Properties.Settings.Default.setTractorCheck_On = on;
-            Properties.Settings.Default.Save();
-            Log.EventWriter("Tractor check messages " + (on ? "on" : "off"));
-        }
-
         /// <summary>The learnt offset of the straight ahead; NaN while nothing has learnt it.</summary>
         private double HealthOffsetDeg => ModelSteers && (mpcBiasLearned || Math.Abs(mpcBiasDeg) > 1e-9) ? mpcBiasDeg : double.NaN;
 
@@ -91,7 +82,6 @@ namespace AgOpenGPS
 
             if (t - healthCheckedS < 10) return;
             healthCheckedS = t;
-            if (!TractorCheckOn) return;
             HealthItem tell = healthMessages.Next(t, DateTime.Now, TractorHealthItems());
             if (tell == null) return;
             Log.EventWriter("Tractor check: " + tell.Check + ", " + HealthDetail(tell) + " - " + tell.Advice);
