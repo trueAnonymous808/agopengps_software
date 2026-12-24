@@ -142,6 +142,43 @@ namespace AgOpenGPS.Tests
         [TestCase(0), TestCase(1), TestCase(2)]
         public void StonesAreNotTakenForASlide(int plant) => Assert.That(Mean(Plants[plant], Clods, true, 8.4, 6, 80).SlideMs, Is.LessThan(0.1));
 
+        // any tractor on any ground at any speed: whatever is drawn, it stays on the line, and the filter costs little
+        [Test]
+        public void OnRandomGround_ItNeverLeavesTheLine()
+        {
+            var lines = Enumerable.Range(60, 80).AsParallel().WithDegreeOfParallelism(6).Select(seed =>
+            {
+                var d = new Random(seed);
+                double In(double from, double to) => from + d.NextDouble() * (to - from);
+                Plant p = Plants[d.Next(Plants.Length)];
+                var g = new Ground
+                {
+                    RollRmsDeg = In(0.1, 2.5),
+                    RollHz = In(0.8, 2),
+                    RollLateS = In(0, 0.1),
+                    StonesPerMin = In(0, 12),
+                    StoneDeg = In(1, 6),
+                    KickDeg = In(0, 0.8),
+                    NoiseM = In(0.002, 0.01),
+                    NoiseDeg = In(0.02, 0.15),
+                    BandDeg = In(0, 0.2),
+                    SlipMs = In(-0.15, 0.15),
+                    HeadErrDeg = In(-0.7, 0.7)
+                };
+                double kmh = In(3, 14);
+                Rough plain = DriveRough(p, g, false, kmh, 90, seed), now = DriveRough(p, g, true, kmh, 90, seed);
+                string text = "seed " + seed + " " + p.Name + " " + kmh.ToString("0.0") + " km/h slip " + g.SlipMs.ToString("0.00") + " roll " + g.RollRmsDeg.ToString("0.0")
+                    + ": plain " + plain.RmsCm.ToString("0.0") + "/" + plain.WorstCm.ToString("0") + " filtered " + now.RmsCm.ToString("0.0") + "/" + now.WorstCm.ToString("0") + " cm";
+                return new { Plain = plain, Now = now, Text = text };
+            }).ToList();
+            foreach (var l in lines.OrderByDescending(q => q.Now.RmsCm).Take(6)) TestContext.Out.WriteLine("RANDOM worst: " + l.Text);
+            foreach (var l in lines.OrderByDescending(q => q.Now.RmsCm - q.Plain.RmsCm).Take(6)) TestContext.Out.WriteLine("RANDOM cost: " + l.Text);
+            TestContext.Out.WriteLine("RANDOM mean: plain " + lines.Average(q => q.Plain.RmsCm).ToString("0.00") + " filtered " + lines.Average(q => q.Now.RmsCm).ToString("0.00"));
+            Assert.That(lines.Max(q => q.Now.RmsCm), Is.LessThan(12));
+            Assert.That(lines.Max(q => q.Now.WorstCm), Is.LessThan(30));
+            Assert.That(lines.Average(q => q.Now.RmsCm), Is.LessThan(lines.Average(q => q.Plain.RmsCm)));
+        }
+
         [Test, Explicit("compares with and without the filter on every ground, run by name")]
         public void CompareOnRoughGround()
         {
@@ -184,19 +221,66 @@ namespace AgOpenGPS.Tests
         }
 
         [Test]
-        public void AnotherLineAndABreakStartItAgain()
+        public void AnotherLineAndABreakAreTakenAtOnce_AndOnlyALongBreakForgetsTheSlide()
         {
             var f = Slid(0.04, out double t, out double x);
             Assert.That(f.Apply(t, x + 3, 0, 2, true), Is.EqualTo(x + 3), "another line at once, not eased over to");
-            Assert.That(f.SlideMs, Is.EqualTo(0));
+            Assert.That(f.SlideMs, Is.EqualTo(0.04).Within(0.005), "the line beside it lies on the same slope");
 
             f = Slid(0.04, out t, out x);
             Assert.That(f.Apply(t + 2, x + 0.1, 0, 2, true), Is.EqualTo(x + 0.1));
+            Assert.That(f.SlideMs, Is.EqualTo(0.04).Within(0.005));
+            Assert.That(f.Apply(t + 10, x + 0.1, 0, 2, true), Is.EqualTo(x + 0.1));
             Assert.That(f.SlideMs, Is.EqualTo(0));
 
             f = Slid(0.04, out t, out x);
             Assert.That(f.Apply(t, double.NaN, 0, 2, true), Is.NaN);
             Assert.That(f.Apply(t + Dt, 0.05, 0, 2, true), Is.EqualTo(0.05), "the bad one leaves nothing behind");
+        }
+
+        // steps of the fix, lost fixes, bad numbers, stops, other lines, in any order: always a sound answer near the measured one
+        [Test]
+        public void WhateverComesIn_TheAnswerIsSound()
+        {
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                var d = new Random(seed);
+                var f = new CSwayFilter();
+                double t = 0, x = 0, h = 0, v = 2, step = 0;
+                for (int i = 0; i < 4000; i++)
+                {
+                    int e = d.Next(400);
+                    t += e == 0 ? 5 : e == 1 ? 0 : e == 2 ? -1 : 0.05 + 0.1 * d.NextDouble();
+                    if (e == 3) step = (d.NextDouble() - 0.5) * 0.6;
+                    if (e == 4) x += (d.NextDouble() - 0.5) * 10;
+                    if (e == 5) h = (d.NextDouble() - 0.5) * 6;
+                    if (e == 6) h = 0;
+                    if (e == 7) v = d.NextDouble() * 6;
+                    double off = e == 8 ? double.NaN : x + step + (d.NextDouble() - 0.5) * 0.05;
+                    double head = e == 9 ? double.NaN : h, speed = e == 10 ? double.NaN : v;
+                    double got = f.Apply(t, off, head, speed, d.Next(2) == 0);
+                    if (double.IsNaN(off)) Assert.That(got, Is.NaN);
+                    else Assert.That(Math.Abs(got - off), Is.LessThanOrEqualTo(CSwayFilter.JumpM), "seed " + seed + " fix " + i);
+                    Assert.That(Math.Abs(f.SlideMs), Is.LessThanOrEqualTo(CSwayFilter.MaxSlideMs), "seed " + seed + " fix " + i);
+                    Assert.That(Math.Abs(f.Course(h, v) - h), Is.LessThan(0.71), "seed " + seed + " fix " + i);
+                }
+            }
+        }
+
+        // the corrections come back and the position steps 15 cm aside: no slide is made of it, and the answer is there within a second
+        [Test]
+        public void AStepOfTheFixIsNoSlide()
+        {
+            var f = new CSwayFilter();
+            double most = 0, got = 0;
+            for (int i = 0; i < 300; i++)
+            {
+                got = f.Apply(i * Dt, i < 100 ? 0 : 0.15, 0, 2, true);
+                most = Math.Max(most, Math.Abs(f.SlideMs));
+                if (i == 110) Assert.That(got, Is.EqualTo(0.15).Within(0.02));
+            }
+            Assert.That(most, Is.LessThan(0.02));
+            Assert.That(got, Is.EqualTo(0.15).Within(0.005));
         }
 
         [Test]

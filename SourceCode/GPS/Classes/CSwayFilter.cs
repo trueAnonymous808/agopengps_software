@@ -17,12 +17,17 @@ namespace AgOpenGPS
         // holds the line worse; a quicker slide takes the stones for one)
         public const double TauS = 0.15;         // how fast the measured distance draws it in
         public const double SlideTauS = 8;       // how slowly the slide is learnt
-        public const double SlideStepM = 0.02;   // one fix teaches no more than this: a stone's jolt is no slide
+        // one fix teaches no more than this, or than the ground rocks it anyway: a stone's jolt is no slide, and where every
+        // fix is rocked further than this the slide would hardly be learnt
+        public const double SlideStepM = 0.02;
+        public const double RockTauS = 5;
         public const double MaxSlideMs = 0.25;
-        public const double MaxHeadingRad = 0.15; // learnt only while going along the line
-        public const double JumpM = 0.25;        // further from the measured one than this: another line, start again
+        // learnt only while going about along the line (slowly on a steep slope it must point 9 degrees and more uphill)
+        public const double MaxHeadingRad = 0.35;
+        public const double JumpM = 0.25;        // further from the measured one than this: another line or a hard jolt, taken as measured
+        public const double ForgetS = 5;         // a longer break than this: the slide may be another one
 
-        private double x = double.NaN, lastT;
+        private double x = double.NaN, lastT, rock;
 
         /// <summary>The slide sideways (m/s, + to the right of the line).</summary>
         public double SlideMs { get; private set; }
@@ -33,7 +38,7 @@ namespace AgOpenGPS
         public void Reset()
         {
             x = double.NaN;
-            SlideMs = 0;
+            SlideMs = rock = 0;
         }
 
         /// <param name="offM">The measured distance from the line (m, + to the right of it).</param>
@@ -43,15 +48,20 @@ namespace AgOpenGPS
         {
             double dt = t - lastT;
             lastT = t;
-            if (double.IsNaN(offM) || double.IsNaN(headingRad) || double.IsNaN(speedMs)) { Reset(); return offM; }
-            if (double.IsNaN(x) || dt <= 0 || dt > 0.5) { Reset(); return x = offM; }
+            if (double.IsNaN(offM) || double.IsNaN(headingRad) || double.IsNaN(speedMs)) { x = double.NaN; return offM; }
+            // (what puts the place right again is no reason to forget the slide: a line beside this one lies on the same slope,
+            // and on rough ground a single jolt would throw away a minute's learning)
+            if (!(dt >= 0 && dt < ForgetS)) SlideMs = 0;
+            if (double.IsNaN(x) || dt <= 0 || dt > 0.5) return x = offM;
             x += (speedMs * Math.Sin(headingRad) + SlideMs) * dt;
             double miss = offM - x;
-            if (Math.Abs(miss) > JumpM) { Reset(); return x = offM; }
+            if (Math.Abs(miss) > JumpM) return x = offM;
             x += miss * dt / (TauS + dt);
+            rock += (Math.Abs(miss) - rock) * dt / RockTauS;
+            double step = Math.Max(SlideStepM, rock);
             if (learnSlide && Math.Abs(headingRad) < MaxHeadingRad)
                 SlideMs = Math.Max(-MaxSlideMs, Math.Min(MaxSlideMs,
-                    SlideMs + Math.Max(-SlideStepM, Math.Min(SlideStepM, miss)) * dt / (TauS * SlideTauS)));
+                    SlideMs + Math.Max(-step, Math.Min(step, miss)) * dt / (TauS * SlideTauS)));
             return x;
         }
     }

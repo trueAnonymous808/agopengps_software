@@ -47,13 +47,14 @@ namespace AgOpenGPS
             if (movedState.Text != text) movedState.Text = text;
             // the chosen way in green, as the switches elsewhere
             bool remember = mf.RememberForward;
-            Color chosenBack = Color.FromArgb(104, 159, 56), otherBack = Color.FromArgb(246, 248, 251);
+            bool night = AgLibrary.Localization.UiTheme.IsNight();
+            Color chosenBack = Color.FromArgb(104, 159, 56), otherBack = night ? AgLibrary.Localization.UiTheme.MenuActive : Color.FromArgb(246, 248, 251);
             foreach (Button b in new[] { forwardAuto, forwardHand })
             {
                 bool chosen = (b == forwardAuto) == remember;
                 Color back = chosen ? chosenBack : otherBack;
                 if (b.BackColor.ToArgb() != back.ToArgb()) b.BackColor = back;
-                Color fore = chosen ? Color.White : Color.FromArgb(40, 44, 52);
+                Color fore = chosen || night ? Color.White : Color.FromArgb(40, 44, 52);
                 if (b.ForeColor.ToArgb() != fore.ToArgb()) b.ForeColor = fore;
             }
         }

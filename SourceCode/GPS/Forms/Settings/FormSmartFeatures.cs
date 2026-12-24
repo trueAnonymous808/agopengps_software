@@ -128,7 +128,7 @@ namespace AgOpenGPS
                 pages[i] = new Panel { Location = new Point(PageX, Gap), Size = new Size(PageW, PageH), AutoScroll = true, Visible = false };
                 menu[i] = new Button
                 {
-                    Text = menuNames[i],
+                    Text = "",   // UpdateMenu writes it, in letters small enough to fit
                     Image = new Bitmap(icons[i], new Size(30, 30)),
                     ImageAlign = ContentAlignment.TopCenter,
                     TextAlign = ContentAlignment.BottomCenter,
@@ -274,7 +274,7 @@ namespace AgOpenGPS
             // ---- GPS and RTK: the quality guard ----
             Panel gps = Card(pGps, 0, 0, colW, TunerH, SmartIcons.Gps(), Tr("GPS quality guard"));
             gpsStatus = Lbl(10, 36, colW - 304, 40, 10f, true);
-            gpsStats = Lbl(10, 80, colW - 20, 28, 9f, false);
+            gpsStats = Lbl(10, 79, colW - 20, 31, 9f, false);
             gpsSwitch = new CheckBox
             {
                 Appearance = Appearance.Button,
@@ -399,7 +399,11 @@ namespace AgOpenGPS
                     foreach (Tuner t in pageTuners[i]) waiting |= t.Apply.Enabled;
                 if (i == 1) waiting |= geoApply.Enabled;
                 string text = menuNames[i] + (waiting ? "  \u25CF" : "");
-                if (menu[i].Text != text) menu[i].Text = text;
+                if (menu[i].Text != text)
+                {
+                    menu[i].Text = text;
+                    FitText(menu[i], 9.5f, menu[i].Width - 18, 24);   // the room under the icon
+                }
 
                 Color back = pages[i].Visible ? AgLibrary.Localization.UiTheme.MenuActive : AgLibrary.Localization.UiTheme.MenuInactive;
                 if (menu[i].BackColor.ToArgb() != back.ToArgb()) menu[i].BackColor = back;
@@ -513,6 +517,7 @@ namespace AgOpenGPS
                 Suggestion = Lbl(10, 86, w - SwitchW - 28, 20, 9.5f, true),
                 Apply = Tile(Tr("Apply"), w - SwitchW - 10, 52, SwitchW, 54, 11f)
             };
+            t.Status.TextChanged += (s, e) => FitText(t.Status, 9f, t.Status.Width, t.Status.Height);
             card.Controls.AddRange(new Control[] { hint, t.Status, t.Suggestion, t.Apply });
             return t;
         }
@@ -531,6 +536,20 @@ namespace AgOpenGPS
             };
             b.FlatAppearance.BorderColor = Color.FromArgb(205, 211, 220);
             return b;
+        }
+
+        // a long text (some languages) gets smaller letters rather than losing its end
+        private static void FitText(Control c, float size, int w, int h)
+        {
+            const TextFormatFlags wrap = TextFormatFlags.WordBreak;
+            float fit = size;
+            for (; fit > 7f; fit -= 0.5f)
+                using (var f = new Font(c.Font.FontFamily, fit, c.Font.Style))
+                {
+                    Size needs = TextRenderer.MeasureText(c.Text, f, new Size(w, int.MaxValue), wrap);
+                    if (needs.Width <= w && needs.Height <= h) break;
+                }
+            if (Math.Abs(c.Font.Size - fit) > 0.01f) c.Font = new Font(c.Font.FontFamily, fit, c.Font.Style);
         }
 
         private static Label Lbl(int x, int y, int w, int h, float size, bool bold)
@@ -707,11 +726,8 @@ namespace AgOpenGPS
             else if (guard.Now == CGpsGuard.State.Off) { gpsStatus.Text = Tr("Waiting for an RTK fix") + "\n" + q; gpsStatus.ForeColor = Color.Gray; }
             else if (guard.Now == CGpsGuard.State.Good) { gpsStatus.Text = "RTK fix" + "\n" + q; gpsStatus.ForeColor = Color.ForestGreen; }
             else { gpsStatus.Text = Tr("RTK fix lost") + " - " + ((int)guard.DegradedForS) + " s\n" + q; gpsStatus.ForeColor = Color.Firebrick; }
-            gpsStats.Text = Tr("Drop-outs") + ": " + guard.Events + "   " + Tr("Marked") + ": " + mf.GpsGuardMarkedM.ToString("0") + " m" +
-                "\n" + Tr("Autosteer off after") + ":";
-
             gpsStats.Text = Tr("Drop-outs") + ": " + guard.Events + " (" + Tr("corrections") + " " + mf.GpsLinkDrops + ", " + Tr("receiver") + " " + mf.GpsSkyDrops + ")   " +
-                Tr("Marked") + ": " + mf.GpsGuardMarkedM.ToString("0") + " m\n" + Tr("Autosteer off after") + ":";
+                Tr("Marked") + ": " + mf.GpsGuardMarkedM.ToString("0") + " m\n" + Tr("Autosteer off after") + ": " + gpsOffAfter.Text;
 
             // sensor linearity
             var vsx = Properties.VehicleSettings.Default;

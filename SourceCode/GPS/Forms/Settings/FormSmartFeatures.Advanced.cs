@@ -85,7 +85,7 @@ namespace AgOpenGPS
             // the RTK bridge, with its longest bridge and the exams
             Panel bridge = Card(page, 0, y, colW, TunerH + BridgeExtra, SmartIcons.Bridge(), Tr("RTK bridge"));
             bridgeStatus = Lbl(10, 36, colW - 304, 40, 10f, true);
-            bridgeStats = Lbl(10, 80, colW - 20, 28, 9f, false);
+            bridgeStats = Lbl(10, 78, colW - 20, 30, 9f, false);
             bridgeSwitch = HelperSwitch(colW - SwitchW - 10, 34, Properties.Settings.Default.setRtkBridge_Enabled, on =>
             {
                 Properties.Settings.Default.setRtkBridge_Enabled = on;
@@ -209,7 +209,7 @@ namespace AgOpenGPS
             }
             bridgeStats.Text = Tr("Bridges") + ": " + rb.Bridges +
                 (double.IsNaN(rb.LastErrorAtEndCm) ? "" : "   " + Tr("Last") + ": " + rb.LastBridgeS.ToString("0") + " s, " + Tr("off by") + " " + rb.LastErrorAtEndCm.ToString("0.0") + " cm") +
-                "\n" + Tr("Longest bridge") + ":";
+                "\n" + Tr("Longest bridge") + ": " + bridgeMax.Text;
 
             // the bridge's exams
             examSwitch.Text = Tr("Exams") + ": " + (Properties.Settings.Default.setRtkBridge_Exams ? Tr("On") : Tr("Off"));
