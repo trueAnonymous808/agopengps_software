@@ -1092,6 +1092,8 @@ namespace AgOpenGPS
                     vehicle.isInDeadZone = false;
                 }
 
+                sway.Lean(secondsSinceStart, ahrs.imuRoll == 88888 ? double.NaN : ahrs.imuRoll);
+
                 // (in the dead zone the module keeps the angle sent before: the models must not count on this one)
                 if (!vehicle.isInDeadZone) NoteSteerAsked(askedDeg, steeringForward);
 

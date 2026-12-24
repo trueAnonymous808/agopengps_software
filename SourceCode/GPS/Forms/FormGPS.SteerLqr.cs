@@ -32,7 +32,7 @@ namespace AgOpenGPS
 
         private readonly CSwayFilter sway = new CSwayFilter();
         private AgainstLine againstLine;
-        private double againstLineS = double.NaN, againstLineWay = double.NaN;
+        private double againstLineS = double.NaN;
         public const double SlideLearnCurvature = 0.02;   // learnt on straights and wide bends only
 
         /// <summary>The slide sideways the model based steering has learnt (m/s, + to the right of the line).</summary>
@@ -51,13 +51,11 @@ namespace AgOpenGPS
             double v = avgSpeed / 3.6;
             double seen = (pivotAxlePos.easting - pathAhead[0].easting) * pn - (pivotAxlePos.northing - pathAhead[0].northing) * pe;
             double way = CPathAhead.StartHeading(pathAhead), heading = CPathAhead.Wrap(fixHeading - way);
-            if (Math.Abs(CPathAhead.Wrap(way - againstLineWay)) > 1) sway.Reset();   // the line driven the other way: its right is the left now
-            againstLineWay = way;
             bool learn = FixDataGood && Math.Abs(CAdaptiveLookAhead.TightestCurvature(pathAhead, v + 3)) < SlideLearnCurvature;
             // (the guidance may see the tractor moved aside on purpose - the learnt middle, learning on the field, the implement:
             // that is no movement of the tractor, and goes on top of what the filter makes of the real place)
             double aside = (pivotAxlePos.easting - rawPivotE) * pn - (pivotAxlePos.northing - rawPivotN) * pe;
-            double off = sway.Apply(secondsSinceStart, seen - aside, heading, v, learn) + aside;
+            double off = sway.Apply(secondsSinceStart, seen - aside, heading, v, learn, way) + aside;
             againstLine.OffM = off;
             againstLine.CourseOffRad = sway.Course(heading, v);
             againstLine.East += (off - seen) * pn;

@@ -14,7 +14,7 @@ namespace AgOpenGPS.Tests
         {
             public string Name;
             public double RollRmsDeg = 1.5, RollHz = 1.3, RollLateS = 0.05, StonesPerMin = 4, StoneDeg = 4, KickDeg = 0.4,
-                NoiseM = 0.0025, NoiseDeg = 0.025, BandDeg = 0, SlipMs = 0, HeadErrDeg = 0;   // as the recordings of 19-21 Dec 2026 show them on the line
+                NoiseM = 0.0025, NoiseDeg = 0.025, BandDeg = 0, SlipMs = 0, SlipDeg = 0, LaterKmh = 0, HeadErrDeg = 0;   // as the recordings of 19-21 Dec 2026 show them on the line
         }
 
         internal struct Rough { public double RmsCm, WorstCm, AskedDegS, WheelDegS, SlideMs; }
@@ -64,6 +64,8 @@ namespace AgOpenGPS.Tests
             int n = 0, still = 0;
             for (double t = 0; t < seconds; t += 0.1)
             {
+                // (from half the time on another speed, reached at 0.3 m/s²)
+                if (g.LaterKmh > 0 && t > seconds / 2) v += Math.Max(-0.03, Math.Min(0.03, g.LaterKmh / 3.6 - v));
                 double old = rolls.Count > late ? rolls.ElementAt(rolls.Count - 1 - late) : roll;
                 double left = height * (Math.Sin(roll * D) - Math.Sin(old * D));
                 double seen = x + left + N(noise) * g.NoiseM, head = h + g.HeadErrDeg * D + N(noise) * g.NoiseDeg * D;
@@ -102,9 +104,9 @@ namespace AgOpenGPS.Tests
                     wheel = Math.Max(real - p.Play / 2, Math.Min(real + p.Play / 2, wheel));
                     turning += (wheel * p.Share - turning) * dt / p.YawLag;
                     h += (v * Math.Tan(turning * D) / L + push) * dt;
-                    x += (v * Math.Sin(h) + slip + g.SlipMs) * dt;
+                    x += (v * Math.Sin(h + g.SlipDeg * D) + slip + g.SlipMs) * dt;
                 }
-                if (t > 20) { ss += x * x; n++; worst = Math.Max(worst, Math.Abs(x)); }
+                if (t > (g.LaterKmh > 0 ? seconds / 2 : 20)) { ss += x * x; n++; worst = Math.Max(worst, Math.Abs(x)); }
             }
             return new Rough { RmsCm = Math.Sqrt(ss / n) * 100, WorstCm = worst * 100, AskedDegS = asked / seconds, WheelDegS = moved / seconds, SlideMs = sway.SlideMs };
         }
@@ -137,6 +139,19 @@ namespace AgOpenGPS.Tests
             Rough plain = Mean(Plants[plant], Sliding, false, 8.4, 6, 80), now = Mean(Plants[plant], Sliding, true, 8.4, 6, 80);
             Assert.That(plain.RmsCm, Is.GreaterThan(15), "without it the tractor runs beside the line");
             Assert.That(now.RmsCm, Is.LessThan(7));
+        }
+
+        // tyres creep sideways by an angle, not by so much a second: learnt slow, it holds when going faster
+        [TestCase(0), TestCase(1), TestCase(2)]
+        public void SlidingSideways_AnotherSpeedDoesNotThrowItOff(int plant)
+        {
+            foreach (double[] kmh in new[] { new[] { 5.0, 11 }, new[] { 11.0, 5 } })
+            {
+                Rough level = Mean(Plants[plant], new Ground { RollRmsDeg = 0.2, StonesPerMin = 0, LaterKmh = kmh[1] }, true, kmh[0], 6, 160);
+                Rough slope = Mean(Plants[plant], new Ground { RollRmsDeg = 0.2, StonesPerMin = 0, SlipDeg = 3, LaterKmh = kmh[1] }, true, kmh[0], 6, 160);
+                TestContext.Out.WriteLine("SPEED " + kmh[0] + " -> " + kmh[1] + ": level " + level.RmsCm.ToString("0.0") + "/" + level.WorstCm.ToString("0") + ", 3 degrees " + slope.RmsCm.ToString("0.0") + "/" + slope.WorstCm.ToString("0") + " cm");
+                Assert.That(slope.RmsCm, Is.LessThan(level.RmsCm + 1));
+            }
         }
 
         [TestCase(0), TestCase(1), TestCase(2)]
@@ -238,6 +253,29 @@ namespace AgOpenGPS.Tests
             Assert.That(f.Apply(t + Dt, 0.05, 0, 2, true), Is.EqualTo(0.05), "the bad one leaves nothing behind");
         }
 
+        // learnt northwards leaning so far, a U-turn of 20 seconds, back southwards leaning so far
+        [TestCase(6, -6, -0.04)]      // a slope: it pulls to the other side of the line now
+        [TestCase(6, -3, -0.02)]      // less steep there
+        [TestCase(0.5, -0.5, 0.04)]   // level ground: the implement pulls to the same side as before
+        [TestCase(double.NaN, double.NaN, 0)]   // no roll: learnt anew
+        public void AfterAUTurn_TheSlideIsWhatTheRollSays(double before, double after, double slide)
+        {
+            var f = new CSwayFilter();
+            double t = 0, x = 0;
+            for (int i = 0; i < 600; i++, t += Dt)
+            {
+                f.Lean(t, before);
+                f.Apply(t, x, -0.02, 2, true, 0);
+                x += (2 * Math.Sin(-0.02) + 0.04) * Dt;
+            }
+            for (int i = 0; i < 200; i++, t += Dt) f.Lean(t, after);
+            Assert.That(f.Apply(t, 0.3, 0, 2, true, Math.PI), Is.EqualTo(0.3));
+            Assert.That(f.SlideMs, Is.EqualTo(slide).Within(0.005));
+            f.Lean(t + 200, after);
+            f.Apply(t + 200, 0, 0, 2, true, Math.PI);
+            Assert.That(f.SlideMs, Is.EqualTo(0), "minutes later it may be another field");
+        }
+
         // steps of the fix, lost fixes, bad numbers, stops, other lines, in any order: always a sound answer near the measured one
         [Test]
         public void WhateverComesIn_TheAnswerIsSound()
@@ -258,7 +296,8 @@ namespace AgOpenGPS.Tests
                     if (e == 7) v = d.NextDouble() * 6;
                     double off = e == 8 ? double.NaN : x + step + (d.NextDouble() - 0.5) * 0.05;
                     double head = e == 9 ? double.NaN : h, speed = e == 10 ? double.NaN : v;
-                    double got = f.Apply(t, off, head, speed, d.Next(2) == 0);
+                    if (d.Next(3) > 0) f.Lean(t, d.Next(50) == 0 ? double.NaN : (d.NextDouble() - 0.5) * 30);
+                    double got = f.Apply(t, off, head, speed, d.Next(2) == 0, d.Next(50) == 0 ? double.NaN : seed % 2 == 0 ? 1 : d.NextDouble() * 6);
                     if (double.IsNaN(off)) Assert.That(got, Is.NaN);
                     else Assert.That(Math.Abs(got - off), Is.LessThanOrEqualTo(CSwayFilter.JumpM), "seed " + seed + " fix " + i);
                     Assert.That(Math.Abs(f.SlideMs), Is.LessThanOrEqualTo(CSwayFilter.MaxSlideMs), "seed " + seed + " fix " + i);

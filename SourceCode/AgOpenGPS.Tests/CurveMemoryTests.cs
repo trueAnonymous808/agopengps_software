@@ -147,6 +147,98 @@ namespace AgOpenGPS.Tests
             Assert.That(worst, Is.LessThan(0.10));
         }
 
+        // along a slope, round a corner and on: worst and rms distance off the line on the 40 m after it (m)
+        private static (double Rms, double Worst) CornerOnASlope(double slopeMs, double downBearing, double pullMs, double cornerRad, double radius, double v, bool turned, double rollError = double.NaN)
+        {
+            const double dead = 0.2, gain = 3, rate = 25, rad = Math.PI / 180;
+            const int before = 150;
+            int bend = (int)Math.Round(Math.Abs(cornerRad) * radius), after = 60;
+            var line = new List<vec2>();
+            double e = 0, nn = 0, he0 = 0;
+            for (int i = 0; i < before + bend + after + 40; i++)
+            {
+                line.Add(new vec2(e, nn));
+                double turn = i >= before && i < before + bend ? cornerRad / bend : 0;
+                he0 += turn / 2;
+                e += Math.Sin(he0);
+                nn += Math.Cos(he0);
+                he0 += turn / 2;
+            }
+            var lqr = new CSteerLqr { WeightSteer = CSteerLqr.StyleWeight(5, true, 0.4) };
+            var memory = new CCurveMemory();
+            var sway = new CSwayFilter();
+            var sent = new List<double[]>();
+            double Asked(double t) { for (int i = sent.Count - 1; i >= 0; i--) if (sent[i][0] <= t) return sent[i][1]; return 0; }
+            double x = 0, y = 5, h = 0, wheel = 0, worst = 0, sum = 0, known = dead + 0.55 / gain;
+            int at = 5, count = 0;
+            for (double t = 0; at < before + bend + 45; t += 0.1)
+            {
+                while (at + 1 < line.Count - 1 && Ahead(line, at, x, y) >= 1) at++;
+                var path = From(line, at + Math.Max(0, Math.Min(0.999, Ahead(line, at, x, y))));
+                double he = Math.Atan2(line[at + 1].easting - line[at].easting, line[at + 1].northing - line[at].northing);
+                double off = (x - line[at].easting) * Math.Cos(he) - (y - line[at].northing) * Math.Sin(he);
+                if (at >= before + bend + 5) { worst = Math.Max(worst, Math.Abs(off)); sum += off * off; count++; }
+                memory.Step(t, v, path);
+                double way = CPathAhead.StartHeading(path), head = CPathAhead.Wrap(h - way);
+                bool learn = Math.Abs(CAdaptiveLookAhead.TightestCurvature(path, v + 3)) < FormGPS.SlideLearnCurvature;
+                // (0.15 m/s of slide: a slope of 6 degrees; the roll zero a little off, the tractor rocking)
+                if (!double.IsNaN(rollError)) sway.Lean(t, 40 * slopeMs * Math.Sin(downBearing - h) + rollError + 1.5 * Math.Sin(8 * t));
+                double shown = sway.Apply(t, off, head, v, learn, turned ? way : double.NaN);
+                int n = lqr.DelaySteps(known);
+                var chain = new double[n];
+                for (int i = 0; i < n; i++) chain[i] = Asked(t - (i + 1) * 0.1 + 1e-6) * rad;
+                double u = lqr.Steer(shown, sway.Course(head, v), chain, v, L,
+                    i => Math.Atan(L * memory.At(path, v * ((n - i) * 0.1 + CCurveMemory.LagS(gain)))), 35 * rad) / rad;
+                sent.Add(new[] { t, u });
+                for (int i = 0; i < 10; i++)
+                {
+                    wheel += Math.Max(-rate, Math.Min(rate, gain * (Asked(t + i * 0.01 - dead) - wheel))) * 0.01;
+                    h += v * Math.Tan(wheel * rad) / L * 0.01;
+                    // (tyres slide across, not along)
+                    double side = slopeMs * Math.Sin(downBearing - h) + pullMs;
+                    x += (v * Math.Sin(h) + side * Math.Cos(h)) * 0.01;
+                    y += (v * Math.Cos(h) - side * Math.Sin(h)) * 0.01;
+                }
+            }
+            return (Math.Sqrt(sum / count), worst);
+        }
+
+        // the slide learnt before a corner was kept as it was: up to half a metre beside the line after it. The roll tells
+        // what the slope makes of it there; what the implement pulls stays
+        [TestCase(0.15, 90, 0, 90, 0.4)]
+        [TestCase(0.15, 90, 0, 180, 0.3)]
+        [TestCase(0.15, 45, 0, 90, 0.4)]
+        [TestCase(0.15, 45, 0, 180, 0.3)]
+        [TestCase(0.15, 135, 0, 90, 1.1)]
+        [TestCase(0, 90, 0.1, 90, 1.1)]
+        [TestCase(0, 90, 0.1, 180, 1.1)]
+        [TestCase(0.15, 90, 0.05, 180, 0.6)]
+        public void RoundACornerOnASlope_TheSlideTurnsWithTheLine(double slopeMs, double downDeg, double pullMs, double cornerDeg, double most)
+        {
+            foreach (double v in new[] { 1.4, 2.4 })
+            {
+                double before = CornerOnASlope(slopeMs, downDeg * Math.PI / 180, pullMs, cornerDeg * Math.PI / 180, 12, v, false).Rms;
+                double now = CornerOnASlope(slopeMs, downDeg * Math.PI / 180, pullMs, cornerDeg * Math.PI / 180, 12, v, true, 0.6).Rms;
+                Assert.That(now, Is.LessThan(before * most + 0.002), $"{v} m/s: {before * 100:0.0} -> {now * 100:0.0} cm");
+            }
+        }
+
+        [Test, Explicit("prints the corner on a slope, run by name")]
+        public void CompareCornersOnASlope()
+        {
+            foreach (double pull in new[] { 0.0, 0.1 })
+                foreach (double slope in new[] { 0.0, 0.15 })
+                    foreach (double down in slope > 0 ? new[] { 90.0, 45, 135 } : new[] { 90.0 })
+                        foreach (double corner in new[] { 45.0, 90, 180 })
+                            foreach (double v in new[] { 1.4, 2.4 })
+                            {
+                                var a = CornerOnASlope(slope, down * Math.PI / 180, pull, corner * Math.PI / 180, 12, v, false);
+                                var b = CornerOnASlope(slope, down * Math.PI / 180, pull, corner * Math.PI / 180, 12, v, true);
+                                var c = CornerOnASlope(slope, down * Math.PI / 180, pull, corner * Math.PI / 180, 12, v, true, 0.6);
+                                TestContext.Out.WriteLine($"CORNER pull {pull} slope {slope} down {down} corner {corner} v {v}: before {a.Rms * 100:0.0}/{a.Worst * 100:0} no roll {b.Rms * 100:0.0}/{b.Worst * 100:0} roll {c.Rms * 100:0.0}/{c.Worst * 100:0} cm");
+                            }
+        }
+
         // pure pursuit into a bend of 15 m radius: the preview must bring it closer, not further off
         [TestCase(2.2)]
         [TestCase(3.3)]
