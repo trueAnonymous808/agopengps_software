@@ -341,6 +341,7 @@ namespace AgOpenGPS
 
                 LearnMpcBias(t, v, wheelbase, wheels);
                 double bias = mpcBiasDeg;
+                StepBend(t, v, wheelbase, wheels);
 
                 // the angles sent in the last dead time reach the wheels before anything asked now
                 double dead = SteerDeadTimeS;
@@ -380,7 +381,7 @@ namespace AgOpenGPS
                     RateDegS = RateToModel(PlanRateDegS(double.NaN)),
                     RateRightDegS = RateToModel(PlanRateDegS(GearKnown ? gearMemory.RightDegS : steerDynamics.MaxRateRightDegS)),
                     RateLeftDegS = RateToModel(PlanRateDegS(GearKnown ? gearMemory.LeftDegS : steerDynamics.MaxRateLeftDegS)),
-                    AnswerPerS = GearKnown ? CSteerMpc.PlanAnswer(gearMemory.AnswerPerS) : 0,
+                    AnswerPerS = GearKnown && at.Known ? CSteerMpc.EntryAnswer(gearMemory.AnswerPerS, at.OffM, at.CourseOffRad) : 0,
                     BiasDeg = bias,
                     LastDeg = WheelsToModel(fresh ? wheels : mpcLastDeg * ModelWheelShare, bias),
                     Pending = pending

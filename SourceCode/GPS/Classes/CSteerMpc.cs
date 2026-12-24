@@ -190,6 +190,17 @@ namespace AgOpenGPS
         public static double PlanAnswer(double measuredPerS) =>
             double.IsNaN(measuredPerS) || measuredPerS <= 0 || measuredPerS > 2.6 ? 0 : Math.Max(1.5, measuredPerS * 1.3);
 
+        /// <summary>
+        /// PlanAnswer here: as measured while coming onto the line, firmer the closer to it, full speed on it. The measured
+        /// dead time has about half of the way the wheels lag behind in it already; reckoned with twice, a softly answering
+        /// steering was asked for ever more on an even bend, back and forth (40 degrees a second at 12 km/h).
+        /// </summary>
+        public static double EntryAnswer(double measuredPerS, double offLineM, double headingOffRad)
+        {
+            double plan = PlanAnswer(measuredPerS), share = EntryShare(offLineM, headingOffRad);
+            return share < 0.01 ? 0 : plan / share;
+        }
+
         /// <summary>A coarser search (about a third of the work), for a slow computer.</summary>
         public bool Quick;
 

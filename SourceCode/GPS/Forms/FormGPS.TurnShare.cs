@@ -27,7 +27,26 @@ namespace AgOpenGPS
 
         // an angle of the wheels (straight ahead at -bias) as the turning it makes, on the same scale; and back
         private double WheelsToModel(double wheelsDeg, double biasDeg)
-            => TurnShareUsed ? turnShare.Turning(wheelsDeg + biasDeg, avgSpeed) - biasDeg : wheelsDeg;
+            => TurnShareUsed ? turnShare.Turning(wheelsDeg + biasDeg, avgSpeed) - biasDeg - bendExtraDeg : wheelsDeg;
+
+        // in a bend: what the tractor turns less there than reckoned with, on top of the bend's own angle (CBendTrim)
+        private readonly CBendTrim bendTrim = new CBendTrim();
+        private double bendExtraDeg, bendTrimS = -1e9;
+
+        // once per fix, before the model based steering works out its angle. wheels: as they stand, the side-hill part out
+        private void StepBend(double t, double v, double wheelbase, double wheels)
+        {
+            if (t == bendTrimS) return;   // (the hybrid asks LQR and MPC on the same fix)
+            double dt = t - bendTrimS;
+            bendTrimS = t;
+            curveMemory.Step(t, v, pathAhead);
+            if (!TurnShareUsed) { bendExtraDeg = 0; return; }
+            bool usable = !isReverse && avgSpeed > 3 && steerModuleConnectedCounter <= 30 && ahrs.imuHeading != 99999 && FixDataGood;
+            bendTrim.Learn(t, turnShare.Turning(wheels + mpcBiasDeg, avgSpeed), ahrs.imuHeading, v, wheelbase, usable);
+            double want = glm.toDegrees(Math.Atan(wheelbase * curveMemory.At(pathAhead, v * (SteerDeadTimeS + WheelLagS))));
+            double now = bendTrim.ExtraDeg(want);
+            bendExtraDeg = dt > 1 ? now : bendExtraDeg + (now - bendExtraDeg) * Math.Min(1, dt / 0.3);
+        }
 
         // the wheels' speed (deg/s) as the speed the turning changes with
         private double RateToModel(double rateDegS) => TurnShareUsed ? rateDegS * turnShare.RateShare(avgSpeed) : rateDegS;
@@ -35,7 +54,7 @@ namespace AgOpenGPS
         private double ModelToWheels(double modelDeg, double biasDeg)
         {
             if (!TurnShareUsed) return modelDeg;
-            double wheels = turnShare.WheelsFor(modelDeg + biasDeg, avgSpeed) - biasDeg;
+            double wheels = turnShare.WheelsFor(modelDeg + biasDeg + bendExtraDeg, avgSpeed) - biasDeg;
             return Math.Max(-vehicle.maxSteerAngle, Math.Min(vehicle.maxSteerAngle, wheels));
         }
 
@@ -61,6 +80,7 @@ namespace AgOpenGPS
                 turnShare.Load(vs.setAS_TurnShare);
                 turnShareCpd = 0;
                 turnShareMiddle = 0;
+                bendTrim.Reset();
             }
             // (as the module has them now: an open steer settings window sends them at once and keeps them only on closing)
             bool bars = SteerSettingsOpen();

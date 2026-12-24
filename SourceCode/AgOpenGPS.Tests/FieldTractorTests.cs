@@ -100,7 +100,7 @@ namespace AgOpenGPS.Tests
                         MaxRightDeg = Model(30, kmh),
                         MaxLeftDeg = -Model(-30, kmh),
                         RateDegS = p.Rate * Answer * (c.TurnShare ? Share.RateShare(kmh) : 1),
-                        AnswerPerS = c.LongEntry ? CSteerMpc.PlanAnswer(p.Gain * Answer) : 0,
+                        AnswerPerS = c.LongEntry ? CSteerMpc.EntryAnswer(p.Gain * Answer, shifted, head) : 0,
                         BiasDeg = Bias,
                         LastDeg = Model(Last, kmh),
                         Pending = pending

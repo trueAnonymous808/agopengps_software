@@ -127,6 +127,7 @@ namespace AgOpenGPS
                 double wheels = reading * CWasLinearity.Factor(reading, vs.setAS_WasLinMiddle, vs.setAS_WasLinBig) - sideHill;
                 LearnMpcBias(t, v, L, wheels);   // the same simple offset learning as MPC's
                 double bias = mpcBiasDeg;
+                StepBend(t, v, L, wheels);
 
                 // off the line and the course off it, from the path's first stretch
                 AgainstLine at = AgainstTheLine();
@@ -143,7 +144,6 @@ namespace AgOpenGPS
                 lqr.WeightSteer = CSteerLqr.StyleWeight(ts.setMpc_Calm, HybridActive, Math.Round(SteerDeadTimeS, 1));
 
                 // (the path's angle where each one acts)
-                curveMemory.Step(t, v, pathAhead);
                 double lag = WheelLagS;
                 double FfAt(int i) => Math.Atan(L * curveMemory.At(pathAhead, v * ((n - i) * LqrStepS + lag)));
                 double u = lqr.Steer(at.OffM, at.CourseOffRad, chain, v, L, FfAt, glm.toRadians(vehicle.maxSteerAngle));
