@@ -291,7 +291,57 @@ namespace AgOpenGPS.Tests
             Assert.That(CHybridBias.OnAngle(5, false, false, 3.3), Is.EqualTo(5), "pure pursuit or Stanley chosen: nothing learns it, their integral does its work");
         }
 
-        private static double PurePursuit(double v, bool preview, double dead = 0.2, double gain = 2, double rate = 25, double radius = 15, bool adapt = false, double straightReads = 0, double learntOffset = 0)
+        // measured on the field (Dec 2026): to the right 24 degrees at the wheels turned the tractor as 16 should, to the left
+        // all of it. One U-turn compensation for both sides cannot make up for that.
+        [TestCase(8.1, 7)]
+        [TestCase(8.1, 5)]
+        [TestCase(10, 8)]
+        public void WhatTheTyresLoseToOneSide_IsMadeUpForInTheUTurn(double radius, double kmh)
+        {
+            const double lost = 0.7, straightReads = -2;
+            var share = Learnt(lost);
+            double right = PurePursuit(kmh / 3.6, false, radius: radius, adapt: true);
+            double without = PurePursuit(kmh / 3.6, false, radius: radius, adapt: true, straightReads: straightReads, learntOffset: -straightReads, worthRight: lost);
+            double with = PurePursuit(kmh / 3.6, false, radius: radius, adapt: true, straightReads: straightReads, learntOffset: -straightReads, worthRight: lost, share: share);
+            TestContext.Out.WriteLine($"UTURN lost {lost} radius {radius}, {kmh} km/h: nothing lost {right * 100:0.0}, without {without * 100:0.0}, with {with * 100:0.0} cm");
+            Assert.That(with, Is.LessThan(without * 0.5));
+            Assert.That(share.ForPurePursuit(-19, 0, 1, kmh), Is.EqualTo(-19).Within(0.3), "nothing is lost to the left");
+        }
+
+        [Test]
+        public void WhatTheTyresLose_IsNotMadeUpForTwice()
+        {
+            var share = Learnt(0.7);
+            double once = share.ForPurePursuit(19, 0, 1, 7);
+            Assert.That(once, Is.GreaterThan(23));
+            Assert.That(share.ForPurePursuit(19 * 1.2, 0, 1.2, 7), Is.EqualTo(once).Within(1e-6), "a compensation tuned for the same loss");
+            Assert.That(share.ForPurePursuit(19 * 1.5, 0, 1.5, 7), Is.EqualTo(19 * 1.5).Within(1e-6), "a bigger one still counts");
+            Assert.That(share.ForPurePursuit(19 * 0.8, 0, 0.8, 7), Is.EqualTo(once * 0.8).Within(1e-6), "a smaller one too");
+            Assert.That(share.ForPurePursuit(3, 3, 1, 7), Is.EqualTo(3).Within(1e-6), "what holds against a slope is not turning");
+            Assert.That(new CTurnShare().ForPurePursuit(19, 0, 1, 7), Is.EqualTo(19).Within(1e-3), "nothing learnt yet");
+        }
+
+        // driven in circles both ways, at every angle and speed, a tractor that loses to the right only
+        private static CTurnShare Learnt(double worthRight)
+        {
+            var share = new CTurnShare();
+            double t = 0;
+            foreach (double v in new[] { 4 / 3.6, 10 / 3.6 })
+                foreach (double wheels in new double[] { 4, 8, 13, 22, 32, -4, -8, -13, -22, -32 })
+                {
+                    double h = 0;
+                    t += 10;
+                    for (int i = 0; i < 600; i++, t += 0.1)
+                    {
+                        share.Learn(t, wheels, h * 180 / Math.PI, v, L, true);
+                        h += v * Math.Tan(wheels * (wheels > 0 ? worthRight : 1) * Math.PI / 180) / L * 0.1;
+                    }
+                }
+            return share;
+        }
+
+        private static double PurePursuit(double v, bool preview, double dead = 0.2, double gain = 2, double rate = 25, double radius = 15, bool adapt = false, double straightReads = 0, double learntOffset = 0,
+            double worthRight = 1, CTurnShare share = null)
         {
             const double rad = Math.PI / 180;
             var look = new CAdaptiveLookAhead();
@@ -320,12 +370,14 @@ namespace AgOpenGPS.Tests
                 double dx = goal.easting - x, dy = goal.northing - y;
                 double u = Math.Atan(2 * L * (dx * Math.Cos(h) - dy * Math.Sin(h)) / (dx * dx + dy * dy)) / rad;
                 if (preview) u += CPathAhead.CurvePreviewDeg(path, memory, goalM, v, answerS, CCurveMemory.LagS(gain), L, rate);
-                u = CHybridBias.OnAngle(u, false, true, learntOffset);
+                if (share != null) u = share.ForPurePursuit(u, 0, 1, v * 3.6);
+                u = Math.Max(-30, Math.Min(30, CHybridBias.OnAngle(u, false, true, learntOffset)));
                 sent.Add(new[] { t, u });
                 for (int i = 0; i < 10; i++)
                 {
                     wheel += Math.Max(-rate, Math.Min(rate, gain * (Asked(t + i * 0.01 - dead) - wheel))) * 0.01;
-                    h += v * Math.Tan((wheel - straightReads) * rad) / L * 0.01;
+                    double stand = wheel - straightReads;
+                    h += v * Math.Tan((stand > 0 ? stand * worthRight : stand) * rad) / L * 0.01;
                     x += v * Math.Sin(h) * 0.01;
                     y += v * Math.Cos(h) * 0.01;
                 }

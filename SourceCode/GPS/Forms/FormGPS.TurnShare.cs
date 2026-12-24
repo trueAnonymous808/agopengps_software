@@ -39,6 +39,18 @@ namespace AgOpenGPS
             return Math.Max(-vehicle.maxSteerAngle, Math.Min(vehicle.maxSteerAngle, wheels));
         }
 
+        // pure pursuit's angle under a model based steering (it drives the U-turn, the contour, reversing) with what the
+        // tyres lose made up for as the models do: on the field to the right only, 50 cm beside the turn. Not in
+        // reverse: it is learnt forwards.
+        private double PurePursuitMadeUpFor(double deg, bool byModel)
+        {
+            if (byModel || !LostTurningMadeUpFor || isReverse) return deg;
+            // (the angle against a slope is in it on a line and a contour only)
+            bool turnOrPath = yt.isYouTurnTriggered || recPath.isDrivingRecordedPath || recPath.isFollowingDubinsToPath || routeSteerActive;
+            double sideHill = turnOrPath || ahrs.imuRoll == 88888 ? 0 : ahrs.imuRoll * -gyd.sideHillCompFactor;
+            return turnShare.ForPurePursuit(deg, sideHill, yt.isYouTurnTriggered ? vehicle.uturnCompensation : 1, avgSpeed);
+        }
+
         // every fix (not in the simulator)
         private void FeedTurnShare()
         {

@@ -188,6 +188,20 @@ namespace AgOpenGPS
             return sign * (lo + hi) / 2;
         }
 
+        /// <summary>
+        /// Pure pursuit's angle (U-turn, contour) with what the tyres lose made up for, side by side. sideHillDeg: the part of
+        /// it that holds against a slope, which is not turning. compensation: the U-turn compensation that is in it already;
+        /// tuned above 1 for this same loss it is not made up for twice, the bigger of the two counts.
+        /// </summary>
+        public double ForPurePursuit(double deg, double sideHillDeg, double compensation, double kmh)
+        {
+            double turning = deg - sideHillDeg;
+            double comp = compensation > 0 ? compensation : 1;
+            double madeUp = WheelsFor(turning / comp, kmh);
+            if (comp <= 1) return madeUp * comp + sideHillDeg;
+            return (Math.Abs(madeUp) > Math.Abs(turning) ? madeUp : turning) + sideHillDeg;
+        }
+
         /// <summary>For the vehicle's settings: share and seconds of every cell.</summary>
         public string Save()
         {

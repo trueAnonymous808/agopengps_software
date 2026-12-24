@@ -1065,6 +1065,7 @@ namespace AgOpenGPS
                 bool byModel = steerByModelThisFix;
                 steerByModelThisFix = false;
                 double askedDeg = byModel ? guidanceLineSteerAngle * 0.01 : SteerLead(guidanceLineSteerAngle * 0.01, steeringForward);
+                askedDeg = PurePursuitMadeUpFor(askedDeg, byModel);
                 askedDeg = CHybridBias.OnAngle(askedDeg, byModel, ModelSteers, mpcBiasDeg);
                 // another steering taking over (a U-turn's pure pursuit and the model): from the angle asked, no jump
                 askedDeg = SteerHandover(askedDeg, byModel, steeringForward);
