@@ -266,7 +266,32 @@ namespace AgOpenGPS.Tests
             Assert.That(Math.Exp((sumWith - sumWithout) / 96), Is.LessThan(0.7), "the usual distance off the line, with against without");
         }
 
-        private static double PurePursuit(double v, bool preview, double dead = 0.2, double gain = 2, double rate = 25, double radius = 15, bool adapt = false)
+        // the hybrid's U-turns are pure pursuit's: a sensor that reads so much with the wheels straight ran them beside the turn,
+        // though the hybrid had long learnt it on the line
+        [TestCase(-3.3)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void WhatTheModelsLearntOfTheSensor_HelpsTheUTurnToo(double straightReads)
+        {
+            foreach (double kmh in new[] { 4.0, 7 })
+            {
+                double right = PurePursuit(kmh / 3.6, false, radius: 6, adapt: true);
+                double without = PurePursuit(kmh / 3.6, false, radius: 6, adapt: true, straightReads: straightReads);
+                double with = PurePursuit(kmh / 3.6, false, radius: 6, adapt: true, straightReads: straightReads, learntOffset: -straightReads);
+                TestContext.Out.WriteLine($"UTURN straight reads {straightReads}, {kmh} km/h: sensor right {right * 100:0.0}, without {without * 100:0.0}, with {with * 100:0.0} cm");
+                Assert.That(with, Is.EqualTo(right).Within(0.01));
+            }
+        }
+
+        [Test]
+        public void TheLearntOffsetIsOnlyForWhoDoesNotTakeItItself()
+        {
+            Assert.That(CHybridBias.OnAngle(5, false, true, 3.3), Is.EqualTo(1.7).Within(1e-9));
+            Assert.That(CHybridBias.OnAngle(5, true, true, 3.3), Is.EqualTo(5), "the model has it in its angle already");
+            Assert.That(CHybridBias.OnAngle(5, false, false, 3.3), Is.EqualTo(5), "pure pursuit or Stanley chosen: nothing learns it, their integral does its work");
+        }
+
+        private static double PurePursuit(double v, bool preview, double dead = 0.2, double gain = 2, double rate = 25, double radius = 15, bool adapt = false, double straightReads = 0, double learntOffset = 0)
         {
             const double rad = Math.PI / 180;
             var look = new CAdaptiveLookAhead();
@@ -295,11 +320,12 @@ namespace AgOpenGPS.Tests
                 double dx = goal.easting - x, dy = goal.northing - y;
                 double u = Math.Atan(2 * L * (dx * Math.Cos(h) - dy * Math.Sin(h)) / (dx * dx + dy * dy)) / rad;
                 if (preview) u += CPathAhead.CurvePreviewDeg(path, memory, goalM, v, answerS, CCurveMemory.LagS(gain), L, rate);
+                u = CHybridBias.OnAngle(u, false, true, learntOffset);
                 sent.Add(new[] { t, u });
                 for (int i = 0; i < 10; i++)
                 {
                     wheel += Math.Max(-rate, Math.Min(rate, gain * (Asked(t + i * 0.01 - dead) - wheel))) * 0.01;
-                    h += v * Math.Tan(wheel * rad) / L * 0.01;
+                    h += v * Math.Tan((wheel - straightReads) * rad) / L * 0.01;
                     x += v * Math.Sin(h) * 0.01;
                     y += v * Math.Cos(h) * 0.01;
                 }
