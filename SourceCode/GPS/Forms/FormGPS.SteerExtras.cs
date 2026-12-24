@@ -469,11 +469,12 @@ namespace AgOpenGPS
 
             double offAfter = Properties.Settings.Default.setGpsGuard_OffAfterS;
             // while the bridge holds the position, steering goes on; when it ends, the usual time applies
-            if (!gpsGuardDisengaged && !rtkBridge.Active && gpsGuard.ShouldDisengage(offAfter) && (isBtnAutoSteerOn || RouteSteerArmed))
+            if (!gpsGuardDisengaged && !rtkBridge.Active && gpsGuard.ShouldDisengage(offAfter) && (isBtnAutoSteerOn || RouteSteerArmed || recPath.isDrivingRecordedPath))
             {
                 gpsGuardDisengaged = true;
-                if (isBtnAutoSteerOn) btnAutoSteer.PerformClick();
+                if (isBtnAutoSteerOn) PressAutoSteer();
                 if (RouteSteerArmed) SetRouteSteer(false);
+                if (recPath.isDrivingRecordedPath) recPath.StopDrivingRecordedPath();
                 Log.EventWriter("GPS guard: autosteer off after " + offAfter.ToString("0") + " s without RTK");
                 TimedMessageBox(5000, TrX("Autosteer off"), TrX("No RTK fix for too long."));
             }

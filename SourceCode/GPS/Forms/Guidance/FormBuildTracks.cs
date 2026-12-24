@@ -173,7 +173,7 @@ namespace AgOpenGPS
 
             if (mf.isBtnAutoSteerOn)
             {
-                mf.btnAutoSteer.PerformClick();
+                mf.PressAutoSteer();
                 mf.TimedMessageBox(2000, gStr.gsGuidanceStopped, "Return From Editing");
             }
             if (mf.yt.isYouTurnBtnOn) mf.btnAutoYouTurn.PerformClick();
@@ -243,7 +243,7 @@ namespace AgOpenGPS
                     mf.DisableYouTurnButtons();
                     if (mf.isBtnAutoSteerOn)
                     {
-                        mf.btnAutoSteer.PerformClick();
+                        mf.PressAutoSteer();
                         mf.TimedMessageBox(2000, gStr.gsGuidanceStopped, gStr.gsNoGuidanceLines);
                         Log.EventWriter("Autosteer Stop, No Tracks Available");
 

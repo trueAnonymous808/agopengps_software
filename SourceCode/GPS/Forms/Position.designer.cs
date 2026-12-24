@@ -131,6 +131,7 @@ namespace AgOpenGPS
         public bool isMaxAngularVelocity = false;
 
         public int minSteerSpeedTimer = 0;
+        private readonly CNoLineWatch noLineWatch = new CNoLineWatch();
 
         //public vec2 jumpFix = new vec2(0, 0);
         //public double jumpDistance = 0, jumpDistanceMax;
@@ -945,6 +946,23 @@ namespace AgOpenGPS
                 isobus.SetActualSpeed(currentSpeed);
                 isobus.SetTotalDistance((int)(fd.distanceUser * 1000)); // convert from meter to mm
 
+                // no line to follow: the module must not go on with the last angle for ever
+                if (noLineWatch.ShouldStop(isBtnAutoSteerOn, guidanceLineDistanceOff != 32000, secondsSinceStart))
+                {
+                    PressAutoSteer();
+                    TimedMessageBox(2000, Core.Translations.gStr.gsGuidanceStopped, Core.Translations.gStr.gsNoGuidanceLines);
+                    Log.EventWriter("Steer Off, No Line To Follow");
+                }
+
+                // a recorded path steers without the steer button: the same speed limit
+                if (!timerSim.Enabled && recPath.isDrivingRecordedPath && avgSpeed > vehicle.maxSteerSpeed)
+                {
+                    recPath.StopDrivingRecordedPath();
+                    TimedMessageBox(3000, "AutoSteer Disabled", "Above Maximum Safe Steering Speed: " + (isMetric
+                        ? vehicle.maxSteerSpeed.ToString("N0") + " Kmh" : Speed.KmhToMph(vehicle.maxSteerSpeed).ToString("N1") + " MPH"));
+                    Log.EventWriter("Recorded Path Off, Above Max Safe Speed for Autosteer");
+                }
+
                 if (!isBtnAutoSteerOn) //32020 means auto steer is off
                 {
                     guidanceLineDistanceOff = 32020;
@@ -979,7 +997,7 @@ namespace AgOpenGPS
                 {
                     if (isBtnAutoSteerOn && avgSpeed > vehicle.maxSteerSpeed)
                     {
-                        btnAutoSteer.PerformClick();
+                        PressAutoSteer();
                     }
 
                     // Only check min speed if it's set above 0.1 (0.0 or <0.1 = disabled)
@@ -990,7 +1008,7 @@ namespace AgOpenGPS
                             minSteerSpeedTimer++;
                             if (minSteerSpeedTimer > 80)
                             {
-                                btnAutoSteer.PerformClick();
+                                PressAutoSteer();
                                 if (isMetric)
                                     TimedMessageBox(3000, "AutoSteer Disabled", "Below Minimum Safe Steering Speed: " + vehicle.minSteerSpeed.ToString("N0") + " Kmh");
                                 else

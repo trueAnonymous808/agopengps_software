@@ -518,9 +518,10 @@ namespace AgOpenGPS
                             // LOST: raise alarm (existing behavior) and arm "recovered" for next time
                             if (!sounds.isRTKAlarming)
                             {
-                                if (isRTK_KillAutosteer && isBtnAutoSteerOn)
+                                if (isRTK_KillAutosteer && (isBtnAutoSteerOn || recPath.isDrivingRecordedPath))
                                 {
-                                    btnAutoSteer.PerformClick();
+                                    if (isBtnAutoSteerOn) PressAutoSteer();
+                                    if (recPath.isDrivingRecordedPath) recPath.StopDrivingRecordedPath();
                                     TimedMessageBox(2000, "Autosteer Turned Off", "RTK Fix Alarm");
                                     Log.EventWriter("Autosteer Off, RTK Fix Alarm");
                                 }

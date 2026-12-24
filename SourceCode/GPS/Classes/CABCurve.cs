@@ -998,7 +998,7 @@ namespace AgOpenGPS
                             {
                                 if (isPastEnd || glm.Distance(goalPointCu, curList[(curList.Count - 1)]) < 0.5)
                                 {
-                                    mf.btnAutoSteer.PerformClick();
+                                    mf.PressAutoSteer();
                                     mf.TimedMessageBox(2000, gStr.gsGuidanceStopped, gStr.gsPastEndOfCurve);
                                     Log.EventWriter("Autosteer Stop, Past End of Curve");
 
@@ -1008,7 +1008,7 @@ namespace AgOpenGPS
                             {
                                 if (isPastEnd || glm.Distance(goalPointCu, curList[0]) < 0.5)
                                 {
-                                    mf.btnAutoSteer.PerformClick();
+                                    mf.PressAutoSteer();
                                     mf.TimedMessageBox(2000, gStr.gsGuidanceStopped, gStr.gsPastEndOfCurve);
                                     Log.EventWriter("Autosteer Stop, Past End of Curve");
                                 }

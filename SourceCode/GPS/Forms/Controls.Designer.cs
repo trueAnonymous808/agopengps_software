@@ -61,7 +61,7 @@ namespace AgOpenGPS
                 btnContourLock.Image = Resources.ColorUnlocked;
                 if (isBtnAutoSteerOn)
                 {
-                    btnAutoSteer.PerformClick();
+                    PressAutoSteer();
                     TimedMessageBox(2000, gStr.gsGuidanceStopped, gStr.gsContourOn);
                 }
 
@@ -162,6 +162,9 @@ namespace AgOpenGPS
 
             PanelUpdateRightAndBottom();
         }
+        /// <summary>The steer button pressed by the program; switching off works with the button hidden too.</summary>
+        public void PressAutoSteer() => CSteerStop.Press(btnAutoSteer, isBtnAutoSteerOn, () => btnAutoSteer_Click(btnAutoSteer, EventArgs.Empty));
+
         private void btnAutoSteer_Click(object sender, EventArgs e)
         {
             longAvgPivDistance = 0;
@@ -290,7 +293,7 @@ namespace AgOpenGPS
 
                 if (isBtnAutoSteerOn)
                 {
-                    btnAutoSteer.PerformClick();
+                    PressAutoSteer();
                     TimedMessageBox(2000, gStr.gsGuidanceStopped, "Track Changed");
                 }
 
@@ -334,7 +337,7 @@ namespace AgOpenGPS
 
                 if (isBtnAutoSteerOn)
                 {
-                    btnAutoSteer.PerformClick();
+                    PressAutoSteer();
                     TimedMessageBox(2000, gStr.gsGuidanceStopped, "Track Changed");
                 }
 
@@ -1000,7 +1003,7 @@ namespace AgOpenGPS
             if (yt.isYouTurnBtnOn) btnAutoYouTurn.PerformClick();
             if (isBtnAutoSteerOn)
             {
-                btnAutoSteer.PerformClick();
+                PressAutoSteer();
                 TimedMessageBox(2000, gStr.gsGuidanceStopped, "Paths Enabled");
                 Log.EventWriter("Autosteer On While Enable Paths");
             }
@@ -2395,7 +2398,7 @@ namespace AgOpenGPS
             curve.isCurveValid = false;
             if (isBtnAutoSteerOn)
             {
-                btnAutoSteer.PerformClick();
+                PressAutoSteer();
                 TimedMessageBox(2000, gStr.gsGuidanceStopped, "Sim Reverse Touched");
                 Log.EventWriter("Steer Off, Sim Reverse Activated");
             }

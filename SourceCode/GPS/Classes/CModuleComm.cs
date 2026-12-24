@@ -71,7 +71,7 @@ namespace AgOpenGPS
                 //steerSwith is active low
                 if (steerSwitchHigh == mf.isBtnAutoSteerOn)
                 {
-                    mf.btnAutoSteer.PerformClick();
+                    mf.PressAutoSteer();
                 }
             }
 

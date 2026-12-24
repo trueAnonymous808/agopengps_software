@@ -354,7 +354,7 @@ namespace AgOpenGPS
                 //Make sure it is off when it should
                 if (!ct.isContourBtnOn && trk.idx == -1 && isBtnAutoSteerOn)
                 {
-                    btnAutoSteer.PerformClick();
+                    PressAutoSteer();
                     TimedMessageBox(2000, gStr.gsGuidanceStopped, gStr.gsNoGuidanceLines);
                     Log.EventWriter("Steer Safe Off, No Tracks, Idx -1");
                 }
@@ -852,7 +852,7 @@ namespace AgOpenGPS
                 {
                     if (isBtnAutoSteerOn)
                     {
-                        btnAutoSteer.PerformClick();
+                        PressAutoSteer();
                         TimedMessageBox(2000, gStr.gsGuidanceStopped, gStr.gsNoGuidanceLines);
                         Log.EventWriter("Steer Safe Off, No Tracks, Idx -1");
                     }

@@ -119,7 +119,7 @@ namespace AgOpenGPS
                     mf.FileSaveTracks();
                     if (mf.isBtnAutoSteerOn)
                     {
-                        mf.btnAutoSteer.PerformClick();
+                        mf.PressAutoSteer();
                         mf.TimedMessageBox(2000, gStr.gsGuidanceStopped, "Return From Editing");
                     }
                     if (mf.yt.isYouTurnBtnOn) mf.btnAutoYouTurn.PerformClick();
@@ -140,7 +140,7 @@ namespace AgOpenGPS
                         mf.trk.idx = indx;
                         if (mf.trk.idx != originalLine)
                         {
-                            if (mf.isBtnAutoSteerOn) mf.btnAutoSteer.PerformClick();
+                            if (mf.isBtnAutoSteerOn) mf.PressAutoSteer();
                             mf.TimedMessageBox(2000, gStr.gsGuidanceStopped, "Return From Editing");
                             if (mf.yt.isYouTurnBtnOn) mf.btnAutoYouTurn.PerformClick();
                         }
@@ -177,7 +177,7 @@ namespace AgOpenGPS
                             {
                                 if (mf.isBtnAutoSteerOn)
                                 {
-                                    mf.btnAutoSteer.PerformClick();
+                                    mf.PressAutoSteer();
                                     mf.TimedMessageBox(2000, gStr.gsGuidanceStopped, "Return From Editing");
                                 }
                                 if (mf.yt.isYouTurnBtnOn) mf.btnAutoYouTurn.PerformClick();
@@ -188,7 +188,7 @@ namespace AgOpenGPS
                             mf.trk.idx = -1;
 
                             mf.TimedMessageBox(2000, gStr.gsEditABLine, gStr.gsNoABLineActive);
-                            if (mf.isBtnAutoSteerOn) mf.btnAutoSteer.PerformClick();
+                            if (mf.isBtnAutoSteerOn) mf.PressAutoSteer();
                             if (mf.yt.isYouTurnBtnOn) mf.btnAutoYouTurn.PerformClick();
                         }
                     }

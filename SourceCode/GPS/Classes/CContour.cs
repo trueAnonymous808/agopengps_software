@@ -568,7 +568,7 @@ namespace AgOpenGPS
                 mf.guidanceLineDistanceOff = 32000;
                 if (mf.isBtnAutoSteerOn)
                 {
-                    mf.btnAutoSteer.PerformClick();
+                    mf.PressAutoSteer();
                     mf.TimedMessageBox(2000, gStr.gsGuidanceStopped, gStr.gsNoGuidanceLines);
                     Log.EventWriter("Autosteer Stop, No Contour To Follow");
                 }

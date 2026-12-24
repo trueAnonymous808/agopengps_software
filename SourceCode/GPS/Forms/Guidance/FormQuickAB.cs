@@ -515,7 +515,7 @@ namespace AgOpenGPS
 
             if (mf.isBtnAutoSteerOn)
             {
-                mf.btnAutoSteer.PerformClick();
+                mf.PressAutoSteer();
                 FormDialog.Show(gStr.gsGuidanceStopped, "Return From Editing", DialogSeverity.Info);
 
             }

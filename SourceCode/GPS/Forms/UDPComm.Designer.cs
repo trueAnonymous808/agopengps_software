@@ -594,7 +594,7 @@ namespace AgOpenGPS
 
             if ((char)keyData == hotkeys[0]) // autosteer button on/off
             {
-                btnAutoSteer.PerformClick();
+                PressAutoSteer();
                 if (!isBtnAutoSteerOn) TimedMessageBox(2000, gStr.gsGuidanceStopped, "Hotkey Triggered");
                 return true;
             }
