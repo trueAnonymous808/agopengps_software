@@ -19,6 +19,8 @@ namespace AgOpenGPS.Tests
         {
             public string Name;
             public double Dead = 0.2, Gain = 2, Rate = 14, Share = 0.76, YawLag = 0.15, Play = 0.6, ZeroOff = 3.2, Push = 0.35;
+            public double ShareLeft = double.NaN, LeftStop = -99;   // (NaN: as to the right); the sensor's reading at the stop
+            public double ShareAt(double wheel) => wheel < 0 && !double.IsNaN(ShareLeft) ? ShareLeft : Share;
         }
 
         internal sealed class Set
@@ -126,7 +128,7 @@ namespace AgOpenGPS.Tests
                     foreach (double a in new[] { 4.0, 8, 13, 22, 32 })
                     {
                         double hh = 0, w = s * a;
-                        for (int i = 0; i < 400; i++) { hh += kmh / 3.6 * Math.Tan(w * p.Share * D) / L * 0.1 / D; share.Learn(i * 0.1, w, hh, kmh / 3.6, L, true); }
+                        for (int i = 0; i < 400; i++) { hh += kmh / 3.6 * Math.Tan(w * p.ShareAt(w) * D) / L * 0.1 / D; share.Learn(i * 0.1, w, hh, kmh / 3.6, L, true); }
                         share.Learn(1e6, double.NaN, 0, 0, L, false);
                     }
             wheel = 0; reading = -p.ZeroOff;
@@ -148,10 +150,10 @@ namespace AgOpenGPS.Tests
                 {
                     double at = t + i * 0.01, r = Math.Max(-p.Rate, Math.Min(p.Rate, p.Gain * (hybrid.Asked(at - p.Dead) - reading)));
                     // the sensor moves with the gear, the wheels follow it over the play
-                    reading += r * 0.01;
+                    reading = Math.Max(p.LeftStop, reading + r * 0.01);
                     double real = reading + p.ZeroOff;
                     wheel = Math.Max(real - p.Play / 2, Math.Min(real + p.Play / 2, wheel));
-                    turning += (wheel * p.Share - turning) * 0.01 / p.YawLag;
+                    turning += (wheel * p.ShareAt(wheel) - turning) * 0.01 / p.YawLag;
                     h += (v * Math.Tan(turning * D) / L + push) * 0.01;
                     x += (v * Math.Sin(h) + slip) * 0.01;
                     y += v * Math.Cos(h) * 0.01;
@@ -323,6 +325,7 @@ namespace AgOpenGPS.Tests
                 jobs.Add((p.Name + ", zero 3 off", p, new Sensor { ZeroErrDeg = 3 }));
                 jobs.Add((p.Name + ", zero 3 off, reads a third too much to the left", p, new Sensor { ZeroErrDeg = -3, TrueAck = 75 }));
                 jobs.Add((p.Name + ", reads too little", p, new Sensor { TrueCpd = 70 }));
+                jobs.Add((p.Name + ", zero 3 off, reads a third too much to the right", p, new Sensor { ZeroErrDeg = -3, TrueCpd = 150, TrueAck = 136 }));
             }
             var done = jobs.AsParallel().AsOrdered().WithDegreeOfParallelism(3).Select((j, i) => Work(j.p, j.s, 1.4, 5 + i)).ToList();
             for (int i = 0; i < jobs.Count; i++)
@@ -358,6 +361,26 @@ namespace AgOpenGPS.Tests
                         Assert.That(now.Average(q => q.OverCm), Is.LessThan(kmh < 8 ? 12 : plain.Average(q => q.OverCm) + 2), what);
                         Assert.That(now.Average(q => q.SettleS), Is.LessThan(plain.Average(q => q.SettleS) + 2), "hardly later on it: " + what);
                     }
+        }
+
+        // the steering of the recordings: to the right a quarter of the angle is lost, to the left it turns more than it
+        // reads, and there it stands at its stop at 22 degrees while 30 are allowed
+        [TestCase(5), TestCase(8)]
+        public void AOneSidedSteeringWithAnEarlyStop_ComesOnFromBothSidesAndHolds(double kmh)
+        {
+            var even = new Plant();
+            var oneSided = new Plant { Share = 0.72, ShareLeft = 1.2, ZeroOff = 2.6, LeftStop = -22 };
+            foreach (int side in new[] { 1, -1 })
+                foreach (var a in new[] { (0.6, 0.0), (2.5, 0.0), (1.0, 40.0) })
+                {
+                    var st = new Start { Off = side * a.Item1, HeadDeg = side * a.Item2, Kmh = kmh };
+                    List<Out> Runs(Plant p) => Enumerable.Range(1, 8).AsParallel().WithDegreeOfParallelism(6).Select(q => Drive(p, new Set(), st, 40, q)).ToList();
+                    List<Out> plain = Runs(even), now = Runs(oneSided);
+                    string what = "from " + side * a.Item1 + " m, " + side * a.Item2 + " degrees";
+                    Assert.That(now.Average(q => q.RmsCm), Is.LessThan(plain.Average(q => q.RmsCm) + 1), what);
+                    Assert.That(now.Average(q => q.OverCm), Is.LessThan(plain.Average(q => q.OverCm) + 6), what);
+                    Assert.That(now.Average(q => q.SettleS), Is.LessThan(plain.Average(q => q.SettleS) + 2), what);
+                }
         }
 
         [Test]

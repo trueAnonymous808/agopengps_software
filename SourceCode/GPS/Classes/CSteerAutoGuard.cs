@@ -100,9 +100,10 @@ namespace AgOpenGPS
         public const double MinWasStepDeg = 0.2;     // smaller zero corrections are noise, not worth a change
         /// <summary>
         /// The same where the steering learns its own straight ahead (MPC, LQR, the hybrid): that makes up for what is left,
-        /// and in hours of simulated work the smaller step was taken back and forth every few minutes, following the noise.
+        /// and in hours of simulated work the smaller step was taken back and forth every few minutes, following the noise
+        /// (half a degree still was, on soft ground).
         /// </summary>
-        public const double MinWasStepOwnOffsetDeg = 0.5;
+        public const double MinWasStepOwnOffsetDeg = 1;
         public const double LowFactor = 0.33;        // factor-type values (Kp, hold, speed factor, acquire, fusion, pit rate) may go
         public const double HighFactor = 3.0;        // from a third to three times the starting value
 
@@ -115,8 +116,8 @@ namespace AgOpenGPS
         /// <summary>A step of the sensor's scale (counts per degree, Ackermann) worth a change: under 3 % is the measurement's own noise.</summary>
         public static bool ScaleStepWorth(int now, int suggested, double least = 0.03) => suggested != now && Math.Abs(suggested - now) >= now * least;
 
-        /// <summary>The same for the Ackermann where the turning share is learnt side by side: it takes up what is left, and on soft ground the sides differ by so much by chance.</summary>
-        public const double MinAckermannStepShareLearnt = 0.06;
+        /// <summary>The same for the Ackermann where the turning share is learnt side by side: it takes up what is left, and on soft ground the sides differ by so much by chance (129, 149, 134 in a quarter of an hour).</summary>
+        public const double MinAckermannStepShareLearnt = 0.15;
 
         public static bool CpdOk(SteerBaseline b, int cpd) => Math.Abs(cpd - b.Cpd) <= b.Cpd * 0.5 + 1;
         public static bool AckermannOk(SteerBaseline b, int ackermann) => Math.Abs(ackermann - b.Ackermann) <= 50;
