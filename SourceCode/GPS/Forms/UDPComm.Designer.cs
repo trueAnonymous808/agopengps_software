@@ -5,6 +5,7 @@ using AgOpenGPS.Forms;
 using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Windows.Forms;
@@ -607,6 +608,13 @@ namespace AgOpenGPS
 
             if ((char)keyData == hotkeys[2]) // save & close field
             {
+                // a window working on the field (lines, flags, boundary) is closed first, as with the field button
+                if (OwnedForms.Any(f => !(f is FormWebCam || f is FormGPSData || f is FormFieldData || f is FormPan
+                    || f is FormEventViewer || f is FormTimedMessage)))
+                {
+                    TimedMessageBox(2000, gStr.gsWindowsStillOpen, gStr.gsCloseAllWindowsFirst);
+                    return true;
+                }
                 _ = FileSaveEverythingBeforeClosingField();
                 return true;
             }

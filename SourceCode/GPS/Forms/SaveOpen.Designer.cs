@@ -26,6 +26,10 @@ namespace AgOpenGPS
         // Holds pending contour patches to persist.
         public List<List<vec3>> contourSaveList = new List<List<vec3>>();
 
+        // No field is open, or it is the one of Easy Drive, which has no files. A window left open beside the map saves
+        // when it is closed: with the field closed before it, that wrote its files over with nothing.
+        private bool NoFieldFiles => !isJobStarted || isEasyDriveMode;
+
         // Returns field directory; creates it when ensureExists is true.
         private string GetFieldDir(bool ensureExists = false)
         {
@@ -194,6 +198,7 @@ namespace AgOpenGPS
         // Save HeadLines.
         public void FileSaveHeadLines()
         {
+            if (NoFieldFiles) return;
             HeadlinesFiles.Save(GetFieldDir(true), hdl.tracksArr);
         }
 
@@ -215,6 +220,7 @@ namespace AgOpenGPS
         // Save tracks
         public void FileSaveTracks()
         {
+            if (NoFieldFiles) return;
             TrackFiles.Save(GetFieldDir(true), trk.gArr);
             trk.HasUnsavedNudge = false;
         }
@@ -320,18 +326,21 @@ namespace AgOpenGPS
         // Save boundaries.
         public void FileSaveBoundary()
         {
+            if (NoFieldFiles) return;
             BoundaryFiles.Save(GetFieldDir(true), bnd.bndList);
         }
 
         // Save tram data.
         public void FileSaveTram()
         {
+            if (NoFieldFiles) return;
             TramFiles.Save(GetFieldDir(true), tram.tramBndOuterArr, tram.tramBndInnerArr, tram.tramList);
         }
 
         // Save headland(s).
         public void FileSaveHeadland()
         {
+            if (NoFieldFiles) return;
             HeadlandFiles.Save(GetFieldDir(true), bnd.bndList);
         }
 
@@ -383,6 +392,7 @@ namespace AgOpenGPS
         // Save recorded path.
         public void FileSaveRecPath(string name = "RecPath.Txt")
         {
+            if (NoFieldFiles) return;
             RecPathFiles.Save(GetFieldDir(true), recPath.recList, name);
         }
 
@@ -405,6 +415,7 @@ namespace AgOpenGPS
         // Save flags.
         public void FileSaveFlags()
         {
+            if (NoFieldFiles) return;
             FlagsFiles.Save(GetFieldDir(true), flagPts);
         }
 

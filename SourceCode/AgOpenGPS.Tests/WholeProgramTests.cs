@@ -129,6 +129,28 @@ namespace AgOpenGPS.Tests
             Assert.That(FormGPS.WithoutKeys(before + "secret-1" + after), Is.EqualTo(before + after));
         }
 
+        [TestCase("FileSaveTracks()")]
+        [TestCase("FileSaveFlags()")]
+        [TestCase("FileSaveTram()")]
+        [TestCase("FileSaveHeadland()")]
+        [TestCase("FileSaveHeadLines()")]
+        [TestCase("FileSaveBoundary()")]
+        public void AWindowClosedAfterTheField_DoesNotWriteItsFilesOver(string method)
+        {
+            string source = Src("GPS/Forms/SaveOpen.Designer.cs").Replace("\r\n", "\n");
+            Assert.That(source, Does.Contain("public void " + method + "\n        {\n            if (NoFieldFiles) return;"));
+        }
+
+        [Test]
+        public void CloseFieldHotkey_WaitsForTheOpenWindows()
+        {
+            string source = Src("GPS/Forms/UDPComm.Designer.cs");
+            int key = source.IndexOf("hotkeys[2]", StringComparison.Ordinal);
+            int check = source.IndexOf("gsCloseAllWindowsFirst", key, StringComparison.Ordinal);
+            Assert.That(check, Is.GreaterThan(key));
+            Assert.That(check, Is.LessThan(source.IndexOf("FileSaveEverythingBeforeClosingField()", key, StringComparison.Ordinal)));
+        }
+
         [Test]
         public void ClosingAField_LeavesNothingOfItForTheNextOne()
         {
