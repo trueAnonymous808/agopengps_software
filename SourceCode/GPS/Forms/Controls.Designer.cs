@@ -1980,7 +1980,7 @@ namespace AgOpenGPS
                     break;
             }
 
-            yt.ResetCreatedYouTurn();
+            if (!yt.isYouTurnTriggered) yt.ResetCreatedYouTurn();
 
         }
 

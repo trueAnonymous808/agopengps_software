@@ -202,19 +202,31 @@ namespace AgOpenGPS
 
         #endregion
 
+        // The line is to be built again where it is now. In a U-turn on the pass the turn goes to: looked for afresh
+        // from the middle of the turn, it could be another one, driven the other way.
+        private void LineMoved()
+        {
+            LineMoves++;
+            if (mf.yt.isYouTurnTriggered)
+            {
+                mf.ABLine.lastHowManyPathsAway = int.MinValue;
+                mf.curve.lastHowManyPathsAway = int.MinValue;
+            }
+            else if (gArr[idx].mode == TrackMode.AB) mf.ABLine.isABValid = false;
+            else mf.curve.isCurveValid = false;
+        }
+
         public void NudgeTrack(double dist)
         {
             if (idx > -1)
             {
-                LineMoves++;
+                LineMoved();
                 if (gArr[idx].mode == TrackMode.AB)
                 {
-                    mf.ABLine.isABValid = false;
                     gArr[idx].nudgeDistance += mf.ABLine.isHeadingSameWay ? dist : -dist;
                 }
                 else
                 {
-                    mf.curve.isCurveValid = false;
                     gArr[idx].nudgeDistance += mf.curve.isHeadingSameWay ? dist : -dist;
 
                 }
@@ -232,16 +244,7 @@ namespace AgOpenGPS
         {
             if (idx > -1 && gArr.Count > 0)
             {
-                LineMoves++;
-                if (gArr[idx].mode == TrackMode.AB)
-                {
-                    mf.ABLine.isABValid = false;
-                }
-                else
-                {
-                    mf.curve.isCurveValid = false;
-                }
-
+                LineMoved();
                 gArr[idx].nudgeDistance = 0;
                 HasUnsavedNudge = true;
 
@@ -250,29 +253,38 @@ namespace AgOpenGPS
             }
         }
 
-        public void SnapToPivot()
+        /// <summary>
+        /// Whether the line can be snapped by this distance: not while no line is built (32000), nor in a U-turn, where
+        /// it is the distance off the turn's path.
+        /// </summary>
+        public static bool MaySnap(double offM, bool turning) => !turning && Math.Abs(offM) < 1000;   // (NaN: no)
+
+        /// <summary>False when there was nothing to snap by (yet).</summary>
+        public bool SnapToPivot()
         {
-            if (idx > -1)
-            {
-                NudgeTrack(gArr[idx].mode == TrackMode.AB ? mf.ABLine.distanceFromCurrentLinePivot : mf.curve.distanceFromCurrentLinePivot);
-            }
+            if (idx < 0) return false;
+            double off = gArr[idx].mode == TrackMode.AB ? mf.ABLine.distanceFromCurrentLinePivot : mf.curve.distanceFromCurrentLinePivot;
+            if (!MaySnap(off, mf.yt.isYouTurnTriggered)) return false;
+            NudgeTrack(off);
+            return true;
         }
 
         public void NudgeRefTrack(double dist)
         {
             if (idx > -1)
             {
-                LineMoves++;
+                LineMoved();
                 if (gArr[idx].mode == TrackMode.AB)
                 {
-                    mf.ABLine.isABValid = false;
                     NudgeRefABLine(mf.ABLine.isHeadingSameWay ? dist : -dist);
                 }
                 else
                 {
-                    mf.curve.isCurveValid = false;
                     NudgeRefCurve(mf.curve.isHeadingSameWay ? dist : -dist);
                 }
+
+                // the turn waiting ahead starts from the moved line too
+                mf.yt.RebuildAfterNudge();
             }
         }
 
@@ -289,7 +301,7 @@ namespace AgOpenGPS
 
         public void NudgeRefCurve(double distAway)
         {
-            mf.curve.isCurveValid = false;
+            if (!mf.yt.isYouTurnTriggered) mf.curve.isCurveValid = false;   // (in a turn: LineMoved)
 
             List<vec3> curList = new List<vec3>();
 

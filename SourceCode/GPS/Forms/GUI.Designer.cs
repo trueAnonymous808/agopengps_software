@@ -488,7 +488,7 @@ namespace AgOpenGPS
             {
                 yt.uturnDistanceFromBoundary = turnDistance;
                 bnd.BuildTurnLines();
-                yt.ResetCreatedYouTurn();
+                if (!yt.isYouTurnTriggered) yt.ResetCreatedYouTurn();
             }
             btnAutoYouTurn.Image = YouTurnButtonImage(yt.isYouTurnBtnOn);   // sparkles follow the smart U-turn switches
             isNudgeOn = Properties.Settings.Default.setFeatures.isABLineOn;
@@ -1272,6 +1272,7 @@ namespace AgOpenGPS
                             middle += 140;
                             if (point.X > middle - 25 && point.X < middle + 25)
                             {
+                                if (yt.isYouTurnTriggered) return;   // not the shape of the turn being driven
                                 yt.uTurnStyle++;
                                 if (yt.uTurnStyle > 1) yt.uTurnStyle = 0;
                                 yt.ResetCreatedYouTurn();

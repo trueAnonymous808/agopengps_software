@@ -416,7 +416,7 @@ namespace AgOpenGPS
             Properties.ToolSettings.Default.Save();
 
             mf.bnd.BuildTurnLines();
-            mf.yt.ResetCreatedYouTurn();
+            if (!mf.yt.isYouTurnTriggered) mf.yt.ResetCreatedYouTurn();
         }
 
         #endregion

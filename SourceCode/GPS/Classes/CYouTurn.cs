@@ -4063,8 +4063,9 @@ namespace AgOpenGPS
         /// </summary>
         public void RebuildAfterNudge()
         {
-            // Only rebuild if a uturn is currently active
-            if (!isYouTurnBtnOn)
+            // Only rebuild if a uturn is currently active - and not the one being driven (without its path the turn
+            // was over, in the middle of it)
+            if (!isYouTurnBtnOn || isYouTurnTriggered)
                 return;
 
             // Clear existing uturn path

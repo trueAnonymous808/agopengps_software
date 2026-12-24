@@ -1934,8 +1934,8 @@ namespace AgOpenGPS
                 GL.Color4(0.052f, 0.970f, 0.03f, 0.97);
                 if (trk.isAutoSnapToPivot && !trk.isAutoSnapped)
                 {
-                    trk.SnapToPivot();
-                    trk.isAutoSnapped = true;
+                    // (no line built yet: at the next one; switched on in a U-turn: not at all)
+                    trk.isAutoSnapped = trk.SnapToPivot() || yt.isYouTurnTriggered || trk.idx < 0;
                 }
             }
             else
