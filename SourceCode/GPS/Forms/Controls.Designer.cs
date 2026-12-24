@@ -227,11 +227,14 @@ namespace AgOpenGPS
             }
         }
 
+        /// <summary>The U-turn button pressed by the program: switching off works also while the button cannot be seen.</summary>
+        public void PressAutoYouTurn() => CSteerStop.Press(btnAutoYouTurn, yt.isYouTurnBtnOn, () => btnAutoYouTurn_Click(btnAutoYouTurn, EventArgs.Empty));
+
         private void btnAutoYouTurn_Click(object sender, EventArgs e)
         {
             yt.isTurnCreationTooClose = false;
 
-            if (bnd.bndList.Count == 0)
+            if (bnd.bndList.Count == 0 && !yt.isYouTurnBtnOn)
             {
                 TimedMessageBox(2000, gStr.gsNoBoundary, gStr.gsCreateABoundaryFirst);
                 Log.EventWriter("Uturn attempted without boundary");
@@ -297,7 +300,7 @@ namespace AgOpenGPS
                     TimedMessageBox(2000, gStr.gsGuidanceStopped, "Track Changed");
                 }
 
-                if (yt.isYouTurnBtnOn) btnAutoYouTurn.PerformClick();
+                if (yt.isYouTurnBtnOn) PressAutoYouTurn();
 
                 lblNumCu.Text = (trk.idx + 1).ToString() + "/" + trk.gArr.Count.ToString();
             }
@@ -1000,7 +1003,7 @@ namespace AgOpenGPS
             if (ct.isContourBtnOn) { if (ct.isContourBtnOn) btnContour.PerformClick(); }
             //btnContourPriority.Enabled = true;
 
-            if (yt.isYouTurnBtnOn) btnAutoYouTurn.PerformClick();
+            if (yt.isYouTurnBtnOn) PressAutoYouTurn();
             if (isBtnAutoSteerOn)
             {
                 PressAutoSteer();

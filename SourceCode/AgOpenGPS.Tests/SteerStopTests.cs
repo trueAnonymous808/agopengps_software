@@ -43,6 +43,21 @@ namespace AgOpenGPS.Tests
         }
 
         [Test]
+        public void TheProgramCanAlwaysSwitchTheUTurnOff()
+        {
+            // (pressed on a hidden panel the button does nothing, and the turn made for the old line stayed)
+            string[] direct = Directory.GetFiles(Path.Combine(Root(), "GPS"), "*.cs", SearchOption.AllDirectories)
+                .Where(f => File.ReadAllLines(f).Any(l => l.Contains("btnAutoYouTurn.PerformClick()") && l.Contains("isYouTurnBtnOn") && !l.TrimStart().StartsWith("//")))
+                .Select(Path.GetFileName).ToArray();
+            Assert.That(direct, Is.Empty);
+            string swap = File.ReadAllText(Path.Combine(Root(), "GPS", "Forms", "GUI.Designer.cs")).Replace("\r\n", "\n");
+            Assert.That(swap, Does.Contain("else if (yt.isYouTurnBtnOn)\n                PressAutoYouTurn();"));
+            // with the boundary gone it can be switched off too, only not on
+            string click = File.ReadAllText(Path.Combine(Root(), "GPS", "Forms", "Controls.Designer.cs"));
+            Assert.That(click, Does.Contain("if (bnd.bndList.Count == 0 && !yt.isYouTurnBtnOn)"));
+        }
+
+        [Test]
         public void SteeringWithoutALineEndsAfterAMoment()
         {
             var w = new CNoLineWatch();

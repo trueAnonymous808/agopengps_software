@@ -176,7 +176,7 @@ namespace AgOpenGPS
                 mf.PressAutoSteer();
                 mf.TimedMessageBox(2000, gStr.gsGuidanceStopped, "Return From Editing");
             }
-            if (mf.yt.isYouTurnBtnOn) mf.btnAutoYouTurn.PerformClick();
+            if (mf.yt.isYouTurnBtnOn) mf.PressAutoYouTurn();
 
             mf.trk.gArr.Clear();
 
@@ -203,7 +203,7 @@ namespace AgOpenGPS
             mf.ABLine.isABValid = false;
             mf.curve.desList?.Clear();
 
-            if (mf.yt.isYouTurnBtnOn) mf.btnAutoYouTurn.PerformClick();
+            if (mf.yt.isYouTurnBtnOn) mf.PressAutoYouTurn();
 
             mf.FileSaveTracks();
 
@@ -255,7 +255,7 @@ namespace AgOpenGPS
             {
                 idx = -1;
                 mf.DisableYouTurnButtons();
-                if (mf.yt.isYouTurnBtnOn) mf.btnAutoYouTurn.PerformClick();
+                if (mf.yt.isYouTurnBtnOn) mf.PressAutoYouTurn();
 
                 //mf.curve.numCurveLineSelected = 0;
                 Close();

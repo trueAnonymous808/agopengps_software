@@ -1502,7 +1502,7 @@ namespace AgOpenGPS
                 yt.ResetCreatedYouTurn();
             }
             else if (yt.isYouTurnBtnOn)
-                btnAutoYouTurn.PerformClick();
+                PressAutoYouTurn();
         }
 
         //Function to delete flag

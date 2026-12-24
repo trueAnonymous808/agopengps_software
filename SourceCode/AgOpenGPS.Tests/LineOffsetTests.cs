@@ -103,7 +103,8 @@ namespace AgOpenGPS.Tests
         public void ALockedContourEndsOnlyAheadOfTheTractor(bool sameWay, int a, int b, bool ended)
         {
             Assert.That(CContour.AtStripEnd(sameWay, a, b, 50), Is.EqualTo(ended));
-            Assert.That(Source("GPS/Classes/CContour.cs"), Does.Contain("isLocked && AtStripEnd(isHeadingSameWay, A, B, ptCount)"));
+            // with Stanley as with pure pursuit (Stanley drove on past the end, up to three widths)
+            Assert.That(Source("GPS/Classes/CContour.cs").Split(new[] { "if (LetGoAtStripEnd(ptCount)) return;" }, StringSplitOptions.None).Length - 1, Is.EqualTo(2));
         }
 
         private static string Source(string relative)

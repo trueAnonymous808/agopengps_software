@@ -27,6 +27,15 @@ namespace AgOpenGPS.Tests
         }
 
         [Test]
+        public void AnImuStandingStill_TeachesNothing()
+        {
+            var share = new CTurnShare();
+            // a bend, the heading sent on and on the same: the module's IMU has stopped, the tractor turns
+            for (int i = 0; i < 80; i++) share.Learn(i * 0.1, 12, 143.7, 2.2, 2.5, true);
+            Assert.That(share.Measured(12, 8), Is.EqualTo(1).Within(1e-9));
+        }
+
+        [Test]
         public void TheShare_IsLearntBySideAndSpeed()
         {
             var s = new CTurnShare();

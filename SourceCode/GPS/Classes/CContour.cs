@@ -328,6 +328,16 @@ namespace AgOpenGPS
         /// </summary>
         public static bool AtStripEnd(bool headingSameWay, int a, int b, int count) => headingSameWay ? b > count - 3 : a < 2;
 
+        // a locked strip driven to its end: the lock goes, and with nothing to follow the steering stops
+        private bool LetGoAtStripEnd(int ptCount)
+        {
+            if (!isLocked || !AtStripEnd(isHeadingSameWay, A, B, ptCount)) return false;
+            isLocked = false;
+            mf.SetContourLockImage(isLocked);
+            lastLockPt = int.MaxValue;
+            return true;
+        }
+
         //determine distance from contour guidance line
         public void DistanceFromContourLine(vec3 pivot, vec3 steer)
         {
@@ -376,6 +386,8 @@ namespace AgOpenGPS
                     if (abHeading < 0) abHeading += glm.twoPI;
 
                     isHeadingSameWay = Math.PI - Math.Abs(Math.Abs(pivot.heading - abHeading) - Math.PI) < glm.PIBy2;
+
+                    if (LetGoAtStripEnd(ptCount)) return;
 
                     // calc point on ABLine closest to current position
                     double U = (((steer.easting - ctList[A].easting) * dx) + ((steer.northing - ctList[A].northing) * dy))
@@ -455,13 +467,7 @@ namespace AgOpenGPS
 
                     isHeadingSameWay = Math.PI - Math.Abs(Math.Abs(pivot.heading - ctList[A].heading) - Math.PI) < glm.PIBy2;
 
-                    if (isLocked && AtStripEnd(isHeadingSameWay, A, B, ptCount))
-                    {
-                        isLocked = false;
-                        mf.SetContourLockImage(isLocked);
-                        lastLockPt = int.MaxValue;
-                        return;
-                    }
+                    if (LetGoAtStripEnd(ptCount)) return;
 
                     //get the distance from currently active AB line
                     //x2-x1

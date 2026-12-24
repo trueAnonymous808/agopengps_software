@@ -519,7 +519,7 @@ namespace AgOpenGPS
                 FormDialog.Show(gStr.gsGuidanceStopped, "Return From Editing", DialogSeverity.Info);
 
             }
-            if (mf.yt.isYouTurnBtnOn) mf.btnAutoYouTurn.PerformClick();
+            if (mf.yt.isYouTurnBtnOn) mf.PressAutoYouTurn();
 
             mf.ABLine.isMakingABLine = false;
             mf.curve.desList?.Clear();
