@@ -14,11 +14,19 @@ namespace AgOpenGPS.Tests
         private static Func<double, double> Waves(double radiusM) => s => Math.Sin(s * 2 * Math.PI / 70) / radiusM;
 
         /// <summary>learntTimes: how far the turning share learnt before is off the one here (another ground).</summary>
-        private static BendOut DriveBend(Plant p, Func<double, double> curvature, double kmh, int seed, bool trimmed = true, double learntTimes = 1, double seconds = 60)
+        private static BendOut DriveBend(Plant p, Func<double, double> curvature, double kmh, int seed, bool trimmed = true, double learntTimes = 1, double seconds = 60,
+            double unknownDelayS = double.NaN)
         {
             var rnd = new Random(seed);
             double G() => Math.Sqrt(-2 * Math.Log(1 - rnd.NextDouble())) * Math.Cos(2 * Math.PI * rnd.NextDouble());
-            double v = kmh / 3.6, bias = p.ZeroOff, dead = Math.Min(1, p.Dead + 0.55 / p.Gain + 0.05);
+            double v = kmh / 3.6, bias = p.ZeroOff, dead = Math.Min(1, p.Dead + 0.55 / p.Gain + 0.05), rate = p.Rate, answer = p.Gain;
+            if (!double.IsNaN(unknownDelayS))
+            {
+                // the steering not measured yet: what the program plans with then
+                dead = unknownDelayS;
+                rate = FormGPS.UnknownRateDegS;
+                answer = double.NaN;
+            }
             var line = new List<vec2>();
             double e = 0, n = 0, a = 0;
             for (int i = 0; i < (int)(v * seconds) + 160; i++)
@@ -68,7 +76,7 @@ namespace AgOpenGPS.Tests
 
                 share.Learn(t, reading + bias, head / D, v, L, true);
                 curve.Step(t, v, path);
-                double lag = CCurveMemory.LagS(p.Gain);
+                double lag = CCurveMemory.LagS(answer);
                 trim.Learn(t, share.Turning(reading + bias, kmh), head / D, v, L, true);
                 if (trimmed) extra += (trim.ExtraDeg(Math.Atan(L * curve.At(path, v * (dead + lag))) / D) - extra) / 3;
 
@@ -80,7 +88,7 @@ namespace AgOpenGPS.Tests
                 if (mix > 0.001)
                 {
                     mpc.WeightMove = 3e-5 * Math.Pow(2, (4 - 5) * 0.6);
-                    mpc.HorizonS = CSteerMpc.EntryHorizonS(4.5, dead, p.Rate, off, off2);
+                    mpc.HorizonS = CSteerMpc.EntryHorizonS(4.5, dead, rate, off, off2);
                     mpc.WeightHeading = CSteerMpc.EntryWeightHeading(off, off2);
                     double um = Wheels(mpc.Solve(new CSteerMpc.State
                     {
@@ -93,8 +101,8 @@ namespace AgOpenGPS.Tests
                         MaxDeg = 30,
                         MaxRightDeg = Model(30),
                         MaxLeftDeg = -Model(-30),
-                        RateDegS = p.Rate * share.RateShare(kmh),
-                        AnswerPerS = CSteerMpc.EntryAnswer(p.Gain, off, off2),
+                        RateDegS = rate * share.RateShare(kmh),
+                        AnswerPerS = CSteerMpc.EntryAnswer(answer, off, off2),
                         BiasDeg = bias,
                         LastDeg = Model(last),
                         Pending = Enumerable.Range(0, (int)Math.Round(dead / mpc.StepS)).Select(i => Model(Asked(t - dead + i * mpc.StepS))).ToArray()
@@ -148,6 +156,21 @@ namespace AgOpenGPS.Tests
             }
             Assert.That(with, Is.LessThan(without * 0.7), "beside the line, " + without.ToString("0.0") + " cm without");
             Assert.That(with, Is.LessThan(4));
+        }
+
+        /// <summary>The first metres with a new tractor: a slow, late steering planned with 0.2 s weaved 30-40 cm about the line.</summary>
+        [TestCase(0.35, 1.4, 15, 0.9)]
+        [TestCase(0.23, 1.4, 12, 0.9)]
+        [TestCase(0.37, 2.8, 9, 0.99)]
+        [TestCase(0.08, 5, 32, 0.9)]
+        public void BeforeTheSteeringIsMeasured_ItHoldsTheLineAlready(double dead, double gain, double rate, double share)
+        {
+            var p = new Plant { Dead = dead, Gain = gain, Rate = rate, Share = share, YawLag = 0.2, Play = 0.6 };
+            foreach (double kmh in new[] { 6.0, 11 })
+            {
+                Assert.That(DriveBend(p, s => 0, kmh, 4, unknownDelayS: FormGPS.UnknownDelayS).RmsCm, Is.LessThan(16), kmh + " km/h, straight");
+                Assert.That(DriveBend(p, Waves(60), kmh, 4, unknownDelayS: FormGPS.UnknownDelayS).RmsCm, Is.LessThan(16), kmh + " km/h, winding");
+            }
         }
 
         [Test]
