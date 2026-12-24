@@ -8344,4 +8344,10 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>開始時に前後が逆に認識されていました。今は正しくなりました。</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMUからのデータが止まりました</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>方位は現在GPSのみから得ています。IMUとケーブルを確認してください。</value>
+  </data>
 </root>

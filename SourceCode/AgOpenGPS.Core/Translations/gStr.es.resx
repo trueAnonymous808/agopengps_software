@@ -8352,4 +8352,10 @@ Carga en nube: descarga siempre lo último de AgShare al abrir</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>Al arrancar se tomó el frente al revés. Ahora es correcto.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>La IMU ha dejado de enviar datos</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>El rumbo viene ahora solo del GPS. Revise la IMU y su cable.</value>
+  </data>
 </root>

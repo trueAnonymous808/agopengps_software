@@ -8354,4 +8354,10 @@ Backup: {}</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>The front was taken the wrong way round at the start. It is right now.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>The IMU has gone silent</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>The heading comes from the GPS alone now. Check the IMU and its cable.</value>
+  </data>
 </root>

@@ -8357,4 +8357,10 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>Au démarrage, l'avant a été pris à l'envers. C'est maintenant correct.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>L'IMU n'envoie plus rien</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>Le cap vient maintenant du GPS seul. Vérifiez l'IMU et son câble.</value>
+  </data>
 </root>

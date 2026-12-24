@@ -8352,4 +8352,10 @@ Ielādēt: konfigurācijas panelī un augšējā kreisajā izvēlnē.</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>Sākumā priekšpuse tika noteikta otrādi. Tagad ir pareizi.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU vairs nesūta datus</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>Virziens tagad nāk tikai no GPS. Pārbaudiet IMU un tā kabeli.</value>
+  </data>
 </root>

@@ -8352,4 +8352,10 @@ Kopia zapasowa: {1}</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>Przy starcie przód został przyjęty odwrotnie. Teraz jest dobrze.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU przestało wysyłać dane</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>Kierunek pochodzi teraz tylko z GPS. Sprawdź IMU i jego kabel.</value>
+  </data>
 </root>

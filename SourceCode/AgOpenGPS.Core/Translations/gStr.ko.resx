@@ -8350,4 +8350,10 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>시작할 때 앞뒤가 반대로 인식되었습니다. 이제 올바릅니다.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU 데이터가 멈췄습니다</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>이제 방향은 GPS에서만 얻습니다. IMU와 케이블을 확인하세요.</value>
+  </data>
 </root>

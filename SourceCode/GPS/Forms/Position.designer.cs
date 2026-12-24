@@ -167,6 +167,9 @@ namespace AgOpenGPS
                 return;
             }
 
+            // the IMU started again on its own, or silent
+            WatchImu();
+
             // RTK lost: the bridge carries the antenna position on from the last RTK position (dead reckoning)
             ApplyRtkBridge();
             // an RTK fix-quality step worked off smoothly; also sets FixDataGood for the rest of this fix

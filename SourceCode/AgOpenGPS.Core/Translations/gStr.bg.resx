@@ -8354,4 +8354,10 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>При тръгване предницата беше приета наобратно. Сега е правилно.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU спря да изпраща данни</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>Посоката сега идва само от GPS. Проверете IMU и кабела му.</value>
+  </data>
 </root>

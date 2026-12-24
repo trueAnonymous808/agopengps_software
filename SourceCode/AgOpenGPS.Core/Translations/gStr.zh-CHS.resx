@@ -8352,4 +8352,10 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>启动时车头方向被认反了。现在已正确。</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU 已停止发送数据</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>航向现在仅来自 GPS。请检查 IMU 及其电缆。</value>
+  </data>
 </root>

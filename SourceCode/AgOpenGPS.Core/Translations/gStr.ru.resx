@@ -8352,4 +8352,10 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>При старте перед был определён наоборот. Теперь всё верно.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU перестал передавать данные</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>Направление теперь берётся только от GPS. Проверьте IMU и его кабель.</value>
+  </data>
 </root>

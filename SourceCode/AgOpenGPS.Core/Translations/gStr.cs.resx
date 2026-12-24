@@ -8352,4 +8352,10 @@ Načtěte z panelu Nastavení a z nabídky vlevo nahoře.</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>Při startu byl předek určen obráceně. Teď je to správně.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU přestala vysílat</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>Směr se teď bere jen z GPS. Zkontrolujte IMU a její kabel.</value>
+  </data>
 </root>

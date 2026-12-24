@@ -8351,4 +8351,10 @@ Učitavanje iz oblaka: pri otvaranju uvek preuzima najnoviju verziju sa AgShare<
   <data name="UiS_2282" xml:space="preserve">
     <value>При покретању је предња страна узета наопако. Сада је исправно.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU више не шаље податке</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>Смер сада долази само са GPS-а. Проверите IMU и његов кабл.</value>
+  </data>
 </root>

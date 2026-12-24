@@ -8352,4 +8352,10 @@ Skylasting: hent alltid siste versjon fra AgShare ved åpning</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>Ved start ble foran og bak byttet om. Nå er det riktig.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU-en sender ikke lenger</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>Retningen kommer nå bare fra GPS. Kontroller IMU-en og kabelen.</value>
+  </data>
 </root>

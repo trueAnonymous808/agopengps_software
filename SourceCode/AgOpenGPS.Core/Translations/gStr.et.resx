@@ -8351,4 +8351,10 @@ Laadi paneelilt Seadistus ja vasakult ülemisest menüüst.</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>Käivitamisel võeti esiosa valepidi. Nüüd on see õige.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU ei saada enam andmeid</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>Suund tuleb nüüd ainult GPS-ist. Kontrollige IMU-d ja selle kaablit.</value>
+  </data>
 </root>

@@ -8352,4 +8352,10 @@ Varmuuskopio: {1}</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>Käynnistyksessä etupuoli tulkittiin väärin päin. Nyt se on oikein.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU ei enää lähetä tietoja</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>Suunta tulee nyt vain GPS:stä. Tarkista IMU ja sen kaapeli.</value>
+  </data>
 </root>

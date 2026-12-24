@@ -8354,4 +8354,10 @@ Molnladdning: hämta alltid senaste från AgShare vid öppning</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>Vid starten förväxlades fram och bak. Nu är det rätt.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU:n skickar inget längre</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>Riktningen kommer nu bara från GPS. Kontrollera IMU:n och dess kabel.</value>
+  </data>
 </root>

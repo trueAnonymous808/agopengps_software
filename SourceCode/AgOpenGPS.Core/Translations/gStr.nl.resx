@@ -8357,4 +8357,10 @@ Back-up: {1}</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>Bij de start werd voor en achter verwisseld. Nu klopt het.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>De IMU stuurt niets meer</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>De richting komt nu alleen van de GPS. Controleer de IMU en de kabel.</value>
+  </data>
 </root>

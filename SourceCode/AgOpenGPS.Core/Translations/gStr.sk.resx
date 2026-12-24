@@ -8354,4 +8354,10 @@ POUŽÍVATE NA VLASTNÉ RIZIKO.</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>Pri štarte bol predok určený naopak. Teraz je to správne.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU prestala vysielať</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>Smer sa teraz berie len z GPS. Skontrolujte IMU a jej kábel.</value>
+  </data>
 </root>

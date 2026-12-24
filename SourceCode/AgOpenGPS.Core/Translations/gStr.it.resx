@@ -8354,4 +8354,10 @@ Caricale dal pannello Config e dal menu in alto a sinistra.</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>All'avvio il davanti era stato preso al contrario. Ora è giusto.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>L'IMU non invia più dati</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>La direzione arriva ora solo dal GPS. Controllare l'IMU e il suo cavo.</value>
+  </data>
 </root>

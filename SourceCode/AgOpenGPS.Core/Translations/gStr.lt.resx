@@ -8351,4 +8351,10 @@ Debesies įkėlimas: atidarant visada atsisiųsti naujausią versiją iš AgShar
   <data name="UiS_2282" xml:space="preserve">
     <value>Paleidžiant priekis buvo nustatytas atvirkščiai. Dabar teisingai.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU nebesiunčia duomenų</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>Kryptis dabar nustatoma tik iš GPS. Patikrinkite IMU ir jo kabelį.</value>
+  </data>
 </root>

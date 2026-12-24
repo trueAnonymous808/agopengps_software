@@ -8352,4 +8352,10 @@ Indlæs fra Konfig-panelet og menuen øverst til venstre.</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>Ved start blev for og bag byttet om. Nu er det rigtigt.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU'en sender ikke længere</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>Retningen kommer nu kun fra GPS. Kontrollér IMU'en og dens kabel.</value>
+  </data>
 </root>

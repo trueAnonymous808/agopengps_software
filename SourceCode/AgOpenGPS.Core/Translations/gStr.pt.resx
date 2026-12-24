@@ -8354,4 +8354,10 @@ Backup: {1}</value>
   <data name="UiS_2282" xml:space="preserve">
     <value>No arranque, a frente foi tomada ao contrário. Agora está certo.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>A IMU deixou de enviar dados</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>A direção vem agora apenas do GPS. Verifique a IMU e o cabo.</value>
+  </data>
 </root>

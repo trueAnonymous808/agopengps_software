@@ -8350,4 +8350,10 @@ Buluttan Yükle: açarken her zaman AgShare'deki en son sürümü indirir</value
   <data name="UiS_2282" xml:space="preserve">
     <value>Başlangıçta ön taraf ters alındı. Şimdi doğru.</value>
   </data>
+  <data name="UiS_2283" xml:space="preserve">
+    <value>IMU artık veri göndermiyor</value>
+  </data>
+  <data name="UiS_2284" xml:space="preserve">
+    <value>Yön şimdi yalnızca GPS'ten geliyor. IMU'yu ve kablosunu kontrol edin.</value>
+  </data>
 </root>
