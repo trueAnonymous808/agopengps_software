@@ -8257,4 +8257,10 @@ PWM最大値で操舵速度を制限できます。</value>
   <data name="UiS_2284" xml:space="preserve">
     <value>方位は現在GPSのみから得ています。IMUとケーブルを確認してください。</value>
   </data>
+  <data name="UiS_2285" xml:space="preserve">
+    <value>トラクターが圃場の外に出ました</value>
+  </data>
+  <data name="UiS_2286" xml:space="preserve">
+    <value>自動操舵がまだ動作しています。ハンドルを握ってください。</value>
+  </data>
 </root>

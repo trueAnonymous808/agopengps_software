@@ -8267,4 +8267,10 @@ Backup: {}</value>
   <data name="UiS_2284" xml:space="preserve">
     <value>The heading comes from the GPS alone now. Check the IMU and its cable.</value>
   </data>
+  <data name="UiS_2285" xml:space="preserve">
+    <value>The tractor has left the field</value>
+  </data>
+  <data name="UiS_2286" xml:space="preserve">
+    <value>AutoSteer is still steering. Take over.</value>
+  </data>
 </root>

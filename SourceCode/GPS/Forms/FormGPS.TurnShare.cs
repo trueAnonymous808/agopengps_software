@@ -70,6 +70,21 @@ namespace AgOpenGPS
             return turnShare.ForPurePursuit(deg, sideHill, yt.isYouTurnTriggered ? vehicle.uturnCompensation : 1, avgSpeed);
         }
 
+        /// <summary>How much later than usual the receiver's messages come, measured while driving.</summary>
+        public readonly CPoseAge poseAge = new CPoseAge();
+
+        // the wheels as they stand, with the sensor's linearity, the side-hill part and the learnt middle taken into account
+        private double WheelsStraightAt0()
+        {
+            var vs = Properties.VehicleSettings.Default;
+            double reading = mc.actualSteerAngleDegrees;
+            double sideHill = ahrs.imuRoll != 88888 ? ahrs.imuRoll * -gyd.sideHillCompFactor : 0;
+            return reading * CWasLinearity.Factor(reading, vs.setAS_WasLinMiddle, vs.setAS_WasLinBig) - sideHill + mpcBiasDeg;
+        }
+
+        // ... as the turning they make
+        private double TurningWheelsDeg() => WheelsToModel(WheelsStraightAt0() - mpcBiasDeg, mpcBiasDeg) + mpcBiasDeg;
+
         // every fix (not in the simulator)
         private void FeedTurnShare()
         {
@@ -78,6 +93,7 @@ namespace AgOpenGPS
             {
                 turnShareProfile = RegistrySettings.vehicleProfileName;
                 turnShare.Load(vs.setAS_TurnShare);
+                poseAge.Forget();
                 turnShareCpd = 0;
                 turnShareMiddle = 0;
                 bendTrim.Reset();
@@ -102,9 +118,10 @@ namespace AgOpenGPS
                 turnShareMiddle = middle;
                 turnShareBig = big;
             }
-            double reading = mc.actualSteerAngleDegrees;
-            double sideHill = ahrs.imuRoll != 88888 ? ahrs.imuRoll * -gyd.sideHillCompFactor : 0;
-            double wheels = reading * CWasLinearity.Factor(reading, vs.setAS_WasLinMiddle, vs.setAS_WasLinBig) - sideHill + mpcBiasDeg;
+            double wheels = WheelsStraightAt0();
+            bool dual = headingFromSource == "Dual";
+            poseAge.Learn(secondsSinceStart, TurningWheelsDeg(), dual ? glm.toDegrees(fixHeading) : ahrs.imuHeading, avgSpeed / 3.6, ModelWheelbaseM,
+                !isReverse && avgSpeed > 3 && steerModuleConnectedCounter <= 30 && (dual || ahrs.imuHeading != 99999) && FixDataGood && pn.fixQuality == CGpsGuard.RtkFix);
             bool usable = !isReverse && avgSpeed > 3 && steerModuleConnectedCounter <= 30 && ahrs.imuHeading != 99999
                 && FixDataGood && pn.fixQuality == CGpsGuard.RtkFix;
             turnShare.Learn(secondsSinceStart, wheels, ahrs.imuHeading, avgSpeed / 3.6, ModelWheelbaseM, usable);

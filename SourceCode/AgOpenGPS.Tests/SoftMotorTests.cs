@@ -33,7 +33,7 @@ namespace AgOpenGPS.Tests
         }
 
         /// <summary>From offM beside the line; the motor is measured on the way, as the program does it, and held is what comes after 200 s.</summary>
-        internal static Held Season(Plant p, Set c, double kmh, double offM, int seed, CMotorMemory said = null)
+        internal static Held Season(Plant p, Set c, double kmh, double offM, int seed, CMotorMemory said = null, double lateS = 0, bool madeUpFor = true)
         {
             var rnd = new Random(seed);
             double G() => Math.Sqrt(-2 * Math.Log(1 - rnd.NextDouble())) * Math.Cos(2 * Math.PI * rnd.NextDouble());
@@ -50,12 +50,16 @@ namespace AgOpenGPS.Tests
                     for (int i = 0; i < 400; i++) { hh += v * Math.Tan(s * a * p.Share * D) / L * 0.1 / D; hybrid.Share.Learn(i * 0.1, s * a, hh, v, L, true); }
                     hybrid.Share.Learn(1e6, double.NaN, 0, 0, L, false);
                 }
+            var age = new CPoseAge();
+            var fixes = new Queue<double[]>();   // (place and heading on their way from the receiver)
+            for (int i = 0; i < (int)Math.Round(lateS * 100); i++) fixes.Enqueue(new[] { x, h });
+            double[] fix = { x, h };
             var off = new List<double>();
             double busy = 0, over = 0, settle = 0, again = double.NaN;
             for (double t = 0; t < 400; t += 0.1)
             {
-                if (t >= 300 && double.IsNaN(again)) { again = t; x = offM * 2.5; }    // coming onto it again, the motor known
-                double seen = x + G() * 0.008, head = h + G() * 0.15 * D;
+                if (t >= 300 && double.IsNaN(again)) { again = t; x = offM * 2.5; fixes.Clear(); fix = new[] { x, h }; for (int i = 0; i < (int)Math.Round(lateS * 100); i++) fixes.Enqueue(fix); }    // coming onto it again, the motor known
+                double seen = fix[0] + G() * 0.008, head = fix[1] + G() * 0.15 * D;
                 if (hybrid.Gate.Straight(t, head, out double rate) && Math.Abs(reading + hybrid.Bias) < 4)
                     hybrid.LearnBias(Math.Atan(rate * L / v) / D - reading, false, false);
                 double shifted = seen + centre.Apply(t, Math.Abs(seen) < 0.3);
@@ -68,6 +72,9 @@ namespace AgOpenGPS.Tests
                     if (said == null) hybrid.Motor.Take(gear);
                     if (!double.IsNaN(kept.DelayS)) hybrid.Planned = Math.Min(1, CSteerDynamics.PlannedDelayS(kept.DelayS, kept.AnswerPerS));
                 }
+                double wheelsNow = hybrid.Turning(reading, kmh);
+                age.Learn(t, wheelsNow, head / D, v, L, true);
+                if (madeUpFor) age.CarryOn(ref shifted, ref head, wheelsNow, v, L, 0);
                 double last = hybrid.Last, u = hybrid.Angle(t, shifted, head, reading, v);
                 hybrid.Sent.Add(new[] { t, u });
                 if (hybrid.Sent.Count > 60) hybrid.Sent.RemoveAt(0);
@@ -82,12 +89,41 @@ namespace AgOpenGPS.Tests
                     turning += (wheel * p.Share - turning) * 0.01 / p.YawLag;
                     h += (v * Math.Tan(turning * D) / L + push) * 0.01;
                     x += (v * Math.Sin(h) + slip) * 0.01;
+                    fixes.Enqueue(new[] { x, h });
+                    fix = fixes.Dequeue();
                 }
                 if (t > 200 && double.IsNaN(again)) { off.Add(Math.Abs(x)); busy += Math.Abs(u - last); }
                 if (!double.IsNaN(again)) { over = Math.Max(over, -Math.Sign(offM) * x); if (Math.Abs(x) > 0.15) settle = t - again; }
             }
             off.Sort();
             return new Held { P95Cm = off[off.Count * 95 / 100] * 100, WorstCm = off[off.Count - 1] * 100, Busy = busy / 100, OverCm = over * 100, SettleS = settle, Delay = hybrid.Motor.DelayS, Answer = hybrid.Motor.AnswerPerS };
+        }
+
+        /// <summary>A receiver whose place and heading come 0.2 s late: at 12 km/h the tractor swung 16 cm and more to either side.</summary>
+        [TestCase(true), TestCase(false)]
+        public void LatePositions_AreMadeUpFor(bool soft)
+        {
+            List<Held> All(double late, bool made) => Enumerable.Range(1, 10).AsParallel().AsOrdered().WithDegreeOfParallelism(6)
+                .Select(i => Season(RandomPlant(i, soft), new Set(), 12, 1, i, null, late, made)).ToList();
+            List<Held> old = All(0.2, false), now = All(0.2, true);
+            Assert.That(old.Average(o => o.P95Cm), Is.GreaterThan(13), "the case is worth testing only when it swung");
+            Assert.That(now.Average(o => o.P95Cm), Is.LessThan(11));
+            Assert.That(now.Max(o => o.P95Cm), Is.LessThan(18));
+            Assert.That(All(0, true).Average(o => o.P95Cm), Is.LessThan(All(0, false).Average(o => o.P95Cm) + 0.3), "a receiver that is not late");
+        }
+
+        [Test, Explicit("compares, run by name")]
+        public void CompareLatePositions()
+        {
+            foreach (double late in new[] { 0, 0.1, 0.2, 0.3 })
+                foreach (bool soft in new[] { true, false })
+                    foreach (double kmh in new[] { 7.0, 12 })
+                        foreach (bool made in new[] { false, true })
+                        {
+                            var all = Enumerable.Range(1, 13).AsParallel().AsOrdered().WithDegreeOfParallelism(Math.Max(2, Environment.ProcessorCount - 3)).Select(i => Season(RandomPlant(i, soft), new Set(), kmh, 1, i, null, late, made)).ToList();
+                            var p = all.Select(a => a.P95Cm).OrderBy(a => a).ToList();
+                            TestContext.Out.WriteLine($"late {late:0.0} {(soft ? "soft" : "firm")} {kmh,2} {(made ? "made up" : "as now "),-8} p95 mean {p.Average(),6:0.0} middle {p[6],5:0.0} worst {p.Last(),6:0.0} busy {all.Average(a => a.Busy),5:0.0} over {all.Average(a => a.OverCm),5:0}");
+                        }
         }
 
         [Test, Explicit("compares, run by name")]
@@ -112,18 +148,18 @@ namespace AgOpenGPS.Tests
             TestContext.Out.WriteLine(sb.ToString());
         }
 
-        private static List<Held> Seasons(bool soft, Set c, double kmh, int count, Func<Plant, CMotorMemory> said = null) =>
+        private static List<Held> Seasons(bool soft, Set c, double kmh, int count, Func<Plant, CMotorMemory> said = null, bool madeUpFor = true) =>
             Enumerable.Range(1, count).AsParallel().AsOrdered().WithDegreeOfParallelism(6).Select(i =>
             {
                 Plant p = RandomPlant(i, soft);
-                return Season(p, c, kmh, 1, i, said?.Invoke(p));
+                return Season(p, c, kmh, 1, i, said?.Invoke(p), 0, madeUpFor);
             }).ToList();
 
         /// <summary>Swung by itself 20 cm and more to either side at 14 km/h, planned with one longer dead time.</summary>
         [Test]
         public void ASoftMotor_DoesNotSwingAtSpeed()
         {
-            List<Held> old = Seasons(true, new Set { MotorMpc = false, MotorLqr = false }, 14, 12), now = Seasons(true, new Set(), 14, 12);
+            List<Held> old = Seasons(true, new Set { MotorMpc = false, MotorLqr = false }, 14, 12, null, false), now = Seasons(true, new Set(), 14, 12);
             Assert.That(old.Average(o => o.P95Cm), Is.GreaterThan(15), "the case is worth testing only when it swung");
             Assert.That(now.Average(o => o.P95Cm), Is.LessThan(10));
             Assert.That(now.Max(o => o.P95Cm), Is.LessThan(16));
@@ -136,7 +172,7 @@ namespace AgOpenGPS.Tests
         {
             foreach (bool only in new[] { false, true })
             {
-                List<Held> old = Seasons(soft, new Set { OnlyMpc = only, MotorMpc = false, MotorLqr = false }, kmh, 10), now = Seasons(soft, new Set { OnlyMpc = only }, kmh, 10);
+                List<Held> old = Seasons(soft, new Set { OnlyMpc = only, MotorMpc = false, MotorLqr = false }, kmh, 10, null, false), now = Seasons(soft, new Set { OnlyMpc = only }, kmh, 10);
                 Assert.That(now.Average(o => o.P95Cm), Is.LessThan(old.Average(o => o.P95Cm) + 0.6), "only MPC: " + only);
                 Assert.That(now.Average(o => o.Busy), Is.LessThan(old.Average(o => o.Busy) * 1.25), "only MPC: " + only);
             }

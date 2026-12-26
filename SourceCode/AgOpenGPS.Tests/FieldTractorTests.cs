@@ -71,6 +71,7 @@ namespace AgOpenGPS.Tests
             }
 
             public double Asked(double t) { for (int i = Sent.Count - 1; i >= 0; i--) if (Sent[i][0] <= t) return Sent[i][1]; return Sent[0][1]; }
+            public double Turning(double w, double kmh) => Model(w, kmh) + Bias;
             private double Model(double w, double kmh) => c.TurnShare ? Share.Turning(w + Bias, kmh) - Bias : w;
             private double Wheels(double m, double kmh) => Math.Max(-30, Math.Min(30, c.TurnShare ? Share.WheelsFor(m + Bias, kmh) - Bias : m));
 

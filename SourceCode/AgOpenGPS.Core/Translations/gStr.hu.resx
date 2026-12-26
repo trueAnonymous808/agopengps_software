@@ -8270,4 +8270,10 @@ Biztonsági mentés: {1}</value>
   <data name="UiS_2284" xml:space="preserve">
     <value>Az irány most csak a GPS-ből jön. Ellenőrizd az IMU-t és a kábelét.</value>
   </data>
+  <data name="UiS_2285" xml:space="preserve">
+    <value>A traktor elhagyta a táblát</value>
+  </data>
+  <data name="UiS_2286" xml:space="preserve">
+    <value>Az automata kormányzás még kormányoz. Vedd át a kormányt.</value>
+  </data>
 </root>

@@ -8265,4 +8265,10 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2284" xml:space="preserve">
     <value>航向现在仅来自 GPS。请检查 IMU 及其电缆。</value>
   </data>
+  <data name="UiS_2285" xml:space="preserve">
+    <value>拖拉机已驶出地块</value>
+  </data>
+  <data name="UiS_2286" xml:space="preserve">
+    <value>自动驾驶仍在转向，请接管方向盘。</value>
+  </data>
 </root>

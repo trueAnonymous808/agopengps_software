@@ -8263,4 +8263,10 @@ PWM 최대값으로 조향 속도를 제한하세요.</value>
   <data name="UiS_2284" xml:space="preserve">
     <value>이제 방향은 GPS에서만 얻습니다. IMU와 케이블을 확인하세요.</value>
   </data>
+  <data name="UiS_2285" xml:space="preserve">
+    <value>트랙터가 포장을 벗어났습니다</value>
+  </data>
+  <data name="UiS_2286" xml:space="preserve">
+    <value>자동 조향이 아직 작동 중입니다. 직접 운전하세요.</value>
+  </data>
 </root>

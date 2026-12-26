@@ -23,6 +23,15 @@ namespace AgOpenGPS
         public vec2 leftPoint, rightPoint;
 
         public int numTriangles = 0;
+        private double lastPointS;
+
+        /// <summary>
+        /// Whether the implement cannot have worked its way from the one place to the other: the position jumped (a receiver
+        /// gone wrong, a base moved). dt: seconds between the two; after a silence as far as it can have driven is a way worked.
+        /// </summary>
+        public static bool Jumped(double distanceM, double dt, double speedKmh) => distanceM > Math.Max(JumpM, 2 * Math.Abs(speedKmh) / 3.6 * dt);
+
+        public const double JumpM = 20;
         public int currentStartSectionNum, currentEndSectionNum;
         public int newStartSectionNum, newEndSectionNum;
 
@@ -70,6 +79,7 @@ namespace AgOpenGPS
 
                 //Right side of triangle
                 triangleList.Add(new vec3(rightPoint.easting, rightPoint.northing, 0));
+                lastPointS = mf.secondsSinceStart;
 
                 mf.patchCounter++;
             }
@@ -90,7 +100,7 @@ namespace AgOpenGPS
             else
             {
                 triangleList.Clear();
-                if (patchList.Count > 0) patchList.RemoveAt(patchList.Count - 1);
+                patchList.Remove(triangleList);   // (with several strips the last one need not be this one's)
             }
         }
 
@@ -101,6 +111,20 @@ namespace AgOpenGPS
         {
             leftPoint = mf.section[currentStartSectionNum].leftPoint;
             rightPoint = mf.section[currentEndSectionNum].rightPoint;
+
+            double dt = mf.secondsSinceStart - lastPointS;
+            lastPointS = mf.secondsSinceStart;
+            if (triangleList.Count > 2 && Jumped(FromLastPoint(), dt, mf.avgSpeed))
+            {
+                // nothing was worked in between: the strip ends where it was, a new one begins here
+                if (triangleList.Count > 4) StartNextPatch(j);
+                else
+                {
+                    triangleList[triangleList.Count - 2] = new vec3(leftPoint.easting, leftPoint.northing, 0);
+                    triangleList[triangleList.Count - 1] = new vec3(rightPoint.easting, rightPoint.northing, 0);
+                }
+                return;
+            }
 
             //add two triangles for next step.
             //left side
@@ -138,6 +162,15 @@ namespace AgOpenGPS
             }
 
             if (numTriangles > 61) StartNextPatch(j);
+        }
+
+        // how far the middle of the strip moved since the last two points
+        private double FromLastPoint()
+        {
+            vec3 left = triangleList[triangleList.Count - 2], right = triangleList[triangleList.Count - 1];
+            double e = (leftPoint.easting + rightPoint.easting - left.easting - right.easting) / 2;
+            double n = (leftPoint.northing + rightPoint.northing - left.northing - right.northing) / 2;
+            return Math.Sqrt(e * e + n * n);
         }
 
         /// <summary>The minute save: what is painted so far goes to the file too, the painting goes on in a new patch.</summary>

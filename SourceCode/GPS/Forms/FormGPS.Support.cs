@@ -187,6 +187,7 @@ namespace AgOpenGPS
             sb.AppendLine("Middle of the line: learnt " + (lineCentre.LearntM * 100).ToString("0.0", CultureInfo.InvariantCulture) + " cm");
             sb.AppendLine("Slide against the line: " + (SlideMs * 100).ToString("0.0", c) + " cm/s");
             sb.AppendLine("Turning share: " + turnShare.Save());
+            sb.AppendLine("Receiver later than usual: " + poseAge.LateS.ToString("0.00", c) + " s");
             sb.AppendLine("Sensor zero by day: " + Properties.VehicleSettings.Default.setAS_ZeroHistory);
             if (imuSummary.Seen)
                 sb.AppendLine("IMU summary: " + imuSummary.RateHz.ToString("0", c) + " Hz, type " + imuSummary.ImuType + ", module up " +

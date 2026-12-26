@@ -71,6 +71,19 @@ namespace AgOpenGPS
         private double lastSecond;
         private int pt = 0;
 
+        /// <summary>
+        /// Contour just switched on: the strip beside the tractor is looked for at once, not a metre on. AutoSteer pressed right
+        /// after the button had no strip to lock to, found none while it was on, and went off again after a second.
+        /// </summary>
+        public void LookNow(vec3 pivot)
+        {
+            ctList.Clear();
+            stripNum = -1;
+            lastLockPt = int.MaxValue;
+            lastSecond = double.NegativeInfinity;
+            BuildContourGuidanceLine(pivot);
+        }
+
         public void BuildContourGuidanceLine(vec3 pivot)
         {
             if (ctList.Count == 0)
@@ -106,7 +119,7 @@ namespace AgOpenGPS
             boxB.easting = pivot.easting + sin2HL + sinH;
             boxB.northing = pivot.northing + cos2HL + cosH;
 
-            if (!isLocked && !mf.isBtnAutoSteerOn)
+            if (!isLocked && (!mf.isBtnAutoSteerOn || stripNum < 0))
             {
                 stripNum = -1;
                 for (int s = 0; s < stripCount; s++)
@@ -139,6 +152,7 @@ namespace AgOpenGPS
                 {
                     //no points in the box, exit
                     ctList.Clear();
+                    stripNum = -1;
                     isLocked = false;
                     mf.SetContourLockImage(isLocked);
                     return;
@@ -684,6 +698,7 @@ namespace AgOpenGPS
             ptList = new List<vec3>(16);
             isContourOn = false;
             ctList?.Clear();
+            stripNum = -1;   // (a number in the list of the field that was closed)
         }
     }//class
 }//namespace

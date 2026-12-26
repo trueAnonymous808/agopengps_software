@@ -8267,4 +8267,10 @@ Molnladdning: hämta alltid senaste från AgShare vid öppning</value>
   <data name="UiS_2284" xml:space="preserve">
     <value>Riktningen kommer nu bara från GPS. Kontrollera IMU:n och dess kabel.</value>
   </data>
+  <data name="UiS_2285" xml:space="preserve">
+    <value>Traktorn har lämnat fältet</value>
+  </data>
+  <data name="UiS_2286" xml:space="preserve">
+    <value>Autostyrningen styr fortfarande. Ta över.</value>
+  </data>
 </root>

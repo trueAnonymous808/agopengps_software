@@ -8270,4 +8270,10 @@ Chargez-les depuis le panneau Config et le menu en haut à gauche.</value>
   <data name="UiS_2284" xml:space="preserve">
     <value>Le cap vient maintenant du GPS seul. Vérifiez l'IMU et son câble.</value>
   </data>
+  <data name="UiS_2285" xml:space="preserve">
+    <value>Le tracteur est sorti de la parcelle</value>
+  </data>
+  <data name="UiS_2286" xml:space="preserve">
+    <value>L'autoguidage dirige toujours. Reprenez le volant.</value>
+  </data>
 </root>

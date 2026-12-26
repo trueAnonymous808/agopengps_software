@@ -50,6 +50,8 @@ namespace AgOpenGPS
                 // Disable and hide Track button when Contour is active
                 btnTrack.Enabled = false;
                 btnTrack.Visible = false;
+
+                ct.LookNow(pivotAxlePos);
             }
 
             else

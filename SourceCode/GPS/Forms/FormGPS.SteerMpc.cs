@@ -283,6 +283,7 @@ namespace AgOpenGPS
             if (!sensorMoved) return;
 
             turnShare.Forget();
+            poseAge.Forget();
             ResetAllTuners();
             var vs = Properties.VehicleSettings.Default;
             vs.setAS_ZeroHistory = "";

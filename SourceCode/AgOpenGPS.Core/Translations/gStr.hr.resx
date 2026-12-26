@@ -8265,4 +8265,10 @@ Učitajte ih iz Config panela i izbornika gore lijevo.</value>
   <data name="UiS_2284" xml:space="preserve">
     <value>Smjer sada dolazi samo iz GPS-a. Provjerite IMU i njegov kabel.</value>
   </data>
+  <data name="UiS_2285" xml:space="preserve">
+    <value>Traktor je izašao s polja</value>
+  </data>
+  <data name="UiS_2286" xml:space="preserve">
+    <value>Autopilot još upravlja. Preuzmite volan.</value>
+  </data>
 </root>

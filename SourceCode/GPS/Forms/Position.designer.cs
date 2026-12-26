@@ -132,6 +132,8 @@ namespace AgOpenGPS
 
         public int minSteerSpeedTimer = 0;
         private readonly CNoLineWatch noLineWatch = new CNoLineWatch();
+        private readonly CLeftField leftField = new CLeftField();
+        private double prevContourS;
 
         //public vec2 jumpFix = new vec2(0, 0);
         //public double jumpDistance = 0, jumpDistanceMax;
@@ -1165,6 +1167,14 @@ namespace AgOpenGPS
             //if an outer boundary is set, then apply critical stop logic
             if (bnd.bndList != null && bnd.bndList.Count > 0)
             {
+                if (leftField.ShouldSay(secondsSinceStart, isBtnAutoSteerOn && !vehicle.isInFreeDriveMode, bnd.bndList[0].fenceLineEar.IsPointInPolygon(pivotAxlePos),
+                    yt.isYouTurnTriggered || isReverse, avgSpeed, yt.isYouTurnBtnOn))
+                {
+                    if (sounds.isTurnSoundOn) sounds.sndBoundaryAlarm.Play();
+                    TimedMessageBox(6000, AgLibrary.Localization.UiTranslator.TrText("The tractor has left the field"), AgLibrary.Localization.UiTranslator.TrText("AutoSteer is still steering. Take over."));
+                    Log.EventWriter("AutoSteer steers on outside the field");
+                }
+
                 //check if inside all fence
                 if (!yt.isYouTurnBtnOn)
                 {
@@ -1673,6 +1683,10 @@ namespace AgOpenGPS
                 //Contour Base Track.... At least One section on, turn on if not
                 if (patchCounter != 0)
                 {
+                    // the position jumped: no strip runs from there to here
+                    if (ct.isContourOn && CPatches.Jumped(glm.Distance(pivotAxlePos, prevContourPos), secondsSinceStart - prevContourS, avgSpeed))
+                        ct.StopContourLine();
+
                     //keep the line going, everything is on for recording path
                     if (ct.isContourOn) ct.AddPoint(pivotAxlePos);
                     else
@@ -1696,6 +1710,7 @@ namespace AgOpenGPS
             //save the north & east as previous
             prevContourPos.northing = pivotAxlePos.northing;
             prevContourPos.easting = pivotAxlePos.easting;
+            prevContourS = secondsSinceStart;
         }
 
         //add the points for section, contour line points, Area Calc feature

@@ -8267,4 +8267,10 @@ teensy_loader_cli --mcu=TEENSY40 --port=COM3 firmware.hex</value>
   <data name="UiS_2284" xml:space="preserve">
     <value>Посоката сега идва само от GPS. Проверете IMU и кабела му.</value>
   </data>
+  <data name="UiS_2285" xml:space="preserve">
+    <value>Тракторът излезе от полето</value>
+  </data>
+  <data name="UiS_2286" xml:space="preserve">
+    <value>Автопилотът все още управлява. Поемете управлението.</value>
+  </data>
 </root>
