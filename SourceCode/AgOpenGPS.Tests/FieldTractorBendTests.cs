@@ -15,7 +15,7 @@ namespace AgOpenGPS.Tests
 
         /// <summary>learntTimes: how far the turning share learnt before is off the one here (another ground).</summary>
         private static BendOut DriveBend(Plant p, Func<double, double> curvature, double kmh, int seed, bool trimmed = true, double learntTimes = 1, double seconds = 60,
-            double unknownDelayS = double.NaN)
+            double unknownDelayS = double.NaN, bool motorKnown = true)
         {
             var rnd = new Random(seed);
             double G() => Math.Sqrt(-2 * Math.Log(1 - rnd.NextDouble())) * Math.Cos(2 * Math.PI * rnd.NextDouble());
@@ -27,6 +27,8 @@ namespace AgOpenGPS.Tests
                 rate = FormGPS.UnknownRateDegS;
                 answer = double.NaN;
             }
+            var motor = new CMotorMemory();
+            if (motorKnown && double.IsNaN(unknownDelayS)) motor.Load(Math.Round(p.Dead, 1), p.Gain);
             var line = new List<vec2>();
             double e = 0, n = 0, a = 0;
             for (int i = 0; i < (int)(v * seconds) + 160; i++)
@@ -81,14 +83,19 @@ namespace AgOpenGPS.Tests
                 if (trimmed) extra += (trim.ExtraDeg(Math.Atan(L * curve.At(path, v * (dead + lag))) / D) - extra) / 3;
 
                 double mix = blend.Update(t, CAdaptiveLookAhead.TightestCurvature(path, v * 3 + 5), off, off2 / D);
-                int m = lqr.DelaySteps(dead);
+                int m = motor.Eases ? motor.LqrSteps : lqr.DelaySteps(dead);
+                lqr.AnswerPerS = motor.Eases ? motor.LqrAnswerPerS : 0;
+                double lqrLag = motor.Eases ? 1 / lqr.AnswerPerS : lag;
                 double[] chain = Enumerable.Range(1, m).Select(i => (Model(Asked(t - i * 0.1 + 1e-6)) + bias) * D).ToArray();
                 lqr.WeightSteer = CSteerLqr.StyleWeight(4, true, Math.Round(dead, 1));
-                double u = Wheels(lqr.Steer(off, off2, chain, v, L, i => Math.Atan(L * curve.At(path, v * ((m - i) * 0.1 + lag))), 30 * D) / D - bias);
+                double u = Wheels(lqr.Steer(off, off2, chain, v, L, i => Math.Atan(L * curve.At(path, v * ((m - i) * 0.1 + lqrLag))), 30 * D,
+                    (Model(reading) + bias) * D, Math.Atan(L * curve.At(path, 0))) / D - bias);
                 if (mix > 0.001)
                 {
+                    bool soft = motor.PlansMpc(off, off2);
+                    double late = soft ? motor.DelayS + mpc.StepS : dead;
                     mpc.WeightMove = 3e-5 * Math.Pow(2, (4 - 5) * 0.6);
-                    mpc.HorizonS = CSteerMpc.EntryHorizonS(4.5, dead, rate, off, off2);
+                    mpc.HorizonS = CSteerMpc.EntryHorizonS(4.5, late, rate, off, off2);
                     mpc.WeightHeading = CSteerMpc.EntryWeightHeading(off, off2);
                     double um = Wheels(mpc.Solve(new CSteerMpc.State
                     {
@@ -102,10 +109,10 @@ namespace AgOpenGPS.Tests
                         MaxRightDeg = Model(30),
                         MaxLeftDeg = -Model(-30),
                         RateDegS = rate * share.RateShare(kmh),
-                        AnswerPerS = CSteerMpc.EntryAnswer(answer, off, off2),
+                        AnswerPerS = soft ? motor.AnswerPerS : CSteerMpc.EntryAnswer(answer, off, off2),
                         BiasDeg = bias,
                         LastDeg = Model(last),
-                        Pending = Enumerable.Range(0, (int)Math.Round(dead / mpc.StepS)).Select(i => Model(Asked(t - dead + i * mpc.StepS))).ToArray()
+                        Pending = Enumerable.Range(0, (int)Math.Round(late / mpc.StepS)).Select(i => Model(Asked(t - late + i * mpc.StepS))).ToArray()
                     }, path));
                     u = CHybridBlend.Blend(u, um, mix);
                 }

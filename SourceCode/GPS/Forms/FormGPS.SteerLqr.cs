@@ -134,7 +134,10 @@ namespace AgOpenGPS
                 if (!at.Known) return double.NaN;
 
                 // the angles sent in the dead time, as the wheels will take them (offset in, side-hill part out)
-                int n = lqr.DelaySteps(SteerDeadTimeS);
+                // (once the motor is measured: its own dead time, and how it eases onto the angle, in place of one longer dead time)
+                bool eases = GearKnown && motorMemory.Eases;
+                int n = eases ? motorMemory.LqrSteps : lqr.DelaySteps(SteerDeadTimeS);
+                lqr.AnswerPerS = eases ? motorMemory.LqrAnswerPerS : 0;
                 var chain = new double[n];
                 for (int i = 0; i < n; i++)
                     chain[i] = glm.toRadians(WheelsToModel(AskedAt(t - (i + 1) * LqrStepS + 1e-6, wheels + sideHill) * ModelWheelShare - sideHill, bias) + bias);
@@ -144,9 +147,12 @@ namespace AgOpenGPS
                 lqr.WeightSteer = CSteerLqr.StyleWeight(ts.setMpc_Calm, HybridActive, Math.Round(SteerDeadTimeS, 1));
 
                 // (the path's angle where each one acts)
-                double lag = WheelLagS;
+                double lag = eases ? 1 / lqr.AnswerPerS : WheelLagS;
                 double FfAt(int i) => Math.Atan(L * curveMemory.At(pathAhead, v * ((n - i) * LqrStepS + lag)));
-                double u = lqr.Steer(at.OffM, at.CourseOffRad, chain, v, L, FfAt, glm.toRadians(vehicle.maxSteerAngle));
+                // (alone it comes onto the line too; in the hybrid MPC does that)
+                lqr.EntryRateRadS = LqrActive ? glm.toRadians(RateToModel(PlanRateDegS(double.NaN))) : 0;
+                double u = lqr.Steer(at.OffM, at.CourseOffRad, chain, v, L, FfAt, glm.toRadians(vehicle.maxSteerAngle),
+                    glm.toRadians(WheelsToModel(wheels, bias) + bias), eases ? Math.Atan(L * curveMemory.At(pathAhead, 0)) : 0);
                 mpcLastS = t;
                 // what to send so the wheels really take u: the learnt offset taken off
                 // (and asked so much more that the wheels take it: the simulator's take only 90 %)

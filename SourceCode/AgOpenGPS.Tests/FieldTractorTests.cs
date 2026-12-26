@@ -30,6 +30,9 @@ namespace AgOpenGPS.Tests
             public double Calm = 4, Horizon = 4.5, HeadingWeight = double.NaN,   // (NaN: as the program weighs it)
                  LqrScale = 1, LqrHeading = 0.5;
             public bool PlayComp;
+            public bool MotorMpc = true, MotorLqr = true;   // (once measured: planned with the motor's own dead time and answer)
+            public bool Entry = true;                       // (LQR alone: only as steep towards the line as the wheels can be brought back)
+            public bool OnlyMpc, OnlyLqr;                   // (else the hybrid of the two)
         }
 
         internal struct Start { public double Off, HeadDeg, Kmh; }
@@ -45,7 +48,9 @@ namespace AgOpenGPS.Tests
             private readonly CSteerMpc mpc = new CSteerMpc();
             private readonly CHybridBlend blend = new CHybridBlend();
             public double Answer = 1;   // how much finer the sensor reads than the wheels stand: the motor answers it so much quicker
-            private double dead => Math.Min(1, p.Dead + 0.55 / (p.Gain * Answer) + 0.05);
+            public double Planned = double.NaN;    // the dead time to plan with, where it is measured
+            public CMotorMemory Motor = new CMotorMemory();
+            private double dead => !double.IsNaN(Planned) ? Planned : Math.Min(1, p.Dead + 0.55 / (p.Gain * Answer) + 0.05);
             public readonly CTurnShare Share = new CTurnShare();
             public readonly List<double[]> Sent = new List<double[]>();
             public double Bias, Last;
@@ -73,17 +78,22 @@ namespace AgOpenGPS.Tests
             public double Angle(double t, double shifted, double head, double reading, double v)
             {
                 double kmh = v * 3.6, y = 0;
-                double mix = blend.Update(t, 0, shifted, head / D);
-                int m = lqr.DelaySteps(dead);
+                double mix = c.OnlyMpc ? 1 : c.OnlyLqr ? 0 : blend.Update(t, 0, shifted, head / D);
+                bool eases = c.MotorLqr && Motor.Eases;
+                int m = eases ? Motor.LqrSteps : lqr.DelaySteps(dead);
+                lqr.AnswerPerS = eases ? Motor.LqrAnswerPerS : 0;
                 var chain = new double[m];
                 for (int i = 0; i < m; i++) chain[i] = (Model(Asked(t - (i + 1) * 0.1 + 1e-6), kmh) + Bias) * D;
-                lqr.WeightSteer = CSteerLqr.StyleWeight((int)c.Calm, c.Firm, Math.Round(dead, 1)) * c.LqrScale;
-                double u = Wheels(lqr.Steer(shifted, head, chain, v, L, 0, 30 * D) / D - Bias, kmh);
+                lqr.WeightSteer = CSteerLqr.StyleWeight((int)c.Calm, c.Firm && !c.OnlyLqr, Math.Round(dead, 1)) * c.LqrScale;
+                lqr.EntryRateRadS = c.Entry && c.OnlyLqr ? p.Rate * Answer * (c.TurnShare ? Share.RateShare(kmh) : 1) * D : 0;
+                double u = Wheels(lqr.Steer(shifted, head, chain, v, L, i => 0, 30 * D, (Model(reading, kmh) + Bias) * D) / D - Bias, kmh);
                 if (mix > 0.001)
                 {
-                    int steps = (int)Math.Round(dead / mpc.StepS);
+                    bool motor = c.MotorMpc && Motor.PlansMpc(shifted, head);
+                    double late = motor ? Motor.DelayS + mpc.StepS : dead;
+                    int steps = (int)Math.Round(late / mpc.StepS);
                     var pending = new double[steps];
-                    for (int i = 0; i < steps; i++) pending[i] = Model(Asked(t - dead + i * mpc.StepS), kmh);
+                    for (int i = 0; i < steps; i++) pending[i] = Model(Asked(t - late + i * mpc.StepS), kmh);
                     mpc.WeightMove = 3e-5 * Math.Pow(2, (c.Calm - 5) * 0.6);
                     mpc.HorizonS = c.LongEntry ? CSteerMpc.EntryHorizonS(c.Horizon, dead, p.Rate * Answer, shifted, head) : c.Horizon;
                     mpc.WeightHeading = !double.IsNaN(c.HeadingWeight) ? c.HeadingWeight : c.LongEntry ? CSteerMpc.EntryWeightHeading(shifted, head) : CSteerMpc.PlainWeightHeading;
@@ -100,7 +110,7 @@ namespace AgOpenGPS.Tests
                         MaxRightDeg = Model(30, kmh),
                         MaxLeftDeg = -Model(-30, kmh),
                         RateDegS = p.Rate * Answer * (c.TurnShare ? Share.RateShare(kmh) : 1),
-                        AnswerPerS = c.LongEntry ? CSteerMpc.EntryAnswer(p.Gain * Answer, shifted, head) : 0,
+                        AnswerPerS = motor ? Motor.AnswerPerS : c.LongEntry ? CSteerMpc.EntryAnswer(p.Gain * Answer, shifted, head) : 0,
                         BiasDeg = Bias,
                         LastDeg = Model(Last, kmh),
                         Pending = pending

@@ -50,6 +50,13 @@ namespace AgOpenGPS
         /// near the angle asked it slows down. NaN: not enough seen.
         /// </summary>
         public double AnswerPerS { get; private set; } = double.NaN;
+        /// <summary>
+        /// The motor itself: its own dead time, in steps of the samples, and how firmly it goes for the angle still to go (1/s),
+        /// fitted together. DelayS above has a part of the easing in it; these two are the two apart, for a plan that reckons
+        /// with both. NaN: not enough seen.
+        /// </summary>
+        public int MotorDeadSteps { get; private set; }
+        public double MotorAnswerPerS { get; private set; } = double.NaN;
         public const double AnswerFromDeg = 2, AnswerToDeg = 5;   // above the play and the dead zone, below the motor's limit
         public int Moving { get; private set; }
 
@@ -68,7 +75,7 @@ namespace AgOpenGPS
             s.Clear();
             lastT = -1e9;
             fresh = 0;
-            DelayS = MaxRateDegS = BacklashDeg = MaxRateRightDegS = MaxRateLeftDegS = RightMeasuredDegS = LeftMeasuredDegS = RightSeenDegS = LeftSeenDegS = AnswerPerS = double.NaN;
+            DelayS = MaxRateDegS = BacklashDeg = MaxRateRightDegS = MaxRateLeftDegS = RightMeasuredDegS = LeftMeasuredDegS = RightSeenDegS = LeftSeenDegS = AnswerPerS = MotorAnswerPerS = double.NaN;
             Moving = 0;
         }
 
@@ -92,7 +99,9 @@ namespace AgOpenGPS
             Moving = 0;
             for (int i = 2; i < n; i++)
                 if (Joined(i, 2) && Math.Abs(s[i][1] - s[i - 2][1]) / (2 * StepS) > 0.5) Moving++;
+            MotorAnswerPerS = double.NaN;
             if (Moving < MinMoving) return;
+            FitMotor(n);
 
             // the dead time: the shift at which the wheels' movement matches the asked angle's movement best (the
             // movements, not the angles: play keeps the wheels a little behind, but while they move they move alike)
@@ -197,6 +206,35 @@ namespace AgOpenGPS
             }
         }
 
+        private const double MotorMostUnexplained = 0.7, MotorWorthAStep = 0.97;
+
+        // the wheels' next step against the angle still to go, asked k steps ago: the k that explains the movement best
+        private void FitMotor(int n)
+        {
+            // (swinging evenly, as rocking on rough ground makes them, the wheels answer an angle half a swing old as well as the
+            // right one: no more dead time than a steering has, and none added that explains next to nothing more)
+            double least = MotorMostUnexplained / MotorWorthAStep;
+            for (int k = 0; k <= 5; k++)
+            {
+                double xy = 0, xx = 0, yy = 0;
+                int count = 0;
+                for (int i = k; i + 1 < n; i++)
+                {
+                    if (!Joined(i + 1, k + 1)) continue;
+                    double gap = s[i - k][1] - s[i][2], move = s[i + 1][2] - s[i][2];
+                    if (Math.Abs(gap) < 0.6 || Math.Abs(gap) > AnswerToDeg) continue;   // the dead band; the motor's own limit
+                    xy += gap * move; xx += gap * gap; yy += move * move;
+                    count++;
+                }
+                if (count < 200 || yy < 1e-6) continue;
+                double share = xy / xx, miss = 1 - xy * xy / (xx * yy);
+                if (miss >= least * MotorWorthAStep || share <= 0.02) continue;
+                least = miss;
+                MotorDeadSteps = k;
+                MotorAnswerPerS = -Math.Log(1 - Math.Min(0.95, share)) / StepS;
+            }
+        }
+
         // the play as seen with the asked angle k steps earlier, and how badly the lines fit (their mean square miss)
         private double PlayAt(int k, int n, out double playDeg)
         {
@@ -295,6 +333,58 @@ namespace AgOpenGPS
 
         /// <summary>Whether a figure moved enough from the kept one to be saved.</summary>
         public static bool Moved(double kept, double now) => !double.IsNaN(now) && Math.Abs(now - kept) > SaveChange * Math.Max(0.1, Math.Abs(kept));
+    }
+
+    /// <summary>
+    /// The steering motor of this vehicle for the model based steering: its own dead time and how firmly it goes for the angle
+    /// (CSteerDynamics.MotorAnswerPerS). MPC and LQR planned with one longer dead time and the wheels at full speed after it,
+    /// and swung the tractor by themselves on a motor that eases softly onto its angle.
+    /// </summary>
+    public sealed class CMotorMemory
+    {
+        public const double SoftPerS = 4;                      // a firmer one is there before it matters
+        public const double NearLineM = 0.8, NearLineRad = 0.17;
+        private const int KeptWeight = 10;                     // what the figures kept from before count for
+        private const double NewShare = 0.05;                         // one measurement alone counts for little: from one to the next it comes out a third off
+        private int seen;
+
+        /// <summary>The figures (s, 1/s); 0: not measured yet.</summary>
+        public double DelayS { get; private set; }
+        public double AnswerPerS { get; private set; }
+        public bool Known => AnswerPerS > 0;
+
+        /// <summary>From the vehicle's settings (an answer of 0: not measured yet).</summary>
+        public void Load(double delayS, double answerPerS)
+        {
+            bool known = answerPerS > 0 && delayS >= 0;        // (false for NaN too)
+            DelayS = known ? Math.Min(0.8, delayS) : 0;
+            AnswerPerS = known ? Math.Max(0.8, Math.Min(15, answerPerS)) : 0;
+            seen = known ? KeptWeight : 0;
+        }
+
+        public void Take(CSteerDynamics gear)
+        {
+            if (gear == null || !(gear.MotorAnswerPerS > 0)) return;
+            double part = Math.Max(NewShare, 1.0 / ++seen), answer = Math.Max(0.8, Math.Min(15, gear.MotorAnswerPerS));
+            DelayS += (gear.MotorDeadSteps * CSteerDynamics.StepS - DelayS) * part;
+            AnswerPerS += (answer - AnswerPerS) * part;
+        }
+
+        /// <summary>Whether a figure moved enough from the kept one to be saved.</summary>
+        public bool Moved(double keptDelayS, double keptAnswerPerS) =>
+            Known && (Math.Abs(DelayS - keptDelayS) > 0.05 || Math.Abs(AnswerPerS - keptAnswerPerS) > 0.1 * AnswerPerS);
+
+        /// <summary>LQR reckons with the motor: its steps of dead time and its answer (in halves, so the gains kept stay few).</summary>
+        public bool Eases => Known;
+        public int LqrSteps => (int)Math.Round(DelayS / 0.1) + 1;
+        public double LqrAnswerPerS => Math.Max(0.5, Math.Round(AnswerPerS * 2) / 2);
+
+        /// <summary>
+        /// MPC plans with the motor: holding the line. From farther off it looks ahead by the longer dead time: planned
+        /// shorter, a slow steering turned in too steeply and ran metres over the line.
+        /// </summary>
+        public bool PlansMpc(double offLineM, double courseOffRad) =>
+            Known && AnswerPerS < SoftPerS && Math.Abs(offLineM) < NearLineM && Math.Abs(courseOffRad) < NearLineRad;
     }
 
     /// <summary>

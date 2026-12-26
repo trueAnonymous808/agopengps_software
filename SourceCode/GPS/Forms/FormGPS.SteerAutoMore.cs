@@ -49,6 +49,7 @@ namespace AgOpenGPS
         // ---- the steering gear's figures kept with the vehicle ----
 
         public readonly CGearMemory gearMemory = new CGearMemory();
+        private readonly CMotorMemory motorMemory = new CMotorMemory();
         private string gearProfile;
 
         /// <summary>The simulator has its own steering, not this vehicle's.</summary>
@@ -61,20 +62,25 @@ namespace AgOpenGPS
             gearProfile = RegistrySettings.vehicleProfileName;
             var vs = Properties.VehicleSettings.Default;
             gearMemory.Load(vs.setAS_GearDelayS, vs.setAS_GearRightDegS, vs.setAS_GearLeftDegS, vs.setAS_GearAnswerPerS);
+            motorMemory.Load(vs.setAS_MotorDelayS, vs.setAS_MotorAnswerPerS);
         }
 
         private void KeepGear()
         {
             if (!GearKnown || steerAutoProfile != RegistrySettings.vehicleProfileName) return;
             gearMemory.Take(steerDynamics);
+            motorMemory.Take(steerDynamics);
             var vs = Properties.VehicleSettings.Default;
             if (!CGearMemory.Moved(vs.setAS_GearDelayS, gearMemory.DelayS) && !CGearMemory.Moved(vs.setAS_GearRightDegS, gearMemory.RightDegS)
-                && !CGearMemory.Moved(vs.setAS_GearLeftDegS, gearMemory.LeftDegS) && !CGearMemory.Moved(vs.setAS_GearAnswerPerS, gearMemory.AnswerPerS)) return;
+                && !CGearMemory.Moved(vs.setAS_GearLeftDegS, gearMemory.LeftDegS) && !CGearMemory.Moved(vs.setAS_GearAnswerPerS, gearMemory.AnswerPerS)
+                && !motorMemory.Moved(vs.setAS_MotorDelayS, vs.setAS_MotorAnswerPerS)) return;
             double Kept(double v) => double.IsNaN(v) ? 0 : Math.Round(v, 2);
             vs.setAS_GearDelayS = Kept(gearMemory.DelayS);
             vs.setAS_GearRightDegS = Kept(gearMemory.RightDegS);
             vs.setAS_GearLeftDegS = Kept(gearMemory.LeftDegS);
             vs.setAS_GearAnswerPerS = Kept(Math.Max(0, gearMemory.AnswerPerS));
+            vs.setAS_MotorDelayS = Kept(motorMemory.DelayS);
+            vs.setAS_MotorAnswerPerS = Kept(motorMemory.AnswerPerS);
             if (isEasyDriveMode) return;
             try { vs.Save(); }
             catch (Exception ex) { Log.EventWriter("Steering gear figures not saved: " + ex.Message); }

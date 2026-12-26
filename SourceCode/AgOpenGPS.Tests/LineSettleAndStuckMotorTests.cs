@@ -18,7 +18,22 @@ namespace AgOpenGPS.Tests
             for (; off > 0.06; off *= 0.95, north += 0.25, fixes++)
                 if (s.Update(0, north, off, true)) held++;
             Assert.That(held, Is.EqualTo(0), "the approach from 1.2 m counted as holding the line");
-            Assert.That(s.Update(0, north += 0.25, 0.04, true), Is.True, "within 5 cm: on the line");
+            for (int i = 0; i < 13; i++) Assert.That(s.Update(0, north += 0.25, 0.04, true), Is.False, "crossing it is not holding it yet");
+            for (int i = 0; i < 5; i++) s.Update(0, north += 0.25, 0.04, true);
+            Assert.That(s.Settled, Is.True, "stayed within 5 cm: on the line");
+        }
+
+        /// <summary>Coming on from the side the tractor crosses the line and runs over it: that is no weave of the line held.</summary>
+        [Test]
+        public void RunningOverTheLineWhileComingOntoItIsNotHoldingIt()
+        {
+            var s = new CLineSettle();
+            double north = 0;
+            int heldFarOff = 0;
+            for (double way = 0; way < 40; way += 0.25)
+                if (s.Update(0, north += 0.25, 2 * Math.Exp(-way / 6) * Math.Cos(way / 4), true) && Math.Exp(-way / 6) > 0.05) heldFarOff++;
+            Assert.That(heldFarOff, Is.Zero);
+            Assert.That(s.Settled, Is.True, "on the line in the end");
         }
 
         [Test]
@@ -64,12 +79,12 @@ namespace AgOpenGPS.Tests
         }
 
         [Test]
-        public void NeverSettlingIsStillJudgedAfter30m()
+        public void NeverSettlingIsStillJudgedAfter60m()
         {
             var s = new CLineSettle();
             double north = 0;
             bool any = false;
-            for (int i = 0; i < 200; i++) any |= s.Update(0, north += 0.25, 0.3 * Math.Sin(i * 0.1) + 0.2, true);
+            for (int i = 0; i < 260; i++) any |= s.Update(0, north += 0.25, 0.3 * Math.Sin(i * 0.1) + 0.2, true);
             Assert.That(any, Is.True);
         }
 

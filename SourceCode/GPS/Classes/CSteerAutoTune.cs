@@ -288,17 +288,18 @@ namespace AgOpenGPS
     /// <summary>
     /// Holding the line, not coming onto it: after autosteer takes a line (after a U-turn, a line picked up by hand, the
     /// distance jumping by more than 25 cm from one fix to the next: another line, a line moved) the tractor is on it once
-    /// it has been within 5 cm, or after 30 m at the latest. Drifting off slowly is not a new line: a setting that weaves
+    /// it has stayed within 5 cm for 4 m, or after 60 m at the latest (crossing it once is not enough: what it runs over then
+    /// was taken for a weave, and the look-ahead made longer). Drifting off slowly is not a new line: a setting that weaves
     /// wide is judged, not left out. Coming onto the line is the acquire tuner's; the distances of it
     /// (decimetres to metres) in the line tuners' and the change check's figures say how often a line was picked up,
     /// not how well it is held.
     /// </summary>
     public sealed class CLineSettle
     {
-        public const double JumpM = 0.25, OnM = 0.05, MaxWaitM = 30;
+        public const double JumpM = 0.25, OnM = 0.05, StayM = 4, MaxWaitM = 60, MovedWaitM = 30;
         public const double MovedM = 1;   // the line moved by hand: the first metre still has the old distance in it
 
-        private double waited, lastE = double.NaN, lastN, lastOff;
+        private double waited, near, lastE = double.NaN, lastN, lastOff;
 
         public bool Settled { get; private set; }
 
@@ -310,14 +311,14 @@ namespace AgOpenGPS
         {
             Settled = false;
             Moved = true;
-            waited = 0;
+            waited = near = 0;
         }
 
         public void Reset()
         {
             Settled = false;
             Moved = false;
-            waited = 0;
+            waited = near = 0;
             lastE = double.NaN;
         }
 
@@ -340,13 +341,15 @@ namespace AgOpenGPS
                 if (jumped)
                 {
                     Settled = false;
-                    waited = 0;
+                    waited = near = 0;
                 }
             }
             else
             {
                 waited += step;
-                if ((off < OnM && (!Moved || waited >= MovedM)) || waited >= MaxWaitM)
+                near = off < OnM ? near + step : 0;
+                // (a line moved by hand is decimetres away: nothing to run over from)
+                if (Moved ? (off < OnM && waited >= MovedM) || waited >= MovedWaitM : near >= StayM || waited >= MaxWaitM)
                 {
                     Settled = true;
                     Moved = false;

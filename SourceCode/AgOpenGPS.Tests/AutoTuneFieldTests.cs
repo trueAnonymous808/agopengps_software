@@ -618,6 +618,37 @@ namespace AgOpenGPS.Tests
             }
         }
 
+        internal static Scenario RandomWork(int seed)
+        {
+            var r = new Random(seed);
+            double In(double a, double b) => a + (b - a) * r.NextDouble();
+            double kmh = In(5, 13);
+            return new Scenario
+            {
+                Name = "random " + seed,
+                Seed = seed,
+                Hours = 2,
+                SpeedsKmh = new[] { kmh, kmh + 1 },
+                PassM = In(120, 400),
+                Truth = new Truth { WheelbaseM = In(2.4, 3.2), MotorDeadS = In(0.1, 0.35), MaxRateDegS = In(12, 40), StictionPwm = (int)In(15, 35), MotorLagS = In(0.05, 0.3), GpsNoiseM = In(0.005, 0.02) },
+                Start = new Values { Kp = (int)In(40, 90), MinPwm = (int)In(20, 35), Hold = In(2.2, 4), Mult = In(1.2, 2) }
+            };
+        }
+
+        [Test, Explicit("compares, run by name")]
+        public void CompareRandomWork_TunedAndNot()
+        {
+            var o = Enumerable.Range(1, 40).AsParallel().AsOrdered().WithDegreeOfParallelism(Math.Max(2, Environment.ProcessorCount - 3)).Select(i =>
+            {
+                Scenario sc = RandomWork(i);
+                Result with = Run(sc);
+                sc.NoTuning = true;
+                return (i, with, without: Run(sc).EndRmsCm);
+            }).ToList();
+            foreach (var q in o) TestContext.Out.WriteLine($"{q.i,3} {q.without,6:0.0} -> {q.with.EndRmsCm,6:0.0}  {q.with.Changes}/{q.with.Undone}  {q.with.Final}");
+            TestContext.Out.WriteLine($"SUM mean {o.Average(q => q.without):0.00} -> {o.Average(q => q.with.EndRmsCm):0.00}, worse by 1 cm {o.Count(q => q.with.EndRmsCm > q.without + 1)}, by 0.5 {o.Count(q => q.with.EndRmsCm > q.without + 0.5)}, better by 0.5 {o.Count(q => q.with.EndRmsCm < q.without - 0.5)}");
+        }
+
         [Test, Explicit("hours of simulated field work through the automatic tuning, every situation; prints a table")]
         public void EverySituation()
         {

@@ -352,7 +352,10 @@ namespace AgOpenGPS
                 StepBend(t, v, wheelbase, wheels);
 
                 // the angles sent in the last dead time reach the wheels before anything asked now
-                double dead = SteerDeadTimeS;
+                // (holding the line with a measured soft motor: its own dead time and how it eases onto the angle)
+                AgainstLine at = AgainstTheLine();
+                bool motor = GearKnown && at.Known && motorMemory.PlansMpc(at.OffM, at.CourseOffRad);
+                double dead = motor ? motorMemory.DelayS + mpc.StepS : SteerDeadTimeS;
                 int pendingSteps = (int)Math.Round(dead / mpc.StepS);
                 var pending = new double[pendingSteps];
                 for (int k = 0; k < pendingSteps; k++)
@@ -364,7 +367,6 @@ namespace AgOpenGPS
                 mpc.HorizonS = Math.Max(2, Math.Min(5, ts.setMpc_HorizonS));
                 mpc.WeightHeading = CSteerMpc.PlainWeightHeading;
                 // (coming onto the line: as far ahead as this steering needs to bring the wheels back)
-                AgainstLine at = AgainstTheLine();
                 if (at.Known)
                 {
                     mpc.HorizonS = CSteerMpc.EntryHorizonS(mpc.HorizonS, dead, PlanRateDegS(double.NaN), at.OffM, at.CourseOffRad);
@@ -389,7 +391,7 @@ namespace AgOpenGPS
                     RateDegS = RateToModel(PlanRateDegS(double.NaN)),
                     RateRightDegS = RateToModel(PlanRateDegS(GearKnown ? gearMemory.RightDegS : steerDynamics.MaxRateRightDegS)),
                     RateLeftDegS = RateToModel(PlanRateDegS(GearKnown ? gearMemory.LeftDegS : steerDynamics.MaxRateLeftDegS)),
-                    AnswerPerS = GearKnown && at.Known ? CSteerMpc.EntryAnswer(gearMemory.AnswerPerS, at.OffM, at.CourseOffRad) : 0,
+                    AnswerPerS = motor ? motorMemory.AnswerPerS : GearKnown && at.Known ? CSteerMpc.EntryAnswer(gearMemory.AnswerPerS, at.OffM, at.CourseOffRad) : 0,
                     BiasDeg = bias,
                     LastDeg = WheelsToModel(fresh ? wheels : mpcLastDeg * ModelWheelShare, bias),
                     Pending = pending

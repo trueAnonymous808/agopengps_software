@@ -77,6 +77,13 @@ namespace AgOpenGPS
         public double WeightSteer = 10;       // per rad² of angle asked (more: calmer; below ~5 the turning speed limit makes it swing)
 
         /// <summary>
+        /// The wheels' turning speed (rad/s) to come onto the line with; 0: not reckoned with (the hybrid: MPC does that there).
+        /// The feedback alone knows no limit to it: from a metre off, a steering that needs seconds from side to side was still
+        /// turned in when it reached the line, and swung metres over it to either side without end.
+        /// </summary>
+        public double EntryRateRadS;
+
+        /// <summary>
         /// The weight on the angle for the driver's steering style (1 sharp ... 10 calm). firm: for holding the line in the
         /// hybrid. Replayed on the Dec 2026 recordings (the ground's pushes as they were) it holds the line 10-20 %
         /// closer, the wheels moving about 1.5 times as much. Only there: from metres off, alone, the firm weight makes a steering
@@ -94,6 +101,13 @@ namespace AgOpenGPS
             return Math.Max(least, Math.Min(plain, 3 * Math.Pow(2, c * 0.5)));
         }
 
+        /// <summary>
+        /// How firmly the wheels go for the angle still to go (1/s); 0: they stand there as soon as the dead time is gone. Known,
+        /// the angle they really stand at is part of the state: without it a motor that eases onto its angle for half a second
+        /// was steered as if it were there already.
+        /// </summary>
+        public double AnswerPerS;
+
         private readonly Dictionary<string, double[]> gains = new Dictionary<string, double[]>();
 
         /// <summary>How many steps of dead time the state carries (at least one: the step itself).</summary>
@@ -107,7 +121,7 @@ namespace AgOpenGPS
         {
             double v = Math.Max(0.5, Math.Round(Math.Abs(speedMs) * 4) / 4);
             string key = wheelbaseM.ToString("0.00") + "|" + v.ToString("0.00") + "|" + delaySteps + "|" +
-                WeightError.ToString("R") + "|" + WeightHeading.ToString("R") + "|" + WeightSteer.ToString("R") + "|" + StepS.ToString("R");
+                WeightError.ToString("R") + "|" + WeightHeading.ToString("R") + "|" + WeightSteer.ToString("R") + "|" + StepS.ToString("R") + "|" + AnswerPerS.ToString("R");
             if (gains.TryGetValue(key, out double[] k)) return k;
             k = Solve(wheelbaseM, v, delaySteps);
             if (gains.Count > 400) gains.Clear();
@@ -124,15 +138,18 @@ namespace AgOpenGPS
 
         /// <summary>
         /// The same with the path's angle where each one acts: feedForwardAt(i) is the steer angle the path wants where
-        /// the angle sent i steps ago will act (i = 0: the one asked now, after the whole dead time).
+        /// the angle sent i steps ago will act (i = 0: the one asked now, after the whole dead time). With AnswerPerS:
+        /// wheelRad is where the wheels stand now, wheelWantedRad where the path wants them now.
         /// </summary>
         public double Steer(double offLineM, double headingOffRad, IList<double> sentRad, double speedMs, double wheelbaseM,
-            Func<int, double> feedForwardAt, double maxRad)
+            Func<int, double> feedForwardAt, double maxRad, double wheelRad = 0, double wheelWantedRad = 0)
         {
             int n = sentRad.Count;
             double[] k = Gains(wheelbaseM, speedMs, n);
             double u = -k[0] * offLineM - k[1] * headingOffRad;
             for (int i = 0; i < n; i++) u -= k[2 + i] * (sentRad[i] - feedForwardAt(i + 1));
+            if (AnswerPerS > 0) u -= k[2 + n] * (wheelRad - wheelWantedRad);
+            if (EntryRateRadS > 0) u = WithinTheWayBack(u, offLineM, headingOffRad, k, Math.Max(0.5, Math.Abs(speedMs)), wheelbaseM, n * StepS);
             u += feedForwardAt(0);
             // within the sideways grip at this speed (fast, that is tenths of a degree)
             double grip = CSteerMpc.LateralLimitDeg(speedMs, wheelbaseM) * Math.PI / 180;
@@ -140,17 +157,44 @@ namespace AgOpenGPS
             return Math.Max(-limit, Math.Min(limit, u));
         }
 
+        // Only as steep towards the line, and the wheels only turned in as far, as they can be turned back in time.
+        private double WithinTheWayBack(double u, double off, double heading, double[] k, double v, double wheelbase, double deadS)
+        {
+            // straightening up starts k1/k0 per rad of heading before the line: the time there is for it, the dead time gone
+            double timeS = Math.Max(0.3, k[1] / k[0] / v - deadS);
+            double steepest = Math.Max(MinEntryRad, Math.Min(MaxEntryRad, EntryShareOfWay * timeS * timeS * v * EntryRateRadS / wheelbase));
+            double way = Math.Max(-steepest, Math.Min(steepest, -k[0] / k[1] * off));
+            double toGo = heading - way;
+            u += k[0] * off + k[1] * way;          // the distance off counts as this heading, no more
+            // the angle the wheels come back from in the turning that is left
+            double reach = Math.Sqrt(2 * WayBackShare * EntryRateRadS * wheelbase / v * Math.Abs(toGo)) + 0.02;
+            return Math.Max(-reach, Math.Min(reach, u));
+        }
+
+        private const double EntryShareOfWay = 0.7, WayBackShare = 0.3;
+        private const double MinEntryRad = 0.1, MaxEntryRad = 0.7;
+
         // the discrete Riccati equation by iteration (one input: no matrix inverse)
         private double[] Solve(double L, double v, int n)
         {
-            int m = 2 + n;
+            bool eases = AnswerPerS > 0;
+            int m = 2 + n + (eases ? 1 : 0);
             double dt = StepS;
             var A = new double[m, m];
             A[0, 0] = 1;
             A[0, 1] = v * dt;                 // e' = e + v psi dt
             A[1, 1] = 1;
-            A[1, 1 + n] = v / L * dt;         // psi' = psi + v/L delta dt, delta = the oldest angle sent (dn)
-            A[0, 1 + n] = v * v / L * dt * dt / 2;   // and within the step the turn already moves it sideways (fast: metres a step)
+            int wheels = eases ? 2 + n : 1 + n;    // what turns it: where the wheels stand, or the oldest angle sent (dn)
+            A[1, wheels] = v / L * dt;         // psi' = psi + v/L delta dt
+            A[0, wheels] = v * v / L * dt * dt / 2;   // and within the step the turn already moves it sideways (fast: metres a step)
+            if (eases)
+            {
+                double part = 1 - Math.Exp(-AnswerPerS * dt);
+                A[wheels, wheels] = 1 - part;
+                A[wheels, 1 + n] = part;
+                A[1, wheels] = v / L * dt * (1 - part / 2);   // (they move within the step)
+                A[1, 1 + n] = v / L * dt * part / 2;
+            }
             for (int i = 1; i < n; i++) A[2 + i, 1 + i] = 1;   // the angles move on: d(i+1)' = d(i)
             var B = new double[m];
             B[2] = 1;                          // d1' = u
